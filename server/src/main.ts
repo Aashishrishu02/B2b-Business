@@ -28,7 +28,7 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService);
   const port = configService.getOrThrow<number>('port');
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
 
   Logger.log(
     `B2B API running on port ${port} (docs: /${API_PREFIX}/docs)`,
