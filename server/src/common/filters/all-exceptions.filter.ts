@@ -1,0 +1,93 @@
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
+import type { Response } from 'express';
+import { Prisma } from '../../generated/prisma/client.js';
+import type { ApiErrorResponse } from '../types/api-response.types.js';
+import type { RequestWithContext } from '../types/auth.types.js';
+import { sanitizeUrlForLog } from '../utils/url-log.util.js';
+
+@Catch()
+export class AllExceptionsFilter implements ExceptionFilter {
+  private readonly logger = new Logger(AllExceptionsFilter.name);
+
+  catch(exception: unknown, host: ArgumentsHost): void {
+    const ctx = host.switchToHttp();
+    const response = ctx.getResponse<Response>();
+    const request = ctx.getRequest<RequestWithContext>();
+    const safePath = sanitizeUrlForLog(request.originalUrl ?? request.url);
+
+    let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
+    let error = 'Internal Server Error';
+    let message: string | string[] = 'An unexpected internal error occurred';
+
+    if (exception instanceof HttpException) {
+      statusCode = exception.getStatus();
+      const exceptionResponse = exception.getResponse();
+
+      if (typeof exceptionResponse === 'string') {
+        message = exceptionResponse;
+        error = exception.name;
+      } else if (
+        typeof exceptionResponse === 'object' &&
+        exceptionResponse !== null
+      ) {
+        const body = exceptionResponse as Record<string, unknown>;
+        if (typeof body.message === 'string' || Array.isArray(body.message)) {
+          message = body.message as string | string[];
+        } else {
+          message = exception.message;
+        }
+        if (typeof body.error === 'string') {
+          error = body.error;
+        } else {
+          error = exception.name;
+        }
+      }
+    } else if (exception instanceof Prisma.PrismaClientKnownRequestError) {
+      if (exception.code === 'P2002') {
+        statusCode = HttpStatus.CONFLICT;
+        error = 'Conflict';
+        message = 'A record with the provided unique identifier already exists';
+      } else if (exception.code === 'P2025') {
+        statusCode = HttpStatus.NOT_FOUND;
+        error = 'Not Found';
+        message = 'Requested record was not found';
+      } else if (exception.code === 'P2003') {
+        statusCode = HttpStatus.BAD_REQUEST;
+        error = 'Bad Request';
+        message = 'Invalid reference provided';
+      } else {
+        this.logger.error(
+          `Prisma error ${exception.code} on ${request.method} ${safePath} [requestId=${request.requestId ?? 'none'}]`,
+        );
+      }
+    } else if (exception instanceof Error) {
+      this.logger.error(
+        `Unhandled error on ${request.method} ${safePath} [requestId=${request.requestId ?? 'none'}]: ${exception.message}`,
+        exception.stack,
+      );
+    } else {
+      this.logger.error(
+        `Unknown non-Error exception on ${request.method} ${safePath} [requestId=${request.requestId ?? 'none'}]`,
+      );
+    }
+
+    const payload: ApiErrorResponse = {
+      success: false,
+      statusCode,
+      error,
+      message,
+      path: safePath,
+      timestamp: new Date().toISOString(),
+      ...(request.requestId ? { requestId: request.requestId } : {}),
+    };
+
+    response.status(statusCode).json(payload);
+  }
+}

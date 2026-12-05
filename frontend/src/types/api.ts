@@ -1,0 +1,731 @@
+export const OrganizationRole = {
+  OWNER: 'OWNER',
+  ADMIN: 'ADMIN',
+  MANAGER: 'MANAGER',
+  STAFF: 'STAFF',
+  VIEWER: 'VIEWER',
+} as const;
+export type OrganizationRole =
+  (typeof OrganizationRole)[keyof typeof OrganizationRole];
+
+export const MembershipStatus = {
+  ACTIVE: 'ACTIVE',
+  INVITED: 'INVITED',
+  SUSPENDED: 'SUSPENDED',
+  REVOKED: 'REVOKED',
+} as const;
+export type MembershipStatus =
+  (typeof MembershipStatus)[keyof typeof MembershipStatus];
+
+export const OrganizationStatus = {
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+export type OrganizationStatus =
+  (typeof OrganizationStatus)[keyof typeof OrganizationStatus];
+
+export const OrganizationType = {
+  BUSINESS: 'BUSINESS',
+  AGENCY: 'AGENCY',
+} as const;
+export type OrganizationType =
+  (typeof OrganizationType)[keyof typeof OrganizationType];
+
+export const AgencyClientStatus = {
+  ACTIVE: 'ACTIVE',
+  INVITED: 'INVITED',
+  OFFBOARDING: 'OFFBOARDING',
+  DISCONNECTED: 'DISCONNECTED',
+} as const;
+export type AgencyClientStatus =
+  (typeof AgencyClientStatus)[keyof typeof AgencyClientStatus];
+
+export const ClientAccessRole = {
+  CLIENT_OWNER: 'CLIENT_OWNER',
+  CLIENT_MANAGER: 'CLIENT_MANAGER',
+  CLIENT_VIEWER: 'CLIENT_VIEWER',
+} as const;
+export type ClientAccessRole =
+  (typeof ClientAccessRole)[keyof typeof ClientAccessRole];
+
+export const GoogleAuthModel = {
+  OWNER_OAUTH: 'OWNER_OAUTH',
+  AGENCY_MANAGER: 'AGENCY_MANAGER',
+} as const;
+export type GoogleAuthModel =
+  (typeof GoogleAuthModel)[keyof typeof GoogleAuthModel];
+
+export const PlatformRole = {
+  SUPER_ADMIN: 'SUPER_ADMIN',
+  PLATFORM_ADMIN: 'PLATFORM_ADMIN',
+  SUPPORT: 'SUPPORT',
+} as const;
+export type PlatformRole = (typeof PlatformRole)[keyof typeof PlatformRole];
+
+export const PlanInterval = {
+  MONTHLY: 'MONTHLY',
+  YEARLY: 'YEARLY',
+  CUSTOM: 'CUSTOM',
+} as const;
+export type PlanInterval = (typeof PlanInterval)[keyof typeof PlanInterval];
+
+export const SubscriptionStatus = {
+  TRIALING: 'TRIALING',
+  ACTIVE: 'ACTIVE',
+  PAST_DUE: 'PAST_DUE',
+  CANCELED: 'CANCELED',
+  EXPIRED: 'EXPIRED',
+  PAUSED: 'PAUSED',
+} as const;
+export type SubscriptionStatus =
+  (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus];
+
+export const UsageMetricType = {
+  CONNECTED_GOOGLE_ACCOUNTS: 'CONNECTED_GOOGLE_ACCOUNTS',
+  MANAGED_LOCATIONS: 'MANAGED_LOCATIONS',
+  REVIEWS_PROCESSED: 'REVIEWS_PROCESSED',
+  AI_RESPONSES_GENERATED: 'AI_RESPONSES_GENERATED',
+  API_OPERATIONS: 'API_OPERATIONS',
+} as const;
+export type UsageMetricType =
+  (typeof UsageMetricType)[keyof typeof UsageMetricType];
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface ApiSuccessResponse<T> {
+  success: true;
+  data: T;
+  meta?: PaginationMeta;
+  timestamp: string;
+  requestId?: string;
+}
+
+export interface ApiErrorResponse {
+  success: false;
+  statusCode: number;
+  error: string;
+  message: string | string[];
+  path: string;
+  timestamp: string;
+  requestId?: string;
+}
+
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+  tokenType: 'Bearer';
+  expiresIn: number;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  name: string;
+  isEmailVerified: boolean;
+  emailVerifiedAt: string | null;
+  status: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
+  lastLoginAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuthResponse {
+  user: UserProfile;
+  tokens: AuthTokens;
+}
+
+export interface Organization {
+  id: string;
+  name: string;
+  slug: string;
+  type: OrganizationType;
+  status: OrganizationStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OrganizationWithCounts extends Organization {
+  _count: {
+    memberships: number;
+    googleAccounts: number;
+    locations: number;
+  };
+}
+
+export interface OrganizationMembershipSummary {
+  id: string;
+  role: OrganizationRole;
+  status: MembershipStatus;
+  joinedAt: string | null;
+}
+
+export interface UserOrganizationItem {
+  organization: Organization;
+  membership: OrganizationMembershipSummary;
+}
+
+export interface OrganizationMember {
+  id: string;
+  organizationId: string;
+  userId: string;
+  role: OrganizationRole;
+  status: MembershipStatus;
+  invitedByUserId: string | null;
+  invitedAt: string | null;
+  joinedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    status: string;
+  };
+}
+
+export interface PendingInvitation {
+  id: string;
+  organizationId: string;
+  userId: string;
+  role: OrganizationRole;
+  status: MembershipStatus;
+  invitedAt: string | null;
+  organization: {
+    id: string;
+    name: string;
+    slug: string;
+    status: OrganizationStatus;
+  };
+}
+
+export interface PlanLimit {
+  id: string;
+  planId: string;
+  metricType: UsageMetricType;
+  limitValue: number | null;
+  isUnlimited: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Plan {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  interval: PlanInterval;
+  trialDays: number;
+  isActive: boolean;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+  limits: PlanLimit[];
+}
+
+export interface Subscription {
+  id: string;
+  organizationId: string;
+  planId: string;
+  status: SubscriptionStatus;
+  startDate: string;
+  endDate: string | null;
+  trialStartDate: string | null;
+  trialEndDate: string | null;
+  currentPeriodStart: string;
+  currentPeriodEnd: string;
+  canceledAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  plan: Plan;
+}
+
+export interface UsageMetricItem {
+  metricType: UsageMetricType;
+  quantity: number;
+  limitValue: number | null;
+  isUnlimited: boolean;
+}
+
+export interface UsageSummary {
+  organizationId: string;
+  subscriptionId: string | null;
+  periodStart: string;
+  periodEnd: string;
+  metrics: UsageMetricItem[];
+}
+
+export interface BillingStatus {
+  organizationId: string;
+  subscription: Subscription | null;
+  paymentGateway: {
+    configured: boolean;
+    provider: string | null;
+    message: string;
+  };
+}
+
+export interface AuditLogEntry {
+  id: string;
+  actorType: 'USER' | 'PLATFORM_ADMIN' | 'SYSTEM';
+  userId: string | null;
+  platformAdminId: string | null;
+  organizationId: string | null;
+  action: string;
+  resourceType: string;
+  resourceId: string | null;
+  ipAddress: string | null;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export interface PlatformAdminProfile {
+  id: string;
+  email: string;
+  name: string;
+  role: PlatformRole;
+  status: 'ACTIVE' | 'SUSPENDED';
+  lastLoginAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PlatformAuthResponse {
+  admin: PlatformAdminProfile;
+  tokens: AuthTokens;
+}
+
+export interface PlatformOrganizationItem extends Organization {
+  _count: {
+    memberships: number;
+    googleAccounts: number;
+    locations: number;
+    subscriptions: number;
+  };
+}
+
+export interface PlatformConfigItem {
+  id: string;
+  key: string;
+  value: string;
+  description: string | null;
+  isPublic: boolean;
+  updatedByAdminId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HealthReport {
+  status: 'ok' | 'degraded';
+  timestamp: string;
+  uptimeSeconds: number;
+  checks: {
+    application: { status: 'up' };
+    postgres: { status: 'up' | 'down'; latencyMs?: number };
+    redis: { status: 'up' | 'down'; latencyMs?: number };
+  };
+}
+
+export const GoogleConnectionStatus = {
+  ACTIVE: 'ACTIVE',
+  REAUTH_REQUIRED: 'REAUTH_REQUIRED',
+  DISCONNECTED: 'DISCONNECTED',
+} as const;
+export type GoogleConnectionStatus =
+  (typeof GoogleConnectionStatus)[keyof typeof GoogleConnectionStatus];
+
+export const ReviewStatus = {
+  NEW: 'NEW',
+  AI_PROCESSING: 'AI_PROCESSING',
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
+  APPROVED: 'APPROVED',
+  PUBLISH_QUEUED: 'PUBLISH_QUEUED',
+  PUBLISHED: 'PUBLISHED',
+  FAILED: 'FAILED',
+  ESCALATED: 'ESCALATED',
+  IGNORED: 'IGNORED',
+} as const;
+export type ReviewStatus = (typeof ReviewStatus)[keyof typeof ReviewStatus];
+
+export interface GoogleConfigStatus {
+  configured: boolean;
+  validClientFormat: boolean;
+  redirectUri: string | null;
+  issues: string[];
+  requiredScopes: string[];
+}
+
+export interface GoogleConnectionItem {
+  id: string;
+  organizationId: string;
+  agencyClientId?: string | null;
+  authModel?: GoogleAuthModel;
+  userConsentAt?: string | null;
+  offboardingStatus?: string;
+  offboardingDueAt?: string | null;
+  googleSubjectId: string;
+  googleEmail: string | null;
+  scopes: string[];
+  status: GoogleConnectionStatus;
+  lastError: string | null;
+  connectedAt: string;
+  lastRefreshedAt: string | null;
+  disconnectedAt: string | null;
+  accessTokenExpiresAt: string | null;
+  agencyClient?: {
+    id: string;
+    name: string;
+    slug: string;
+    status: AgencyClientStatus;
+  } | null;
+  _count?: {
+    googleAccounts: number;
+  };
+}
+
+export interface GoogleAccountItem {
+  id: string;
+  organizationId: string;
+  googleConnectionId: string | null;
+  agencyClientId?: string | null;
+  accountResourceName: string;
+  accountName: string | null;
+  accountNumber: string | null;
+  accountType: string | null;
+  role: string | null;
+  permissionLevel: string | null;
+  verificationState: string | null;
+  vettedState: string | null;
+  googleEmail: string | null;
+  status: GoogleConnectionStatus;
+  lastSyncedAt: string | null;
+  lastSyncError: string | null;
+  agencyClient?: {
+    id: string;
+    name: string;
+    slug: string;
+    status: AgencyClientStatus;
+  } | null;
+  _count?: {
+    locations: number;
+  };
+}
+
+export interface BusinessHoursPeriod {
+  openDay?: string;
+  openTime?: { hours?: number; minutes?: number };
+  closeDay?: string;
+  closeTime?: { hours?: number; minutes?: number };
+}
+
+export interface BusinessLocationItem {
+  id: string;
+  organizationId: string;
+  googleAccountId: string;
+  agencyClientId?: string | null;
+  retentionExpiresAt?: string | null;
+  googleLocationId: string;
+  googleResourceName: string;
+  name: string;
+  agencyClient?: {
+    id: string;
+    name: string;
+    slug: string;
+    status: AgencyClientStatus;
+  } | null;
+  storeCode: string | null;
+  languageCode: string | null;
+  description: string | null;
+  address: string | null;
+  phoneNumber: string | null;
+  additionalPhones: string[];
+  websiteUri: string | null;
+  primaryCategory: string | null;
+  additionalCategories: Array<{ displayName?: string; name?: string }> | null;
+  regularHours: { periods?: BusinessHoursPeriod[] } | null;
+  specialHours: { specialHourPeriods?: unknown[] } | null;
+  attributes: Array<{ name?: string; values?: unknown[] }> | null;
+  openInfo: { status?: string; canReopen?: boolean } | null;
+  metadata: Record<string, unknown> | null;
+  averageRating: number | null;
+  totalReviewCount: number;
+  isActive: boolean;
+  lastProfileSyncAt: string | null;
+  lastReviewSyncAt: string | null;
+  lastSyncError: string | null;
+  googleAccount?: {
+    id: string;
+    accountName: string | null;
+    accountResourceName: string;
+    googleEmail: string | null;
+    status: GoogleConnectionStatus;
+  };
+  _count?: {
+    reviews: number;
+    mediaItems: number;
+    posts: number;
+  };
+}
+
+export interface BusinessMediaItem {
+  id: string;
+  googleMediaName: string;
+  mediaFormat: string;
+  category: string | null;
+  googleUrl: string | null;
+  thumbnailUrl: string | null;
+  description: string | null;
+  widthPx: number | null;
+  heightPx: number | null;
+  googleCreatedAt: string | null;
+}
+
+export interface BusinessPostItem {
+  id: string;
+  googlePostName: string;
+  topicType: string | null;
+  state: string | null;
+  summary: string | null;
+  searchUrl: string | null;
+  googleCreatedAt: string | null;
+}
+
+export interface LocationPerformanceRow {
+  id: string;
+  metricType: string;
+  metricDate: string;
+  value: number;
+}
+
+export interface BusinessLocationDetail extends BusinessLocationItem {
+  mediaItems: BusinessMediaItem[];
+  posts: BusinessPostItem[];
+  performanceRows: LocationPerformanceRow[];
+}
+
+export interface BusinessReviewItem {
+  id: string;
+  locationId: string;
+  googleReviewId: string;
+  reviewerName: string | null;
+  reviewerPhotoUrl: string | null;
+  isAnonymous: boolean;
+  starRating: number;
+  comment: string | null;
+  sentiment: string;
+  aiDraft: string | null;
+  finalReply: string | null;
+  publishedReply: string | null;
+  publishedReplyUpdatedAt: string | null;
+  status: ReviewStatus;
+  googleCreatedAt: string | null;
+  googleUpdatedAt: string | null;
+  publishedAt: string | null;
+  lastPublishError: string | null;
+  location?: {
+    id: string;
+    name: string;
+    googleLocationId?: string;
+  };
+}
+
+export interface GbpDashboardOverview {
+  connectedGoogleConnections: number;
+  connectedGoogleAccounts: number;
+  totalLocations: number;
+  totalReviews: number;
+  unansweredReviews: number;
+  averageRating: number | null;
+  recentReviews: BusinessReviewItem[];
+  locations: Array<{
+    id: string;
+    name: string;
+    primaryCategory: string | null;
+    averageRating: number | null;
+    totalReviewCount: number;
+    lastProfileSyncAt: string | null;
+    lastReviewSyncAt: string | null;
+    _count: { reviews: number };
+  }>;
+  ratingDistribution: Array<{ rating: number; count: number }>;
+  performanceTotals: Array<{ metricType: string; total: number }>;
+}
+
+export interface SyncJobItem {
+  id: string;
+  googleConnectionId?: string | null;
+  locationId?: string | null;
+  jobType: string;
+  status: 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'PARTIAL' | 'FAILED';
+  itemsProcessed: number;
+  errorMessage: string | null;
+  metadata?: {
+    category?: string;
+    attempt?: number;
+    maxAttempts?: number;
+    retryScheduled?: boolean;
+    retryAfterSeconds?: number;
+    nextRetryAt?: string;
+  } | null;
+  createdAt: string;
+  completedAt: string | null;
+}
+
+export interface AgencyClientItem {
+  id: string;
+  organizationId: string;
+  name: string;
+  slug: string;
+  contactName: string | null;
+  contactEmail: string | null;
+  externalRef: string | null;
+  status: AgencyClientStatus;
+  notes: string | null;
+  offboardingStatus: string;
+  offboardingRequestedAt: string | null;
+  offboardingDueAt: string | null;
+  offboardingCompletedAt: string | null;
+  disconnectedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  _count?: {
+    googleConnections: number;
+    googleAccounts: number;
+    locations: number;
+    memberships: number;
+    invitations: number;
+  };
+}
+
+export interface AgencyClientDetailItem extends AgencyClientItem {
+  googleConnections: Array<{
+    id: string;
+    googleEmail: string | null;
+    authModel: GoogleAuthModel;
+    status: GoogleConnectionStatus;
+    connectedAt: string;
+    disconnectedAt: string | null;
+    offboardingStatus: string;
+  }>;
+  locations: Array<{
+    id: string;
+    name: string;
+    address: string | null;
+    primaryCategory: string | null;
+    isActive: boolean;
+    averageRating: number | null;
+    totalReviewCount: number;
+    retentionExpiresAt: string | null;
+  }>;
+  memberships: Array<{
+    id: string;
+    clientRole: ClientAccessRole;
+    status: MembershipStatus;
+    canViewAnalytics: boolean;
+    canViewReviews: boolean;
+    canDraftReplies: boolean;
+    canPublishReplies: boolean;
+    canManageConnections: boolean;
+    canTriggerSync: boolean;
+    user: { id: string; name: string; email: string; status: string };
+  }>;
+  invitations: Array<{
+    id: string;
+    email: string;
+    clientRole: ClientAccessRole;
+    status: string;
+    expiresAt: string;
+    acceptedAt: string | null;
+    revokedAt: string | null;
+    createdAt: string;
+  }>;
+}
+
+export interface PendingClientInvitationItem {
+  id: string;
+  email: string;
+  clientRole: ClientAccessRole;
+  status: string;
+  expiresAt: string;
+  organization: {
+    id: string;
+    name: string;
+    slug: string;
+    type: OrganizationType;
+  };
+  agencyClient: {
+    id: string;
+    name: string;
+    slug: string;
+  };
+}
+
+export interface LocationAssignmentItem {
+  id: string;
+  organizationId: string;
+  locationId: string;
+  membershipId: string | null;
+  agencyClientId: string | null;
+  canView: boolean;
+  canSync: boolean;
+  canDraftReply: boolean;
+  canPublishReply: boolean;
+  canManageSettings: boolean;
+  isActive: boolean;
+  createdAt: string;
+  location: {
+    id: string;
+    name: string;
+    googleResourceName: string;
+    agencyClientId: string | null;
+  };
+  agencyClient: {
+    id: string;
+    name: string;
+    slug: string;
+    status: AgencyClientStatus;
+  } | null;
+  membership: {
+    id: string;
+    role: OrganizationRole;
+    status: MembershipStatus;
+    user: { id: string; name: string; email: string };
+  } | null;
+}
+
+export interface GoogleRetentionSummary {
+  policyDays: number;
+  disassociationSlaBusinessDays: number;
+  evaluatedAt: string;
+  hasExpiredContent: boolean;
+  counts: {
+    locations: { total: number; expired: number; unstampedLegacy: number };
+    reviews: { total: number; expired: number };
+    media: { total: number; expired: number };
+    posts: { total: number; expired: number };
+    performanceRows: { total: number; expired: number };
+  };
+  activeOffboardings: Array<{
+    id: string;
+    name: string;
+    offboardingStatus: string;
+    offboardingRequestedAt: string | null;
+    offboardingDueAt: string | null;
+  }>;
+  recentAudits: Array<{
+    id: string;
+    actionType: string;
+    expiredReviewsPurged: number;
+    expiredMediaPurged: number;
+    expiredPostsPurged: number;
+    expiredMetricsPurged: number;
+    locationsScrubbed: number;
+    notes: string | null;
+    executedAt: string;
+  }>;
+}

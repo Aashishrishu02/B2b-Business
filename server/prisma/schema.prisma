@@ -1,0 +1,1040 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================================
+// Platform-Level Enums (Strictly isolated from Organization Membership Roles)
+// ============================================================================
+
+enum PlatformRole {
+  SUPER_ADMIN
+  PLATFORM_ADMIN
+  SUPPORT
+}
+
+enum PlatformAdminStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+// ============================================================================
+// Multi-Tenant SaaS Core Enums
+// ============================================================================
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum OrganizationType {
+  BUSINESS
+  AGENCY
+}
+
+enum AgencyClientStatus {
+  ACTIVE
+  INVITED
+  OFFBOARDING
+  DISCONNECTED
+}
+
+enum ClientInvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}
+
+enum ClientAccessRole {
+  CLIENT_OWNER
+  CLIENT_MANAGER
+  CLIENT_VIEWER
+}
+
+enum GoogleAuthModel {
+  OWNER_OAUTH
+  AGENCY_MANAGER
+}
+
+enum OffboardingStatus {
+  NONE
+  REQUESTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum OrganizationRole {
+  OWNER
+  ADMIN
+  MANAGER
+  STAFF
+  VIEWER
+}
+
+enum MembershipStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+  REVOKED
+}
+
+// ============================================================================
+// Subscription & Usage Enums
+// ============================================================================
+
+enum PlanInterval {
+  MONTHLY
+  YEARLY
+  CUSTOM
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  EXPIRED
+  PAUSED
+}
+
+enum UsageMetricType {
+  CONNECTED_GOOGLE_ACCOUNTS
+  MANAGED_LOCATIONS
+  REVIEWS_PROCESSED
+  AI_RESPONSES_GENERATED
+  API_OPERATIONS
+}
+
+// ============================================================================
+// Audit & Notification Enums
+// ============================================================================
+
+enum AuditActorType {
+  USER
+  PLATFORM_ADMIN
+  SYSTEM
+}
+
+enum NotificationChannel {
+  EMAIL
+  IN_APP
+  WEBHOOK
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  READ
+}
+
+// ============================================================================
+// Future GBP Domain Enums (Extension Points — Not Implemented in Foundation)
+// ============================================================================
+
+enum GoogleConnectionStatus {
+  ACTIVE
+  REAUTH_REQUIRED
+  DISCONNECTED
+}
+
+enum ReplyMode {
+  MANUAL
+  AUTO_PILOT
+}
+
+enum ReviewStatus {
+  NEW
+  AI_PROCESSING
+  PENDING_APPROVAL
+  APPROVED
+  PUBLISH_QUEUED
+  PUBLISHED
+  FAILED
+  ESCALATED
+  IGNORED
+}
+
+enum Sentiment {
+  POSITIVE
+  NEUTRAL
+  NEGATIVE
+  UNKNOWN
+}
+
+enum ReviewAuditAction {
+  REVIEW_INGESTED
+  AI_DRAFT_CREATED
+  APPROVED
+  REJECTED
+  AUTO_APPROVED
+  PUBLISH_QUEUED
+  PUBLISHED
+  PUBLISH_FAILED
+  ESCALATED
+  POLICY_UPDATED
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum SyncJobType {
+  ACCOUNTS_SYNC
+  LOCATIONS_SYNC
+  PROFILE_SYNC
+  REVIEWS_SYNC
+  MEDIA_SYNC
+  POSTS_SYNC
+  PERFORMANCE_SYNC
+  FULL_SYNC
+}
+
+enum SyncJobStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  PARTIAL
+  FAILED
+}
+
+enum PerformanceMetricType {
+  BUSINESS_IMPRESSIONS_DESKTOP_MAPS
+  BUSINESS_IMPRESSIONS_DESKTOP_SEARCH
+  BUSINESS_IMPRESSIONS_MOBILE_MAPS
+  BUSINESS_IMPRESSIONS_MOBILE_SEARCH
+  WEBSITE_CLICKS
+  CALL_CLICKS
+  BUSINESS_DIRECTION_REQUESTS
+  BUSINESS_CONVERSATIONS
+  BUSINESS_BOOKINGS
+  BUSINESS_FOOD_ORDERS
+  BUSINESS_FOOD_MENU_CLICKS
+}
+
+// ============================================================================
+// Platform Administration Models
+// ============================================================================
+
+model PlatformAdmin {
+  id           String              @id @default(uuid()) @db.Uuid
+  email        String              @unique
+  name         String
+  passwordHash String
+  role         PlatformRole        @default(SUPER_ADMIN)
+  status       PlatformAdminStatus @default(ACTIVE)
+  lastLoginAt  DateTime?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  refreshSessions PlatformRefreshSession[]
+  auditLogs       AuditLog[]
+  updatedConfigs  PlatformConfig[]
+
+  @@index([role, status])
+}
+
+model PlatformRefreshSession {
+  id                  String    @id @default(uuid()) @db.Uuid
+  platformAdminId     String    @db.Uuid
+  tokenHash           String    @unique
+  familyId            String    @db.Uuid
+  userAgent           String?   @db.Text
+  ipAddress           String?
+  expiresAt           DateTime
+  revokedAt           DateTime?
+  replacedBySessionId String?   @db.Uuid
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  platformAdmin PlatformAdmin @relation(fields: [platformAdminId], references: [id], onDelete: Cascade)
+
+  @@index([platformAdminId, revokedAt])
+  @@index([familyId])
+  @@index([expiresAt])
+}
+
+model PlatformConfig {
+  id               String   @id @default(uuid()) @db.Uuid
+  key              String   @unique
+  value            String   @db.Text
+  description      String?  @db.Text
+  isPublic         Boolean  @default(false)
+  updatedByAdminId String?  @db.Uuid
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  updatedByAdmin PlatformAdmin? @relation(fields: [updatedByAdminId], references: [id], onDelete: SetNull)
+}
+
+// ============================================================================
+// Users, Auth & Session Models
+// ============================================================================
+
+model User {
+  id              String     @id @default(uuid()) @db.Uuid
+  email           String     @unique
+  name            String
+  passwordHash    String
+  isEmailVerified Boolean    @default(false)
+  emailVerifiedAt DateTime?
+  status          UserStatus @default(ACTIVE)
+  lastLoginAt     DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  memberships             OrganizationMembership[] @relation("UserMemberships")
+  invitedMemberships      OrganizationMembership[] @relation("InvitedByUser")
+  refreshSessions         RefreshSession[]
+  passwordResetTokens     PasswordResetToken[]
+  emailVerificationTokens EmailVerificationToken[]
+  auditLogs               AuditLog[]
+  reviewAudits            ReviewAudit[]            @relation("ReviewAuditActor")
+  notifications           Notification[]
+  googleConnections       GoogleConnection[]       @relation("GoogleConnectedBy")
+  googleConsentsConfirmed GoogleConnection[]       @relation("GoogleConsentConfirmedBy")
+  reviewReplies           ReviewReply[]            @relation("ReviewReplyAuthor")
+  triggeredSyncJobs       SyncJob[]                @relation("SyncJobTrigger")
+  sentClientInvitations   AgencyClientInvitation[] @relation("ClientInvitedBy")
+  acceptedClientInvites   AgencyClientInvitation[] @relation("ClientAcceptedBy")
+  clientMemberships       ClientMembership[]
+  assignedLocations       LocationAssignment[]     @relation("LocationAssignedBy")
+  retentionAudits         GoogleRetentionAudit[]   @relation("RetentionAuditActor")
+
+  @@index([status])
+}
+
+model RefreshSession {
+  id                  String    @id @default(uuid()) @db.Uuid
+  userId              String    @db.Uuid
+  tokenHash           String    @unique
+  familyId            String    @db.Uuid
+  userAgent           String?   @db.Text
+  ipAddress           String?
+  expiresAt           DateTime
+  revokedAt           DateTime?
+  replacedBySessionId String?   @db.Uuid
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([familyId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  requestedIp String?
+  createdAt   DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+// ============================================================================
+// Multi-Tenant Organization & Membership Models
+// ============================================================================
+
+model Organization {
+  id        String             @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String             @unique
+  type      OrganizationType   @default(BUSINESS)
+  status    OrganizationStatus @default(ACTIVE)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  memberships         OrganizationMembership[]
+  subscriptions       Subscription[]
+  usageRecords        UsageRecord[]
+  auditLogs           AuditLog[]
+  googleConnections   GoogleConnection[]
+  googleAccounts      GoogleAccount[]
+  locations           Location[]
+  reviews             Review[]
+  reviewReplies       ReviewReply[]
+  businessMedia       BusinessMedia[]
+  businessPosts       BusinessPost[]
+  locationMetrics     LocationPerformance[]
+  syncJobs            SyncJob[]
+  notifications       Notification[]
+  agencyClients       AgencyClient[]
+  clientInvitations   AgencyClientInvitation[]
+  clientMemberships   ClientMembership[]
+  locationAssignments LocationAssignment[]
+  retentionAudits     GoogleRetentionAudit[]
+
+  @@index([status])
+  @@index([type, status])
+}
+
+model OrganizationMembership {
+  id              String           @id @default(uuid()) @db.Uuid
+  organizationId  String           @db.Uuid
+  userId          String           @db.Uuid
+  role            OrganizationRole @default(VIEWER)
+  status          MembershipStatus @default(ACTIVE)
+  invitedByUserId String?          @db.Uuid
+  invitedAt       DateTime?
+  joinedAt        DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user                User                 @relation("UserMemberships", fields: [userId], references: [id], onDelete: Cascade)
+  invitedBy           User?                @relation("InvitedByUser", fields: [invitedByUserId], references: [id], onDelete: SetNull)
+  locationAssignments LocationAssignment[]
+
+  @@unique([organizationId, userId])
+  @@index([userId, status])
+  @@index([organizationId, role, status])
+}
+
+// ============================================================================
+// SaaS Plan, Subscription & Usage Models (Payment-Gateway Agnostic Foundation)
+// ============================================================================
+
+model Plan {
+  id          String       @id @default(uuid()) @db.Uuid
+  code        String       @unique
+  name        String
+  description String?      @db.Text
+  interval    PlanInterval @default(MONTHLY)
+  trialDays   Int          @default(0)
+  isActive    Boolean      @default(true)
+  isDefault   Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  limits        PlanLimit[]
+  subscriptions Subscription[]
+
+  @@index([isActive])
+}
+
+model PlanLimit {
+  id          String          @id @default(uuid()) @db.Uuid
+  planId      String          @db.Uuid
+  metricType  UsageMetricType
+  limitValue  Int?
+  isUnlimited Boolean         @default(false)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, metricType])
+}
+
+model Subscription {
+  id                 String             @id @default(uuid()) @db.Uuid
+  organizationId     String             @db.Uuid
+  planId             String             @db.Uuid
+  status             SubscriptionStatus @default(TRIALING)
+  startDate          DateTime
+  endDate            DateTime?
+  trialStartDate     DateTime?
+  trialEndDate       DateTime?
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  canceledAt         DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  plan         Plan          @relation(fields: [planId], references: [id], onDelete: Restrict)
+  usageRecords UsageRecord[]
+
+  @@index([organizationId, status])
+  @@index([planId])
+}
+
+model UsageRecord {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  subscriptionId String?         @db.Uuid
+  metricType     UsageMetricType
+  periodStart    DateTime
+  periodEnd      DateTime
+  quantity       Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, metricType, periodStart, periodEnd])
+  @@index([organizationId, periodStart, periodEnd])
+}
+
+// ============================================================================
+// Audit & Notifications Foundation Models
+// ============================================================================
+
+model AuditLog {
+  id              String         @id @default(uuid()) @db.Uuid
+  actorType       AuditActorType
+  userId          String?        @db.Uuid
+  platformAdminId String?        @db.Uuid
+  organizationId  String?        @db.Uuid
+  action          String
+  resourceType    String
+  resourceId      String?
+  ipAddress       String?
+  userAgent       String?        @db.Text
+  metadata        Json?
+  createdAt       DateTime       @default(now())
+
+  user          User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  platformAdmin PlatformAdmin? @relation(fields: [platformAdminId], references: [id], onDelete: SetNull)
+  organization  Organization?  @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([userId, createdAt])
+  @@index([platformAdminId, createdAt])
+  @@index([resourceType, resourceId])
+  @@index([action, createdAt])
+}
+
+model Notification {
+  id             String              @id @default(uuid()) @db.Uuid
+  organizationId String?             @db.Uuid
+  userId         String              @db.Uuid
+  channel        NotificationChannel @default(IN_APP)
+  status         NotificationStatus  @default(PENDING)
+  type           String
+  title          String
+  body           String              @db.Text
+  readAt         DateTime?
+  sentAt         DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, createdAt])
+  @@index([organizationId, createdAt])
+}
+
+// ============================================================================
+// Google Business Profile Integration Models (Organization-Scoped)
+// ============================================================================
+
+model GoogleConnection {
+  id                       String                 @id @default(uuid()) @db.Uuid
+  organizationId           String                 @db.Uuid
+  connectedByUserId        String?                @db.Uuid
+  agencyClientId           String?                @db.Uuid
+  authModel                GoogleAuthModel        @default(OWNER_OAUTH)
+  consentConfirmedByUserId String?                @db.Uuid
+  userConsentAt            DateTime?
+  projectOwnershipNote     String?                @db.Text
+  offboardingStatus        OffboardingStatus      @default(NONE)
+  offboardingRequestedAt   DateTime?
+  offboardingDueAt         DateTime?
+  googleSubjectId          String
+  googleEmail              String?
+  accessTokenEncrypted     String?                @db.Text
+  refreshTokenEncrypted    String?                @db.Text
+  accessTokenExpiresAt     DateTime?
+  scopes                   String[]
+  status                   GoogleConnectionStatus @default(ACTIVE)
+  lastError                String?                @db.Text
+  connectedAt              DateTime               @default(now())
+  lastRefreshedAt          DateTime?
+  disconnectedAt           DateTime?
+  createdAt                DateTime               @default(now())
+  updatedAt                DateTime               @updatedAt
+
+  organization       Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connectedBy        User?           @relation("GoogleConnectedBy", fields: [connectedByUserId], references: [id], onDelete: SetNull)
+  consentConfirmedBy User?           @relation("GoogleConsentConfirmedBy", fields: [consentConfirmedByUserId], references: [id], onDelete: SetNull)
+  agencyClient       AgencyClient?   @relation(fields: [agencyClientId], references: [id], onDelete: SetNull)
+  googleAccounts     GoogleAccount[]
+  syncJobs           SyncJob[]
+
+  @@unique([organizationId, googleSubjectId])
+  @@index([organizationId, status])
+  @@index([organizationId, agencyClientId])
+}
+
+model GoogleAccount {
+  id                    String                 @id @default(uuid()) @db.Uuid
+  organizationId        String                 @db.Uuid
+  googleConnectionId    String?                @db.Uuid
+  agencyClientId        String?                @db.Uuid
+  accountResourceName   String
+  accountName           String?
+  accountNumber         String?
+  accountType           String?
+  role                  String?
+  permissionLevel       String?
+  verificationState     String?
+  vettedState           String?
+  googleEmail           String?
+  accessTokenEncrypted  String?                @db.Text
+  refreshTokenEncrypted String?                @db.Text
+  accessTokenExpiresAt  DateTime?
+  scopes                String[]
+  metadata              Json?
+  status                GoogleConnectionStatus @default(ACTIVE)
+  connectedAt           DateTime               @default(now())
+  lastUsedAt            DateTime?
+  lastSyncedAt          DateTime?
+  lastSyncError         String?                @db.Text
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  googleConnection GoogleConnection? @relation(fields: [googleConnectionId], references: [id], onDelete: SetNull)
+  agencyClient     AgencyClient?     @relation(fields: [agencyClientId], references: [id], onDelete: SetNull)
+  locations        Location[]
+
+  @@unique([organizationId, accountResourceName])
+  @@index([organizationId, status])
+  @@index([googleConnectionId])
+  @@index([organizationId, agencyClientId])
+}
+
+model Location {
+  id                   String    @id @default(uuid()) @db.Uuid
+  organizationId       String    @db.Uuid
+  googleAccountId      String    @db.Uuid
+  agencyClientId       String?   @db.Uuid
+  googleLocationId     String
+  googleResourceName   String
+  name                 String
+  storeCode            String?
+  languageCode         String?
+  description          String?   @db.Text
+  address              String?   @db.Text
+  phoneNumber          String?
+  additionalPhones     String[]
+  websiteUri           String?   @db.Text
+  primaryCategory      String?
+  additionalCategories Json?
+  storefrontAddress    Json?
+  regularHours         Json?
+  specialHours         Json?
+  attributes           Json?
+  openInfo             Json?
+  metadata             Json?
+  serviceArea          Json?
+  latitude             Float?
+  longitude            Float?
+  averageRating        Float?
+  totalReviewCount     Int       @default(0)
+  isActive             Boolean   @default(true)
+  replyMode            ReplyMode @default(MANUAL)
+  autoPilotEnabled     Boolean   @default(false)
+  minAutoPublishRating Int       @default(4)
+  maxAutoPublishRating Int       @default(5)
+  lastProfileSyncAt    DateTime?
+  lastReviewSyncAt     DateTime?
+  contentCachedAt      DateTime?
+  retentionExpiresAt   DateTime?
+  lastSyncError        String?   @db.Text
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  organization    Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  googleAccount   GoogleAccount         @relation(fields: [googleAccountId], references: [id], onDelete: Restrict)
+  agencyClient    AgencyClient?         @relation(fields: [agencyClientId], references: [id], onDelete: SetNull)
+  reviews         Review[]
+  mediaItems      BusinessMedia[]
+  posts           BusinessPost[]
+  performanceRows LocationPerformance[]
+  syncCheckpoints SyncCheckpoint[]
+  syncJobs        SyncJob[]
+  assignments     LocationAssignment[]
+
+  @@unique([organizationId, googleResourceName])
+  @@unique([googleAccountId, googleLocationId])
+  @@index([organizationId, isActive])
+  @@index([googleAccountId])
+  @@index([organizationId, agencyClientId])
+  @@index([retentionExpiresAt])
+}
+
+model Review {
+  id                       String       @id @default(uuid()) @db.Uuid
+  organizationId           String?      @db.Uuid
+  locationId               String       @db.Uuid
+  googleReviewId           String
+  googleReviewName         String?
+  reviewerName             String?
+  reviewerPhotoUrl         String?      @db.Text
+  isAnonymous              Boolean      @default(false)
+  starRating               Int
+  comment                  String?      @db.Text
+  sentiment                Sentiment    @default(UNKNOWN)
+  aiDraft                  String?      @db.Text
+  finalReply               String?      @db.Text
+  publishedReply           String?      @db.Text
+  publishedReplyUpdatedAt  DateTime?
+  status                   ReviewStatus @default(NEW)
+  googleCreatedAt          DateTime?
+  googleUpdatedAt          DateTime?
+  publishedAt              DateTime?
+  consentConfirmedByUserId String?      @db.Uuid
+  consentConfirmedAt       DateTime?
+  contentCachedAt          DateTime?
+  retentionExpiresAt       DateTime?
+  lastPublishError         String?      @db.Text
+  createdAt                DateTime     @default(now())
+  updatedAt                DateTime     @updatedAt
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  location     Location      @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  replies      ReviewReply[]
+  audits       ReviewAudit[]
+  outboxEvents OutboxEvent[]
+
+  @@unique([locationId, googleReviewId])
+  @@index([organizationId, status, googleCreatedAt])
+  @@index([locationId, status, googleCreatedAt])
+  @@index([status, createdAt])
+  @@index([retentionExpiresAt])
+}
+
+model ReviewReply {
+  id              String       @id @default(uuid()) @db.Uuid
+  organizationId  String       @db.Uuid
+  reviewId        String       @db.Uuid
+  authorUserId    String?      @db.Uuid
+  comment         String       @db.Text
+  status          ReviewStatus @default(APPROVED)
+  googleUpdatedAt DateTime?
+  publishedAt     DateTime?
+  errorMessage    String?      @db.Text
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  review       Review       @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  author       User?        @relation("ReviewReplyAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([reviewId, createdAt])
+}
+
+model BusinessMedia {
+  id                 String    @id @default(uuid()) @db.Uuid
+  organizationId     String    @db.Uuid
+  locationId         String    @db.Uuid
+  googleMediaName    String
+  mediaFormat        String
+  category           String?
+  googleUrl          String?   @db.Text
+  thumbnailUrl       String?   @db.Text
+  description        String?   @db.Text
+  widthPx            Int?
+  heightPx           Int?
+  googleCreatedAt    DateTime?
+  contentCachedAt    DateTime?
+  retentionExpiresAt DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  location     Location     @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([locationId, googleMediaName])
+  @@index([organizationId, locationId])
+  @@index([retentionExpiresAt])
+}
+
+model BusinessPost {
+  id                 String    @id @default(uuid()) @db.Uuid
+  organizationId     String    @db.Uuid
+  locationId         String    @db.Uuid
+  googlePostName     String
+  topicType          String?
+  state              String?
+  languageCode       String?
+  summary            String?   @db.Text
+  searchUrl          String?   @db.Text
+  callToAction       Json?
+  media              Json?
+  googleCreatedAt    DateTime?
+  googleUpdatedAt    DateTime?
+  contentCachedAt    DateTime?
+  retentionExpiresAt DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  location     Location     @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([locationId, googlePostName])
+  @@index([organizationId, locationId])
+  @@index([retentionExpiresAt])
+}
+
+model LocationPerformance {
+  id                 String                @id @default(uuid()) @db.Uuid
+  organizationId     String                @db.Uuid
+  locationId         String                @db.Uuid
+  metricType         PerformanceMetricType
+  metricDate         DateTime              @db.Date
+  value              Int                   @default(0)
+  contentCachedAt    DateTime?
+  retentionExpiresAt DateTime?
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  location     Location     @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([locationId, metricType, metricDate])
+  @@index([organizationId, metricDate])
+  @@index([locationId, metricDate])
+  @@index([retentionExpiresAt])
+}
+
+model SyncJob {
+  id                 String        @id @default(uuid()) @db.Uuid
+  organizationId     String        @db.Uuid
+  googleConnectionId String?       @db.Uuid
+  locationId         String?       @db.Uuid
+  triggeredByUserId  String?       @db.Uuid
+  bullmqJobId        String?
+  jobType            SyncJobType
+  status             SyncJobStatus @default(QUEUED)
+  itemsProcessed     Int           @default(0)
+  errorMessage       String?       @db.Text
+  metadata           Json?
+  startedAt          DateTime?
+  completedAt        DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  googleConnection GoogleConnection? @relation(fields: [googleConnectionId], references: [id], onDelete: SetNull)
+  location         Location?         @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  triggeredBy      User?             @relation("SyncJobTrigger", fields: [triggeredByUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([locationId, jobType, createdAt])
+  @@index([status, createdAt])
+}
+
+model ReviewAudit {
+  id          String            @id @default(uuid()) @db.Uuid
+  reviewId    String            @db.Uuid
+  actorUserId String?           @db.Uuid
+  action      ReviewAuditAction
+  fromStatus  ReviewStatus?
+  toStatus    ReviewStatus?
+  details     Json?
+  createdAt   DateTime          @default(now())
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  actor  User?  @relation("ReviewAuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([reviewId, createdAt])
+  @@index([actorUserId, createdAt])
+}
+
+model SyncCheckpoint {
+  id            String    @id @default(uuid()) @db.Uuid
+  locationId    String    @db.Uuid
+  syncType      String
+  nextPageToken String?   @db.Text
+  lastSyncedAt  DateTime?
+  cursor        String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([locationId, syncType])
+}
+
+model OutboxEvent {
+  id          String       @id @default(uuid()) @db.Uuid
+  reviewId    String?      @db.Uuid
+  eventType   String
+  payload     Json
+  status      OutboxStatus @default(PENDING)
+  attempts    Int          @default(0)
+  availableAt DateTime     @default(now())
+  processedAt DateTime?
+  lastError   String?      @db.Text
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  review Review? @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+
+  @@index([status, availableAt])
+  @@index([reviewId, createdAt])
+}
+
+// ============================================================================
+// Agency Client Management, Access Scoping & Google Retention Compliance Models
+// ============================================================================
+
+model AgencyClient {
+  id                     String             @id @default(uuid()) @db.Uuid
+  organizationId         String             @db.Uuid
+  name                   String
+  slug                   String
+  contactName            String?
+  contactEmail           String?
+  externalRef            String?
+  status                 AgencyClientStatus @default(ACTIVE)
+  notes                  String?            @db.Text
+  offboardingStatus      OffboardingStatus  @default(NONE)
+  offboardingRequestedAt DateTime?
+  offboardingDueAt       DateTime?
+  offboardingCompletedAt DateTime?
+  disconnectedAt         DateTime?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  organization        Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitations         AgencyClientInvitation[]
+  memberships         ClientMembership[]
+  googleConnections   GoogleConnection[]
+  googleAccounts      GoogleAccount[]
+  locations           Location[]
+  locationAssignments LocationAssignment[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, status])
+  @@index([organizationId, offboardingStatus])
+}
+
+model AgencyClientInvitation {
+  id               String                 @id @default(uuid()) @db.Uuid
+  organizationId   String                 @db.Uuid
+  agencyClientId   String                 @db.Uuid
+  email            String
+  clientRole       ClientAccessRole       @default(CLIENT_MANAGER)
+  tokenHash        String                 @unique
+  status           ClientInvitationStatus @default(PENDING)
+  invitedByUserId  String?                @db.Uuid
+  acceptedByUserId String?                @db.Uuid
+  expiresAt        DateTime
+  acceptedAt       DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  agencyClient AgencyClient @relation(fields: [agencyClientId], references: [id], onDelete: Cascade)
+  invitedBy    User?        @relation("ClientInvitedBy", fields: [invitedByUserId], references: [id], onDelete: SetNull)
+  acceptedBy   User?        @relation("ClientAcceptedBy", fields: [acceptedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, agencyClientId, status])
+  @@index([email, status])
+  @@index([expiresAt])
+}
+
+model ClientMembership {
+  id                   String           @id @default(uuid()) @db.Uuid
+  organizationId       String           @db.Uuid
+  agencyClientId       String           @db.Uuid
+  userId               String           @db.Uuid
+  clientRole           ClientAccessRole @default(CLIENT_VIEWER)
+  status               MembershipStatus @default(ACTIVE)
+  canViewAnalytics     Boolean          @default(true)
+  canViewReviews       Boolean          @default(true)
+  canDraftReplies      Boolean          @default(false)
+  canPublishReplies    Boolean          @default(false)
+  canManageConnections Boolean          @default(false)
+  canTriggerSync       Boolean          @default(false)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  agencyClient AgencyClient @relation(fields: [agencyClientId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([agencyClientId, userId])
+  @@index([organizationId, userId, status])
+}
+
+model LocationAssignment {
+  id                String   @id @default(uuid()) @db.Uuid
+  organizationId    String   @db.Uuid
+  locationId        String   @db.Uuid
+  membershipId      String?  @db.Uuid
+  agencyClientId    String?  @db.Uuid
+  assignedByUserId  String?  @db.Uuid
+  canView           Boolean  @default(true)
+  canSync           Boolean  @default(false)
+  canDraftReply     Boolean  @default(false)
+  canPublishReply   Boolean  @default(false)
+  canManageSettings Boolean  @default(false)
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  location     Location                @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  membership   OrganizationMembership? @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  agencyClient AgencyClient?           @relation(fields: [agencyClientId], references: [id], onDelete: Cascade)
+  assignedBy   User?                   @relation("LocationAssignedBy", fields: [assignedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([locationId, membershipId])
+  @@unique([locationId, agencyClientId])
+  @@index([organizationId, isActive])
+  @@index([membershipId, isActive])
+  @@index([agencyClientId, isActive])
+}
+
+model GoogleRetentionAudit {
+  id                   String   @id @default(uuid()) @db.Uuid
+  organizationId       String   @db.Uuid
+  triggeredByUserId    String?  @db.Uuid
+  actionType           String
+  expiredReviewsPurged Int      @default(0)
+  expiredMediaPurged   Int      @default(0)
+  expiredPostsPurged   Int      @default(0)
+  expiredMetricsPurged Int      @default(0)
+  locationsScrubbed    Int      @default(0)
+  notes                String?  @db.Text
+  executedAt           DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  triggeredBy  User?        @relation("RetentionAuditActor", fields: [triggeredByUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, executedAt])
+}

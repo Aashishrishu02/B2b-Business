@@ -1,0 +1,1598 @@
+import { randomUUID } from 'node:crypto';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+  Optional,
+  forwardRef,
+} from '@nestjs/common';
+import type { mybusinessbusinessinformation_v1 } from 'googleapis';
+import { TenantAccessPolicyService } from '../agency/tenant-access-policy.service.js';
+import { AuditService } from '../audit/audit.service.js';
+import type { OrganizationContext } from '../common/types/auth.types.js';
+import { DatabaseService } from '../database/database.service.js';
+import { Prisma } from '../generated/prisma/client.js';
+import {
+  AuditActorType,
+  GoogleConnectionStatus,
+  PerformanceMetricType,
+  ReviewAuditAction,
+  ReviewStatus,
+  Sentiment,
+  UsageMetricType,
+} from '../generated/prisma/enums.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { RedisService } from '../queue/redis.service.js';
+import { UsageService } from '../usage/usage.service.js';
+import { GbpApiClientService } from './gbp-api-client.service.js';
+import {
+  parseGoogleApiError,
+  sanitizeGoogleErrorForLog,
+  toNestGoogleException,
+} from './gbp-error.util.js';
+import { computeRetentionExpiry } from './gbp-retention.service.js';
+import { GoogleOAuthService } from './google-oauth.service.js';
+
+export interface GbpSyncExecutionOptions {
+  isBackgroundJob?: boolean;
+}
+
+const RELEASE_LOCK_LUA =
+  'if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end';
+
+const STAR_RATING_MAP: Record<string, number> = {
+  ONE: 1,
+  TWO: 2,
+  THREE: 3,
+  FOUR: 4,
+  FIVE: 5,
+};
+
+const VALID_PERFORMANCE_METRICS = new Set<string>(
+  Object.values(PerformanceMetricType),
+);
+
+function formatPostalAddress(
+  addr?: mybusinessbusinessinformation_v1.Schema$PostalAddress | null,
+): string | null {
+  if (!addr) return null;
+  const parts = [
+    ...(addr.addressLines ?? []),
+    addr.locality,
+    addr.administrativeArea,
+    addr.postalCode,
+    addr.regionCode,
+  ].filter((p): p is string => Boolean(p && p.trim().length > 0));
+  return parts.length > 0 ? parts.join(', ') : null;
+}
+
+function deriveSentimentFromRating(starRating: number): Sentiment {
+  if (starRating >= 4) return Sentiment.POSITIVE;
+  if (starRating === 3) return Sentiment.NEUTRAL;
+  if (starRating >= 1) return Sentiment.NEGATIVE;
+  return Sentiment.UNKNOWN;
+}
+
+function extractLocationId(resourceName: string): string {
+  const parts = resourceName.split('/');
+  return parts[parts.length - 1] || resourceName;
+}
+
+function toPrismaJson(
+  value: unknown,
+): Prisma.InputJsonValue | Prisma.NullableJsonNullValueInput {
+  if (value === undefined || value === null) {
+    return Prisma.JsonNull;
+  }
+  return value as Prisma.InputJsonValue;
+}
+
+@Injectable()
+export class GbpSyncService {
+  private readonly logger = new Logger(GbpSyncService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly database: DatabaseService,
+    private readonly oauthService: GoogleOAuthService,
+    private readonly apiClient: GbpApiClientService,
+    private readonly auditService: AuditService,
+    private readonly usageService: UsageService,
+    @Optional() private readonly redisService?: RedisService,
+    @Optional()
+    @Inject(forwardRef(() => TenantAccessPolicyService))
+    private readonly accessPolicy?: TenantAccessPolicyService,
+  ) {}
+
+  private async acquireSyncLock(
+    lockKey: string,
+    ttlSeconds = 45,
+    conflictMessage = 'A sync operation for this Google resource is already in progress. Please wait for it to complete.',
+  ): Promise<() => Promise<void>> {
+    const client = this.redisService?.getClient();
+    if (!client) {
+      return async () => undefined;
+    }
+
+    const token = randomUUID();
+    const acquired = await client.set(lockKey, token, 'EX', ttlSeconds, 'NX');
+    if (acquired !== 'OK') {
+      throw new ConflictException(conflictMessage);
+    }
+
+    return async () => {
+      try {
+        await client.eval(RELEASE_LOCK_LUA, 1, lockKey, token);
+      } catch (releaseErr) {
+        const msg =
+          releaseErr instanceof Error ? releaseErr.message : 'Unknown error';
+        this.logger.warn(`Failed to release sync lock ${lockKey}: ${msg}`);
+      }
+    };
+  }
+
+  private async handleGoogleSyncError(
+    error: unknown,
+    context: {
+      operation: string;
+      organizationId: string;
+      connectionId?: string;
+      googleAccountId?: string;
+      locationId?: string;
+      isBackgroundJob?: boolean;
+    },
+  ): Promise<never> {
+    const parsed = parseGoogleApiError(error);
+    const sanitized = sanitizeGoogleErrorForLog(error, {
+      operation: context.operation,
+      organizationId: context.organizationId,
+      connectionId: context.connectionId,
+      googleAccountId: context.googleAccountId,
+      locationId: context.locationId,
+    });
+    this.logger.warn(
+      `Google Business Profile API error [${parsed.category}]: ${JSON.stringify(sanitized)}`,
+    );
+
+    const exception = toNestGoogleException(error, {
+      isBackgroundJob: context.isBackgroundJob,
+    });
+
+    if (context.connectionId) {
+      if (parsed.isAuthRevoked) {
+        await this.oauthService.markReauthRequired(
+          context.connectionId,
+          exception.message,
+        );
+      } else {
+        await this.prisma.googleConnection
+          .update?.({
+            where: { id: context.connectionId },
+            data: { lastError: exception.message },
+          })
+          .catch(() => undefined);
+      }
+    }
+
+    throw exception;
+  }
+
+  async syncAccountsForConnection(
+    organizationId: string,
+    connectionId: string,
+    options?: GbpSyncExecutionOptions,
+  ) {
+    const connection = await this.prisma.googleConnection.findFirst({
+      where: { id: connectionId, organizationId },
+      select: { id: true, googleEmail: true, agencyClientId: true },
+    });
+
+    if (!connection) {
+      throw new NotFoundException('Google connection not found');
+    }
+
+    const releaseLock = await this.acquireSyncLock(
+      `gbp:sync-lock:accounts:${organizationId}:${connectionId}`,
+      45,
+      'An account sync for this Google connection is already in progress. Please wait for it to finish.',
+    );
+
+    try {
+      const auth = await this.oauthService.getAuthorizedClient(
+        organizationId,
+        connectionId,
+      );
+
+      let remoteAccounts: Awaited<
+        ReturnType<GbpApiClientService['listAccounts']>
+      >;
+      try {
+        remoteAccounts = await this.apiClient.listAccounts(auth);
+      } catch (error) {
+        throw await this.handleGoogleSyncError(error, {
+          operation: 'accounts.list',
+          organizationId,
+          connectionId,
+          isBackgroundJob: options?.isBackgroundJob,
+        });
+      }
+
+      const now = new Date();
+      const syncedAccounts = [];
+
+      for (const remote of remoteAccounts) {
+        if (!remote.name) continue;
+        const account = await this.prisma.googleAccount.upsert({
+          where: {
+            organizationId_accountResourceName: {
+              organizationId,
+              accountResourceName: remote.name,
+            },
+          },
+          create: {
+            organizationId,
+            googleConnectionId: connection.id,
+            agencyClientId: connection.agencyClientId ?? null,
+            accountResourceName: remote.name,
+            accountName: remote.accountName ?? null,
+            accountNumber: remote.accountNumber ?? null,
+            accountType: remote.type ?? null,
+            role: remote.role ?? null,
+            permissionLevel: remote.permissionLevel ?? null,
+            verificationState: remote.verificationState ?? null,
+            vettedState: remote.vettedState ?? null,
+            googleEmail: connection.googleEmail,
+            metadata: (remote.organizationInfo ??
+              Prisma.JsonNull) as Prisma.InputJsonValue,
+            status: GoogleConnectionStatus.ACTIVE,
+            lastUsedAt: now,
+            lastSyncedAt: now,
+          },
+          update: {
+            googleConnectionId: connection.id,
+            ...(connection.agencyClientId !== undefined
+              ? { agencyClientId: connection.agencyClientId }
+              : {}),
+            accountName: remote.accountName ?? null,
+            accountNumber: remote.accountNumber ?? null,
+            accountType: remote.type ?? null,
+            role: remote.role ?? null,
+            permissionLevel: remote.permissionLevel ?? null,
+            verificationState: remote.verificationState ?? null,
+            vettedState: remote.vettedState ?? null,
+            googleEmail: connection.googleEmail ?? undefined,
+            metadata: (remote.organizationInfo ??
+              Prisma.JsonNull) as Prisma.InputJsonValue,
+            status: GoogleConnectionStatus.ACTIVE,
+            lastUsedAt: now,
+            lastSyncedAt: now,
+            lastSyncError: null,
+          },
+        });
+        syncedAccounts.push(account);
+      }
+
+      await this.prisma.googleConnection
+        .update?.({
+          where: { id: connection.id },
+          data: { lastError: null },
+        })
+        .catch(() => undefined);
+
+      return syncedAccounts;
+    } finally {
+      await releaseLock();
+    }
+  }
+
+  async syncLocationsForOrganization(
+    organizationId: string,
+    googleAccountId?: string,
+    options?: GbpSyncExecutionOptions,
+  ) {
+    const accounts = await this.prisma.googleAccount.findMany({
+      where: {
+        organizationId,
+        status: GoogleConnectionStatus.ACTIVE,
+        ...(googleAccountId ? { id: googleAccountId } : {}),
+      },
+    });
+
+    if (accounts.length === 0) {
+      return {
+        accountsSynced: 0,
+        locationsSynced: 0,
+        warnings: [] as string[],
+      };
+    }
+
+    let locationsSynced = 0;
+    const warnings: string[] = [];
+
+    for (const account of accounts) {
+      if (!account.googleConnectionId) {
+        warnings.push(
+          `Account ${account.accountResourceName} has no active OAuth connection`,
+        );
+        continue;
+      }
+
+      try {
+        const auth = await this.oauthService.getAuthorizedClient(
+          organizationId,
+          account.googleConnectionId,
+        );
+        const remoteLocations = await this.apiClient.listLocations(
+          auth,
+          account.accountResourceName,
+        );
+
+        for (const loc of remoteLocations) {
+          if (!loc.name) continue;
+          const googleLocationId = extractLocationId(loc.name);
+
+          const existing = await this.prisma.location.findUnique({
+            where: {
+              googleAccountId_googleLocationId: {
+                googleAccountId: account.id,
+                googleLocationId,
+              },
+            },
+            select: { id: true },
+          });
+
+          if (!existing) {
+            await this.usageService.checkQuota(
+              organizationId,
+              UsageMetricType.MANAGED_LOCATIONS,
+              1,
+            );
+          }
+
+          let attributesPayload: Prisma.InputJsonValue | undefined;
+          try {
+            const attrRes = await this.apiClient.getLocationAttributes(
+              auth,
+              loc.name,
+            );
+            attributesPayload =
+              (attrRes.attributes as unknown as Prisma.InputJsonValue) ??
+              undefined;
+          } catch (attrErr) {
+            const parsedAttr = parseGoogleApiError(attrErr);
+            warnings.push(
+              `Attributes unavailable for ${loc.name}: ${parsedAttr.message}`,
+            );
+          }
+
+          const now = new Date();
+          const retentionExpiresAt = computeRetentionExpiry(now);
+          await this.prisma.location.upsert({
+            where: {
+              googleAccountId_googleLocationId: {
+                googleAccountId: account.id,
+                googleLocationId,
+              },
+            },
+            create: {
+              organizationId,
+              googleAccountId: account.id,
+              agencyClientId: account.agencyClientId ?? null,
+              googleLocationId,
+              googleResourceName: loc.name,
+              name: loc.title ?? googleLocationId,
+              storeCode: loc.storeCode ?? null,
+              languageCode: loc.languageCode ?? null,
+              description: loc.profile?.description ?? null,
+              address: formatPostalAddress(loc.storefrontAddress),
+              phoneNumber: loc.phoneNumbers?.primaryPhone ?? null,
+              additionalPhones: loc.phoneNumbers?.additionalPhones ?? [],
+              websiteUri: loc.websiteUri ?? null,
+              primaryCategory: loc.categories?.primaryCategory?.displayName ?? null,
+              additionalCategories: toPrismaJson(
+                loc.categories?.additionalCategories,
+              ),
+              storefrontAddress: toPrismaJson(loc.storefrontAddress),
+              regularHours: toPrismaJson(loc.regularHours),
+              specialHours: toPrismaJson(loc.specialHours),
+              ...(attributesPayload !== undefined
+                ? { attributes: attributesPayload }
+                : {}),
+              openInfo: toPrismaJson(loc.openInfo),
+              metadata: toPrismaJson(loc.metadata),
+              serviceArea: toPrismaJson(loc.serviceArea),
+              latitude: loc.latlng?.latitude ?? null,
+              longitude: loc.latlng?.longitude ?? null,
+              isActive: true,
+              lastProfileSyncAt: now,
+              contentCachedAt: now,
+              retentionExpiresAt,
+            },
+            update: {
+              ...(account.agencyClientId !== undefined &&
+              account.agencyClientId !== null
+                ? { agencyClientId: account.agencyClientId }
+                : {}),
+              name: loc.title ?? googleLocationId,
+              storeCode: loc.storeCode ?? null,
+              languageCode: loc.languageCode ?? null,
+              description: loc.profile?.description ?? null,
+              address: formatPostalAddress(loc.storefrontAddress),
+              phoneNumber: loc.phoneNumbers?.primaryPhone ?? null,
+              additionalPhones: loc.phoneNumbers?.additionalPhones ?? [],
+              websiteUri: loc.websiteUri ?? null,
+              primaryCategory: loc.categories?.primaryCategory?.displayName ?? null,
+              additionalCategories: toPrismaJson(
+                loc.categories?.additionalCategories,
+              ),
+              storefrontAddress: toPrismaJson(loc.storefrontAddress),
+              regularHours: toPrismaJson(loc.regularHours),
+              specialHours: toPrismaJson(loc.specialHours),
+              ...(attributesPayload !== undefined
+                ? { attributes: attributesPayload }
+                : {}),
+              openInfo: toPrismaJson(loc.openInfo),
+              metadata: toPrismaJson(loc.metadata),
+              serviceArea: toPrismaJson(loc.serviceArea),
+              latitude: loc.latlng?.latitude ?? null,
+              longitude: loc.latlng?.longitude ?? null,
+              lastProfileSyncAt: now,
+              contentCachedAt: now,
+              retentionExpiresAt,
+              lastSyncError: null,
+            },
+          });
+
+          if (!existing) {
+            await this.usageService.incrementUsage(
+              organizationId,
+              UsageMetricType.MANAGED_LOCATIONS,
+              1,
+            );
+          }
+
+          locationsSynced++;
+        }
+
+        await this.prisma.googleAccount.update({
+          where: { id: account.id },
+          data: { lastSyncedAt: new Date(), lastSyncError: null },
+        });
+      } catch (error) {
+        const parsed = parseGoogleApiError(error);
+        const sanitized = sanitizeGoogleErrorForLog(error, {
+          operation: 'accounts.locations.list',
+          organizationId,
+          connectionId: account.googleConnectionId,
+          googleAccountId: account.id,
+        });
+        this.logger.warn(
+          `Location sync failed [${parsed.category}] for account ${account.id}: ${JSON.stringify(sanitized)}`,
+        );
+        await this.prisma.googleAccount.update({
+          where: { id: account.id },
+          data: { lastSyncError: parsed.message },
+        });
+        warnings.push(
+          `Account ${account.accountName ?? account.accountResourceName}: ${parsed.message}`,
+        );
+        if (accounts.length === 1) {
+          throw await this.handleGoogleSyncError(error, {
+            operation: 'accounts.locations.list',
+            organizationId,
+            connectionId: account.googleConnectionId,
+            googleAccountId: account.id,
+            isBackgroundJob: options?.isBackgroundJob,
+          });
+        }
+      }
+    }
+
+    return {
+      accountsSynced: accounts.length,
+      locationsSynced,
+      warnings,
+    };
+  }
+
+  async syncLocationReviews(
+    organizationId: string,
+    locationId: string,
+    options?: GbpSyncExecutionOptions,
+  ) {
+    const location = await this.prisma.location.findFirst({
+      where: { id: locationId, organizationId },
+      include: {
+        googleAccount: true,
+      },
+    });
+
+    if (!location) {
+      throw new NotFoundException('Location not found in this organization');
+    }
+
+    if (!location.googleAccount.googleConnectionId) {
+      throw new BadRequestException(
+        'Location Google account does not have an active OAuth connection',
+      );
+    }
+
+    const auth = await this.oauthService.getAuthorizedClient(
+      organizationId,
+      location.googleAccount.googleConnectionId,
+    );
+
+    let pageToken: string | undefined;
+    let totalFetched = 0;
+    let newlyInserted = 0;
+    let latestAverageRating: number | null = null;
+    let latestTotalCount: number | null = null;
+
+    try {
+      do {
+        const page = await this.apiClient.listReviews(
+          auth,
+          location.googleAccount.accountResourceName,
+          location.googleLocationId,
+          pageToken,
+        );
+
+        if (typeof page.averageRating === 'number') {
+          latestAverageRating = page.averageRating;
+        }
+        if (typeof page.totalReviewCount === 'number') {
+          latestTotalCount = page.totalReviewCount;
+        }
+
+        for (const rev of page.reviews ?? []) {
+          const googleReviewId =
+            rev.reviewId ?? (rev.name ? extractLocationId(rev.name) : null);
+          if (!googleReviewId) continue;
+
+          const starRating = STAR_RATING_MAP[rev.starRating ?? ''] ?? 0;
+          const replyComment = rev.reviewReply?.comment ?? null;
+          const replyUpdatedAt = rev.reviewReply?.updateTime
+            ? new Date(rev.reviewReply.updateTime)
+            : null;
+          const googleCreatedAt = rev.createTime
+            ? new Date(rev.createTime)
+            : null;
+          const googleUpdatedAt = rev.updateTime
+            ? new Date(rev.updateTime)
+            : null;
+
+          const existing = await this.prisma.review.findUnique({
+            where: {
+              locationId_googleReviewId: {
+                locationId: location.id,
+                googleReviewId,
+              },
+            },
+            select: { id: true, status: true },
+          });
+
+          if (!existing) {
+            const cachedAt = new Date();
+            await this.prisma.review.create({
+              data: {
+                organizationId,
+                locationId: location.id,
+                googleReviewId,
+                googleReviewName: rev.name ?? null,
+                reviewerName: rev.reviewer?.displayName ?? null,
+                reviewerPhotoUrl: rev.reviewer?.profilePhotoUrl ?? null,
+                isAnonymous: Boolean(rev.reviewer?.isAnonymous),
+                starRating,
+                comment: rev.comment ?? null,
+                sentiment: deriveSentimentFromRating(starRating),
+                publishedReply: replyComment,
+                publishedReplyUpdatedAt: replyUpdatedAt,
+                publishedAt: replyUpdatedAt,
+                status: replyComment
+                  ? ReviewStatus.PUBLISHED
+                  : ReviewStatus.NEW,
+                googleCreatedAt,
+                googleUpdatedAt,
+                contentCachedAt: cachedAt,
+                retentionExpiresAt: computeRetentionExpiry(cachedAt),
+              },
+            });
+            newlyInserted++;
+          } else {
+            const cachedAt = new Date();
+            await this.prisma.review.update({
+              where: { id: existing.id },
+              data: {
+                organizationId,
+                googleReviewName: rev.name ?? undefined,
+                reviewerName: rev.reviewer?.displayName ?? null,
+                reviewerPhotoUrl: rev.reviewer?.profilePhotoUrl ?? null,
+                isAnonymous: Boolean(rev.reviewer?.isAnonymous),
+                starRating,
+                comment: rev.comment ?? null,
+                sentiment: deriveSentimentFromRating(starRating),
+                publishedReply: replyComment,
+                publishedReplyUpdatedAt: replyUpdatedAt,
+                ...(replyComment
+                  ? {
+                      status: ReviewStatus.PUBLISHED,
+                      publishedAt: replyUpdatedAt ?? new Date(),
+                    }
+                  : {}),
+                googleCreatedAt,
+                googleUpdatedAt,
+                contentCachedAt: cachedAt,
+                retentionExpiresAt: computeRetentionExpiry(cachedAt),
+              },
+            });
+          }
+
+          totalFetched++;
+        }
+
+        pageToken = page.nextPageToken ?? undefined;
+      } while (pageToken);
+
+      const now = new Date();
+      await this.prisma.$transaction([
+        this.prisma.location.update({
+          where: { id: location.id },
+          data: {
+            lastReviewSyncAt: now,
+            lastSyncError: null,
+            ...(latestAverageRating !== null
+              ? { averageRating: latestAverageRating }
+              : {}),
+            ...(latestTotalCount !== null
+              ? { totalReviewCount: latestTotalCount }
+              : {}),
+          },
+        }),
+        this.prisma.syncCheckpoint.upsert({
+          where: {
+            locationId_syncType: {
+              locationId: location.id,
+              syncType: 'REVIEWS',
+            },
+          },
+          create: {
+            locationId: location.id,
+            syncType: 'REVIEWS',
+            lastSyncedAt: now,
+          },
+          update: {
+            lastSyncedAt: now,
+          },
+        }),
+      ]);
+
+      if (newlyInserted > 0) {
+        await this.usageService.incrementUsage(
+          organizationId,
+          UsageMetricType.REVIEWS_PROCESSED,
+          newlyInserted,
+        );
+      }
+
+      return {
+        locationId: location.id,
+        totalFetched,
+        newlyInserted,
+        averageRating: latestAverageRating,
+        totalReviewCount: latestTotalCount,
+      };
+    } catch (error) {
+      const parsed = parseGoogleApiError(error);
+      await this.prisma.location.update({
+        where: { id: location.id },
+        data: { lastSyncError: parsed.message },
+      });
+      throw await this.handleGoogleSyncError(error, {
+        operation: 'reviews.list',
+        organizationId,
+        connectionId: location.googleAccount.googleConnectionId ?? undefined,
+        locationId: location.id,
+        isBackgroundJob: options?.isBackgroundJob,
+      });
+    }
+  }
+
+  async syncLocationMedia(
+    organizationId: string,
+    locationId: string,
+    options?: GbpSyncExecutionOptions,
+  ) {
+    const location = await this.prisma.location.findFirst({
+      where: { id: locationId, organizationId },
+      include: { googleAccount: true },
+    });
+
+    if (!location || !location.googleAccount.googleConnectionId) {
+      throw new NotFoundException(
+        'Location or active Google connection not found',
+      );
+    }
+
+    const auth = await this.oauthService.getAuthorizedClient(
+      organizationId,
+      location.googleAccount.googleConnectionId,
+    );
+
+    try {
+      const mediaItems = await this.apiClient.listMedia(
+        auth,
+        location.googleAccount.accountResourceName,
+        location.googleLocationId,
+      );
+
+      let synced = 0;
+      const now = new Date();
+      const retentionExpiresAt = computeRetentionExpiry(now);
+      for (const item of mediaItems) {
+        if (!item.name) continue;
+        await this.prisma.businessMedia.upsert({
+          where: {
+            locationId_googleMediaName: {
+              locationId: location.id,
+              googleMediaName: item.name,
+            },
+          },
+          create: {
+            organizationId,
+            locationId: location.id,
+            googleMediaName: item.name,
+            mediaFormat: item.mediaFormat ?? 'PHOTO',
+            category: item.locationAssociation?.category ?? null,
+            googleUrl: item.googleUrl ?? null,
+            thumbnailUrl: item.thumbnailUrl ?? null,
+            description: item.description ?? null,
+            widthPx: item.dimensions?.widthPixels ?? null,
+            heightPx: item.dimensions?.heightPixels ?? null,
+            googleCreatedAt: item.createTime ? new Date(item.createTime) : null,
+            contentCachedAt: now,
+            retentionExpiresAt,
+          },
+          update: {
+            mediaFormat: item.mediaFormat ?? 'PHOTO',
+            category: item.locationAssociation?.category ?? null,
+            googleUrl: item.googleUrl ?? null,
+            thumbnailUrl: item.thumbnailUrl ?? null,
+            description: item.description ?? null,
+            widthPx: item.dimensions?.widthPixels ?? null,
+            heightPx: item.dimensions?.heightPixels ?? null,
+            contentCachedAt: now,
+            retentionExpiresAt,
+          },
+        });
+        synced++;
+      }
+
+      return { locationId: location.id, mediaSynced: synced };
+    } catch (error) {
+      throw await this.handleGoogleSyncError(error, {
+        operation: 'media.list',
+        organizationId,
+        connectionId: location.googleAccount.googleConnectionId ?? undefined,
+        locationId: location.id,
+        isBackgroundJob: options?.isBackgroundJob,
+      });
+    }
+  }
+
+  async syncLocationPosts(
+    organizationId: string,
+    locationId: string,
+    options?: GbpSyncExecutionOptions,
+  ) {
+    const location = await this.prisma.location.findFirst({
+      where: { id: locationId, organizationId },
+      include: { googleAccount: true },
+    });
+
+    if (!location || !location.googleAccount.googleConnectionId) {
+      throw new NotFoundException(
+        'Location or active Google connection not found',
+      );
+    }
+
+    const auth = await this.oauthService.getAuthorizedClient(
+      organizationId,
+      location.googleAccount.googleConnectionId,
+    );
+
+    try {
+      const posts = await this.apiClient.listLocalPosts(
+        auth,
+        location.googleAccount.accountResourceName,
+        location.googleLocationId,
+      );
+
+      let synced = 0;
+      const now = new Date();
+      const retentionExpiresAt = computeRetentionExpiry(now);
+      for (const post of posts) {
+        if (!post.name) continue;
+        await this.prisma.businessPost.upsert({
+          where: {
+            locationId_googlePostName: {
+              locationId: location.id,
+              googlePostName: post.name,
+            },
+          },
+          create: {
+            organizationId,
+            locationId: location.id,
+            googlePostName: post.name,
+            topicType: post.topicType ?? null,
+            state: post.state ?? null,
+            languageCode: post.languageCode ?? null,
+            summary: post.summary ?? null,
+            searchUrl: post.searchUrl ?? null,
+            callToAction: (post.callToAction ??
+              Prisma.JsonNull) as Prisma.InputJsonValue,
+            media: (post.media ?? Prisma.JsonNull) as Prisma.InputJsonValue,
+            googleCreatedAt: post.createTime ? new Date(post.createTime) : null,
+            googleUpdatedAt: post.updateTime ? new Date(post.updateTime) : null,
+            contentCachedAt: now,
+            retentionExpiresAt,
+          },
+          update: {
+            topicType: post.topicType ?? null,
+            state: post.state ?? null,
+            languageCode: post.languageCode ?? null,
+            summary: post.summary ?? null,
+            searchUrl: post.searchUrl ?? null,
+            callToAction: (post.callToAction ??
+              Prisma.JsonNull) as Prisma.InputJsonValue,
+            media: (post.media ?? Prisma.JsonNull) as Prisma.InputJsonValue,
+            googleUpdatedAt: post.updateTime ? new Date(post.updateTime) : null,
+            contentCachedAt: now,
+            retentionExpiresAt,
+          },
+        });
+        synced++;
+      }
+
+      return { locationId: location.id, postsSynced: synced };
+    } catch (error) {
+      throw await this.handleGoogleSyncError(error, {
+        operation: 'localPosts.list',
+        organizationId,
+        connectionId: location.googleAccount.googleConnectionId ?? undefined,
+        locationId: location.id,
+        isBackgroundJob: options?.isBackgroundJob,
+      });
+    }
+  }
+
+  async syncLocationPerformance(
+    organizationId: string,
+    locationId: string,
+    days = 30,
+    options?: GbpSyncExecutionOptions,
+  ) {
+    const location = await this.prisma.location.findFirst({
+      where: { id: locationId, organizationId },
+      include: { googleAccount: true },
+    });
+
+    if (!location || !location.googleAccount.googleConnectionId) {
+      throw new NotFoundException(
+        'Location or active Google connection not found',
+      );
+    }
+
+    const auth = await this.oauthService.getAuthorizedClient(
+      organizationId,
+      location.googleAccount.googleConnectionId,
+    );
+
+    const endDate = new Date();
+    const startDate = new Date(
+      endDate.getTime() - Math.min(90, Math.max(1, days)) * 86400 * 1000,
+    );
+
+    try {
+      const response = await this.apiClient.fetchDailyPerformanceMetrics(
+        auth,
+        location.googleResourceName,
+        startDate,
+        endDate,
+      );
+
+      let rowsUpserted = 0;
+      const cachedAt = new Date();
+      const retentionExpiresAt = computeRetentionExpiry(cachedAt);
+      for (const multi of response.multiDailyMetricTimeSeries ?? []) {
+        for (const series of multi.dailyMetricTimeSeries ?? []) {
+          const metricName = series.dailyMetric;
+          if (!metricName || !VALID_PERFORMANCE_METRICS.has(metricName)) {
+            continue;
+          }
+          const metricType = metricName as PerformanceMetricType;
+
+          for (const dv of series.timeSeries?.datedValues ?? []) {
+            const d = dv.date;
+            if (!d?.year || !d?.month || !d?.day) continue;
+            const metricDate = new Date(
+              Date.UTC(d.year, d.month - 1, d.day, 0, 0, 0, 0),
+            );
+            const value = Number(dv.value ?? 0);
+
+            await this.prisma.locationPerformance.upsert({
+              where: {
+                locationId_metricType_metricDate: {
+                  locationId: location.id,
+                  metricType,
+                  metricDate,
+                },
+              },
+              create: {
+                organizationId,
+                locationId: location.id,
+                metricType,
+                metricDate,
+                value,
+                contentCachedAt: cachedAt,
+                retentionExpiresAt,
+              },
+              update: {
+                value,
+                contentCachedAt: cachedAt,
+                retentionExpiresAt,
+              },
+            });
+            rowsUpserted++;
+          }
+        }
+      }
+
+      return { locationId: location.id, rowsUpserted };
+    } catch (error) {
+      throw await this.handleGoogleSyncError(error, {
+        operation: 'locations.fetchMultiDailyMetricsTimeSeries',
+        organizationId,
+        connectionId: location.googleAccount.googleConnectionId ?? undefined,
+        locationId: location.id,
+        isBackgroundJob: options?.isBackgroundJob,
+      });
+    }
+  }
+
+  async publishReviewReply(
+    organizationId: string,
+    locationId: string,
+    reviewId: string,
+    comment: string,
+    actorUserId: string,
+    meta?: {
+      ipAddress?: string;
+      userAgent?: string;
+      consentConfirmed?: boolean;
+      orgContext?: OrganizationContext;
+    },
+  ) {
+    if (meta?.consentConfirmed === false) {
+      throw new BadRequestException(
+        'Explicit user consent is required before publishing a review reply to Google Business Profile',
+      );
+    }
+
+    if (meta?.orgContext && this.accessPolicy) {
+      await this.accessPolicy.assertLocationPermission(
+        meta.orgContext,
+        actorUserId,
+        locationId,
+        'canPublishReply',
+      );
+    }
+
+    const trimmedComment = comment.trim();
+    if (!trimmedComment) {
+      throw new BadRequestException('Reply comment cannot be empty');
+    }
+
+    const review = await this.prisma.review.findFirst({
+      where: {
+        id: reviewId,
+        locationId,
+        location: { organizationId },
+      },
+      include: {
+        location: {
+          include: {
+            googleAccount: true,
+          },
+        },
+      },
+    });
+
+    if (!review) {
+      throw new NotFoundException(
+        'Review not found for this organization and location',
+      );
+    }
+
+    if (review.status === ReviewStatus.PUBLISH_QUEUED) {
+      throw new ConflictException(
+        'A reply publish operation is already in progress for this review',
+      );
+    }
+
+    if (
+      review.status === ReviewStatus.PUBLISHED &&
+      review.publishedReply === trimmedComment
+    ) {
+      throw new ConflictException(
+        'This exact reply is already published on Google',
+      );
+    }
+
+    if (!review.location.googleAccount.googleConnectionId) {
+      throw new BadRequestException(
+        'No active Google connection associated with this location',
+      );
+    }
+
+    const auth = await this.oauthService.getAuthorizedClient(
+      organizationId,
+      review.location.googleAccount.googleConnectionId,
+    );
+
+    const previousStatus = review.status;
+    try {
+      const replyRes = await this.apiClient.replyToReview(
+        auth,
+        review.location.googleAccount.accountResourceName,
+        review.location.googleLocationId,
+        review.googleReviewId,
+        trimmedComment,
+      );
+
+      const now = new Date();
+      const googleUpdatedAt = replyRes.updateTime
+        ? new Date(replyRes.updateTime)
+        : now;
+
+      const [updatedReview, replyRecord] = await this.prisma.$transaction([
+        this.prisma.review.update({
+          where: { id: review.id },
+          data: {
+            finalReply: trimmedComment,
+            publishedReply: replyRes.comment ?? trimmedComment,
+            publishedReplyUpdatedAt: googleUpdatedAt,
+            publishedAt: now,
+            consentConfirmedByUserId: actorUserId,
+            consentConfirmedAt: now,
+            status: ReviewStatus.PUBLISHED,
+            lastPublishError: null,
+          },
+        }),
+        this.prisma.reviewReply.create({
+          data: {
+            organizationId,
+            reviewId: review.id,
+            authorUserId: actorUserId,
+            comment: replyRes.comment ?? trimmedComment,
+            status: ReviewStatus.PUBLISHED,
+            googleUpdatedAt,
+            publishedAt: now,
+          },
+        }),
+        this.prisma.reviewAudit.create({
+          data: {
+            reviewId: review.id,
+            actorUserId,
+            action: ReviewAuditAction.PUBLISHED,
+            fromStatus: previousStatus,
+            toStatus: ReviewStatus.PUBLISHED,
+          },
+        }),
+      ]);
+
+      await this.auditService.record({
+        actorType: AuditActorType.USER,
+        userId: actorUserId,
+        organizationId,
+        action: 'GBP_REVIEW_REPLY_PUBLISHED',
+        resourceType: 'Review',
+        resourceId: review.id,
+        ipAddress: meta?.ipAddress,
+        userAgent: meta?.userAgent,
+        metadata: { locationId, replyId: replyRecord.id },
+      });
+
+      return updatedReview;
+    } catch (error) {
+      const parsed = parseGoogleApiError(error);
+      await this.prisma.$transaction([
+        this.prisma.review.update({
+          where: { id: review.id },
+          data: {
+            status: ReviewStatus.FAILED,
+            lastPublishError: parsed.message,
+          },
+        }),
+        this.prisma.reviewReply.create({
+          data: {
+            organizationId,
+            reviewId: review.id,
+            authorUserId: actorUserId,
+            comment: trimmedComment,
+            status: ReviewStatus.FAILED,
+            errorMessage: parsed.message,
+          },
+        }),
+        this.prisma.reviewAudit.create({
+          data: {
+            reviewId: review.id,
+            actorUserId,
+            action: ReviewAuditAction.PUBLISH_FAILED,
+            fromStatus: previousStatus,
+            toStatus: ReviewStatus.FAILED,
+          },
+        }),
+      ]);
+      throw toNestGoogleException(error);
+    }
+  }
+
+  // ============================================================================
+  // Organization-Scoped Read Queries (PostgreSQL Cached Data for Frontend)
+  // ============================================================================
+
+  private async resolveAllowedScope(
+    organizationId: string,
+    accessScope?: { org: OrganizationContext; userId: string },
+  ) {
+    if (!accessScope || !this.accessPolicy) {
+      return {
+        unrestricted: true,
+        allowedLocationIds: null as string[] | null,
+        allowedClientIds: null as string[] | null,
+      };
+    }
+    return this.accessPolicy.resolveLocationAccessScope(
+      { ...accessScope.org, organizationId },
+      accessScope.userId,
+    );
+  }
+
+  async listAccounts(
+    organizationId: string,
+    accessScope?: { org: OrganizationContext; userId: string },
+  ) {
+    const scope = await this.resolveAllowedScope(organizationId, accessScope);
+    return this.prisma.googleAccount.findMany({
+      where: {
+        organizationId,
+        ...(!scope.unrestricted && scope.allowedClientIds !== null
+          ? { agencyClientId: { in: scope.allowedClientIds } }
+          : {}),
+      },
+      select: {
+        id: true,
+        organizationId: true,
+        googleConnectionId: true,
+        agencyClientId: true,
+        accountResourceName: true,
+        accountName: true,
+        accountNumber: true,
+        accountType: true,
+        role: true,
+        permissionLevel: true,
+        verificationState: true,
+        vettedState: true,
+        googleEmail: true,
+        status: true,
+        lastSyncedAt: true,
+        lastSyncError: true,
+        createdAt: true,
+        updatedAt: true,
+        agencyClient: {
+          select: { id: true, name: true, slug: true, status: true },
+        },
+        _count: {
+          select: { locations: true },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async listLocations(
+    organizationId: string,
+    query: { search?: string; googleAccountId?: string; isActive?: boolean },
+    accessScope?: { org: OrganizationContext; userId: string },
+  ) {
+    const scope = await this.resolveAllowedScope(organizationId, accessScope);
+    const where: Prisma.LocationWhereInput = {
+      organizationId,
+      ...(!scope.unrestricted && scope.allowedLocationIds !== null
+        ? { id: { in: scope.allowedLocationIds } }
+        : {}),
+      ...(query.googleAccountId
+        ? { googleAccountId: query.googleAccountId }
+        : {}),
+      ...(query.isActive !== undefined ? { isActive: query.isActive } : {}),
+      ...(query.search
+        ? {
+            OR: [
+              { name: { contains: query.search, mode: 'insensitive' } },
+              { address: { contains: query.search, mode: 'insensitive' } },
+              {
+                primaryCategory: {
+                  contains: query.search,
+                  mode: 'insensitive',
+                },
+              },
+            ],
+          }
+        : {}),
+    };
+
+    return this.prisma.location.findMany({
+      where,
+      include: {
+        googleAccount: {
+          select: {
+            id: true,
+            accountName: true,
+            accountResourceName: true,
+            googleEmail: true,
+            status: true,
+          },
+        },
+        agencyClient: {
+          select: { id: true, name: true, slug: true, status: true },
+        },
+        _count: {
+          select: {
+            reviews: true,
+            mediaItems: true,
+            posts: true,
+          },
+        },
+      },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async getLocationDetails(
+    organizationId: string,
+    locationId: string,
+    accessScope?: { org: OrganizationContext; userId: string },
+  ) {
+    if (accessScope && this.accessPolicy) {
+      await this.accessPolicy.assertLocationPermission(
+        accessScope.org,
+        accessScope.userId,
+        locationId,
+        'canView',
+      );
+    }
+
+    const location = await this.prisma.location.findFirst({
+      where: { id: locationId, organizationId },
+      include: {
+        googleAccount: {
+          select: {
+            id: true,
+            accountName: true,
+            accountResourceName: true,
+            googleEmail: true,
+            status: true,
+          },
+        },
+        agencyClient: {
+          select: { id: true, name: true, slug: true, status: true },
+        },
+        mediaItems: {
+          orderBy: { googleCreatedAt: 'desc' },
+          take: 24,
+        },
+        posts: {
+          orderBy: { googleCreatedAt: 'desc' },
+          take: 10,
+        },
+        performanceRows: {
+          orderBy: { metricDate: 'desc' },
+          take: 210,
+        },
+        syncCheckpoints: true,
+        _count: {
+          select: {
+            reviews: true,
+            mediaItems: true,
+            posts: true,
+          },
+        },
+      },
+    });
+
+    if (!location) {
+      throw new NotFoundException('Location not found in this organization');
+    }
+
+    return location;
+  }
+
+  async listLocationReviews(
+    organizationId: string,
+    locationId: string,
+    query: {
+      page?: number;
+      limit?: number;
+      rating?: number;
+      status?: ReviewStatus;
+      unansweredOnly?: boolean;
+      search?: string;
+    },
+    accessScope?: { org: OrganizationContext; userId: string },
+  ) {
+    if (accessScope && this.accessPolicy) {
+      await this.accessPolicy.assertLocationPermission(
+        accessScope.org,
+        accessScope.userId,
+        locationId,
+        'canView',
+      );
+    }
+
+    const location = await this.prisma.location.findFirst({
+      where: { id: locationId, organizationId },
+      select: { id: true },
+    });
+    if (!location) {
+      throw new NotFoundException('Location not found in this organization');
+    }
+
+    return this.queryReviews({
+      organizationId,
+      locationId,
+      ...query,
+    });
+  }
+
+  async listOrganizationReviews(
+    organizationId: string,
+    query: {
+      page?: number;
+      limit?: number;
+      locationId?: string;
+      rating?: number;
+      status?: ReviewStatus;
+      unansweredOnly?: boolean;
+      search?: string;
+    },
+    accessScope?: { org: OrganizationContext; userId: string },
+  ) {
+    const scope = await this.resolveAllowedScope(organizationId, accessScope);
+    if (
+      query.locationId &&
+      !scope.unrestricted &&
+      scope.allowedLocationIds !== null &&
+      !scope.allowedLocationIds.includes(query.locationId)
+    ) {
+      return {
+        items: [],
+        meta: {
+          page: query.page ?? 1,
+          limit: query.limit ?? 20,
+          total: 0,
+          totalPages: 0,
+        },
+      };
+    }
+
+    return this.queryReviews({
+      organizationId,
+      ...(!scope.unrestricted && scope.allowedLocationIds !== null
+        ? { allowedLocationIds: scope.allowedLocationIds }
+        : {}),
+      ...query,
+    });
+  }
+
+  private async queryReviews(params: {
+    organizationId: string;
+    locationId?: string;
+    allowedLocationIds?: string[];
+    page?: number;
+    limit?: number;
+    rating?: number;
+    status?: ReviewStatus;
+    unansweredOnly?: boolean;
+    search?: string;
+  }) {
+    const { page, limit, skip, take } = this.database.buildPagination(params);
+
+    const where: Prisma.ReviewWhereInput = {
+      location: { organizationId: params.organizationId },
+      ...(params.locationId
+        ? { locationId: params.locationId }
+        : params.allowedLocationIds
+          ? { locationId: { in: params.allowedLocationIds } }
+          : {}),
+      ...(params.rating ? { starRating: params.rating } : {}),
+      ...(params.status ? { status: params.status } : {}),
+      ...(params.unansweredOnly ? { publishedReply: null } : {}),
+      ...(params.search
+        ? {
+            OR: [
+              {
+                reviewerName: {
+                  contains: params.search,
+                  mode: 'insensitive',
+                },
+              },
+              { comment: { contains: params.search, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
+
+    const [items, total] = await Promise.all([
+      this.prisma.review.findMany({
+        where,
+        skip,
+        take,
+        orderBy: [{ googleCreatedAt: 'desc' }, { createdAt: 'desc' }],
+        include: {
+          location: {
+            select: {
+              id: true,
+              name: true,
+              googleLocationId: true,
+            },
+          },
+        },
+      }),
+      this.prisma.review.count({ where }),
+    ]);
+
+    return {
+      items,
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  async getDashboardOverview(
+    organizationId: string,
+    accessScope?: { org: OrganizationContext; userId: string },
+  ) {
+    const scope = await this.resolveAllowedScope(organizationId, accessScope);
+    const locationFilter: Prisma.LocationWhereInput = {
+      organizationId,
+      isActive: true,
+      ...(!scope.unrestricted && scope.allowedLocationIds !== null
+        ? { id: { in: scope.allowedLocationIds } }
+        : {}),
+    };
+    const reviewFilter: Prisma.ReviewWhereInput = {
+      location: { organizationId },
+      ...(!scope.unrestricted && scope.allowedLocationIds !== null
+        ? { locationId: { in: scope.allowedLocationIds } }
+        : {}),
+    };
+
+    const [
+      connectionsCount,
+      accountsCount,
+      locations,
+      totalReviews,
+      unansweredReviews,
+      ratingAgg,
+      recentReviews,
+      ratingDistributionRaw,
+      performanceRows,
+    ] = await Promise.all([
+      this.prisma.googleConnection.count({
+        where: {
+          organizationId,
+          status: GoogleConnectionStatus.ACTIVE,
+          ...(!scope.unrestricted && scope.allowedClientIds !== null
+            ? { agencyClientId: { in: scope.allowedClientIds } }
+            : {}),
+        },
+      }),
+      this.prisma.googleAccount.count({
+        where: {
+          organizationId,
+          status: GoogleConnectionStatus.ACTIVE,
+          ...(!scope.unrestricted && scope.allowedClientIds !== null
+            ? { agencyClientId: { in: scope.allowedClientIds } }
+            : {}),
+        },
+      }),
+      this.prisma.location.findMany({
+        where: locationFilter,
+        select: {
+          id: true,
+          name: true,
+          primaryCategory: true,
+          averageRating: true,
+          totalReviewCount: true,
+          lastProfileSyncAt: true,
+          lastReviewSyncAt: true,
+          _count: {
+            select: { reviews: true },
+          },
+        },
+        orderBy: { name: 'asc' },
+      }),
+      this.prisma.review.count({
+        where: reviewFilter,
+      }),
+      this.prisma.review.count({
+        where: {
+          ...reviewFilter,
+          publishedReply: null,
+        },
+      }),
+      this.prisma.review.aggregate({
+        where: reviewFilter,
+        _avg: { starRating: true },
+      }),
+      this.prisma.review.findMany({
+        where: reviewFilter,
+        orderBy: [{ googleCreatedAt: 'desc' }, { createdAt: 'desc' }],
+        take: 5,
+        include: {
+          location: {
+            select: { id: true, name: true },
+          },
+        },
+      }),
+      this.prisma.review.groupBy({
+        by: ['starRating'],
+        where: reviewFilter,
+        _count: { starRating: true },
+      }),
+      this.prisma.locationPerformance.groupBy({
+        by: ['metricType'],
+        where: {
+          organizationId,
+          ...(!scope.unrestricted && scope.allowedLocationIds !== null
+            ? { locationId: { in: scope.allowedLocationIds } }
+            : {}),
+        },
+        _sum: { value: true },
+      }),
+    ]);
+
+    const ratingDistribution = [5, 4, 3, 2, 1].map((rating) => ({
+      rating,
+      count:
+        ratingDistributionRaw.find((r) => r.starRating === rating)?._count
+          .starRating ?? 0,
+    }));
+
+    return {
+      connectedGoogleConnections: connectionsCount,
+      connectedGoogleAccounts: accountsCount,
+      totalLocations: locations.length,
+      totalReviews,
+      unansweredReviews,
+      averageRating:
+        ratingAgg._avg.starRating !== null
+          ? Number(ratingAgg._avg.starRating.toFixed(2))
+          : null,
+      recentReviews,
+      locations,
+      ratingDistribution,
+      performanceTotals: performanceRows.map((row) => ({
+        metricType: row.metricType,
+        total: row._sum.value ?? 0,
+      })),
+    };
+  }
+}
