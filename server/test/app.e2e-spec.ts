@@ -611,4 +611,69 @@ describe('B2B SaaS Foundation (e2e)', () => {
       .get('/api/v1/google/callback?error=access_denied')
       .expect(429);
   });
+
+  it('exposes AI status endpoint and enforces tenant & RBAC isolation on Gemini AI review routes', async () => {
+    const regA = await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        name: 'Owner A',
+        email: 'ownera-ai@example.com',
+        password: 'StrongPassword123!',
+      })
+      .expect(201);
+    const tokenA = regA.body.data.tokens.accessToken as string;
+
+    const orgARes = await request(app.getHttpServer())
+      .post('/api/v1/organizations')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ name: 'Org A AI', type: 'BUSINESS' })
+      .expect(201);
+    const orgAId = orgARes.body.data.organization.id as string;
+
+    const statusRes = await request(app.getHttpServer())
+      .get('/api/v1/google/ai/status')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .set('X-Organization-Id', orgAId)
+      .expect(200);
+    expect(typeof statusRes.body.data.configured).toBe('boolean');
+    expect(statusRes.body.data.model).toBeTruthy();
+
+    // Cross-tenant / missing review check returns 404
+    const fakeReviewId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    await request(app.getHttpServer())
+      .get(`/api/v1/google/reviews/${fakeReviewId}/ai-analysis`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .set('X-Organization-Id', orgAId)
+      .expect(404);
+
+    // Invite VIEWER user and verify VIEWER cannot invoke generate-draft (403)
+    const regViewer = await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        name: 'Viewer A',
+        email: 'viewera-ai@example.com',
+        password: 'StrongPassword123!',
+      })
+      .expect(201);
+    const viewerToken = regViewer.body.data.tokens.accessToken as string;
+
+    const inviteRes = await request(app.getHttpServer())
+      .post(`/api/v1/organizations/${orgAId}/memberships`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .set('X-Organization-Id', orgAId)
+      .send({ email: 'viewera-ai@example.com', role: 'VIEWER' })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .post(`/api/v1/memberships/${inviteRes.body.data.id as string}/accept`)
+      .set('Authorization', `Bearer ${viewerToken}`)
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .post(`/api/v1/google/reviews/${fakeReviewId}/generate-draft`)
+      .set('Authorization', `Bearer ${viewerToken}`)
+      .set('X-Organization-Id', orgAId)
+      .send({})
+      .expect(403);
+  });
 });

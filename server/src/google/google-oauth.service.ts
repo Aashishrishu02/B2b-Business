@@ -30,8 +30,9 @@ import { UsageService } from '../usage/usage.service.js';
 import { TokenEncryptionService } from './token-encryption.service.js';
 
 export const GOOGLE_GBP_SCOPES = [
-  'https://www.googleapis.com/auth/business.manage',
+  'openid',
   'https://www.googleapis.com/auth/userinfo.email',
+  'https://www.googleapis.com/auth/business.manage',
 ] as const;
 
 const OAUTH_STATE_PREFIX = 'oauth:google:state:';

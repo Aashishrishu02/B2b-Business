@@ -115,6 +115,31 @@ export class EnvironmentVariables {
 
   @IsOptional()
   @IsString()
+  GEMINI_MODEL?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1000)
+  @Max(120000)
+  GEMINI_TIMEOUT_MS?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(1000000)
+  GEMINI_ANALYZE_MONTHLY_LIMIT?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(1000)
+  GEMINI_ANALYZE_ORG_RPM?: number;
+
+  @IsOptional()
+  @IsString()
   OBSERVE_APP_KEY?: string;
 
   @IsOptional()

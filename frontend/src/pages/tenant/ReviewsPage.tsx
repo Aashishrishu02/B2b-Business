@@ -1,13 +1,17 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
+  BotMessageSquare,
   ChevronLeft,
   ChevronRight,
   MessageSquareText,
   RefreshCw,
+  RotateCw,
   Search,
   Send,
+  Sparkles,
   Star,
 } from 'lucide-react';
+import { billingApi } from '../../api/billing.api';
 import { extractApiError } from '../../api/errors';
 import { googleApi } from '../../api/google.api';
 import { Alert } from '../../components/ui/Alert';
@@ -26,9 +30,20 @@ import { LoadingState } from '../../components/ui/LoadingState';
 import { useAuth } from '../../contexts/auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
 import {
+  AI_MAX_CONSECUTIVE_POLL_ERRORS,
+  AI_MAX_POLL_ITERATIONS,
+  AI_SINGLE_POLL_INTERVAL_MS,
+  isAiJobActiveStatus,
+  shouldApplyCompletedJobDraft,
+} from '../../lib/ai-polling';
+import {
   OrganizationRole,
   ReviewStatus,
+  UsageMetricType,
+  type AiJobStatusItem,
+  type BrandTone,
   type BusinessReviewItem,
+  type ReviewAiAnalysis,
 } from '../../types/api';
 
 const ratingOptions = [
@@ -40,6 +55,44 @@ const ratingOptions = [
   { label: '1 star', value: '1' },
 ];
 
+const toneOptions: Array<{ label: string; value: BrandTone }> = [
+  { label: 'Professional', value: 'PROFESSIONAL' },
+  { label: 'Warm & Friendly', value: 'WARM' },
+  { label: 'Concise', value: 'CONCISE' },
+  { label: 'Empathetic', value: 'EMPATHETIC' },
+  { label: 'Apologetic', value: 'APOLOGETIC' },
+];
+
+function sentimentTone(
+  sentiment?: string,
+): 'success' | 'warning' | 'danger' | 'neutral' {
+  switch (sentiment) {
+    case 'POSITIVE':
+      return 'success';
+    case 'NEUTRAL':
+      return 'warning';
+    case 'NEGATIVE':
+      return 'danger';
+    default:
+      return 'neutral';
+  }
+}
+
+function riskTone(
+  risk?: string,
+): 'success' | 'warning' | 'danger' | 'neutral' {
+  switch (risk) {
+    case 'HIGH':
+      return 'danger';
+    case 'MEDIUM':
+      return 'warning';
+    case 'LOW':
+      return 'success';
+    default:
+      return 'neutral';
+  }
+}
+
 export function ReviewsPage() {
   const { activeOrg, hasRole } = useAuth();
   const orgId = activeOrg?.organization.id ?? null;
@@ -47,6 +100,12 @@ export function ReviewsPage() {
     OrganizationRole.OWNER,
     OrganizationRole.ADMIN,
     OrganizationRole.MANAGER,
+  ]);
+  const canDraftAi = hasRole([
+    OrganizationRole.OWNER,
+    OrganizationRole.ADMIN,
+    OrganizationRole.MANAGER,
+    OrganizationRole.STAFF,
   ]);
 
   const [locationId, setLocationId] = useState('');
@@ -57,16 +116,26 @@ export function ReviewsPage() {
 
   const [selectedReview, setSelectedReview] =
     useState<BusinessReviewItem | null>(null);
+  const [selectedAnalysis, setSelectedAnalysis] =
+    useState<ReviewAiAnalysis | null>(null);
+  const [activeAiJob, setActiveAiJob] = useState<AiJobStatusItem | null>(null);
+
+  const [tone, setTone] = useState<BrandTone>('PROFESSIONAL');
+  const [brandVoice, setBrandVoice] = useState('');
   const [replyDraft, setReplyDraft] = useState('');
   const [publishing, setPublishing] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [actionInfo, setActionInfo] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const selectedReviewIdRef = useRef<string | null>(null);
+  const draftDirtyRef = useRef(false);
 
   const { data, loading, error, reload } = useAsyncQuery(
     async () => {
       if (!orgId) return null;
-      const [locations, reviewsRes] = await Promise.all([
+      const [locations, reviewsRes, aiStatus, usage] = await Promise.all([
         googleApi.listLocations(orgId),
         googleApi.listReviews(orgId, {
           page,
@@ -76,12 +145,113 @@ export function ReviewsPage() {
           ...(unansweredOnly ? { unansweredOnly: true } : {}),
           ...(searchQuery.trim() ? { search: searchQuery.trim() } : {}),
         }),
+        googleApi.getAiStatus(orgId),
+        billingApi.getOrganizationUsage(orgId),
       ]);
-      return { locations, reviewsRes };
+      return { locations, reviewsRes, aiStatus, usage };
     },
     [orgId, locationId, ratingFilter, unansweredOnly, searchQuery, page],
     { enabled: Boolean(orgId) },
   );
+
+  const aiJobIsRunning = Boolean(
+    activeAiJob && isAiJobActiveStatus(activeAiJob.status),
+  );
+
+  useEffect(() => {
+    if (!orgId || !selectedReview?.id || !aiJobIsRunning) {
+      return;
+    }
+
+    const targetReviewId = selectedReview.id;
+    let cancelled = false;
+    let pollIterations = 0;
+    let consecutiveErrors = 0;
+
+    const stopPollingWith = (fn: () => void) => {
+      cancelled = true;
+      window.clearInterval(interval);
+      fn();
+    };
+
+    const poll = async () => {
+      pollIterations += 1;
+      if (pollIterations > AI_MAX_POLL_ITERATIONS) {
+        stopPollingWith(() => {
+          setActiveAiJob(null);
+          setActionInfo(
+            'AI task is still processing in the background. Click Refresh in a moment to view results.',
+          );
+        });
+        return;
+      }
+
+      try {
+        const res = await googleApi.getReviewAiAnalysis(orgId, targetReviewId);
+        if (cancelled) return;
+        consecutiveErrors = 0;
+
+        if (res.aiAnalysis) {
+          setSelectedAnalysis(res.aiAnalysis);
+        }
+        if (res.latestJob) {
+          setActiveAiJob(res.latestJob);
+          if (res.latestJob.status === 'COMPLETED') {
+            setActionInfo(null);
+            if (shouldApplyCompletedJobDraft(res.latestJob, res.aiDraft)) {
+              setReplyDraft(res.aiDraft!);
+              draftDirtyRef.current = false;
+            }
+            setSelectedReview((prev) =>
+              prev && prev.id === res.reviewId
+                ? {
+                    ...prev,
+                    sentiment: res.sentiment,
+                    ...(res.latestJob?.mode !== 'ANALYZE'
+                      ? { aiDraft: res.aiDraft }
+                      : {}),
+                    aiAnalysis: res.aiAnalysis,
+                  }
+                : prev,
+            );
+            setActionSuccess(
+              res.latestJob.mode === 'ANALYZE'
+                ? 'Gemini review analysis completed.'
+                : 'Gemini reply draft generated and saved.',
+            );
+            await reload();
+          } else if (res.latestJob.status === 'FAILED') {
+            setActionInfo(null);
+            setActionError(
+              res.latestJob.errorMessage ??
+                'Gemini AI background task failed.',
+            );
+          }
+        }
+      } catch {
+        if (cancelled) return;
+        consecutiveErrors += 1;
+        if (consecutiveErrors >= AI_MAX_CONSECUTIVE_POLL_ERRORS) {
+          stopPollingWith(() => {
+            setActiveAiJob(null);
+            setActionInfo(null);
+            setActionError(
+              'Lost connection while checking AI job status. Click Refresh to check again.',
+            );
+          });
+        }
+      }
+    };
+
+    const interval = window.setInterval(() => {
+      void poll();
+    }, AI_SINGLE_POLL_INTERVAL_MS);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [orgId, selectedReview?.id, aiJobIsRunning, reload]);
 
   if (loading && !data) {
     return <LoadingState label="Loading Google Business Profile reviews..." />;
@@ -90,6 +260,38 @@ export function ReviewsPage() {
   const locations = data?.locations ?? [];
   const reviews = data?.reviewsRes.items ?? [];
   const meta = data?.reviewsRes.meta;
+  const aiStatus = data?.aiStatus ?? null;
+  const aiMetric = data?.usage?.metrics.find(
+    (m) => m.metricType === UsageMetricType.AI_RESPONSES_GENERATED,
+  );
+
+  const selectReview = async (rev: BusinessReviewItem) => {
+    selectedReviewIdRef.current = rev.id;
+    draftDirtyRef.current = false;
+    setSelectedReview(rev);
+    setSelectedAnalysis(rev.aiAnalysis ?? null);
+    setReplyDraft(rev.aiDraft ?? rev.publishedReply ?? '');
+    setActiveAiJob(null);
+    setActionError(null);
+    setActionInfo(null);
+    setActionSuccess(null);
+
+    if (orgId) {
+      try {
+        const res = await googleApi.getReviewAiAnalysis(orgId, rev.id);
+        if (selectedReviewIdRef.current !== rev.id) {
+          return;
+        }
+        setSelectedAnalysis(res.aiAnalysis);
+        setActiveAiJob(res.latestJob);
+        if (!draftDirtyRef.current && res.aiDraft && !rev.publishedReply) {
+          setReplyDraft(res.aiDraft);
+        }
+      } catch {
+        // Non-blocking lookup
+      }
+    }
+  };
 
   const handleSyncLocationReviews = async () => {
     if (!orgId || !locationId) return;
@@ -106,6 +308,48 @@ export function ReviewsPage() {
       setActionError(extractApiError(err).message);
     } finally {
       setSyncing(false);
+    }
+  };
+
+  const handleTriggerAi = async (
+    mode: 'ANALYZE' | 'GENERATE_DRAFT' | 'REGENERATE_DRAFT',
+  ) => {
+    if (!orgId || !selectedReview) return;
+    setAiBusy(true);
+    setActionError(null);
+    setActionSuccess(null);
+    setActionInfo(null);
+    try {
+      const payload = {
+        tone,
+        ...(brandVoice.trim() ? { brandVoice: brandVoice.trim() } : {}),
+      };
+      const job =
+        mode === 'ANALYZE'
+          ? await googleApi.analyzeReview(orgId, selectedReview.id, payload)
+          : mode === 'REGENERATE_DRAFT'
+            ? await googleApi.regenerateReviewDraft(
+                orgId,
+                selectedReview.id,
+                payload,
+              )
+            : await googleApi.generateReviewDraft(
+                orgId,
+                selectedReview.id,
+                payload,
+              );
+      setActiveAiJob(job);
+      setActionInfo(
+        job.deduplicated
+          ? 'An AI task for this review is already queued or running.'
+          : mode === 'ANALYZE'
+            ? 'Queued Gemini review analysis...'
+            : 'Queued Gemini AI reply draft generation...',
+      );
+    } catch (err) {
+      setActionError(extractApiError(err).message);
+    } finally {
+      setAiBusy(false);
     }
   };
 
@@ -141,12 +385,19 @@ export function ReviewsPage() {
             Reviews &amp; Reputation
           </h1>
           <p className="mt-0.5 text-xs text-[#646973]">
-            Synced customer reviews, star ratings, reply status, and authorized
-            owner responses.
+            Synced customer reviews, Gemini AI sentiment analysis &amp; reply
+            drafts, and authorized owner responses.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone={aiStatus?.configured ? 'success' : 'warning'}>
+            <BotMessageSquare className="mr-1 h-3 w-3" />
+            AI drafts: {aiMetric?.quantity ?? 0}
+            {aiMetric?.limitValue !== null && aiMetric?.limitValue !== undefined
+              ? ` / ${aiMetric.limitValue}`
+              : ''}
+          </Badge>
           <Button variant="outline" size="sm" onClick={() => void reload()}>
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
@@ -166,9 +417,16 @@ export function ReviewsPage() {
         </div>
       </div>
 
+      {aiStatus && !aiStatus.configured && (
+        <Alert tone="warning" title="Gemini AI not configured">
+          Set a valid <code>GEMINI_API_KEY</code> on the backend server to run
+          AI review analysis and reply draft generation.
+        </Alert>
+      )}
       {(error || actionError) && (
         <Alert tone="error">{actionError ?? error}</Alert>
       )}
+      {actionInfo && <Alert tone="info">{actionInfo}</Alert>}
       {actionSuccess && <Alert tone="success">{actionSuccess}</Alert>}
 
       {/* Filters */}
@@ -247,7 +505,8 @@ export function ReviewsPage() {
                 Synced Customer Reviews ({meta?.total ?? reviews.length})
               </CardTitle>
               <CardDescription>
-                Select any review to inspect details or publish an owner reply.
+                Select any review to analyze sentiment, generate an AI draft, or
+                publish an owner reply.
               </CardDescription>
             </div>
             <div className="flex items-center gap-1.5">
@@ -260,8 +519,7 @@ export function ReviewsPage() {
                 <ChevronLeft className="h-3.5 w-3.5" />
               </Button>
               <span className="px-2 text-xs text-[#646973]">
-                Page {page}{' '}
-                {meta ? `of ${Math.max(1, meta.totalPages)}` : ''}
+                Page {page} {meta ? `of ${Math.max(1, meta.totalPages)}` : ''}
               </span>
               <Button
                 variant="outline"
@@ -288,10 +546,7 @@ export function ReviewsPage() {
                   return (
                     <div
                       key={rev.id}
-                      onClick={() => {
-                        setSelectedReview(rev);
-                        setReplyDraft(rev.publishedReply ?? '');
-                      }}
+                      onClick={() => void selectReview(rev)}
                       className={`cursor-pointer rounded-lg p-3.5 transition-colors ${
                         isSelected ? 'bg-[#EFF6FF]' : 'hover:bg-[#FAF9F6]'
                       }`}
@@ -314,8 +569,21 @@ export function ReviewsPage() {
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <Badge tone="warning">{rev.starRating}★</Badge>
+                          {rev.sentiment && rev.sentiment !== 'UNKNOWN' && (
+                            <Badge tone={sentimentTone(rev.sentiment)}>
+                              {rev.sentiment}
+                            </Badge>
+                          )}
+                          {rev.aiAnalysis?.riskLevel && (
+                            <Badge tone={riskTone(rev.aiAnalysis.riskLevel)}>
+                              Risk: {rev.aiAnalysis.riskLevel}
+                            </Badge>
+                          )}
+                          {rev.aiDraft && !isAnswered && (
+                            <Badge tone="info">AI Draft</Badge>
+                          )}
                           <Badge tone={isAnswered ? 'success' : 'neutral'}>
                             {isAnswered ? 'Replied' : rev.status}
                           </Badge>
@@ -326,6 +594,13 @@ export function ReviewsPage() {
                         <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#374151]">
                           {rev.comment}
                         </p>
+                      )}
+
+                      {rev.aiDraft && !rev.publishedReply && (
+                        <div className="mt-2 rounded-md border border-[#DBEAFE] bg-[#EFF6FF]/60 px-3 py-2 text-xs text-[#1E3A8A]">
+                          <span className="font-semibold">AI draft: </span>
+                          {rev.aiDraft}
+                        </div>
                       )}
 
                       {rev.publishedReply && (
@@ -344,12 +619,13 @@ export function ReviewsPage() {
           </CardContent>
         </Card>
 
-        {/* Review Detail & Owner Reply */}
+        {/* Review Detail, AI Analysis & Reply Draft */}
         <Card>
           <CardHeader>
-            <CardTitle>Review &amp; Owner Reply</CardTitle>
+            <CardTitle>Review, AI Analysis &amp; Reply</CardTitle>
             <CardDescription>
-              Publish or update an authorized owner response on Google.
+              Analyze sentiment/risk, generate or edit a Gemini draft, or
+              publish an owner reply.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -357,16 +633,23 @@ export function ReviewsPage() {
               <EmptyState
                 icon={Star}
                 title="No review selected"
-                description="Click a review from the list to inspect its full text and reply status."
+                description="Click a review from the list to inspect its full text, Gemini analysis, and draft reply."
               />
             ) : (
               <div className="space-y-4 text-xs">
                 <div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-semibold text-[#17191E]">
                       {selectedReview.reviewerName ?? 'Google User'}
                     </p>
-                    <Badge tone="warning">{selectedReview.starRating}★</Badge>
+                    <div className="flex items-center gap-1.5">
+                      <Badge tone="warning">
+                        {selectedReview.starRating}★
+                      </Badge>
+                      <Badge tone={sentimentTone(selectedReview.sentiment)}>
+                        {selectedReview.sentiment}
+                      </Badge>
+                    </div>
                   </div>
                   <p className="text-[11px] text-[#646973]">
                     {selectedReview.location?.name} ·{' '}
@@ -380,6 +663,137 @@ export function ReviewsPage() {
                     {selectedReview.comment ?? '(Rating only, no comment)'}
                   </p>
                 </div>
+
+                {/* Gemini AI Controls */}
+                {canDraftAi && (
+                  <div className="space-y-2.5 rounded-xl border border-[#E6E4DE] bg-[#FAF9F6] p-3">
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <select
+                        aria-label="Reply tone"
+                        value={tone}
+                        onChange={(e) => setTone(e.target.value as BrandTone)}
+                        className="h-8 rounded-lg border border-[#D9D6CE] bg-white px-2.5 text-xs text-[#17191E]"
+                      >
+                        {toneOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            Tone: {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        id="brand-voice-note"
+                        type="text"
+                        aria-label="Brand voice note"
+                        placeholder="Brand voice note (optional)"
+                        value={brandVoice}
+                        onChange={(e) => setBrandVoice(e.target.value)}
+                        maxLength={400}
+                        className="h-8 rounded-lg border border-[#D9D6CE] bg-white px-2.5 text-xs text-[#17191E] placeholder:text-[#9CA3AF] focus:border-[#1D4ED8] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={!aiStatus?.configured || aiBusy || aiJobIsRunning}
+                        isLoading={aiBusy && activeAiJob?.mode === 'ANALYZE'}
+                        onClick={() => void handleTriggerAi('ANALYZE')}
+                      >
+                        Analyze Review
+                      </Button>
+                      {!selectedReview.aiDraft ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={
+                            !aiStatus?.configured || aiBusy || aiJobIsRunning
+                          }
+                          isLoading={aiBusy || aiJobIsRunning}
+                          onClick={() => void handleTriggerAi('GENERATE_DRAFT')}
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          Generate Draft
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          disabled={
+                            !aiStatus?.configured || aiBusy || aiJobIsRunning
+                          }
+                          isLoading={aiBusy || aiJobIsRunning}
+                          onClick={() =>
+                            void handleTriggerAi('REGENERATE_DRAFT')
+                          }
+                        >
+                          <RotateCw className="h-3.5 w-3.5" />
+                          Regenerate Draft
+                        </Button>
+                      )}
+                    </div>
+
+                    {activeAiJob && (
+                      <p className="text-[11px] text-[#646973]">
+                        AI Job ({activeAiJob.mode}):{' '}
+                        <strong className="text-[#17191E]">
+                          {activeAiJob.status}
+                        </strong>
+                        {activeAiJob.errorMessage
+                          ? ` — ${activeAiJob.errorMessage}`
+                          : ''}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* Structured AI Analysis Panel */}
+                {selectedAnalysis && (
+                  <div className="space-y-2 rounded-xl border border-[#E6E4DE] bg-white p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="font-semibold text-[#17191E]">
+                        Gemini Analysis
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        <Badge tone="neutral">
+                          {selectedAnalysis.language}
+                        </Badge>
+                        <Badge tone={riskTone(selectedAnalysis.riskLevel)}>
+                          Risk: {selectedAnalysis.riskLevel}
+                        </Badge>
+                        <Badge tone="info">
+                          Urgency: {selectedAnalysis.urgency}
+                        </Badge>
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-[#4B5563]">
+                      <strong className="text-[#17191E]">Intent:</strong>{' '}
+                      {selectedAnalysis.customerIntent}
+                    </p>
+                    {selectedAnalysis.topics.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {selectedAnalysis.topics.map((topic) => (
+                          <Badge key={topic} tone="neutral">
+                            {topic}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                    {selectedAnalysis.escalationIndicators.length > 0 && (
+                      <div className="rounded-md border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1.5 text-[11px] text-[#991B1B]">
+                        Escalation indicators:{' '}
+                        {selectedAnalysis.escalationIndicators.join(', ')}
+                      </div>
+                    )}
+                    {selectedAnalysis.safetyWarnings.length > 0 && (
+                      <div className="rounded-md border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1.5 text-[11px] text-[#92400E]">
+                        {selectedAnalysis.safetyWarnings.join(' · ')}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {selectedReview.publishedReply && (
                   <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] p-3 text-[#065F46]">
@@ -401,10 +815,13 @@ export function ReviewsPage() {
                   <form onSubmit={handlePublishReply} className="space-y-3">
                     <Textarea
                       id="owner-reply-text"
-                      label="Owner response"
-                      placeholder="Write a helpful, professional response..."
+                      label="Editable draft / owner response"
+                      placeholder="Generate an AI draft or write a helpful response..."
                       value={replyDraft}
-                      onChange={(e) => setReplyDraft(e.target.value)}
+                      onChange={(e) => {
+                        draftDirtyRef.current = true;
+                        setReplyDraft(e.target.value);
+                      }}
                       required
                       maxLength={4096}
                     />
@@ -421,9 +838,21 @@ export function ReviewsPage() {
                     </Button>
                   </form>
                 ) : (
-                  <Alert tone="info">
-                    OWNER, ADMIN, or MANAGER role required to publish replies.
-                  </Alert>
+                  <div className="space-y-2">
+                    <Textarea
+                      id="readonly-draft-preview"
+                      label="Editable draft preview"
+                      value={replyDraft}
+                      onChange={(e) => {
+                        draftDirtyRef.current = true;
+                        setReplyDraft(e.target.value);
+                      }}
+                      placeholder="No AI draft generated yet..."
+                    />
+                    <Alert tone="info">
+                      OWNER, ADMIN, or MANAGER role required to publish replies.
+                    </Alert>
+                  </div>
                 )}
               </div>
             )}

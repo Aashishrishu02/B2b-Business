@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Activity,
   ArrowRight,
@@ -19,7 +19,7 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Bar,
   BarChart,
@@ -30,7 +30,10 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { agencyApi } from '../../api/agency.api';
+import { extractApiError } from '../../api/errors';
 import { googleApi } from '../../api/google.api';
+import { ContinueWithGoogleButton } from '../../components/google/ContinueWithGoogleButton';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -46,7 +49,10 @@ import { LoadingState } from '../../components/ui/LoadingState';
 import { useAuth } from '../../contexts/auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
 import { useOrganizationOverview } from '../../hooks/useOrganizationOverview';
+import { evaluatePostConnectStatus } from '../../lib/google-connection-status';
 import {
+  AgencyClientStatus,
+  GoogleConnectionStatus,
   OrganizationType,
   UsageMetricType,
   type SyncJobItem,
@@ -132,9 +138,22 @@ function getSyncStatusTone(
 }
 
 export function DashboardPage() {
-  const { user, activeOrg } = useAuth();
+  const { user, activeOrg, canManageOrg } = useAuth();
   const orgId = activeOrg?.organization.id ?? null;
+  const isAgency = activeOrg?.organization.type === OrganizationType.AGENCY;
+  const [searchParams] = useSearchParams();
+  const googleConnectedFlag = searchParams.get('google_connected');
+  const googleConnectionIdParam = searchParams.get('connectionId');
+  const googleErrorParam = searchParams.get('google_error');
+
   const [refreshing, setRefreshing] = useState(false);
+  const [connectingGoogle, setConnectingGoogle] = useState(false);
+  const [selectedClientId, setSelectedClientId] = useState('');
+  const [connectError, setConnectError] = useState<string | null>(null);
+  const [polledJobsState, setPolledJobsState] = useState<{
+    orgId: string;
+    jobs: SyncJobItem[];
+  } | null>(null);
 
   const {
     details,
@@ -160,6 +179,23 @@ export function DashboardPage() {
   );
 
   const {
+    data: googleWorkspaceData,
+    reload: reloadGoogleWorkspace,
+  } = useAsyncQuery(
+    async () => {
+      if (!orgId) return null;
+      const [status, connections, clients] = await Promise.all([
+        googleApi.getStatus(orgId),
+        googleApi.listConnections(orgId),
+        isAgency ? agencyApi.listClients(orgId) : Promise.resolve([]),
+      ]);
+      return { status, connections, clients };
+    },
+    [orgId, isAgency],
+    { enabled: Boolean(orgId) },
+  );
+
+  const {
     data: syncJobs,
     loading: syncJobsLoading,
     reload: reloadSyncJobs,
@@ -172,6 +208,65 @@ export function DashboardPage() {
     { enabled: Boolean(orgId) },
   );
 
+  const effectiveSyncJobs =
+    orgId && polledJobsState?.orgId === orgId
+      ? polledJobsState.jobs
+      : (syncJobs ?? []);
+
+  const hasActiveSyncJobs = effectiveSyncJobs.some(
+    (job) => job.status === 'QUEUED' || job.status === 'RUNNING',
+  );
+
+  useEffect(() => {
+    if (!orgId || !hasActiveSyncJobs) {
+      return;
+    }
+
+    let cancelled = false;
+    let ticks = 0;
+    const MAX_TICKS = 120;
+
+    const pollOnce = async () => {
+      if (cancelled || ticks >= MAX_TICKS) return;
+      ticks++;
+      try {
+        const jobs = await googleApi.listSyncJobs(orgId);
+        if (cancelled) return;
+        setPolledJobsState({ orgId, jobs });
+        const stillRunning = jobs.some(
+          (j) => j.status === 'QUEUED' || j.status === 'RUNNING',
+        );
+        if (!stillRunning) {
+          setPolledJobsState(null);
+          await Promise.all([
+            reloadOverview(),
+            reloadGbp(),
+            reloadGoogleWorkspace(),
+            reloadSyncJobs(),
+          ]);
+        }
+      } catch {
+        // Ignore transient polling failures; user can manually Refresh
+      }
+    };
+
+    const interval = window.setInterval(() => {
+      void pollOnce();
+    }, 2500);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [
+    orgId,
+    hasActiveSyncJobs,
+    reloadOverview,
+    reloadGbp,
+    reloadGoogleWorkspace,
+    reloadSyncJobs,
+  ]);
+
   if ((overviewLoading || gbpLoading) && !gbpDashboard && !details) {
     return <LoadingState label="Loading workspace overview..." />;
   }
@@ -179,13 +274,47 @@ export function DashboardPage() {
   const refreshAll = async () => {
     setRefreshing(true);
     try {
-      await Promise.all([reloadOverview(), reloadGbp(), reloadSyncJobs()]);
+      await Promise.all([
+        reloadOverview(),
+        reloadGbp(),
+        reloadGoogleWorkspace(),
+        reloadSyncJobs(),
+      ]);
     } finally {
       setRefreshing(false);
     }
   };
 
-  const connectedConnections = gbpDashboard?.connectedGoogleConnections ?? 0;
+  const handleContinueWithGoogle = async () => {
+    if (!orgId) return;
+    setConnectingGoogle(true);
+    setConnectError(null);
+    try {
+      const { authorizationUrl } = await googleApi.getConnectUrl(
+        orgId,
+        '/dashboard',
+        isAgency && selectedClientId
+          ? { agencyClientId: selectedClientId }
+          : undefined,
+      );
+      window.location.href = authorizationUrl;
+    } catch (err) {
+      setConnectError(extractApiError(err).message);
+      setConnectingGoogle(false);
+    }
+  };
+
+  const googleStatus = googleWorkspaceData?.status ?? null;
+  const googleConnections = googleWorkspaceData?.connections ?? [];
+  const agencyClients = (googleWorkspaceData?.clients ?? []).filter(
+    (client) => client.status !== AgencyClientStatus.DISCONNECTED,
+  );
+  const connectedConnections = Math.max(
+    gbpDashboard?.connectedGoogleConnections ?? 0,
+    googleConnections.filter(
+      (c) => c.status === GoogleConnectionStatus.ACTIVE,
+    ).length,
+  );
   const connectedAccounts = gbpDashboard?.connectedGoogleAccounts ?? 0;
   const totalLocations = gbpDashboard?.totalLocations ?? 0;
   const totalReviews = gbpDashboard?.totalReviews ?? 0;
@@ -199,7 +328,14 @@ export function DashboardPage() {
   const performanceTotals = (gbpDashboard?.performanceTotals ?? []).filter(
     (item) => item.total > 0,
   );
-  const recentJobs = (syncJobs ?? []).slice(0, 5);
+  const recentJobs = effectiveSyncJobs.slice(0, 5);
+  const postConnectBanner = evaluatePostConnectStatus({
+    googleConnectedFlag,
+    connectionId: googleConnectionIdParam,
+    googleErrorParam,
+    connections: googleConnections,
+    syncJobs: effectiveSyncJobs,
+  });
 
   const ratingDistribution = (gbpDashboard?.ratingDistribution ?? []).map(
     (item) => ({
@@ -239,7 +375,6 @@ export function DashboardPage() {
   const showReadinessCard = completedSteps < setupSteps.length;
 
   const firstName = user?.name?.trim().split(/\s+/)[0] ?? 'there';
-  const isAgency = activeOrg?.organization.type === OrganizationType.AGENCY;
 
   return (
     <div className="space-y-6">
@@ -280,17 +415,117 @@ export function DashboardPage() {
             />
             {refreshing ? 'Refreshing...' : 'Refresh'}
           </Button>
+          {canManageOrg && (
+            <ContinueWithGoogleButton
+              size="sm"
+              label={
+                connectedConnections === 0
+                  ? 'Continue with Google'
+                  : 'Add Google Account'
+              }
+              isLoading={connectingGoogle}
+              disabled={googleStatus ? !googleStatus.configured : false}
+              onClick={() => void handleContinueWithGoogle()}
+            />
+          )}
           <Link to="/locations">
-            <Button size="sm">
+            <Button size="sm" variant="outline">
               <Link2 className="h-3.5 w-3.5" />
-              {connectedConnections === 0 ? 'Connect Google' : 'Locations & Sync'}
+              Locations &amp; Sync
             </Button>
           </Link>
         </div>
       </div>
 
-      {(overviewError || gbpError) && (
-        <Alert tone="error">{gbpError ?? overviewError}</Alert>
+      {(overviewError || gbpError || connectError) && (
+        <Alert tone="error">{connectError ?? gbpError ?? overviewError}</Alert>
+      )}
+
+      {postConnectBanner && (
+        <Alert tone={postConnectBanner.tone} title={postConnectBanner.title}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>{postConnectBanner.message}</span>
+            <Link
+              to="/locations"
+              className="font-semibold underline underline-offset-2"
+            >
+              Manage connections
+            </Link>
+          </div>
+        </Alert>
+      )}
+
+      {!postConnectBanner &&
+        connectedConnections > 0 &&
+        totalLocations === 0 &&
+        recentJobs[0]?.status === 'FAILED' &&
+        recentJobs[0]?.errorMessage && (
+          <Alert tone="warning" title="Google Business Profile sync blocked">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>{recentJobs[0].errorMessage}</span>
+              <Link
+                to="/locations"
+                className="font-semibold underline underline-offset-2"
+              >
+                Review connection &amp; sync status
+              </Link>
+            </div>
+          </Alert>
+        )}
+
+      {/* Prominent Google Business Profile OAuth CTA when no Google account is linked */}
+      {connectedConnections === 0 && (
+        <Card className="border-[#CDEAE5] bg-gradient-to-r from-[#F0FDFA] via-white to-white">
+          <CardContent className="flex flex-wrap items-center justify-between gap-4 py-5">
+            <div className="max-w-xl space-y-1">
+              <div className="flex items-center gap-2">
+                <Badge tone="success">Official Google OAuth 2.0</Badge>
+                {isAgency && (
+                  <Badge tone="info">Multi-Client Supported</Badge>
+                )}
+              </div>
+              <h2 className="text-base font-semibold text-[#17191E]">
+                Connect your Google Business Profile account
+              </h2>
+              <p className="text-xs text-[#646973]">
+                Authorize access using Google&apos;s official consent screen.
+                You can select any Google account (including client accounts),
+                connect multiple Google logins, and automatically import
+                accessible GBP accounts and business locations.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {isAgency && agencyClients.length > 0 && (
+                <select
+                  aria-label="Target workspace or agency client"
+                  value={selectedClientId}
+                  onChange={(e) => setSelectedClientId(e.target.value)}
+                  className="rounded-lg border border-[#D9D6CE] bg-white px-2.5 py-2 text-xs text-[#17191E]"
+                >
+                  <option value="">Workspace-wide connection</option>
+                  {agencyClients.map((client) => (
+                    <option key={client.id} value={client.id}>
+                      Client: {client.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {canManageOrg ? (
+                <ContinueWithGoogleButton
+                  size="md"
+                  label="Continue with Google"
+                  isLoading={connectingGoogle}
+                  disabled={googleStatus ? !googleStatus.configured : false}
+                  onClick={() => void handleContinueWithGoogle()}
+                />
+              ) : (
+                <Badge tone="neutral">
+                  OWNER or ADMIN role required to connect Google
+                </Badge>
+              )}
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Workspace Setup Checklist (auto-collapses once fully synced) */}
@@ -664,6 +899,109 @@ export function DashboardPage() {
         </Card>
       )}
 
+      {/* Connected Google Accounts Overview */}
+      {googleConnections.length > 0 && (
+        <Card>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle>Connected Google Accounts</CardTitle>
+              <CardDescription>
+                Active Google OAuth authorizations, GBP sync health, and
+                account counts for {activeOrg?.organization.name}.
+              </CardDescription>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {isAgency && agencyClients.length > 0 && canManageOrg && (
+                <select
+                  aria-label="Target workspace or agency client"
+                  value={selectedClientId}
+                  onChange={(e) => setSelectedClientId(e.target.value)}
+                  className="rounded-lg border border-[#D9D6CE] bg-white px-2.5 py-1.5 text-xs text-[#17191E]"
+                >
+                  <option value="">Workspace-wide connection</option>
+                  {agencyClients.map((client) => (
+                    <option key={client.id} value={client.id}>
+                      Client: {client.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {canManageOrg && (
+                <ContinueWithGoogleButton
+                  size="sm"
+                  label="Add Google Account"
+                  isLoading={connectingGoogle}
+                  disabled={googleStatus ? !googleStatus.configured : false}
+                  onClick={() => void handleContinueWithGoogle()}
+                />
+              )}
+              <Link
+                to="/locations"
+                className="text-xs font-medium text-[#0F766E] hover:underline"
+              >
+                Manage accounts
+              </Link>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="divide-y divide-[#EFECE6]">
+              {googleConnections.map((conn) => {
+                const accountsCount =
+                  conn._count?.googleAccounts ??
+                  conn.googleAccounts?.length ??
+                  0;
+                const locationsCount = conn.locationsCount ?? 0;
+                const connTone =
+                  conn.status === GoogleConnectionStatus.ACTIVE
+                    ? 'success'
+                    : conn.status === GoogleConnectionStatus.REAUTH_REQUIRED
+                      ? 'warning'
+                      : 'neutral';
+
+                return (
+                  <div key={conn.id} className="py-3 first:pt-0 last:pb-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="truncate text-xs font-semibold text-[#17191E]">
+                            {conn.googleEmail ?? conn.googleSubjectId}
+                          </span>
+                          <Badge tone={connTone}>{conn.status}</Badge>
+                          {conn.agencyClient && (
+                            <Badge tone="info">
+                              Client: {conn.agencyClient.name}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-[#646973]">
+                          {accountsCount} GBP account(s) · {locationsCount}{' '}
+                          location(s) · Last sync:{' '}
+                          {conn.lastSyncedAt
+                            ? new Date(conn.lastSyncedAt).toLocaleString()
+                            : 'Never'}
+                        </p>
+                        {conn.lastError && (
+                          <p className="mt-1 text-[11px] text-[#B45309]">
+                            {conn.lastError}
+                          </p>
+                        )}
+                      </div>
+                      <Link to="/locations">
+                        <Button size="sm" variant="outline">
+                          {conn.status === GoogleConnectionStatus.ACTIVE
+                            ? 'Inspect / Sync'
+                            : 'Reconnect'}
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Operational Grid: Reviews, Locations, Sync Jobs */}
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Recent Reviews */}
@@ -756,11 +1094,21 @@ export function DashboardPage() {
                 title="No locations synced"
                 description="Connect Google Business Profile to import your business locations."
                 action={
-                  <Link to="/locations">
-                    <Button variant="outline" size="sm">
-                      Connect Google
-                    </Button>
-                  </Link>
+                  connectedConnections === 0 && canManageOrg ? (
+                    <ContinueWithGoogleButton
+                      size="sm"
+                      label="Continue with Google"
+                      isLoading={connectingGoogle}
+                      disabled={googleStatus ? !googleStatus.configured : false}
+                      onClick={() => void handleContinueWithGoogle()}
+                    />
+                  ) : (
+                    <Link to="/locations">
+                      <Button variant="outline" size="sm">
+                        View Locations &amp; Sync
+                      </Button>
+                    </Link>
+                  )
                 }
               />
             ) : (
@@ -838,6 +1186,11 @@ export function DashboardPage() {
                         {job.itemsProcessed} item(s) ·{' '}
                         {formatShortDate(job.completedAt ?? job.createdAt)}
                       </p>
+                      {job.status === 'FAILED' && job.errorMessage && (
+                        <p className="mt-1 line-clamp-2 text-[11px] text-[#991B1B]">
+                          {job.errorMessage}
+                        </p>
+                      )}
                     </div>
                     <Badge tone={getSyncStatusTone(job.status)}>
                       {job.status}

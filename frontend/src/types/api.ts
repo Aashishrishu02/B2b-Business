@@ -531,6 +531,59 @@ export interface BusinessLocationDetail extends BusinessLocationItem {
   performanceRows: LocationPerformanceRow[];
 }
 
+export type BrandTone =
+  | 'PROFESSIONAL'
+  | 'WARM'
+  | 'CONCISE'
+  | 'EMPATHETIC'
+  | 'APOLOGETIC';
+
+export type AiUrgencyLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
+export type AiRiskLevel = 'LOW' | 'MEDIUM' | 'HIGH';
+
+export interface ReviewAiAnalysis {
+  sentiment: string;
+  topics: string[];
+  language: string;
+  customerIntent: string;
+  urgency: AiUrgencyLevel;
+  escalationIndicators: string[];
+  riskLevel: AiRiskLevel;
+  safetyWarnings: string[];
+  model: string;
+  analyzedAt: string;
+  draftGeneratedAt?: string | null;
+  brandTone?: BrandTone;
+}
+
+export interface AiJobStatusItem {
+  id: string;
+  bullmqJobId?: string | null;
+  organizationId: string;
+  reviewId: string;
+  locationId: string;
+  mode: 'ANALYZE' | 'GENERATE_DRAFT' | 'REGENERATE_DRAFT';
+  status: 'QUEUED' | 'RUNNING' | 'RETRYING' | 'COMPLETED' | 'FAILED';
+  attempt: number;
+  maxAttempts: number;
+  errorCode?: string | null;
+  errorMessage?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  completedAt?: string | null;
+  deduplicated?: boolean;
+}
+
+export interface ReviewAiAnalysisResponse {
+  reviewId: string;
+  locationId: string;
+  sentiment: string;
+  aiDraft: string | null;
+  aiAnalysis: ReviewAiAnalysis | null;
+  latestJob: AiJobStatusItem | null;
+}
+
 export interface BusinessReviewItem {
   id: string;
   locationId: string;
@@ -542,6 +595,7 @@ export interface BusinessReviewItem {
   comment: string | null;
   sentiment: string;
   aiDraft: string | null;
+  aiAnalysis?: ReviewAiAnalysis | null;
   finalReply: string | null;
   publishedReply: string | null;
   publishedReplyUpdatedAt: string | null;

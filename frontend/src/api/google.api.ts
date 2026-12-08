@@ -1,6 +1,8 @@
 import { tenantApi } from './client';
 import type {
+  AiJobStatusItem,
   ApiSuccessResponse,
+  BrandTone,
   BusinessLocationDetail,
   BusinessLocationItem,
   BusinessReviewItem,
@@ -11,6 +13,7 @@ import type {
   GoogleConnectionItem,
   GoogleRetentionSummary,
   PaginationMeta,
+  ReviewAiAnalysisResponse,
   ReviewStatus,
   SyncJobItem,
 } from '../types/api';
@@ -341,6 +344,101 @@ export const googleApi = {
         locationsScrubbed: number;
       }>
     >('/google/retention-audit/purge', {}, orgHeader(organizationId));
+    return res.data.data;
+  },
+
+  async getAiStatus(
+    organizationId: string,
+  ): Promise<{ configured: boolean; model: string }> {
+    const res = await tenantApi.get<
+      ApiSuccessResponse<{ configured: boolean; model: string }>
+    >('/google/ai/status', orgHeader(organizationId));
+    return res.data.data;
+  },
+
+  async analyzeReview(
+    organizationId: string,
+    reviewId: string,
+    payload?: { tone?: BrandTone; brandVoice?: string },
+  ): Promise<AiJobStatusItem> {
+    const res = await tenantApi.post<ApiSuccessResponse<AiJobStatusItem>>(
+      `/google/reviews/${reviewId}/analyze`,
+      payload ?? {},
+      orgHeader(organizationId),
+    );
+    return res.data.data;
+  },
+
+  async generateReviewDraft(
+    organizationId: string,
+    reviewId: string,
+    payload?: { tone?: BrandTone; brandVoice?: string },
+  ): Promise<AiJobStatusItem> {
+    const res = await tenantApi.post<ApiSuccessResponse<AiJobStatusItem>>(
+      `/google/reviews/${reviewId}/generate-draft`,
+      payload ?? {},
+      orgHeader(organizationId),
+    );
+    return res.data.data;
+  },
+
+  async regenerateReviewDraft(
+    organizationId: string,
+    reviewId: string,
+    payload?: {
+      tone?: BrandTone;
+      brandVoice?: string;
+      regenerateReason?: string;
+    },
+  ): Promise<AiJobStatusItem> {
+    const res = await tenantApi.post<ApiSuccessResponse<AiJobStatusItem>>(
+      `/google/reviews/${reviewId}/regenerate-draft`,
+      payload ?? {},
+      orgHeader(organizationId),
+    );
+    return res.data.data;
+  },
+
+  async generateLocationDrafts(
+    organizationId: string,
+    locationId: string,
+    payload?: {
+      tone?: BrandTone;
+      brandVoice?: string;
+      unansweredOnly?: boolean;
+      onlyWithoutDraft?: boolean;
+      limit?: number;
+    },
+  ): Promise<{
+    locationId: string;
+    queuedCount: number;
+    deduplicatedCount: number;
+    skippedConflictCount?: number;
+    jobs: AiJobStatusItem[];
+  }> {
+    const res = await tenantApi.post<
+      ApiSuccessResponse<{
+        locationId: string;
+        queuedCount: number;
+        deduplicatedCount: number;
+        skippedConflictCount?: number;
+        jobs: AiJobStatusItem[];
+      }>
+    >(
+      `/google/locations/${locationId}/reviews/generate-drafts`,
+      payload ?? {},
+      orgHeader(organizationId),
+    );
+    return res.data.data;
+  },
+
+  async getReviewAiAnalysis(
+    organizationId: string,
+    reviewId: string,
+  ): Promise<ReviewAiAnalysisResponse> {
+    const res = await tenantApi.get<
+      ApiSuccessResponse<ReviewAiAnalysisResponse>
+    >(`/google/reviews/${reviewId}/ai-analysis`, orgHeader(organizationId));
     return res.data.data;
   },
 };

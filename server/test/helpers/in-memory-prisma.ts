@@ -5,6 +5,7 @@ import {
   OrganizationRole,
   OrganizationStatus,
   OrganizationType,
+  OutboxStatus,
   PlanInterval,
   PlatformAdminStatus,
   PlatformRole,
@@ -215,6 +216,7 @@ export class InMemoryPrismaService {
   planLimits: PlanLimitRow[] = [];
   subscriptions: SubscriptionRow[] = [];
   usageRecords: UsageRecordRow[] = [];
+  outboxEvents: Array<Record<string, any>> = [];
   auditLogs: AuditLogRow[] = [];
   postgresHealthy = true;
 
@@ -997,6 +999,66 @@ export class InMemoryPrismaService {
       this.usageRecords.push(row);
       return { ...row };
     },
+    update: async (args: {
+      where: { id: string };
+      data: { quantity: number };
+    }) => {
+      const existing = this.usageRecords.find((r) => r.id === args.where.id);
+      if (!existing) throw new Error('UsageRecord not found');
+      existing.quantity = args.data.quantity;
+      existing.updatedAt = new Date();
+      return { ...existing };
+    },
+  };
+
+  outboxEvent = {
+    findUnique: async (args: { where: { id: string } }) =>
+      this.outboxEvents.find((e) => e.id === args.where.id) ?? null,
+    findMany: async (args?: {
+      where?: {
+        eventType?: string;
+        status?: OutboxStatus;
+        createdAt?: { lte?: Date };
+      };
+      take?: number;
+    }) => {
+      const rows = this.outboxEvents.filter((e) => {
+        if (args?.where?.eventType && e.eventType !== args.where.eventType) {
+          return false;
+        }
+        if (args?.where?.status && e.status !== args.where.status) {
+          return false;
+        }
+        if (
+          args?.where?.createdAt?.lte &&
+          new Date(e.createdAt).getTime() > args.where.createdAt.lte.getTime()
+        ) {
+          return false;
+        }
+        return true;
+      });
+      return typeof args?.take === 'number' ? rows.slice(0, args.take) : rows;
+    },
+    create: async (args: { data: Record<string, any> }) => {
+      if (this.outboxEvents.some((e) => e.id === args.data.id)) {
+        throw new Error('Unique constraint failed on OutboxEvent.id');
+      }
+      const row = {
+        id: args.data.id ?? randomUUID(),
+        status: args.data.status ?? OutboxStatus.PENDING,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        ...args.data,
+      };
+      this.outboxEvents.push(row);
+      return { ...row };
+    },
+    update: async (args: { where: { id: string }; data: Record<string, any> }) => {
+      const existing = this.outboxEvents.find((e) => e.id === args.where.id);
+      if (!existing) throw new Error('OutboxEvent not found');
+      Object.assign(existing, args.data, { updatedAt: new Date() });
+      return { ...existing };
+    },
   };
 
   googleConnection = {
@@ -1016,6 +1078,7 @@ export class InMemoryPrismaService {
   };
 
   review = {
+    findFirst: async () => null,
     findMany: async () => [],
     count: async () => 0,
     aggregate: async () => ({ _avg: { starRating: null } }),

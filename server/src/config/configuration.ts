@@ -27,6 +27,10 @@ export interface AppConfiguration {
   };
   gemini: {
     apiKey?: string;
+    model: string;
+    timeoutMs: number;
+    analyzeMonthlyLimit: number;
+    analyzeOrgRpm: number;
   };
 }
 
@@ -62,5 +66,9 @@ export default (): AppConfiguration => ({
   },
   gemini: {
     apiKey: process.env.GEMINI_API_KEY || undefined,
+    model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    timeoutMs: Number(process.env.GEMINI_TIMEOUT_MS ?? 20000),
+    analyzeMonthlyLimit: Number(process.env.GEMINI_ANALYZE_MONTHLY_LIMIT ?? 500),
+    analyzeOrgRpm: Number(process.env.GEMINI_ANALYZE_ORG_RPM ?? 20),
   },
 });

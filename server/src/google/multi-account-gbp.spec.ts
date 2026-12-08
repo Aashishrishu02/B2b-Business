@@ -1332,8 +1332,8 @@ describe('Multiple Google Accounts & Agency GBP Integration', () => {
 
     // 1st Google connection allowed; 2nd exceeds CONNECTED_GOOGLE_ACCOUNTS limit (1)
     vi.spyOn(h.oauthService, 'createOAuth2Client').mockReturnValue({
-      generateAuthUrl: (opts: { state: string }) =>
-        `https://accounts.google.com/o/oauth2/v2/auth?state=${opts.state}`,
+      generateAuthUrl: (opts: { state: string; scope?: string[] }) =>
+        `https://accounts.google.com/o/oauth2/v2/auth?state=${opts.state}&scope=${encodeURIComponent((opts.scope ?? []).join(' '))}`,
     } as unknown as Auth.OAuth2Client);
     await h.oauthService.createAuthorizationUrl('org-agency', 'user-agency-owner');
 
@@ -1547,8 +1547,8 @@ describe('Multiple Google Accounts & Agency GBP Integration', () => {
     };
 
     vi.spyOn(h.oauthService, 'createOAuth2Client').mockReturnValue({
-      generateAuthUrl: (opts: { state: string }) =>
-        `https://accounts.google.com/o/oauth2/v2/auth?state=${opts.state}`,
+      generateAuthUrl: (opts: { state: string; scope?: string[] }) =>
+        `https://accounts.google.com/o/oauth2/v2/auth?state=${opts.state}&scope=${encodeURIComponent((opts.scope ?? []).join(' '))}`,
       getToken: async () => ({
         tokens: {
           access_token: 'access-unmigrated',
@@ -1589,7 +1589,12 @@ describe('Multiple Google Accounts & Agency GBP Integration', () => {
       '/locations',
       { agencyClientId: client.id },
     );
-    const state = new URL(authRes.authorizationUrl).searchParams.get('state')!;
+    const authUrl = new URL(authRes.authorizationUrl);
+    const scopeParam = authUrl.searchParams.get('scope') ?? '';
+    expect(scopeParam).toContain('openid');
+    expect(scopeParam).toContain('https://www.googleapis.com/auth/userinfo.email');
+    expect(scopeParam).toContain('https://www.googleapis.com/auth/business.manage');
+    const state = authUrl.searchParams.get('state')!;
     const callbackRes = await h.oauthService.handleCallback('code-ok', state);
     expect(callbackRes.connection.googleEmail).toBe('safe@gmail.com');
     expect(callbackRes.connection.lastSyncedAt).toBeNull();

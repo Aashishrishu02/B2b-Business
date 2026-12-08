@@ -9,7 +9,6 @@ import {
   Link2,
   MapPin,
   Phone,
-  Plus,
   RefreshCw,
   RotateCw,
   Search,
@@ -20,6 +19,7 @@ import { useSearchParams } from 'react-router-dom';
 import { agencyApi } from '../../api/agency.api';
 import { extractApiError } from '../../api/errors';
 import { googleApi } from '../../api/google.api';
+import { ContinueWithGoogleButton } from '../../components/google/ContinueWithGoogleButton';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -34,6 +34,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { LoadingState } from '../../components/ui/LoadingState';
 import { useAuth } from '../../contexts/auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
+import { evaluatePostConnectStatus } from '../../lib/google-connection-status';
 import {
   AgencyClientStatus,
   GoogleAuthModel,
@@ -70,6 +71,7 @@ export function LocationsPage() {
 
   const [searchParams] = useSearchParams();
   const googleConnectedFlag = searchParams.get('google_connected');
+  const googleConnectionIdParam = searchParams.get('connectionId');
   const googleErrorParam = searchParams.get('google_error');
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -525,30 +527,36 @@ export function LocationsPage() {
                   ))}
               </select>
             )}
-            <Button
+            <ContinueWithGoogleButton
               size="sm"
+              label={
+                connections.length === 0
+                  ? 'Continue with Google'
+                  : 'Add Google Account'
+              }
               isLoading={connecting}
               disabled={!configStatus?.configured}
               onClick={() => void handleConnectGoogle()}
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Add Google Account
-            </Button>
+            />
           </div>
         </div>
       </div>
 
-      {googleConnectedFlag === '1' && (
-        <Alert tone="success" title="Google account connected">
-          OAuth connection succeeded and initial account/location sync has been
-          queued. Click Refresh or Sync Locations if results are still loading.
-        </Alert>
-      )}
-      {googleErrorParam && (
-        <Alert tone="error" title="Google OAuth error">
-          {googleErrorParam}
-        </Alert>
-      )}
+      {(() => {
+        const postConnectBanner = evaluatePostConnectStatus({
+          googleConnectedFlag,
+          connectionId: googleConnectionIdParam,
+          googleErrorParam,
+          connections,
+          syncJobs,
+        });
+        if (!postConnectBanner) return null;
+        return (
+          <Alert tone={postConnectBanner.tone} title={postConnectBanner.title}>
+            {postConnectBanner.message}
+          </Alert>
+        );
+      })()}
       {(error || actionError) && (
         <Alert tone="error">{actionError ?? error}</Alert>
       )}
@@ -592,13 +600,12 @@ export function LocationsPage() {
               description="Connect your Google Business Profile account to retrieve authorized business accounts, locations, profile info, and customer reviews."
               action={
                 canManageOrg && configStatus?.configured ? (
-                  <Button
+                  <ContinueWithGoogleButton
                     size="sm"
+                    label="Continue with Google"
                     isLoading={connecting}
                     onClick={() => void handleConnectGoogle()}
-                  >
-                    Connect Google Account
-                  </Button>
+                  />
                 ) : undefined
               }
             />
@@ -697,7 +704,8 @@ export function LocationsPage() {
                           </div>
                         )}
                         {latestJob?.status === 'FAILED' &&
-                          latestJob.errorMessage && (
+                          latestJob.errorMessage &&
+                          latestJob.errorMessage !== conn.lastError && (
                             <div className="mt-1.5 ml-5 rounded-md border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1.5 text-[11px] text-[#991B1B]">
                               Sync failed: {latestJob.errorMessage}
                             </div>

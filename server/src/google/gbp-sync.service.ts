@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import type { mybusinessbusinessinformation_v1 } from 'googleapis';
 import { TenantAccessPolicyService } from '../agency/tenant-access-policy.service.js';
+import { parseReviewAiAnalysisFromAudit } from '../ai/ai-review.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { QuotaExceededException } from '../common/exceptions/app.exceptions.js';
 import type { OrganizationContext } from '../common/types/auth.types.js';
@@ -1689,7 +1690,7 @@ export class GbpSyncService {
         : {}),
     };
 
-    const [items, total] = await Promise.all([
+    const [itemsRaw, total] = await Promise.all([
       this.prisma.review.findMany({
         where,
         skip,
@@ -1703,10 +1704,23 @@ export class GbpSyncService {
               googleLocationId: true,
             },
           },
+          audits: {
+            where: { action: ReviewAuditAction.AI_DRAFT_CREATED },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+            select: { details: true },
+          },
         },
       }),
       this.prisma.review.count({ where }),
     ]);
+
+    const items = itemsRaw.map(({ audits, ...review }) => ({
+      ...review,
+      aiAnalysis: audits?.[0]
+        ? parseReviewAiAnalysisFromAudit(audits[0].details)
+        : null,
+    }));
 
     return {
       items,

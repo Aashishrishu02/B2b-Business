@@ -1,8 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { QuotaExceededException } from '../common/exceptions/app.exceptions.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import {
   AgencyClientStatus,
   GoogleConnectionStatus,
+  OutboxStatus,
   SubscriptionStatus,
   UsageMetricType,
 } from '../generated/prisma/enums.js';
@@ -18,6 +20,38 @@ export interface QuotaCheckContext {
   agencyClientId?: string | null;
 }
 
+export interface QuotaReservationItem {
+  reservationId: string;
+  reviewId?: string | null;
+  amount?: number;
+  bullmqJobId?: string | null;
+  mode?: string | null;
+}
+
+export interface ReservationOwnershipExpectation {
+  expectedOrganizationId?: string;
+  expectedReviewId?: string | null;
+}
+
+export interface ReserveQuotaBatchParams {
+  organizationId: string;
+  metricType: UsageMetricType;
+  items: QuotaReservationItem[];
+  defaultLimitWhenUnconfigured?: number | null;
+}
+
+export interface QuotaReservationResult {
+  reservedCount: number;
+  reservedIds: string[];
+  deduplicatedIds: string[];
+}
+
+export type QuotaDbClient =
+  | PrismaService
+  | Prisma.TransactionClient;
+
+const QUOTA_RESERVATION_EVENT_TYPE = 'USAGE_QUOTA_RESERVATION';
+
 const CAPACITY_METRICS = new Set<UsageMetricType>([
   UsageMetricType.CONNECTED_GOOGLE_ACCOUNTS,
   UsageMetricType.MANAGED_LOCATIONS,
@@ -29,8 +63,11 @@ const CAPACITY_METRICS = new Set<UsageMetricType>([
 export class UsageService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getCurrentPeriodWindow(organizationId: string): Promise<UsageWindow> {
-    const subscription = await this.prisma.subscription.findFirst({
+  async getCurrentPeriodWindow(
+    organizationId: string,
+    db: Pick<PrismaService, 'subscription'> = this.prisma,
+  ): Promise<UsageWindow> {
+    const subscription = await db.subscription.findFirst({
       where: {
         organizationId,
         status: {
@@ -71,9 +108,10 @@ export class UsageService {
   private async resolveEffectivePlan(
     organizationId: string,
     subscriptionId: string | null,
+    db: Pick<PrismaService, 'subscription' | 'plan'> = this.prisma,
   ) {
     if (subscriptionId) {
-      const subscription = await this.prisma.subscription.findUnique({
+      const subscription = await db.subscription.findUnique({
         where: { id: subscriptionId },
         include: {
           plan: {
@@ -86,8 +124,8 @@ export class UsageService {
       }
     }
 
-    if (typeof this.prisma.plan?.findFirst === 'function') {
-      return this.prisma.plan.findFirst({
+    if (typeof db.plan?.findFirst === 'function') {
+      return db.plan.findFirst({
         where: { isDefault: true, isActive: true },
         include: { limits: true },
         orderBy: { createdAt: 'desc' },
@@ -95,6 +133,40 @@ export class UsageService {
     }
 
     return null;
+  }
+
+  private resolveMetricLimit(
+    effectivePlan: Awaited<ReturnType<UsageService['resolveEffectivePlan']>>,
+    metricType: UsageMetricType,
+    defaultLimitWhenUnconfigured?: number | null,
+  ): number | null {
+    const limit = effectivePlan?.limits?.find(
+      (l) => l.metricType === metricType,
+    );
+    if (limit) {
+      if (limit.isUnlimited || limit.limitValue === null) {
+        return null;
+      }
+      return limit.limitValue;
+    }
+    if (
+      typeof defaultLimitWhenUnconfigured === 'number' &&
+      Number.isFinite(defaultLimitWhenUnconfigured)
+    ) {
+      return defaultLimitWhenUnconfigured;
+    }
+    return null;
+  }
+
+  private async acquireOrganizationLock(
+    db: QuotaDbClient,
+    organizationId: string,
+  ): Promise<void> {
+    if (typeof (db as PrismaService).$queryRaw === 'function') {
+      await (db as PrismaService).$queryRaw`
+        SELECT id FROM "Organization" WHERE id = ${organizationId}::uuid FOR UPDATE
+      `;
+    }
   }
 
   private async getCurrentCapacityUsage(
@@ -250,10 +322,11 @@ export class UsageService {
     organizationId: string,
     metricType: UsageMetricType,
     delta = 1,
+    db: Pick<PrismaService, 'usageRecord' | 'subscription'> = this.prisma,
   ) {
-    const window = await this.getCurrentPeriodWindow(organizationId);
+    const window = await this.getCurrentPeriodWindow(organizationId, db);
 
-    return this.prisma.usageRecord.upsert({
+    return db.usageRecord.upsert({
       where: {
         organizationId_metricType_periodStart_periodEnd: {
           organizationId,
@@ -320,5 +393,463 @@ export class UsageService {
     if (currentQuantity + requestedDelta > limit.limitValue) {
       throw new QuotaExceededException(metricType, limit.limitValue);
     }
+  }
+
+  /**
+   * Atomically reserves quota inside a database transaction serialized per organization.
+   * Uses OutboxEvent.id (= reservationId / jobRequestId) as a DB-enforced unique idempotency key.
+   */
+  async reserveQuota(params: {
+    reservationId: string;
+    organizationId: string;
+    metricType: UsageMetricType;
+    amount?: number;
+    reviewId?: string | null;
+    bullmqJobId?: string | null;
+    mode?: string | null;
+    defaultLimitWhenUnconfigured?: number | null;
+  }): Promise<{
+    reserved: boolean;
+    deduplicated: boolean;
+    metricType: UsageMetricType;
+    quantity: number;
+  }> {
+    const amount = Math.max(1, params.amount ?? 1);
+    const batch = await this.reserveQuotaBatch({
+      organizationId: params.organizationId,
+      metricType: params.metricType,
+      items: [
+        {
+          reservationId: params.reservationId,
+          reviewId: params.reviewId ?? null,
+          amount,
+          bullmqJobId: params.bullmqJobId ?? null,
+          mode: params.mode ?? null,
+        },
+      ],
+      defaultLimitWhenUnconfigured: params.defaultLimitWhenUnconfigured,
+    });
+
+    return {
+      reserved: true,
+      deduplicated: batch.deduplicatedIds.includes(params.reservationId),
+      metricType: params.metricType,
+      quantity: amount,
+    };
+  }
+
+  /**
+   * Atomically reserves quota for a batch of independent jobRequestIds in a single transaction.
+   * Either all non-duplicate items fit within the limit and commit together, or none are reserved.
+   */
+  async reserveQuotaBatch(
+    params: ReserveQuotaBatchParams,
+  ): Promise<QuotaReservationResult> {
+    if (params.items.length === 0) {
+      return { reservedCount: 0, reservedIds: [], deduplicatedIds: [] };
+    }
+
+    const uniqueItems = new Map<string, QuotaReservationItem>();
+    for (const item of params.items) {
+      if (!uniqueItems.has(item.reservationId)) {
+        uniqueItems.set(item.reservationId, {
+          reservationId: item.reservationId,
+          reviewId: item.reviewId ?? null,
+          amount: Math.max(1, item.amount ?? 1),
+          bullmqJobId: item.bullmqJobId ?? null,
+          mode: item.mode ?? null,
+        });
+      }
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      await this.acquireOrganizationLock(tx, params.organizationId);
+
+      const deduplicatedIds: string[] = [];
+      const toReserve: Array<{
+        reservationId: string;
+        reviewId: string | null;
+        amount: number;
+        bullmqJobId: string | null;
+        mode: string | null;
+      }> = [];
+
+      for (const item of uniqueItems.values()) {
+        const existing = await tx.outboxEvent.findUnique({
+          where: { id: item.reservationId },
+        });
+        if (existing) {
+          if (existing.status === OutboxStatus.FAILED) {
+            throw new ConflictException(
+              'Quota reservation was already released and cannot be reused.',
+            );
+          }
+          deduplicatedIds.push(item.reservationId);
+        } else {
+          toReserve.push({
+            reservationId: item.reservationId,
+            reviewId: item.reviewId ?? null,
+            amount: item.amount ?? 1,
+            bullmqJobId: item.bullmqJobId ?? null,
+            mode: item.mode ?? null,
+          });
+        }
+      }
+
+      if (toReserve.length === 0) {
+        return { reservedCount: 0, reservedIds: [], deduplicatedIds };
+      }
+
+      const window = await this.getCurrentPeriodWindow(
+        params.organizationId,
+        tx,
+      );
+      const effectivePlan = await this.resolveEffectivePlan(
+        params.organizationId,
+        window.subscriptionId,
+        tx,
+      );
+      const limitValue = this.resolveMetricLimit(
+        effectivePlan,
+        params.metricType,
+        params.defaultLimitWhenUnconfigured,
+      );
+
+      const totalDelta = toReserve.reduce((sum, item) => sum + item.amount, 0);
+
+      if (limitValue !== null) {
+        const record = await tx.usageRecord.findUnique({
+          where: {
+            organizationId_metricType_periodStart_periodEnd: {
+              organizationId: params.organizationId,
+              metricType: params.metricType,
+              periodStart: window.periodStart,
+              periodEnd: window.periodEnd,
+            },
+          },
+          select: { quantity: true },
+        });
+        const currentQuantity = record?.quantity ?? 0;
+        if (currentQuantity + totalDelta > limitValue) {
+          throw new QuotaExceededException(params.metricType, limitValue);
+        }
+      }
+
+      await this.incrementUsage(
+        params.organizationId,
+        params.metricType,
+        totalDelta,
+        tx,
+      );
+
+      for (const item of toReserve) {
+        await tx.outboxEvent.create({
+          data: {
+            id: item.reservationId,
+            reviewId: item.reviewId,
+            eventType: QUOTA_RESERVATION_EVENT_TYPE,
+            status: OutboxStatus.PENDING,
+            payload: {
+              organizationId: params.organizationId,
+              metricType: params.metricType,
+              subscriptionId: window.subscriptionId,
+              periodStart: window.periodStart.toISOString(),
+              periodEnd: window.periodEnd.toISOString(),
+              quantity: item.amount,
+              ...(item.bullmqJobId ? { bullmqJobId: item.bullmqJobId } : {}),
+              ...(item.mode ? { mode: item.mode } : {}),
+            } as Prisma.InputJsonValue,
+          },
+        });
+      }
+
+      return {
+        reservedCount: totalDelta,
+        reservedIds: toReserve.map((item) => item.reservationId),
+        deduplicatedIds,
+      };
+    });
+  }
+
+  /**
+   * Settles a pre-existing PENDING reservation (or atomically charges once if no prior
+   * reservation row existed) inside the worker's commit transaction.
+   */
+  async settleOrChargeReservation(
+    params: {
+      reservationId: string;
+      organizationId: string;
+      metricType: UsageMetricType;
+      amount?: number;
+      reviewId?: string | null;
+      defaultLimitWhenUnconfigured?: number | null;
+    },
+    db: QuotaDbClient,
+  ): Promise<{ settled: boolean; alreadySettled: boolean }> {
+    const amount = Math.max(1, params.amount ?? 1);
+    const existing = await db.outboxEvent.findUnique({
+      where: { id: params.reservationId },
+    });
+
+    if (existing) {
+      if (existing.status === OutboxStatus.COMPLETED) {
+        return { settled: true, alreadySettled: true };
+      }
+      if (existing.status === OutboxStatus.FAILED) {
+        throw new ConflictException(
+          'Quota reservation was already released before settlement.',
+        );
+      }
+      await db.outboxEvent.update({
+        where: { id: params.reservationId },
+        data: {
+          status: OutboxStatus.COMPLETED,
+          processedAt: new Date(),
+          lastError: null,
+        },
+      });
+      return { settled: true, alreadySettled: false };
+    }
+
+    // Fallback for direct processor invocations without pre-enqueue reservation:
+    // atomically lock, enforce quota, increment UsageRecord once, and record COMPLETED.
+    await this.acquireOrganizationLock(db, params.organizationId);
+    const rechecked = await db.outboxEvent.findUnique({
+      where: { id: params.reservationId },
+    });
+    if (rechecked) {
+      if (rechecked.status === OutboxStatus.COMPLETED) {
+        return { settled: true, alreadySettled: true };
+      }
+      if (rechecked.status === OutboxStatus.FAILED) {
+        throw new ConflictException(
+          'Quota reservation was already released before settlement.',
+        );
+      }
+    }
+
+    const window = await this.getCurrentPeriodWindow(params.organizationId, db);
+    const effectivePlan = await this.resolveEffectivePlan(
+      params.organizationId,
+      window.subscriptionId,
+      db,
+    );
+    const limitValue = this.resolveMetricLimit(
+      effectivePlan,
+      params.metricType,
+      params.defaultLimitWhenUnconfigured,
+    );
+
+    if (limitValue !== null) {
+      const record = await db.usageRecord.findUnique({
+        where: {
+          organizationId_metricType_periodStart_periodEnd: {
+            organizationId: params.organizationId,
+            metricType: params.metricType,
+            periodStart: window.periodStart,
+            periodEnd: window.periodEnd,
+          },
+        },
+        select: { quantity: true },
+      });
+      const currentQuantity = record?.quantity ?? 0;
+      if (currentQuantity + amount > limitValue) {
+        throw new QuotaExceededException(params.metricType, limitValue);
+      }
+    }
+
+    await this.incrementUsage(
+      params.organizationId,
+      params.metricType,
+      amount,
+      db,
+    );
+
+    await db.outboxEvent.create({
+      data: {
+        id: params.reservationId,
+        reviewId: params.reviewId ?? null,
+        eventType: QUOTA_RESERVATION_EVENT_TYPE,
+        status: OutboxStatus.COMPLETED,
+        processedAt: new Date(),
+        payload: {
+          organizationId: params.organizationId,
+          metricType: params.metricType,
+          subscriptionId: window.subscriptionId,
+          periodStart: window.periodStart.toISOString(),
+          periodEnd: window.periodEnd.toISOString(),
+          quantity: amount,
+        } as Prisma.InputJsonValue,
+      },
+    });
+
+    return { settled: true, alreadySettled: false };
+  }
+
+  /**
+   * Idempotently releases a PENDING quota reservation on permanent failure, enqueue rollback,
+   * or stale-reservation reconciliation. Subsequent calls or calls after settlement are strict no-ops.
+   */
+  async releaseQuotaReservation(
+    reservationId: string,
+    reason?: string,
+    ownership?: ReservationOwnershipExpectation,
+  ): Promise<{ released: boolean; refundedQuantity: number }> {
+    return this.prisma.$transaction(async (tx) => {
+      const initial = await tx.outboxEvent.findUnique({
+        where: { id: reservationId },
+      });
+      if (!initial || initial.status !== OutboxStatus.PENDING) {
+        return { released: false, refundedQuantity: 0 };
+      }
+
+      const payload = (
+        initial.payload &&
+        typeof initial.payload === 'object' &&
+        !Array.isArray(initial.payload)
+          ? initial.payload
+          : {}
+      ) as Record<string, unknown>;
+
+      const organizationId =
+        typeof payload.organizationId === 'string'
+          ? payload.organizationId
+          : null;
+      const metricType = payload.metricType as UsageMetricType | undefined;
+      const periodStartStr =
+        typeof payload.periodStart === 'string' ? payload.periodStart : null;
+      const periodEndStr =
+        typeof payload.periodEnd === 'string' ? payload.periodEnd : null;
+      const quantity =
+        typeof payload.quantity === 'number' && payload.quantity > 0
+          ? payload.quantity
+          : 1;
+
+      if (!organizationId || !metricType || !periodStartStr || !periodEndStr) {
+        return { released: false, refundedQuantity: 0 };
+      }
+
+      if (
+        ownership?.expectedOrganizationId &&
+        organizationId !== ownership.expectedOrganizationId
+      ) {
+        return { released: false, refundedQuantity: 0 };
+      }
+
+      if (
+        ownership?.expectedReviewId !== undefined &&
+        initial.reviewId !== ownership.expectedReviewId
+      ) {
+        return { released: false, refundedQuantity: 0 };
+      }
+
+      await this.acquireOrganizationLock(tx, organizationId);
+
+      const lockedRow = await tx.outboxEvent.findUnique({
+        where: { id: reservationId },
+      });
+      if (!lockedRow || lockedRow.status !== OutboxStatus.PENDING) {
+        return { released: false, refundedQuantity: 0 };
+      }
+
+      await tx.outboxEvent.update({
+        where: { id: reservationId },
+        data: {
+          status: OutboxStatus.FAILED,
+          processedAt: new Date(),
+          lastError: reason ? reason.slice(0, 500) : 'Reservation released',
+        },
+      });
+
+      const periodStart = new Date(periodStartStr);
+      const periodEnd = new Date(periodEndStr);
+      const usage = await tx.usageRecord.findUnique({
+        where: {
+          organizationId_metricType_periodStart_periodEnd: {
+            organizationId,
+            metricType,
+            periodStart,
+            periodEnd,
+          },
+        },
+        select: { id: true, quantity: true },
+      });
+
+      if (usage && usage.quantity > 0) {
+        const nextQuantity = Math.max(0, usage.quantity - quantity);
+        await tx.usageRecord.update({
+          where: { id: usage.id },
+          data: { quantity: nextQuantity },
+        });
+      }
+
+      return { released: true, refundedQuantity: quantity };
+    });
+  }
+
+  /**
+   * Marks an orphaned PENDING reservation as COMPLETED without touching UsageRecord,
+   * used when reconciliation finds committed job artifacts so a completed job is never refunded.
+   */
+  async markReservationCompletedIfPending(
+    reservationId: string,
+    organizationId: string,
+  ): Promise<{ updated: boolean }> {
+    return this.prisma.$transaction(async (tx) => {
+      await this.acquireOrganizationLock(tx, organizationId);
+      const row = await tx.outboxEvent.findUnique({
+        where: { id: reservationId },
+      });
+      if (!row || row.status !== OutboxStatus.PENDING) {
+        return { updated: false };
+      }
+      await tx.outboxEvent.update({
+        where: { id: reservationId },
+        data: {
+          status: OutboxStatus.COMPLETED,
+          processedAt: new Date(),
+          lastError: null,
+        },
+      });
+      return { updated: true };
+    });
+  }
+
+  /**
+   * Reads remaining quota for a metric (or null if unlimited). Useful for informational checks;
+   * authoritative concurrency control always runs inside reserveQuota/reserveQuotaBatch.
+   */
+  async getRemainingQuota(
+    organizationId: string,
+    metricType: UsageMetricType,
+    defaultLimitWhenUnconfigured?: number | null,
+  ): Promise<{ limit: number | null; used: number; remaining: number | null }> {
+    const window = await this.getCurrentPeriodWindow(organizationId);
+    const effectivePlan = await this.resolveEffectivePlan(
+      organizationId,
+      window.subscriptionId,
+    );
+    const limit = this.resolveMetricLimit(
+      effectivePlan,
+      metricType,
+      defaultLimitWhenUnconfigured,
+    );
+    const record = await this.prisma.usageRecord.findUnique({
+      where: {
+        organizationId_metricType_periodStart_periodEnd: {
+          organizationId,
+          metricType,
+          periodStart: window.periodStart,
+          periodEnd: window.periodEnd,
+        },
+      },
+      select: { quantity: true },
+    });
+    const used = record?.quantity ?? 0;
+    return {
+      limit,
+      used,
+      remaining: limit === null ? null : Math.max(0, limit - used),
+    };
   }
 }
