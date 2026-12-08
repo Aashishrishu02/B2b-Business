@@ -2,9 +2,11 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -12,6 +14,7 @@ import {
   Query,
   Req,
   UseGuards,
+  forwardRef,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -30,7 +33,10 @@ import type {
   OrganizationContext,
   RequestWithContext,
 } from '../common/types/auth.types.js';
-import { OrganizationRole } from '../generated/prisma/enums.js';
+import { OrganizationRole, SyncJobType } from '../generated/prisma/enums.js';
+import { SyncTriggerDto } from '../google/dto/google.dto.js';
+import { GbpSyncQueueService } from '../google/gbp-sync.processor.js';
+import { GbpSyncService } from '../google/gbp-sync.service.js';
 import { AgencyClientsService } from './agency-clients.service.js';
 import {
   AcceptClientInvitationDto,
@@ -43,6 +49,7 @@ import {
   UpdateClientMembershipDto,
 } from './dto/agency.dto.js';
 import { LocationAssignmentsService } from './location-assignments.service.js';
+import { TenantAccessPolicyService } from './tenant-access-policy.service.js';
 
 @ApiTags('Agency Clients & Access Assignments')
 @ApiBearerAuth()
@@ -51,6 +58,11 @@ export class AgencyController {
   constructor(
     private readonly clientsService: AgencyClientsService,
     private readonly assignmentsService: LocationAssignmentsService,
+    private readonly accessPolicy: TenantAccessPolicyService,
+    @Inject(forwardRef(() => GbpSyncService))
+    private readonly gbpSyncService: GbpSyncService,
+    @Inject(forwardRef(() => GbpSyncQueueService))
+    private readonly syncQueueService: GbpSyncQueueService,
   ) {}
 
   @Get('invitations/pending')
@@ -168,9 +180,53 @@ export class AgencyController {
   @ApiOperation({ summary: 'List invitations sent for an agency client' })
   async listInvitations(
     @CurrentOrganization() org: OrganizationContext,
+    @CurrentUser() user: AuthenticatedUser,
     @Param('clientId', ParseUUIDPipe) clientId: string,
   ) {
-    return this.clientsService.listClientInvitations(org, clientId);
+    return this.clientsService.listClientInvitations(org, clientId, user.id);
+  }
+
+  @ApiHeader({ name: 'x-organization-id', required: true })
+  @UseGuards(OrganizationMemberGuard)
+  @Post('clients/:clientId/sync')
+  @HttpCode(HttpStatus.OK)
+  @ApiParam({ name: 'clientId', format: 'uuid' })
+  @ApiOperation({
+    summary:
+      'Synchronize all active Google Business Profile connections and locations for a specific agency client',
+  })
+  async syncClient(
+    @CurrentOrganization() org: OrganizationContext,
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('clientId', ParseUUIDPipe) clientId: string,
+    @Body() body: SyncTriggerDto,
+  ) {
+    await this.clientsService.getClientDetails(org, user.id, clientId);
+    const allowed = await this.accessPolicy.canSyncClient(
+      org,
+      user.id,
+      clientId,
+    );
+    if (!allowed) {
+      throw new ForbiddenException(
+        'You do not have permission to synchronize Google accounts for this client',
+      );
+    }
+
+    if (body.async) {
+      return this.syncQueueService.enqueueSyncJob({
+        organizationId: org.organizationId,
+        jobType: SyncJobType.FULL_SYNC,
+        triggeredByUserId: user.id,
+        agencyClientId: clientId,
+      });
+    }
+
+    return this.gbpSyncService.syncClientConnections(
+      org.organizationId,
+      clientId,
+      { actorUserId: user.id },
+    );
   }
 
   @ApiHeader({ name: 'x-organization-id', required: true })

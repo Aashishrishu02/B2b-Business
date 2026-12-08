@@ -15,7 +15,7 @@ export function LoadingState({
           : 'flex flex-col items-center justify-center gap-2 py-12'
       }
     >
-      <Loader2 className="h-5 w-5 animate-spin text-[#1D4ED8]" />
+      <Loader2 className="h-5 w-5 animate-spin text-[#0F766E]" />
       <p className="text-xs font-medium text-[#646973]">{label}</p>
     </div>
   );

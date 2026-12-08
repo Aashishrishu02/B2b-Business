@@ -294,4 +294,69 @@ export class TenantAccessPolicyService {
         membership.agencyClient.status !== AgencyClientStatus.DISCONNECTED,
     );
   }
+
+  async canSyncClient(
+    org: Pick<
+      OrganizationContext,
+      'organizationId' | 'organizationType' | 'membershipId' | 'role'
+    >,
+    userId: string,
+    agencyClientId?: string | null,
+  ): Promise<boolean> {
+    if (
+      org.role === OrganizationRole.OWNER ||
+      org.role === OrganizationRole.ADMIN
+    ) {
+      return true;
+    }
+
+    if (org.role === OrganizationRole.VIEWER || org.role === OrganizationRole.STAFF) {
+      if (!agencyClientId) {
+        return false;
+      }
+    }
+
+    if (agencyClientId) {
+      const clientMembership = await this.prisma.clientMembership.findUnique({
+        where: {
+          agencyClientId_userId: {
+            agencyClientId,
+            userId,
+          },
+        },
+        select: {
+          organizationId: true,
+          status: true,
+          canTriggerSync: true,
+          canManageConnections: true,
+          agencyClient: { select: { status: true } },
+        },
+      });
+      if (
+        clientMembership &&
+        clientMembership.organizationId === org.organizationId &&
+        clientMembership.status === MembershipStatus.ACTIVE &&
+        (clientMembership.canTriggerSync || clientMembership.canManageConnections) &&
+        clientMembership.agencyClient.status !== AgencyClientStatus.DISCONNECTED
+      ) {
+        return true;
+      }
+    }
+
+    if (org.role === OrganizationRole.MANAGER) {
+      const scope = await this.resolveLocationAccessScope(org, userId);
+      if (scope.unrestricted) {
+        return true;
+      }
+      if (
+        agencyClientId &&
+        scope.allowedClientIds &&
+        scope.allowedClientIds.includes(agencyClientId)
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  }
 }

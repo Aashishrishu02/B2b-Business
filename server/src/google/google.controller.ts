@@ -5,6 +5,7 @@ import {
   ForbiddenException,
   Get,
   HttpCode,
+  HttpException,
   HttpStatus,
   Logger,
   Param,
@@ -23,6 +24,7 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { TenantAccessPolicyService } from '../agency/tenant-access-policy.service.js';
 import { AuthService } from '../auth/auth.service.js';
@@ -84,6 +86,7 @@ export class GoogleController {
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
   @UseGuards(OrganizationMemberGuard)
+  @Throttle({ default: { ttl: 60_000, limit: 20 } })
   @Get('connect')
   @ApiOperation({
     summary:
@@ -94,10 +97,19 @@ export class GoogleController {
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: GoogleConnectQueryDto,
   ) {
+    let targetClientId = query.agencyClientId;
+    if (query.reconnectConnectionId && !targetClientId) {
+      const conn = await this.oauthService.getConnectionScope(
+        org.organizationId,
+        query.reconnectConnectionId,
+      );
+      targetClientId = conn.agencyClientId ?? undefined;
+    }
+
     const allowed = await this.accessPolicy.canManageClientConnection(
       org,
       user.id,
-      query.agencyClientId,
+      targetClientId,
     );
     if (!allowed) {
       throw new ForbiddenException(
@@ -112,11 +124,55 @@ export class GoogleController {
       {
         agencyClientId: query.agencyClientId,
         authModel: query.authModel,
+        reconnectConnectionId: query.reconnectConnectionId,
+      },
+    );
+  }
+
+  @ApiBearerAuth()
+  @ApiHeader({ name: 'x-organization-id', required: true })
+  @UseGuards(OrganizationMemberGuard)
+  @Throttle({ default: { ttl: 60_000, limit: 20 } })
+  @Get('connections/:connectionId/reconnect')
+  @ApiParam({ name: 'connectionId', format: 'uuid' })
+  @ApiOperation({
+    summary:
+      'Generate Google OAuth 2.0 reconnect URL for an existing Google connection',
+  })
+  async reconnectConnection(
+    @CurrentOrganization() org: OrganizationContext,
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('connectionId', ParseUUIDPipe) connectionId: string,
+    @Query() query: GoogleConnectQueryDto,
+  ) {
+    const conn = await this.oauthService.getConnectionScope(
+      org.organizationId,
+      connectionId,
+    );
+
+    const allowed = await this.accessPolicy.canManageClientConnection(
+      org,
+      user.id,
+      conn.agencyClientId ?? undefined,
+    );
+    if (!allowed) {
+      throw new ForbiddenException(
+        'Requires organization OWNER/ADMIN role or CLIENT_OWNER connection permission to reconnect',
+      );
+    }
+
+    return this.oauthService.createAuthorizationUrl(
+      org.organizationId,
+      user.id,
+      query.returnPath,
+      {
+        reconnectConnectionId: connectionId,
       },
     );
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 30 } })
   @Get('callback')
   @ApiOperation({
     summary: 'Google OAuth 2.0 callback handler (validates HMAC + Redis state)',
@@ -160,9 +216,13 @@ export class GoogleController {
       return;
     }
 
+    const fallbackReturnPath = await this.oauthService.peekStateReturnPath(
+      query.state,
+    );
+
     if (query.error) {
       res.redirect(
-        `${frontendUrl}/locations?google_error=${encodeURIComponent(query.error)}`,
+        `${frontendUrl}${fallbackReturnPath}?google_error=${encodeURIComponent(query.error)}`,
       );
       return;
     }
@@ -195,10 +255,17 @@ export class GoogleController {
         `${frontendUrl}${result.returnPath}?google_connected=1&connectionId=${encodeURIComponent(result.connection.id)}`,
       );
     } catch (error) {
-      const msg =
+      const technicalMsg =
         error instanceof Error ? error.message : 'Google connection failed';
+      this.logger.error(
+        `Google OAuth callback failed [requestId=${req.requestId ?? 'none'}]: ${technicalMsg}`,
+      );
+      const clientMsg =
+        error instanceof HttpException
+          ? error.message
+          : 'Google account connection failed due to a temporary server or configuration error. Please try again.';
       res.redirect(
-        `${frontendUrl}/locations?google_error=${encodeURIComponent(msg)}`,
+        `${frontendUrl}${fallbackReturnPath}?google_error=${encodeURIComponent(clientMsg)}`,
       );
     }
   }
@@ -224,8 +291,7 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(OrganizationRole.OWNER, OrganizationRole.ADMIN)
+  @UseGuards(OrganizationMemberGuard)
   @Delete('connections/:connectionId')
   @ApiParam({ name: 'connectionId', format: 'uuid' })
   @ApiOperation({ summary: 'Disconnect and revoke a Google OAuth connection' })
@@ -235,6 +301,21 @@ export class GoogleController {
     @Param('connectionId', ParseUUIDPipe) connectionId: string,
     @Req() req: RequestWithContext,
   ) {
+    const conn = await this.oauthService.getConnectionScope(
+      org.organizationId,
+      connectionId,
+    );
+    const allowed = await this.accessPolicy.canManageClientConnection(
+      org,
+      user.id,
+      conn.agencyClientId ?? undefined,
+    );
+    if (!allowed) {
+      throw new ForbiddenException(
+        'Requires organization OWNER/ADMIN role or CLIENT_OWNER connection permission to disconnect',
+      );
+    }
+
     return this.oauthService.disconnectConnection(
       org.organizationId,
       connectionId,
@@ -248,12 +329,7 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-  )
+  @UseGuards(OrganizationMemberGuard)
   @Post('connections/:connectionId/sync-accounts')
   @HttpCode(HttpStatus.OK)
   @ApiParam({ name: 'connectionId', format: 'uuid' })
@@ -266,6 +342,21 @@ export class GoogleController {
     @Param('connectionId', ParseUUIDPipe) connectionId: string,
     @Body() body: SyncTriggerDto,
   ) {
+    const conn = await this.oauthService.getConnectionScope(
+      org.organizationId,
+      connectionId,
+    );
+    const allowed = await this.accessPolicy.canSyncClient(
+      org,
+      user.id,
+      conn.agencyClientId,
+    );
+    if (!allowed) {
+      throw new ForbiddenException(
+        'You do not have permission to synchronize this Google connection',
+      );
+    }
+
     if (body.async) {
       return this.syncQueueService.enqueueSyncJob({
         organizationId: org.organizationId,
@@ -277,6 +368,98 @@ export class GoogleController {
     return this.gbpSyncService.syncAccountsForConnection(
       org.organizationId,
       connectionId,
+      { actorUserId: user.id },
+    );
+  }
+
+  @ApiBearerAuth()
+  @ApiHeader({ name: 'x-organization-id', required: true })
+  @UseGuards(OrganizationMemberGuard)
+  @Post('connections/:connectionId/sync')
+  @HttpCode(HttpStatus.OK)
+  @ApiParam({ name: 'connectionId', format: 'uuid' })
+  @ApiOperation({
+    summary:
+      'Synchronize GBP accounts and business locations for a single Google connection',
+  })
+  async syncConnection(
+    @CurrentOrganization() org: OrganizationContext,
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('connectionId', ParseUUIDPipe) connectionId: string,
+    @Body() body: SyncTriggerDto,
+  ) {
+    const conn = await this.oauthService.getConnectionScope(
+      org.organizationId,
+      connectionId,
+    );
+    const allowed = await this.accessPolicy.canSyncClient(
+      org,
+      user.id,
+      conn.agencyClientId,
+    );
+    if (!allowed) {
+      throw new ForbiddenException(
+        'You do not have permission to synchronize this Google connection',
+      );
+    }
+
+    if (body.async) {
+      return this.syncQueueService.enqueueSyncJob({
+        organizationId: org.organizationId,
+        jobType: SyncJobType.FULL_SYNC,
+        triggeredByUserId: user.id,
+        googleConnectionId: connectionId,
+      });
+    }
+    return this.gbpSyncService.syncConnectionFull(
+      org.organizationId,
+      connectionId,
+      { actorUserId: user.id },
+    );
+  }
+
+  @ApiBearerAuth()
+  @ApiHeader({ name: 'x-organization-id', required: true })
+  @UseGuards(OrganizationMemberGuard)
+  @Post('accounts/:accountId/sync')
+  @HttpCode(HttpStatus.OK)
+  @ApiParam({ name: 'accountId', format: 'uuid' })
+  @ApiOperation({
+    summary: 'Synchronize business locations for a specific GBP account',
+  })
+  async syncAccount(
+    @CurrentOrganization() org: OrganizationContext,
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('accountId', ParseUUIDPipe) accountId: string,
+    @Body() body: SyncTriggerDto,
+  ) {
+    const account = await this.gbpSyncService.getAccountScope(
+      org.organizationId,
+      accountId,
+    );
+    const allowed = await this.accessPolicy.canSyncClient(
+      org,
+      user.id,
+      account.agencyClientId,
+    );
+    if (!allowed) {
+      throw new ForbiddenException(
+        'You do not have permission to synchronize this Google account',
+      );
+    }
+
+    if (body.async) {
+      return this.syncQueueService.enqueueSyncJob({
+        organizationId: org.organizationId,
+        jobType: SyncJobType.LOCATIONS_SYNC,
+        triggeredByUserId: user.id,
+        googleAccountId: accountId,
+      });
+    }
+    return this.gbpSyncService.syncLocationsForOrganization(
+      org.organizationId,
+      accountId,
+      { actorUserId: user.id },
     );
   }
 
@@ -313,12 +496,7 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-  )
+  @UseGuards(OrganizationMemberGuard)
   @Post('locations/sync')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Synchronize business locations from Google APIs' })
@@ -327,6 +505,59 @@ export class GoogleController {
     @CurrentUser() user: AuthenticatedUser,
     @Body() body: SyncLocationsDto,
   ) {
+    let targetAccountClientId: string | null = null;
+    if (body.googleAccountId) {
+      const account = await this.gbpSyncService.getAccountScope(
+        org.organizationId,
+        body.googleAccountId,
+      );
+      targetAccountClientId = account.agencyClientId;
+      const allowed = await this.accessPolicy.canSyncClient(
+        org,
+        user.id,
+        targetAccountClientId,
+      );
+      if (!allowed) {
+        throw new ForbiddenException(
+          'You do not have permission to synchronize this Google account',
+        );
+      }
+    } else {
+      const allowed = await this.accessPolicy.canSyncClient(org, user.id, null);
+      const scope = await this.accessPolicy.resolveLocationAccessScope(
+        org,
+        user.id,
+      );
+      if (
+        !allowed &&
+        (scope.unrestricted || !scope.allowedClientIds || scope.allowedClientIds.length === 0)
+      ) {
+        throw new ForbiddenException(
+          'You do not have permission to synchronize organization locations',
+        );
+      }
+      if (!scope.unrestricted && scope.allowedClientIds) {
+        if (body.async) {
+          const jobs = await Promise.all(
+            scope.allowedClientIds.map((clientId) =>
+              this.syncQueueService.enqueueSyncJob({
+                organizationId: org.organizationId,
+                jobType: SyncJobType.LOCATIONS_SYNC,
+                triggeredByUserId: user.id,
+                agencyClientId: clientId,
+              }),
+            ),
+          );
+          return jobs[0] ?? { accountsSynced: 0, locationsSynced: 0, warnings: [] };
+        }
+        return this.gbpSyncService.syncLocationsForOrganization(
+          org.organizationId,
+          undefined,
+          { allowedClientIds: scope.allowedClientIds, actorUserId: user.id },
+        );
+      }
+    }
+
     if (body.async) {
       return this.syncQueueService.enqueueSyncJob({
         organizationId: org.organizationId,
@@ -338,6 +569,7 @@ export class GoogleController {
     return this.gbpSyncService.syncLocationsForOrganization(
       org.organizationId,
       body.googleAccountId,
+      { actorUserId: user.id },
     );
   }
 

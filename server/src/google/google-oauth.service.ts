@@ -1,5 +1,7 @@
 import {
+  BadGatewayException,
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -9,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { google, type Auth } from 'googleapis';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { AuditService } from '../audit/audit.service.js';
 import { generateOpaqueToken } from '../common/utils/crypto.util.js';
 import {
@@ -34,6 +36,33 @@ export const GOOGLE_GBP_SCOPES = [
 
 const OAUTH_STATE_PREFIX = 'oauth:google:state:';
 const OAUTH_STATE_TTL_SECONDS = 600;
+const TOKEN_REFRESH_LOCK_PREFIX = 'oauth:google:refresh-lock:';
+const TOKEN_REFRESH_LOCK_TTL_SECONDS = 15;
+const RELEASE_LOCK_LUA =
+  'if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end';
+
+const SAFE_GOOGLE_CONNECTION_SUMMARY_SELECT = {
+  id: true,
+  organizationId: true,
+  agencyClientId: true,
+  authModel: true,
+  userConsentAt: true,
+  googleSubjectId: true,
+  googleEmail: true,
+  scopes: true,
+  status: true,
+  accessTokenExpiresAt: true,
+  connectedAt: true,
+  lastRefreshedAt: true,
+} as const;
+
+const SAFE_GOOGLE_CONNECTION_CREDENTIAL_SELECT = {
+  id: true,
+  status: true,
+  accessTokenEncrypted: true,
+  refreshTokenEncrypted: true,
+  accessTokenExpiresAt: true,
+} as const;
 
 interface StoredOAuthState {
   organizationId: string;
@@ -41,12 +70,18 @@ interface StoredOAuthState {
   returnPath: string;
   agencyClientId?: string;
   authModel: GoogleAuthModel;
+  reconnectConnectionId?: string;
+  expectedGoogleSubjectId?: string;
   createdAt: string;
 }
 
 @Injectable()
 export class GoogleOAuthService {
   private readonly logger = new Logger(GoogleOAuthService.name);
+  private readonly refreshInFlight = new Map<
+    string,
+    Promise<Auth.OAuth2Client>
+  >();
 
   constructor(
     private readonly configService: ConfigService,
@@ -137,18 +172,65 @@ export class GoogleOAuthService {
     options?: {
       agencyClientId?: string;
       authModel?: GoogleAuthModel;
+      reconnectConnectionId?: string;
     },
   ): Promise<{ authorizationUrl: string; expiresInSeconds: number }> {
     const oauth2Client = this.createOAuth2Client();
-    await this.usageService.checkQuota(
-      organizationId,
-      UsageMetricType.CONNECTED_GOOGLE_ACCOUNTS,
-      1,
-    );
 
-    if (options?.agencyClientId) {
+    let targetAgencyClientId = options?.agencyClientId;
+    let targetAuthModel = options?.authModel ?? GoogleAuthModel.OWNER_OAUTH;
+    let reconnectConnectionId: string | undefined;
+    let expectedGoogleSubjectId: string | undefined;
+    let loginHint: string | undefined;
+
+    if (options?.reconnectConnectionId) {
+      const existingConn = await this.prisma.googleConnection.findFirst({
+        where: {
+          id: options.reconnectConnectionId,
+          organizationId,
+        },
+        select: {
+          id: true,
+          status: true,
+          agencyClientId: true,
+          authModel: true,
+          googleSubjectId: true,
+          googleEmail: true,
+        },
+      });
+
+      if (!existingConn) {
+        throw new NotFoundException(
+          'Google connection not found for reconnect in this organization',
+        );
+      }
+
+      if (existingConn.status === GoogleConnectionStatus.DISCONNECTED) {
+        await this.usageService.checkQuota(
+          organizationId,
+          UsageMetricType.CONNECTED_GOOGLE_ACCOUNTS,
+          1,
+        );
+      }
+
+      reconnectConnectionId = existingConn.id;
+      expectedGoogleSubjectId = existingConn.googleSubjectId;
+      targetAgencyClientId =
+        options.agencyClientId ?? existingConn.agencyClientId ?? undefined;
+      targetAuthModel =
+        options.authModel ?? existingConn.authModel ?? GoogleAuthModel.OWNER_OAUTH;
+      loginHint = existingConn.googleEmail ?? undefined;
+    } else {
+      await this.usageService.checkQuota(
+        organizationId,
+        UsageMetricType.CONNECTED_GOOGLE_ACCOUNTS,
+        1,
+      );
+    }
+
+    if (targetAgencyClientId) {
       const client = await this.prisma.agencyClient.findFirst({
-        where: { id: options.agencyClientId, organizationId },
+        where: { id: targetAgencyClientId, organizationId },
         select: { id: true, status: true },
       });
       if (!client || client.status === AgencyClientStatus.DISCONNECTED) {
@@ -158,10 +240,7 @@ export class GoogleOAuthService {
       }
     }
 
-    const safeReturnPath =
-      returnPath.startsWith('/') && !returnPath.startsWith('//')
-        ? returnPath
-        : '/locations';
+    const safeReturnPath = this.sanitizeReturnPath(returnPath);
 
     const nonce = generateOpaqueToken(24);
     const sig = this.signNonce(nonce);
@@ -171,24 +250,35 @@ export class GoogleOAuthService {
       organizationId,
       userId,
       returnPath: safeReturnPath,
-      agencyClientId: options?.agencyClientId,
-      authModel: options?.authModel ?? GoogleAuthModel.OWNER_OAUTH,
+      agencyClientId: targetAgencyClientId,
+      authModel: targetAuthModel,
+      reconnectConnectionId,
+      expectedGoogleSubjectId,
       createdAt: new Date().toISOString(),
     };
 
     const redis = this.redisService.getClient();
-    await redis.set(
-      `${OAUTH_STATE_PREFIX}${nonce}`,
-      JSON.stringify(payload),
-      'EX',
-      OAUTH_STATE_TTL_SECONDS,
-    );
+    try {
+      await redis.set(
+        `${OAUTH_STATE_PREFIX}${nonce}`,
+        JSON.stringify(payload),
+        'EX',
+        OAUTH_STATE_TTL_SECONDS,
+      );
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.error(`Failed to persist Google OAuth state in Redis: ${msg}`);
+      throw new ServiceUnavailableException(
+        'OAuth session store is temporarily unavailable. Please try again shortly.',
+      );
+    }
 
     const authorizationUrl = oauth2Client.generateAuthUrl({
       access_type: 'offline',
-      prompt: 'consent select_account',
+      prompt: 'select_account consent',
       include_granted_scopes: true,
       scope: [...GOOGLE_GBP_SCOPES],
+      ...(loginHint ? { login_hint: loginHint } : {}),
       state,
     });
 
@@ -196,6 +286,36 @@ export class GoogleOAuthService {
       authorizationUrl,
       expiresInSeconds: OAUTH_STATE_TTL_SECONDS,
     };
+  }
+
+  async peekStateReturnPath(state?: string): Promise<string> {
+    if (!state) return '/locations';
+    const dotIdx = state.indexOf('.');
+    if (dotIdx <= 0) return '/locations';
+
+    const nonce = state.slice(0, dotIdx);
+    const providedSig = state.slice(dotIdx + 1);
+
+    try {
+      const expectedSig = this.signNonce(nonce);
+
+      const providedBuf = Buffer.from(providedSig, 'utf8');
+      const expectedBuf = Buffer.from(expectedSig, 'utf8');
+      if (
+        providedBuf.length !== expectedBuf.length ||
+        !timingSafeEqual(providedBuf, expectedBuf)
+      ) {
+        return '/locations';
+      }
+
+      const redis = this.redisService.getClient();
+      const raw = await redis.get(`${OAUTH_STATE_PREFIX}${nonce}`);
+      if (!raw) return '/locations';
+      const parsed = JSON.parse(raw) as Partial<StoredOAuthState>;
+      return this.sanitizeReturnPath(parsed.returnPath);
+    } catch {
+      return '/locations';
+    }
   }
 
   async handleCallback(
@@ -209,7 +329,7 @@ export class GoogleOAuthService {
 
     const storedState = await this.consumeAndVerifyState(state);
 
-    // Re-verify active OWNER/ADMIN membership in PostgreSQL before persisting anything
+    // Re-verify active OWNER/ADMIN or authorized client membership before persisting anything
     const membership = await this.prisma.organizationMembership.findUnique({
       where: {
         organizationId_userId: {
@@ -251,6 +371,9 @@ export class GoogleOAuthService {
               organizationId: true,
               status: true,
               canManageConnections: true,
+              agencyClient: {
+                select: { status: true },
+              },
             },
           })
         : null;
@@ -259,7 +382,8 @@ export class GoogleOAuthService {
         !clientPerm ||
         clientPerm.organizationId !== storedState.organizationId ||
         clientPerm.status !== MembershipStatus.ACTIVE ||
-        !clientPerm.canManageConnections
+        !clientPerm.canManageConnections ||
+        clientPerm.agencyClient.status === AgencyClientStatus.DISCONNECTED
       ) {
         throw new ForbiddenException(
           'User no longer has active OWNER, ADMIN, or CLIENT_OWNER connection permission',
@@ -294,6 +418,117 @@ export class GoogleOAuthService {
       ? tokens.scope.split(/\s+/).filter(Boolean)
       : [...GOOGLE_GBP_SCOPES];
 
+    const expiresAt = tokens.expiry_date
+      ? new Date(tokens.expiry_date)
+      : new Date(Date.now() + 3500 * 1000);
+    const now = new Date();
+    const encryptedAccessToken = this.tokenEncryption.encrypt(
+      tokens.access_token,
+    );
+
+    // Explicit Reconnect Flow
+    if (storedState.reconnectConnectionId) {
+      const target = await this.prisma.googleConnection.findFirst({
+        where: {
+          id: storedState.reconnectConnectionId,
+          organizationId: storedState.organizationId,
+        },
+        select: {
+          id: true,
+          status: true,
+          googleSubjectId: true,
+          agencyClientId: true,
+          authModel: true,
+          refreshTokenEncrypted: true,
+        },
+      });
+
+      if (!target) {
+        throw new NotFoundException(
+          'Target Google connection for reconnect no longer exists',
+        );
+      }
+
+      if (target.googleSubjectId !== identity.subjectId) {
+        throw new ConflictException(
+          'Selected Google account does not match the connection being reconnected. Select the original Google account or use Add Google Account instead.',
+        );
+      }
+
+      if (target.status === GoogleConnectionStatus.DISCONNECTED) {
+        await this.usageService.checkQuota(
+          storedState.organizationId,
+          UsageMetricType.CONNECTED_GOOGLE_ACCOUNTS,
+          1,
+        );
+      }
+
+      const encryptedRefreshToken = tokens.refresh_token
+        ? this.tokenEncryption.encrypt(tokens.refresh_token)
+        : (target.refreshTokenEncrypted ?? null);
+
+      const [reconnected] = await this.prisma.$transaction([
+        this.prisma.googleConnection.update({
+          where: { id: target.id },
+          data: {
+            connectedByUserId: storedState.userId,
+            consentConfirmedByUserId: storedState.userId,
+            userConsentAt: now,
+            googleEmail: identity.email ?? undefined,
+            accessTokenEncrypted: encryptedAccessToken,
+            refreshTokenEncrypted: encryptedRefreshToken,
+            accessTokenExpiresAt: expiresAt,
+            scopes,
+            status: GoogleConnectionStatus.ACTIVE,
+            lastError: null,
+            disconnectedAt: null,
+            lastRefreshedAt: now,
+          },
+          select: SAFE_GOOGLE_CONNECTION_SUMMARY_SELECT,
+        }),
+        this.prisma.googleAccount.updateMany({
+          where: {
+            googleConnectionId: target.id,
+            organizationId: storedState.organizationId,
+          },
+          data: {
+            status: GoogleConnectionStatus.ACTIVE,
+            lastSyncError: null,
+          },
+        }),
+      ]);
+
+      await this.auditService.record({
+        actorType: AuditActorType.USER,
+        userId: storedState.userId,
+        organizationId: storedState.organizationId,
+        action: 'GOOGLE_CONNECTION_RECONNECTED',
+        resourceType: 'GoogleConnection',
+        resourceId: reconnected.id,
+        ipAddress: meta?.ipAddress,
+        userAgent: meta?.userAgent,
+        metadata: {
+          googleEmail: reconnected.googleEmail,
+          authModel: reconnected.authModel,
+          agencyClientId: reconnected.agencyClientId,
+          scopesCount: scopes.length,
+          hasRefreshToken: Boolean(encryptedRefreshToken),
+        },
+      });
+
+      return {
+        connection: {
+          ...reconnected,
+          lastSyncedAt: null,
+        },
+        organizationId: storedState.organizationId,
+        userId: storedState.userId,
+        returnPath: storedState.returnPath,
+        reconnected: true,
+      };
+    }
+
+    // Add New Google Account Flow (reject duplicates & prevent accidental overwrite)
     const existingConnection = await this.prisma.googleConnection.findUnique({
       where: {
         organizationId_googleSubjectId: {
@@ -303,30 +538,50 @@ export class GoogleOAuthService {
       },
       select: {
         id: true,
+        status: true,
+        agencyClientId: true,
         refreshTokenEncrypted: true,
+        _count: {
+          select: { googleAccounts: true },
+        },
       },
     });
 
-    if (!existingConnection) {
-      await this.usageService.checkQuota(
-        storedState.organizationId,
-        UsageMetricType.CONNECTED_GOOGLE_ACCOUNTS,
-        1,
-      );
+    const targetClientId = storedState.agencyClientId ?? null;
+
+    if (existingConnection) {
+      const existingClientId = existingConnection.agencyClientId ?? null;
+
+      if (existingConnection.status !== GoogleConnectionStatus.DISCONNECTED) {
+        if (existingClientId !== targetClientId) {
+          throw new ConflictException(
+            'This Google account is already connected under a different client or scope in this workspace and cannot be overwritten.',
+          );
+        }
+        throw new ConflictException(
+          'This Google account is already connected to this workspace. Use Reconnect to refresh its authorization.',
+        );
+      }
+
+      if (
+        existingClientId !== targetClientId &&
+        (existingConnection._count?.googleAccounts ?? 0) > 0
+      ) {
+        throw new ConflictException(
+          'This Google account has existing GBP account history under a different client scope. Reconnect it in its original scope instead.',
+        );
+      }
     }
 
-    const encryptedAccessToken = this.tokenEncryption.encrypt(
-      tokens.access_token,
+    await this.usageService.checkQuota(
+      storedState.organizationId,
+      UsageMetricType.CONNECTED_GOOGLE_ACCOUNTS,
+      1,
     );
-    // Preserve existing refresh token if Google omits refresh_token during reconnect
+
     const encryptedRefreshToken = tokens.refresh_token
       ? this.tokenEncryption.encrypt(tokens.refresh_token)
       : (existingConnection?.refreshTokenEncrypted ?? null);
-
-    const expiresAt = tokens.expiry_date
-      ? new Date(tokens.expiry_date)
-      : new Date(Date.now() + 3500 * 1000);
-    const now = new Date();
 
     const connection = await this.prisma.googleConnection.upsert({
       where: {
@@ -338,7 +593,7 @@ export class GoogleOAuthService {
       create: {
         organizationId: storedState.organizationId,
         connectedByUserId: storedState.userId,
-        agencyClientId: storedState.agencyClientId ?? null,
+        agencyClientId: targetClientId,
         authModel: storedState.authModel ?? GoogleAuthModel.OWNER_OAUTH,
         consentConfirmedByUserId: storedState.userId,
         userConsentAt: now,
@@ -356,9 +611,7 @@ export class GoogleOAuthService {
       },
       update: {
         connectedByUserId: storedState.userId,
-        ...(storedState.agencyClientId !== undefined
-          ? { agencyClientId: storedState.agencyClientId }
-          : {}),
+        agencyClientId: targetClientId,
         authModel: storedState.authModel ?? GoogleAuthModel.OWNER_OAUTH,
         consentConfirmedByUserId: storedState.userId,
         userConsentAt: now,
@@ -372,23 +625,21 @@ export class GoogleOAuthService {
         disconnectedAt: null,
         lastRefreshedAt: now,
       },
-      select: {
-        id: true,
-        organizationId: true,
-        agencyClientId: true,
-        authModel: true,
-        userConsentAt: true,
-        googleSubjectId: true,
-        googleEmail: true,
-        scopes: true,
-        status: true,
-        accessTokenExpiresAt: true,
-        connectedAt: true,
-        lastRefreshedAt: true,
-      },
+      select: SAFE_GOOGLE_CONNECTION_SUMMARY_SELECT,
     });
 
-    if (!existingConnection) {
+    if (existingConnection?.status === GoogleConnectionStatus.DISCONNECTED) {
+      await this.prisma.googleAccount.updateMany({
+        where: {
+          googleConnectionId: connection.id,
+          organizationId: storedState.organizationId,
+        },
+        data: {
+          status: GoogleConnectionStatus.ACTIVE,
+          lastSyncError: null,
+        },
+      });
+    } else {
       await this.usageService.incrementUsage(
         storedState.organizationId,
         UsageMetricType.CONNECTED_GOOGLE_ACCOUNTS,
@@ -415,10 +666,14 @@ export class GoogleOAuthService {
     });
 
     return {
-      connection,
+      connection: {
+        ...connection,
+        lastSyncedAt: null,
+      },
       organizationId: storedState.organizationId,
       userId: storedState.userId,
       returnPath: storedState.returnPath,
+      reconnected: false,
     };
   }
 
@@ -426,11 +681,18 @@ export class GoogleOAuthService {
     organizationId: string,
     connectionId: string,
   ): Promise<Auth.OAuth2Client> {
+    const cacheKey = `${organizationId}:${connectionId}`;
+    const existingRefresh = this.refreshInFlight.get(cacheKey);
+    if (existingRefresh) {
+      return existingRefresh;
+    }
+
     const connection = await this.prisma.googleConnection.findFirst({
       where: {
         id: connectionId,
         organizationId,
       },
+      select: SAFE_GOOGLE_CONNECTION_CREDENTIAL_SELECT,
     });
 
     if (!connection) {
@@ -457,26 +719,131 @@ export class GoogleOAuthService {
       );
     }
 
-    const oauth2Client = this.createOAuth2Client();
     const accessToken = connection.accessTokenEncrypted
-      ? this.tokenEncryption.decrypt(connection.accessTokenEncrypted)
+      ? await this.decryptStoredToken(
+          connection.id,
+          connection.accessTokenEncrypted,
+        )
       : undefined;
     const refreshToken = connection.refreshTokenEncrypted
-      ? this.tokenEncryption.decrypt(connection.refreshTokenEncrypted)
+      ? await this.decryptStoredToken(
+          connection.id,
+          connection.refreshTokenEncrypted,
+        )
       : undefined;
-
-    oauth2Client.setCredentials({
-      access_token: accessToken,
-      refresh_token: refreshToken,
-      expiry_date: connection.accessTokenExpiresAt?.getTime(),
-    });
 
     const needsRefresh =
       !accessToken ||
       !connection.accessTokenExpiresAt ||
       connection.accessTokenExpiresAt.getTime() - Date.now() < 120_000;
 
-    if (needsRefresh) {
+    if (!needsRefresh) {
+      const oauth2Client = this.createOAuth2Client();
+      oauth2Client.setCredentials({
+        access_token: accessToken,
+        refresh_token: refreshToken,
+        expiry_date: connection.accessTokenExpiresAt?.getTime(),
+      });
+      return oauth2Client;
+    }
+
+    const refreshPromise = this.refreshConnectionTokenWithConcurrencyGuard(
+      organizationId,
+      connectionId,
+    ).finally(() => {
+      this.refreshInFlight.delete(cacheKey);
+    });
+
+    this.refreshInFlight.set(cacheKey, refreshPromise);
+    return refreshPromise;
+  }
+
+  private async refreshConnectionTokenWithConcurrencyGuard(
+    organizationId: string,
+    connectionId: string,
+  ): Promise<Auth.OAuth2Client> {
+    const redis = this.redisService?.getClient();
+    const lockKey = `${TOKEN_REFRESH_LOCK_PREFIX}${connectionId}`;
+    const lockToken = randomUUID();
+    let lockAcquired = false;
+
+    if (redis && typeof redis.set === 'function') {
+      try {
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const res = await redis.set(
+            lockKey,
+            lockToken,
+            'EX',
+            TOKEN_REFRESH_LOCK_TTL_SECONDS,
+            'NX',
+          );
+          if (res === 'OK') {
+            lockAcquired = true;
+            break;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 150));
+        }
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : 'Unknown error';
+        this.logger.warn(
+          `Redis refresh lock unavailable for connection ${connectionId}: ${msg}`,
+        );
+      }
+    }
+
+    try {
+      const connection = await this.prisma.googleConnection.findFirst({
+        where: { id: connectionId, organizationId },
+        select: SAFE_GOOGLE_CONNECTION_CREDENTIAL_SELECT,
+      });
+
+      if (!connection) {
+        throw new NotFoundException(
+          'Google connection not found for this organization',
+        );
+      }
+
+      if (connection.status === GoogleConnectionStatus.DISCONNECTED) {
+        throw new UnauthorizedException(
+          'Google connection has been disconnected. Please reconnect.',
+        );
+      }
+
+      if (connection.status === GoogleConnectionStatus.REAUTH_REQUIRED) {
+        throw new UnauthorizedException(
+          'Google permissions were revoked or expired. Please reconnect.',
+        );
+      }
+
+      const oauth2Client = this.createOAuth2Client();
+      const accessToken = connection.accessTokenEncrypted
+        ? await this.decryptStoredToken(
+            connection.id,
+            connection.accessTokenEncrypted,
+          )
+        : undefined;
+      const refreshToken = connection.refreshTokenEncrypted
+        ? await this.decryptStoredToken(
+            connection.id,
+            connection.refreshTokenEncrypted,
+          )
+        : undefined;
+
+      // Another worker may have already refreshed the token while we waited for the lock
+      const stillNeedsRefresh =
+        !accessToken ||
+        !connection.accessTokenExpiresAt ||
+        connection.accessTokenExpiresAt.getTime() - Date.now() < 120_000;
+
+      if (!stillNeedsRefresh) {
+        oauth2Client.setCredentials({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+          expiry_date: connection.accessTokenExpiresAt?.getTime(),
+        });
+        return oauth2Client;
+      }
+
       if (!refreshToken) {
         await this.markReauthRequired(
           connection.id,
@@ -486,6 +853,12 @@ export class GoogleOAuthService {
           'Google access token expired and no refresh token is stored. Please reconnect.',
         );
       }
+
+      oauth2Client.setCredentials({
+        access_token: accessToken,
+        refresh_token: refreshToken,
+        expiry_date: connection.accessTokenExpiresAt?.getTime(),
+      });
 
       try {
         const refreshed = await oauth2Client.refreshAccessToken();
@@ -513,6 +886,7 @@ export class GoogleOAuthService {
             lastRefreshedAt: new Date(),
             lastError: null,
           },
+          select: { id: true },
         });
 
         oauth2Client.setCredentials({
@@ -520,6 +894,8 @@ export class GoogleOAuthService {
           refresh_token: nextCreds.refresh_token ?? refreshToken,
           expiry_date: nextExpiry.getTime(),
         });
+
+        return oauth2Client;
       } catch (error) {
         const msg =
           error instanceof Error ? error.message : 'Token refresh failed';
@@ -534,16 +910,34 @@ export class GoogleOAuthService {
           'Google authorization expired or was revoked. Please reconnect.',
         );
       }
+    } finally {
+      if (lockAcquired && redis && typeof redis.eval === 'function') {
+        await redis
+          .eval(RELEASE_LOCK_LUA, 1, lockKey, lockToken)
+          .catch(() => undefined);
+      }
     }
+  }
 
-    return oauth2Client;
+  async getConnectionScope(
+    organizationId: string,
+    connectionId: string,
+  ): Promise<{ id: string; agencyClientId: string | null }> {
+    const connection = await this.prisma.googleConnection.findFirst({
+      where: { id: connectionId, organizationId },
+      select: { id: true, agencyClientId: true },
+    });
+    if (!connection) {
+      throw new NotFoundException('Google connection not found');
+    }
+    return connection;
   }
 
   async listConnections(
     organizationId: string,
     allowedClientIds?: string[] | null,
   ) {
-    return this.prisma.googleConnection.findMany({
+    const connections = await this.prisma.googleConnection.findMany({
       where: {
         organizationId,
         ...(allowedClientIds !== undefined && allowedClientIds !== null
@@ -572,6 +966,22 @@ export class GoogleOAuthService {
         agencyClient: {
           select: { id: true, name: true, slug: true, status: true },
         },
+        googleAccounts: {
+          select: {
+            id: true,
+            accountResourceName: true,
+            accountName: true,
+            accountType: true,
+            role: true,
+            status: true,
+            lastSyncedAt: true,
+            lastSyncError: true,
+            _count: {
+              select: { locations: true },
+            },
+          },
+          orderBy: { createdAt: 'asc' },
+        },
         _count: {
           select: {
             googleAccounts: true,
@@ -579,6 +989,31 @@ export class GoogleOAuthService {
         },
       },
       orderBy: { connectedAt: 'desc' },
+    });
+
+    return connections.map((conn) => {
+      const accounts = conn.googleAccounts ?? [];
+      const locationsCount = accounts.reduce(
+        (sum, acct) => sum + (acct._count?.locations ?? 0),
+        0,
+      );
+
+      let latestAccountSync: Date | null = null;
+      for (const acct of accounts) {
+        if (
+          acct.lastSyncedAt &&
+          (!latestAccountSync ||
+            acct.lastSyncedAt.getTime() > latestAccountSync.getTime())
+        ) {
+          latestAccountSync = acct.lastSyncedAt;
+        }
+      }
+
+      return {
+        ...conn,
+        lastSyncedAt: latestAccountSync,
+        locationsCount,
+      };
     });
   }
 
@@ -590,6 +1025,13 @@ export class GoogleOAuthService {
   ): Promise<{ disconnected: boolean }> {
     const connection = await this.prisma.googleConnection.findFirst({
       where: { id: connectionId, organizationId },
+      select: {
+        id: true,
+        agencyClientId: true,
+        googleEmail: true,
+        accessTokenEncrypted: true,
+        refreshTokenEncrypted: true,
+      },
     });
 
     if (!connection) {
@@ -627,6 +1069,7 @@ export class GoogleOAuthService {
           disconnectedAt: now,
           lastError: null,
         },
+        select: { id: true },
       }),
       this.prisma.googleAccount.updateMany({
         where: { googleConnectionId: connection.id, organizationId },
@@ -645,7 +1088,10 @@ export class GoogleOAuthService {
       resourceId: connection.id,
       ipAddress: meta?.ipAddress,
       userAgent: meta?.userAgent,
-      metadata: { googleEmail: connection.googleEmail },
+      metadata: {
+        googleEmail: connection.googleEmail,
+        agencyClientId: connection.agencyClientId,
+      },
     });
 
     return { disconnected: true };
@@ -659,6 +1105,7 @@ export class GoogleOAuthService {
           status: GoogleConnectionStatus.REAUTH_REQUIRED,
           lastError: reason,
         },
+        select: { id: true },
       }),
       this.prisma.googleAccount.updateMany({
         where: { googleConnectionId: connectionId },
@@ -668,6 +1115,13 @@ export class GoogleOAuthService {
         },
       }),
     ]);
+  }
+
+  private sanitizeReturnPath(returnPath?: string): string {
+    if (returnPath && returnPath.startsWith('/') && !returnPath.startsWith('//')) {
+      return returnPath;
+    }
+    return '/locations';
   }
 
   private signNonce(nonce: string): string {
@@ -699,8 +1153,17 @@ export class GoogleOAuthService {
 
     const redis = this.redisService.getClient();
     const key = `${OAUTH_STATE_PREFIX}${nonce}`;
-    const raw = await redis.get(key);
-    await redis.del(key);
+    let raw: string | null;
+    try {
+      raw = await redis.get(key);
+      await redis.del(key);
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.error(`Failed to read Google OAuth state from Redis: ${msg}`);
+      throw new ServiceUnavailableException(
+        'OAuth session store is temporarily unavailable. Please try again.',
+      );
+    }
 
     if (!raw) {
       throw new BadRequestException(
@@ -708,7 +1171,32 @@ export class GoogleOAuthService {
       );
     }
 
-    return JSON.parse(raw) as StoredOAuthState;
+    try {
+      return JSON.parse(raw) as StoredOAuthState;
+    } catch {
+      throw new BadRequestException('Corrupted OAuth state payload');
+    }
+  }
+
+  private async decryptStoredToken(
+    connectionId: string,
+    encryptedPayload: string,
+  ): Promise<string> {
+    try {
+      return this.tokenEncryption.decrypt(encryptedPayload);
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Decryption error';
+      this.logger.warn(
+        `Failed to decrypt stored Google OAuth token for connection ${connectionId}: ${msg}`,
+      );
+      await this.markReauthRequired(
+        connectionId,
+        'Stored Google OAuth credentials could not be decrypted. Please reconnect your Google account.',
+      ).catch(() => undefined);
+      throw new UnauthorizedException(
+        'Google authorization credentials could not be read. Please reconnect.',
+      );
+    }
   }
 
   private async fetchGoogleIdentity(
@@ -735,8 +1223,19 @@ export class GoogleOAuthService {
     }
 
     const oauth2 = google.oauth2({ version: 'v2', auth: oauth2Client });
-    const userinfo = await oauth2.userinfo.get();
-    const subjectId = userinfo.data.id;
+    let userinfoData: { id?: string | null; email?: string | null };
+    try {
+      const userinfo = await oauth2.userinfo.get();
+      userinfoData = userinfo.data;
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Userinfo error';
+      this.logger.warn(`Google OAuth userinfo lookup failed: ${msg}`);
+      throw new BadGatewayException(
+        'Failed to retrieve Google account identity from Google OAuth. Please retry and verify email permission was granted.',
+      );
+    }
+
+    const subjectId = userinfoData.id;
     if (!subjectId) {
       throw new BadRequestException(
         'Unable to determine Google account identity from OAuth response',
@@ -744,7 +1243,7 @@ export class GoogleOAuthService {
     }
     return {
       subjectId,
-      email: userinfo.data.email ?? null,
+      email: userinfoData.email ?? null,
     };
   }
 }

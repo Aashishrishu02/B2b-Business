@@ -355,6 +355,7 @@ export const GoogleConnectionScalarFieldEnum = {
   lastError: 'lastError',
   connectedAt: 'connectedAt',
   lastRefreshedAt: 'lastRefreshedAt',
+  lastSyncedAt: 'lastSyncedAt',
   disconnectedAt: 'disconnectedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

@@ -5,6 +5,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
   forwardRef,
 } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service.js';
@@ -23,6 +24,7 @@ import {
   MembershipStatus,
   OffboardingStatus,
   OrganizationRole,
+  UsageMetricType,
 } from '../generated/prisma/enums.js';
 import {
   addBusinessDays,
@@ -31,6 +33,7 @@ import {
 } from '../google/gbp-retention.service.js';
 import { GoogleOAuthService } from '../google/google-oauth.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { UsageService } from '../usage/usage.service.js';
 import type {
   CreateAgencyClientDto,
   CreateClientInvitationDto,
@@ -83,6 +86,7 @@ export class AgencyClientsService {
     private readonly googleOAuthService: GoogleOAuthService,
     @Inject(forwardRef(() => GbpRetentionService))
     private readonly retentionService: GbpRetentionService,
+    @Optional() private readonly usageService?: UsageService,
   ) {}
 
   async listClients(org: OrganizationContext, userId: string) {
@@ -122,6 +126,14 @@ export class AgencyClientsService {
     dto: CreateAgencyClientDto,
     meta?: { ipAddress?: string; userAgent?: string },
   ) {
+    if (this.usageService) {
+      await this.usageService.checkQuota(
+        org.organizationId,
+        UsageMetricType.AGENCY_CLIENTS,
+        1,
+      );
+    }
+
     const baseSlug = dto.slug ? dto.slug.trim().toLowerCase() : slugify(dto.name);
     if (!baseSlug) {
       throw new BadRequestException(
@@ -206,17 +218,30 @@ export class AgencyClientsService {
             googleEmail: true,
             authModel: true,
             status: true,
+            lastError: true,
             connectedAt: true,
+            lastRefreshedAt: true,
             disconnectedAt: true,
             offboardingStatus: true,
+            _count: {
+              select: { googleAccounts: true },
+            },
           },
+          orderBy: { connectedAt: 'desc' },
         },
         googleAccounts: {
           select: {
             id: true,
+            googleConnectionId: true,
             accountName: true,
             accountResourceName: true,
+            googleEmail: true,
             status: true,
+            lastSyncedAt: true,
+            lastSyncError: true,
+            _count: {
+              select: { locations: true },
+            },
           },
         },
         locations: {
@@ -259,7 +284,26 @@ export class AgencyClientsService {
       throw new NotFoundException('Agency client not found');
     }
 
-    return client;
+    const latestSyncByConnectionId = new Map<string, Date>();
+    for (const acct of client.googleAccounts ?? []) {
+      if (acct.googleConnectionId && acct.lastSyncedAt) {
+        const current = latestSyncByConnectionId.get(acct.googleConnectionId);
+        if (!current || acct.lastSyncedAt.getTime() > current.getTime()) {
+          latestSyncByConnectionId.set(
+            acct.googleConnectionId,
+            acct.lastSyncedAt,
+          );
+        }
+      }
+    }
+
+    return {
+      ...client,
+      googleConnections: (client.googleConnections ?? []).map((conn) => ({
+        ...conn,
+        lastSyncedAt: latestSyncByConnectionId.get(conn.id) ?? null,
+      })),
+    };
   }
 
   async updateClient(
@@ -382,7 +426,27 @@ export class AgencyClientsService {
     };
   }
 
-  async listClientInvitations(org: OrganizationContext, clientId: string) {
+  async listClientInvitations(
+    org: OrganizationContext,
+    clientId: string,
+    userId?: string,
+  ) {
+    if (userId) {
+      const scope = await this.accessPolicy.resolveLocationAccessScope(
+        org,
+        userId,
+      );
+      if (
+        !scope.unrestricted &&
+        scope.allowedClientIds !== null &&
+        !scope.allowedClientIds.includes(clientId)
+      ) {
+        throw new ForbiddenException(
+          'You do not have access to this agency client record',
+        );
+      }
+    }
+
     const client = await this.prisma.agencyClient.findFirst({
       where: { id: clientId, organizationId: org.organizationId },
       select: { id: true },
@@ -776,6 +840,7 @@ export class AgencyClientsService {
           offboardingRequestedAt: requestedAt,
           offboardingDueAt: dueAt,
         },
+        select: { id: true },
       });
     }
 

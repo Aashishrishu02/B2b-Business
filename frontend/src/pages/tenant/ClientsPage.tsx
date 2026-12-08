@@ -3,14 +3,17 @@ import {
   Briefcase,
   CheckCircle2,
   KeyRound,
+  Link2,
   Link2Off,
   MapPin,
   Plus,
   RefreshCw,
+  RotateCw,
   ShieldCheck,
   Trash2,
   UserPlus,
 } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { agencyApi } from '../../api/agency.api';
 import { extractApiError } from '../../api/errors';
 import { googleApi } from '../../api/google.api';
@@ -33,6 +36,8 @@ import { useAsyncQuery } from '../../hooks/useAsyncQuery';
 import {
   AgencyClientStatus,
   ClientAccessRole,
+  GoogleAuthModel,
+  GoogleConnectionStatus,
   OrganizationType,
   type OrganizationMember,
 } from '../../types/api';
@@ -47,12 +52,30 @@ const clientStatusTone: Record<
   DISCONNECTED: 'danger',
 };
 
+const connStatusTone: Record<
+  GoogleConnectionStatus,
+  'success' | 'warning' | 'neutral'
+> = {
+  ACTIVE: 'success',
+  REAUTH_REQUIRED: 'warning',
+  DISCONNECTED: 'neutral',
+};
+
 export function ClientsPage() {
-  const { activeOrg, canManageOrg, refreshWorkspace } = useAuth();
+  const { user, activeOrg, canManageOrg, refreshWorkspace } = useAuth();
   const orgId = activeOrg?.organization.id ?? null;
   const isAgency = activeOrg?.organization.type === OrganizationType.AGENCY;
+  const [searchParams] = useSearchParams();
+  const googleConnectedFlag = searchParams.get('google_connected');
+  const googleErrorParam = searchParams.get('google_error');
 
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+  const [clientAuthModel, setClientAuthModel] = useState<GoogleAuthModel>(
+    GoogleAuthModel.OWNER_OAUTH,
+  );
+  const [connectingClientGoogle, setConnectingClientGoogle] = useState(false);
+  const [syncingClientId, setSyncingClientId] = useState<string | null>(null);
+  const [busyClientConnId, setBusyClientConnId] = useState<string | null>(null);
   const [clientName, setClientName] = useState('');
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
@@ -260,6 +283,119 @@ export function ClientsPage() {
     }
   };
 
+  const handleConnectClientGoogle = async (clientId: string) => {
+    if (!orgId) return;
+    setConnectingClientGoogle(true);
+    setActionError(null);
+    try {
+      const { authorizationUrl } = await googleApi.getConnectUrl(
+        orgId,
+        '/clients',
+        {
+          agencyClientId: clientId,
+          authModel: clientAuthModel,
+        },
+      );
+      window.location.href = authorizationUrl;
+    } catch (err) {
+      setActionError(extractApiError(err).message);
+      setConnectingClientGoogle(false);
+    }
+  };
+
+  const handleReconnectClientGoogle = async (connectionId: string) => {
+    if (!orgId) return;
+    setBusyClientConnId(connectionId);
+    setActionError(null);
+    try {
+      const { authorizationUrl } = await googleApi.getReconnectUrl(
+        orgId,
+        connectionId,
+        '/clients',
+      );
+      window.location.href = authorizationUrl;
+    } catch (err) {
+      setActionError(extractApiError(err).message);
+      setBusyClientConnId(null);
+    }
+  };
+
+  const handleSyncClient = async (clientId: string) => {
+    if (!orgId) return;
+    setSyncingClientId(clientId);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      const res = await agencyApi.syncClient(orgId, clientId, false);
+      if ('connectionsProcessed' in res) {
+        const failed = res.results.filter((r) => r.status === 'failed').length;
+        setActionSuccess(
+          `Client sync complete across ${res.connectionsProcessed} Google connection(s): ${res.accountsSynced} GBP account(s), ${res.locationsSynced} location(s)${
+            failed > 0 ? ` (${failed} connection error(s))` : ''
+          }.`,
+        );
+        if (res.warnings.length > 0 && failed > 0) {
+          setActionError(res.warnings.join(' | '));
+        }
+      } else {
+        setActionSuccess('Client background sync queued.');
+      }
+      await Promise.all([reload(), reloadClient()]);
+    } catch (err) {
+      setActionError(extractApiError(err).message);
+    } finally {
+      setSyncingClientId(null);
+    }
+  };
+
+  const handleSyncClientConnection = async (connectionId: string) => {
+    if (!orgId) return;
+    setBusyClientConnId(connectionId);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      const res = await googleApi.syncConnection(orgId, connectionId, false);
+      if ('connectionId' in res) {
+        setActionSuccess(
+          `Synced ${res.accountsSynced} GBP account(s) and ${res.locationsSynced} location(s).`,
+        );
+      } else {
+        setActionSuccess('Connection sync queued.');
+      }
+      await Promise.all([reload(), reloadClient()]);
+    } catch (err) {
+      setActionError(extractApiError(err).message);
+    } finally {
+      setBusyClientConnId(null);
+    }
+  };
+
+  const handleDisconnectClientConnection = async (connectionId: string) => {
+    if (!orgId) return;
+    setBusyClientConnId(connectionId);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      await googleApi.disconnectConnection(orgId, connectionId);
+      setActionSuccess('Client Google connection disconnected and revoked.');
+      await Promise.all([reload(), reloadClient()]);
+    } catch (err) {
+      setActionError(extractApiError(err).message);
+    } finally {
+      setBusyClientConnId(null);
+    }
+  };
+
+  const selectedClientMembership = selectedClient?.memberships.find(
+    (m) => m.user.id === user?.id && m.status === 'ACTIVE',
+  );
+  const canManageSelectedClientConnections =
+    canManageOrg || Boolean(selectedClientMembership?.canManageConnections);
+  const canSyncSelectedClient =
+    canManageOrg ||
+    Boolean(selectedClientMembership?.canTriggerSync) ||
+    Boolean(selectedClientMembership?.canManageConnections);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -282,6 +418,17 @@ export function ClientsPage() {
         </Button>
       </div>
 
+      {googleConnectedFlag === '1' && (
+        <Alert tone="success" title="Client Google account connected">
+          Google Business Profile OAuth succeeded and background sync has been
+          queued for this client.
+        </Alert>
+      )}
+      {googleErrorParam && (
+        <Alert tone="error" title="Google OAuth error">
+          {googleErrorParam}
+        </Alert>
+      )}
       {(error || actionError) && (
         <Alert tone="error">{actionError ?? error}</Alert>
       )}
@@ -425,7 +572,7 @@ export function ClientsPage() {
                         <button
                           type="button"
                           onClick={() => setSelectedClientId(client.id)}
-                          className="text-left text-sm font-semibold text-[#17191E] hover:text-[#1D4ED8]"
+                          className="text-left text-sm font-semibold text-[#17191E] hover:text-[#0F766E]"
                         >
                           {client.name}
                         </button>
@@ -435,6 +582,7 @@ export function ClientsPage() {
                       </div>
                       <p className="mt-0.5 text-[11px] text-[#646973]">
                         {client.contactEmail ?? 'No contact email'} ·{' '}
+                        {client._count?.googleConnections ?? 0} Google account(s) ·{' '}
                         {client._count?.locations ?? 0} location(s) ·{' '}
                         {client._count?.memberships ?? 0} member(s)
                       </p>
@@ -497,6 +645,206 @@ export function ClientsPage() {
               />
             ) : (
               <>
+                {/* Client Google Accounts & Synchronization */}
+                {selectedClient.status !== AgencyClientStatus.DISCONNECTED && (
+                  <div className="space-y-3 rounded-xl border border-[#E6E4DE] bg-[#FAF9F6] p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-semibold text-[#17191E]">
+                          Client Google Accounts (
+                          {selectedClient.googleConnections.length})
+                        </p>
+                        <p className="text-[11px] text-[#646973]">
+                          Connect multiple Google accounts per client and sync
+                          independently.
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {canSyncSelectedClient &&
+                          selectedClient.googleConnections.some(
+                            (c) => c.status === GoogleConnectionStatus.ACTIVE,
+                          ) && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              isLoading={syncingClientId === selectedClient.id}
+                              onClick={() =>
+                                void handleSyncClient(selectedClient.id)
+                              }
+                            >
+                              <RefreshCw className="h-3.5 w-3.5" />
+                              Sync Client
+                            </Button>
+                          )}
+                      </div>
+                    </div>
+
+                    {canManageSelectedClientConnections && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select
+                          aria-label="Client Google Authorization Model"
+                          value={clientAuthModel}
+                          onChange={(e) =>
+                            setClientAuthModel(
+                              e.target.value as GoogleAuthModel,
+                            )
+                          }
+                          className="rounded-lg border border-[#D9D6CE] bg-white px-2.5 py-1.5 text-xs text-[#17191E]"
+                        >
+                          <option value={GoogleAuthModel.OWNER_OAUTH}>
+                            Owner OAuth (Recommended)
+                          </option>
+                          <option value={GoogleAuthModel.AGENCY_MANAGER}>
+                            Agency Manager Access
+                          </option>
+                        </select>
+                        <Button
+                          size="sm"
+                          isLoading={connectingClientGoogle}
+                          onClick={() =>
+                            void handleConnectClientGoogle(selectedClient.id)
+                          }
+                        >
+                          <Link2 className="h-3.5 w-3.5" />
+                          Add Google Account
+                        </Button>
+                      </div>
+                    )}
+
+                    {selectedClient.googleConnections.length === 0 ? (
+                      <p className="text-xs text-[#646973]">
+                        No Google accounts connected for this client yet.
+                      </p>
+                    ) : (
+                      <div className="space-y-2">
+                        {selectedClient.googleConnections.map((conn) => {
+                          const connAccounts = (
+                            selectedClient.googleAccounts ?? []
+                          ).filter((a) => a.googleConnectionId === conn.id);
+                          const connLocationCount = connAccounts.reduce(
+                            (sum, a) => sum + (a._count?.locations ?? 0),
+                            0,
+                          );
+
+                          return (
+                            <div
+                              key={conn.id}
+                              className="rounded-lg border border-[#E6E4DE] bg-white p-2.5 text-xs"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="truncate font-semibold text-[#17191E]">
+                                      {conn.googleEmail ?? conn.id}
+                                    </span>
+                                    <Badge tone={connStatusTone[conn.status]}>
+                                      {conn.status}
+                                    </Badge>
+                                    <Badge tone="neutral">{conn.authModel}</Badge>
+                                  </div>
+                                  <p className="mt-0.5 text-[11px] text-[#646973]">
+                                    {conn._count?.googleAccounts ??
+                                      connAccounts.length}{' '}
+                                    GBP account(s) · {connLocationCount}{' '}
+                                    location(s) · Last sync:{' '}
+                                    {conn.lastSyncedAt
+                                      ? new Date(
+                                          conn.lastSyncedAt,
+                                        ).toLocaleString()
+                                      : 'Never'}
+                                  </p>
+                                  {conn.lastError && (
+                                    <p className="mt-1 text-[11px] text-[#B45309]">
+                                      {conn.lastError}
+                                    </p>
+                                  )}
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  {canSyncSelectedClient &&
+                                    conn.status ===
+                                      GoogleConnectionStatus.ACTIVE && (
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        isLoading={busyClientConnId === conn.id}
+                                        onClick={() =>
+                                          void handleSyncClientConnection(
+                                            conn.id,
+                                          )
+                                        }
+                                      >
+                                        <RefreshCw className="h-3 w-3" />
+                                        Sync
+                                      </Button>
+                                    )}
+                                  {canManageSelectedClientConnections && (
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      disabled={busyClientConnId === conn.id}
+                                      onClick={() =>
+                                        void handleReconnectClientGoogle(
+                                          conn.id,
+                                        )
+                                      }
+                                    >
+                                      <RotateCw className="h-3 w-3" />
+                                      Reconnect
+                                    </Button>
+                                  )}
+                                  {canManageSelectedClientConnections &&
+                                    conn.status !==
+                                      GoogleConnectionStatus.DISCONNECTED && (
+                                      <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        disabled={busyClientConnId === conn.id}
+                                        onClick={() =>
+                                          void handleDisconnectClientConnection(
+                                            conn.id,
+                                          )
+                                        }
+                                      >
+                                        <Trash2 className="h-3 w-3 text-[#DC2626]" />
+                                      </Button>
+                                    )}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {selectedClient.locations.length > 0 && (
+                      <div className="border-t border-[#EFECE6] pt-2.5">
+                        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#646973]">
+                          Client Locations ({selectedClient.locations.length})
+                        </p>
+                        <div className="grid gap-1.5 sm:grid-cols-2">
+                          {selectedClient.locations.map((loc) => (
+                            <div
+                              key={loc.id}
+                              className="rounded-lg border border-[#E6E4DE] bg-white px-2.5 py-2 text-[11px]"
+                            >
+                              <p className="truncate font-semibold text-[#17191E]">
+                                {loc.name}
+                              </p>
+                              <p className="truncate text-[#646973]">
+                                {loc.address ??
+                                  loc.primaryCategory ??
+                                  'Synced location'}{' '}
+                                · {loc.totalReviewCount} review(s)
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {canManageOrg &&
                   selectedClient.status !== AgencyClientStatus.DISCONNECTED && (
                     <form

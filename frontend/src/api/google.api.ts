@@ -38,6 +38,7 @@ export const googleApi = {
     options?: {
       agencyClientId?: string;
       authModel?: GoogleAuthModel;
+      reconnectConnectionId?: string;
     },
   ): Promise<{ authorizationUrl: string; expiresInSeconds: number }> {
     const res = await tenantApi.get<
@@ -50,7 +51,24 @@ export const googleApi = {
           ? { agencyClientId: options.agencyClientId }
           : {}),
         ...(options?.authModel ? { authModel: options.authModel } : {}),
+        ...(options?.reconnectConnectionId
+          ? { reconnectConnectionId: options.reconnectConnectionId }
+          : {}),
       },
+    });
+    return res.data.data;
+  },
+
+  async getReconnectUrl(
+    organizationId: string,
+    connectionId: string,
+    returnPath = '/locations',
+  ): Promise<{ authorizationUrl: string; expiresInSeconds: number }> {
+    const res = await tenantApi.get<
+      ApiSuccessResponse<{ authorizationUrl: string; expiresInSeconds: number }>
+    >(`/google/connections/${connectionId}/reconnect`, {
+      ...orgHeader(organizationId),
+      params: { returnPath },
     });
     return res.data.data;
   },
@@ -83,6 +101,66 @@ export const googleApi = {
       ApiSuccessResponse<GoogleAccountItem[] | SyncJobItem>
     >(
       `/google/connections/${connectionId}/sync-accounts`,
+      { async: asyncMode },
+      orgHeader(organizationId),
+    );
+    return res.data.data;
+  },
+
+  async syncConnection(
+    organizationId: string,
+    connectionId: string,
+    asyncMode = false,
+  ): Promise<
+    | {
+        connectionId: string;
+        accountsSynced: number;
+        locationsSynced: number;
+        warnings: string[];
+      }
+    | SyncJobItem
+  > {
+    const res = await tenantApi.post<
+      ApiSuccessResponse<
+        | {
+            connectionId: string;
+            accountsSynced: number;
+            locationsSynced: number;
+            warnings: string[];
+          }
+        | SyncJobItem
+      >
+    >(
+      `/google/connections/${connectionId}/sync`,
+      { async: asyncMode },
+      orgHeader(organizationId),
+    );
+    return res.data.data;
+  },
+
+  async syncAccount(
+    organizationId: string,
+    accountId: string,
+    asyncMode = false,
+  ): Promise<
+    | {
+        accountsSynced: number;
+        locationsSynced: number;
+        warnings: string[];
+      }
+    | SyncJobItem
+  > {
+    const res = await tenantApi.post<
+      ApiSuccessResponse<
+        | {
+            accountsSynced: number;
+            locationsSynced: number;
+            warnings: string[];
+          }
+        | SyncJobItem
+      >
+    >(
+      `/google/accounts/${accountId}/sync`,
       { async: asyncMode },
       orgHeader(organizationId),
     );

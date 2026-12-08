@@ -190,4 +190,53 @@ export const agencyApi = {
       orgHeader(organizationId),
     );
   },
+
+  async syncClient(
+    organizationId: string,
+    clientId: string,
+    asyncMode = false,
+  ): Promise<
+    | {
+        agencyClientId: string;
+        connectionsProcessed: number;
+        accountsSynced: number;
+        locationsSynced: number;
+        results: Array<{
+          connectionId: string;
+          googleEmail: string | null;
+          status: 'ok' | 'failed';
+          accountsSynced: number;
+          locationsSynced: number;
+          error?: string;
+        }>;
+        warnings: string[];
+      }
+    | import('../types/api').SyncJobItem
+  > {
+    const res = await tenantApi.post<
+      ApiSuccessResponse<
+        | {
+            agencyClientId: string;
+            connectionsProcessed: number;
+            accountsSynced: number;
+            locationsSynced: number;
+            results: Array<{
+              connectionId: string;
+              googleEmail: string | null;
+              status: 'ok' | 'failed';
+              accountsSynced: number;
+              locationsSynced: number;
+              error?: string;
+            }>;
+            warnings: string[];
+          }
+        | import('../types/api').SyncJobItem
+      >
+    >(
+      `/agency/clients/${clientId}/sync`,
+      { async: asyncMode },
+      orgHeader(organizationId),
+    );
+    return res.data.data;
+  },
 };

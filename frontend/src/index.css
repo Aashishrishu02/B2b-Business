@@ -10,8 +10,8 @@
   --color-border: #e6e4de;
   --color-ink: #17191e;
   --color-muted: #646973;
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #1e40af;
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
 }
 
 @layer base {

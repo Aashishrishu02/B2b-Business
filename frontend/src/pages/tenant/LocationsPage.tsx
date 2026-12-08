@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 import {
   Building2,
+  ChevronDown,
+  ChevronRight,
   Clock,
   ExternalLink,
   Globe,
   Link2,
   MapPin,
   Phone,
+  Plus,
   RefreshCw,
+  RotateCw,
   Search,
   ShieldAlert,
   Trash2,
@@ -94,6 +98,9 @@ export function LocationsPage() {
   );
   const [connectClientId, setConnectClientId] = useState('');
   const [purgingRetention, setPurgingRetention] = useState(false);
+  const [expandedConnIds, setExpandedConnIds] = useState<Record<string, boolean>>(
+    {},
+  );
 
   const { data, loading, error, reload } = useAsyncQuery(
     async () => {
@@ -287,6 +294,30 @@ export function LocationsPage() {
     }
   };
 
+  const handleReconnectGoogle = async (connectionId: string) => {
+    if (!orgId) return;
+    setBusyConnId(connectionId);
+    setActionError(null);
+    try {
+      const { authorizationUrl } = await googleApi.getReconnectUrl(
+        orgId,
+        connectionId,
+        '/locations',
+      );
+      window.location.href = authorizationUrl;
+    } catch (err) {
+      setActionError(extractApiError(err).message);
+      setBusyConnId(null);
+    }
+  };
+
+  const toggleExpandedConnection = (connectionId: string) => {
+    setExpandedConnIds((prev) => ({
+      ...prev,
+      [connectionId]: !prev[connectionId],
+    }));
+  };
+
   const handlePurgeExpiredRetention = async () => {
     if (!orgId) return;
     setPurgingRetention(true);
@@ -321,7 +352,7 @@ export function LocationsPage() {
     }
   };
 
-  const handleSyncAccounts = async (connectionId: string) => {
+  const handleSyncConnection = async (connectionId: string) => {
     if (!orgId) return;
     setBusyConnId(connectionId);
     setTimedOutOrgId(null);
@@ -330,27 +361,27 @@ export function LocationsPage() {
     setActionInfo(null);
     setActionSuccess(null);
     try {
-      const result = await googleApi.syncConnectionAccounts(
-        orgId,
-        connectionId,
-        true,
-      );
-      if (Array.isArray(result)) {
+      const result = await googleApi.syncConnection(orgId, connectionId, true);
+      if ('connectionId' in result) {
         setActionSuccess(
-          `Synchronized ${result.length} authorized Google account(s).`,
+          `Synced ${result.accountsSynced} GBP account(s) and ${result.locationsSynced} location(s).${
+            result.warnings.length > 0
+              ? ` Notes: ${result.warnings.join(' | ')}`
+              : ''
+          }`,
         );
       } else if (result.status === 'COMPLETED') {
         setActionSuccess(
-          `Synchronized ${result.itemsProcessed} authorized Google account(s).`,
+          `Synchronized ${result.itemsProcessed} Google item(s) cleanly.`,
         );
       } else if (result.status === 'FAILED') {
-        setActionError(result.errorMessage ?? 'Account sync failed.');
+        setActionError(result.errorMessage ?? 'Google connection sync failed.');
       } else {
         setTrackedJob({ orgId, jobId: result.id });
         setActionInfo(
           result.metadata?.retryScheduled
-            ? `Account sync is queued for retry (${result.errorMessage ?? 'waiting on rate limit'}).`
-            : 'Account sync queued in the background. Status updates automatically.',
+            ? `Sync queued for retry (${result.errorMessage ?? 'waiting on rate limit'}).`
+            : 'Background sync queued for this Google account (accounts, locations & reviews).',
         );
       }
       await reload();
@@ -358,6 +389,28 @@ export function LocationsPage() {
       setActionError(extractApiError(err).message);
     } finally {
       setBusyConnId(null);
+    }
+  };
+
+  const handleSyncSingleAccount = async (accountId: string) => {
+    if (!orgId) return;
+    setSyncingLocations(true);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      const res = await googleApi.syncAccount(orgId, accountId, false);
+      if ('locationsSynced' in res) {
+        setActionSuccess(
+          `Synced ${res.locationsSynced} location(s) for account.${
+            res.warnings.length > 0 ? ` Notes: ${res.warnings.join(' | ')}` : ''
+          }`,
+        );
+      }
+      await reload();
+    } catch (err) {
+      setActionError(extractApiError(err).message);
+    } finally {
+      setSyncingLocations(false);
     }
   };
 
@@ -478,8 +531,8 @@ export function LocationsPage() {
               disabled={!configStatus?.configured}
               onClick={() => void handleConnectGoogle()}
             >
-              <Link2 className="h-3.5 w-3.5" />
-              Connect Google Business Profile
+              <Plus className="h-3.5 w-3.5" />
+              Add Google Account
             </Button>
           </div>
         </div>
@@ -567,93 +620,257 @@ export function LocationsPage() {
                   latestJob?.metadata?.attempt && latestJob?.metadata?.maxAttempts
                     ? ` (Attempt ${latestJob.metadata.attempt}/${latestJob.metadata.maxAttempts})`
                     : '';
+                const connAccounts =
+                  conn.googleAccounts ??
+                  accounts.filter((a) => a.googleConnectionId === conn.id);
+                const connLocationsCount =
+                  conn.locationsCount ??
+                  connAccounts.reduce(
+                    (sum, a) => sum + (a._count?.locations ?? 0),
+                    0,
+                  );
+                const connAccountIds = new Set(connAccounts.map((a) => a.id));
+                const connLocations = locations.filter((l) =>
+                  connAccountIds.has(l.googleAccountId),
+                );
+                const isExpanded = Boolean(expandedConnIds[conn.id]);
 
                 return (
-                  <div
-                    key={conn.id}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-medium text-[#17191E]">
-                          {conn.googleEmail ?? conn.googleSubjectId}
-                        </p>
-                        <Badge tone={connTone[conn.status]}>{conn.status}</Badge>
-                        {conn.authModel && (
-                          <Badge tone="neutral">{conn.authModel}</Badge>
-                        )}
-                        {conn.agencyClient && (
-                          <Badge tone="info">
-                            Client: {conn.agencyClient.name}
-                          </Badge>
-                        )}
-                        {latestJob && (
-                          <Badge
-                            tone={
-                              latestJob.status === 'COMPLETED'
-                                ? 'success'
-                                : latestJob.status === 'FAILED'
-                                  ? 'danger'
-                                  : isRetrying
-                                    ? 'warning'
-                                    : isJobActive
-                                      ? 'info'
-                                      : 'neutral'
-                            }
+                  <div key={conn.id} className="py-3.5 first:pt-0 last:pb-0">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => toggleExpandedConnection(conn.id)}
+                            className="inline-flex items-center gap-1.5 text-left text-sm font-semibold text-[#17191E] hover:text-[#0F766E]"
                           >
-                            {latestJob.jobType}: {latestJob.status}
-                            {attemptLabel}
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="mt-0.5 text-[11px] text-[#646973]">
-                        Connected {new Date(conn.connectedAt).toLocaleString()}{' '}
-                        · {conn._count?.googleAccounts ?? 0} GBP account(s)
-                        {conn.lastError ? ` · Error: ${conn.lastError}` : ''}
-                      </p>
-                      {latestJob?.status === 'FAILED' &&
-                        latestJob.errorMessage && (
-                          <div className="mt-1.5 rounded-md border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1.5 text-[11px] text-[#991B1B]">
-                            Sync failed: {latestJob.errorMessage}
+                            {isExpanded ? (
+                              <ChevronDown className="h-4 w-4 text-[#646973]" />
+                            ) : (
+                              <ChevronRight className="h-4 w-4 text-[#646973]" />
+                            )}
+                            <span>{conn.googleEmail ?? conn.googleSubjectId}</span>
+                          </button>
+                          <Badge tone={connTone[conn.status]}>{conn.status}</Badge>
+                          {conn.authModel && (
+                            <Badge tone="neutral">{conn.authModel}</Badge>
+                          )}
+                          {conn.agencyClient && (
+                            <Badge tone="info">
+                              Client: {conn.agencyClient.name}
+                            </Badge>
+                          )}
+                          {latestJob && (
+                            <Badge
+                              tone={
+                                latestJob.status === 'COMPLETED'
+                                  ? 'success'
+                                  : latestJob.status === 'FAILED'
+                                    ? 'danger'
+                                    : isRetrying
+                                      ? 'warning'
+                                      : isJobActive
+                                        ? 'info'
+                                        : 'neutral'
+                              }
+                            >
+                              {latestJob.jobType}: {latestJob.status}
+                              {attemptLabel}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="mt-1 pl-5 text-[11px] text-[#646973]">
+                          {conn._count?.googleAccounts ?? connAccounts.length}{' '}
+                          GBP account(s) ·{' '}
+                          <strong className="font-medium text-[#17191E]">
+                            {connLocationsCount} location(s)
+                          </strong>{' '}
+                          · Last sync:{' '}
+                          {conn.lastSyncedAt
+                            ? new Date(conn.lastSyncedAt).toLocaleString()
+                            : 'Never'}
+                        </p>
+                        {conn.lastError && (
+                          <div className="mt-1.5 ml-5 rounded-md border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1.5 text-[11px] text-[#92400E]">
+                            {conn.lastError}
                           </div>
                         )}
-                      {latestJob?.status !== 'FAILED' &&
-                        latestJob?.errorMessage && (
-                          <p className="mt-0.5 text-[11px] text-[#B45309]">
-                            Sync status note: {latestJob.errorMessage}
+                        {latestJob?.status === 'FAILED' &&
+                          latestJob.errorMessage && (
+                            <div className="mt-1.5 ml-5 rounded-md border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1.5 text-[11px] text-[#991B1B]">
+                              Sync failed: {latestJob.errorMessage}
+                            </div>
+                          )}
+                        {latestJob?.status !== 'FAILED' &&
+                          latestJob?.errorMessage && (
+                            <p className="mt-0.5 pl-5 text-[11px] text-[#B45309]">
+                              Sync status note: {latestJob.errorMessage}
+                            </p>
+                          )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {canSync &&
+                          conn.status === GoogleConnectionStatus.ACTIVE && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              isLoading={busyConnId === conn.id || isJobActive}
+                              disabled={busyConnId === conn.id || isJobActive}
+                              onClick={() => void handleSyncConnection(conn.id)}
+                            >
+                              <RefreshCw className="h-3.5 w-3.5" />
+                              {isRetrying
+                                ? 'Retrying...'
+                                : isJobActive
+                                  ? 'Syncing...'
+                                  : 'Sync'}
+                            </Button>
+                          )}
+                        {canManageOrg && (
+                          <Button
+                            size="sm"
+                            variant={
+                              conn.status === GoogleConnectionStatus.ACTIVE
+                                ? 'outline'
+                                : 'primary'
+                            }
+                            disabled={
+                              busyConnId === conn.id ||
+                              isJobActive ||
+                              !configStatus?.configured
+                            }
+                            onClick={() => void handleReconnectGoogle(conn.id)}
+                          >
+                            <RotateCw className="h-3.5 w-3.5" />
+                            Reconnect
+                          </Button>
+                        )}
+                        {canManageOrg &&
+                          conn.status !== GoogleConnectionStatus.DISCONNECTED && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={busyConnId === conn.id || isJobActive}
+                              onClick={() => void handleDisconnect(conn.id)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5 text-[#DC2626]" />
+                              Disconnect
+                            </Button>
+                          )}
+                      </div>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="mt-3 ml-5 space-y-3 rounded-xl border border-[#E6E4DE] bg-[#FAF9F6] p-3.5 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE6] pb-2 text-[11px] text-[#646973]">
+                          <span>
+                            Connected:{' '}
+                            {new Date(conn.connectedAt).toLocaleString()}
+                          </span>
+                          <span>
+                            Last token refresh:{' '}
+                            {conn.lastRefreshedAt
+                              ? new Date(conn.lastRefreshedAt).toLocaleString()
+                              : '—'}
+                          </span>
+                        </div>
+
+                        <div>
+                          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#646973]">
+                            GBP Accounts ({connAccounts.length})
                           </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {canSync &&
-                        conn.status === GoogleConnectionStatus.ACTIVE && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            isLoading={busyConnId === conn.id || isJobActive}
-                            disabled={busyConnId === conn.id || isJobActive}
-                            onClick={() => void handleSyncAccounts(conn.id)}
-                          >
-                            {isRetrying
-                              ? 'Retrying...'
-                              : isJobActive
-                                ? 'Syncing...'
-                                : 'Sync Accounts'}
-                          </Button>
-                        )}
-                      {canManageOrg &&
-                        conn.status !== GoogleConnectionStatus.DISCONNECTED && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            disabled={busyConnId === conn.id || isJobActive}
-                            onClick={() => void handleDisconnect(conn.id)}
-                          >
-                            <Trash2 className="h-3.5 w-3.5 text-[#DC2626]" />
-                            Disconnect
-                          </Button>
-                        )}
-                    </div>
+                          {connAccounts.length === 0 ? (
+                            <p className="text-[11px] text-[#646973]">
+                              {conn.lastSyncedAt
+                                ? 'No Google Business Profile accounts were returned for this Google account.'
+                                : 'No GBP accounts synced yet. Click Sync to retrieve accessible accounts.'}
+                            </p>
+                          ) : (
+                            <div className="space-y-1.5">
+                              {connAccounts.map((acct) => (
+                                <div
+                                  key={acct.id}
+                                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E6E4DE] bg-white px-3 py-2"
+                                >
+                                  <div>
+                                    <p className="font-medium text-[#17191E]">
+                                      {acct.accountName ??
+                                        acct.accountResourceName}
+                                    </p>
+                                    <p className="text-[11px] text-[#646973]">
+                                      {acct.accountResourceName} ·{' '}
+                                      {acct._count?.locations ?? 0} location(s)
+                                      {acct.lastSyncError
+                                        ? ` · Error: ${acct.lastSyncError}`
+                                        : ''}
+                                    </p>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <Badge tone={connTone[acct.status]}>
+                                      {acct.status}
+                                    </Badge>
+                                    {canSync &&
+                                      acct.status ===
+                                        GoogleConnectionStatus.ACTIVE && (
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          disabled={syncingLocations}
+                                          onClick={() =>
+                                            void handleSyncSingleAccount(acct.id)
+                                          }
+                                        >
+                                          Sync Account
+                                        </Button>
+                                      )}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        <div>
+                          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#646973]">
+                            Associated Locations ({connLocations.length})
+                          </p>
+                          {connLocations.length === 0 ? (
+                            <p className="text-[11px] text-[#646973]">
+                              No accessible business locations stored under this
+                              Google connection yet.
+                            </p>
+                          ) : (
+                            <div className="grid gap-1.5 sm:grid-cols-2">
+                              {connLocations.map((loc) => (
+                                <button
+                                  key={loc.id}
+                                  type="button"
+                                  onClick={() => setSelectedLocationId(loc.id)}
+                                  className="flex items-center justify-between rounded-lg border border-[#E6E4DE] bg-white px-3 py-2 text-left transition-colors hover:border-[#0F766E]/40"
+                                >
+                                  <div className="min-w-0">
+                                    <p className="truncate font-medium text-[#17191E]">
+                                      {loc.name}
+                                    </p>
+                                    <p className="truncate text-[11px] text-[#646973]">
+                                      {loc.address ??
+                                        loc.primaryCategory ??
+                                        loc.googleLocationId}
+                                    </p>
+                                  </div>
+                                  <Badge
+                                    tone={loc.isActive ? 'success' : 'neutral'}
+                                  >
+                                    {loc.totalReviewCount} rev
+                                  </Badge>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -740,7 +957,7 @@ export function LocationsPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   aria-label="Search locations"
-                  className="h-9 w-full rounded-lg border border-[#DCD8CF] bg-white pr-3 pl-9 text-xs text-[#17191E] placeholder:text-[#9CA3AF] focus:border-[#1D4ED8] focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-[#DCD8CF] bg-white pr-3 pl-9 text-xs text-[#17191E] placeholder:text-[#9CA3AF] focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
 
@@ -776,7 +993,7 @@ export function LocationsPage() {
                       onClick={() => setSelectedLocationId(loc.id)}
                       className={`cursor-pointer rounded-lg p-3 transition-colors ${
                         isSelected
-                          ? 'bg-[#EFF6FF]'
+                          ? 'bg-[#F0FDFA]'
                           : 'hover:bg-[#FAF9F6]'
                       }`}
                     >
@@ -882,7 +1099,7 @@ export function LocationsPage() {
                     href={selectedDetail.websiteUri}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-[#1D4ED8] hover:underline"
+                    className="inline-flex items-center gap-1 font-medium text-[#0F766E] hover:underline"
                   >
                     <ExternalLink className="h-3 w-3" />
                     {selectedDetail.websiteUri}

@@ -112,6 +112,8 @@ enum SubscriptionStatus {
 enum UsageMetricType {
   CONNECTED_GOOGLE_ACCOUNTS
   MANAGED_LOCATIONS
+  LOCATIONS_PER_CLIENT
+  AGENCY_CLIENTS
   REVIEWS_PROCESSED
   AI_RESPONSES_GENERATED
   API_OPERATIONS
@@ -578,6 +580,7 @@ model GoogleConnection {
   lastError                String?                @db.Text
   connectedAt              DateTime               @default(now())
   lastRefreshedAt          DateTime?
+  lastSyncedAt             DateTime?
   disconnectedAt           DateTime?
   createdAt                DateTime               @default(now())
   updatedAt                DateTime               @updatedAt

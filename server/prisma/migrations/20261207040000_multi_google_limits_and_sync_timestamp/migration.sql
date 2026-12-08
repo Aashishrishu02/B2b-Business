@@ -1,0 +1,6 @@
+-- AlterEnum
+ALTER TYPE "UsageMetricType" ADD VALUE IF NOT EXISTS 'LOCATIONS_PER_CLIENT';
+ALTER TYPE "UsageMetricType" ADD VALUE IF NOT EXISTS 'AGENCY_CLIENTS';
+
+-- AlterTable
+ALTER TABLE "GoogleConnection" ADD COLUMN "lastSyncedAt" TIMESTAMP(3);

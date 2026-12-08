@@ -45,6 +45,7 @@ export type GoogleConnectionMinAggregateOutputType = {
   lastError: string | null
   connectedAt: Date | null
   lastRefreshedAt: Date | null
+  lastSyncedAt: Date | null
   disconnectedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -71,6 +72,7 @@ export type GoogleConnectionMaxAggregateOutputType = {
   lastError: string | null
   connectedAt: Date | null
   lastRefreshedAt: Date | null
+  lastSyncedAt: Date | null
   disconnectedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -98,6 +100,7 @@ export type GoogleConnectionCountAggregateOutputType = {
   lastError: number
   connectedAt: number
   lastRefreshedAt: number
+  lastSyncedAt: number
   disconnectedAt: number
   createdAt: number
   updatedAt: number
@@ -126,6 +129,7 @@ export type GoogleConnectionMinAggregateInputType = {
   lastError?: true
   connectedAt?: true
   lastRefreshedAt?: true
+  lastSyncedAt?: true
   disconnectedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -152,6 +156,7 @@ export type GoogleConnectionMaxAggregateInputType = {
   lastError?: true
   connectedAt?: true
   lastRefreshedAt?: true
+  lastSyncedAt?: true
   disconnectedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -179,6 +184,7 @@ export type GoogleConnectionCountAggregateInputType = {
   lastError?: true
   connectedAt?: true
   lastRefreshedAt?: true
+  lastSyncedAt?: true
   disconnectedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -279,6 +285,7 @@ export type GoogleConnectionGroupByOutputType = {
   lastError: string | null
   connectedAt: Date
   lastRefreshedAt: Date | null
+  lastSyncedAt: Date | null
   disconnectedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -327,6 +334,7 @@ export type GoogleConnectionWhereInput = {
   lastError?: Prisma.StringNullableFilter<"GoogleConnection"> | string | null
   connectedAt?: Prisma.DateTimeFilter<"GoogleConnection"> | Date | string
   lastRefreshedAt?: Prisma.DateTimeNullableFilter<"GoogleConnection"> | Date | string | null
+  lastSyncedAt?: Prisma.DateTimeNullableFilter<"GoogleConnection"> | Date | string | null
   disconnectedAt?: Prisma.DateTimeNullableFilter<"GoogleConnection"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GoogleConnection"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GoogleConnection"> | Date | string
@@ -360,6 +368,7 @@ export type GoogleConnectionOrderByWithRelationInput = {
   lastError?: Prisma.SortOrderInput | Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
   lastRefreshedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSyncedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   disconnectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -397,6 +406,7 @@ export type GoogleConnectionWhereUniqueInput = Prisma.AtLeast<{
   lastError?: Prisma.StringNullableFilter<"GoogleConnection"> | string | null
   connectedAt?: Prisma.DateTimeFilter<"GoogleConnection"> | Date | string
   lastRefreshedAt?: Prisma.DateTimeNullableFilter<"GoogleConnection"> | Date | string | null
+  lastSyncedAt?: Prisma.DateTimeNullableFilter<"GoogleConnection"> | Date | string | null
   disconnectedAt?: Prisma.DateTimeNullableFilter<"GoogleConnection"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GoogleConnection"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GoogleConnection"> | Date | string
@@ -430,6 +440,7 @@ export type GoogleConnectionOrderByWithAggregationInput = {
   lastError?: Prisma.SortOrderInput | Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
   lastRefreshedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSyncedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   disconnectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -463,6 +474,7 @@ export type GoogleConnectionScalarWhereWithAggregatesInput = {
   lastError?: Prisma.StringNullableWithAggregatesFilter<"GoogleConnection"> | string | null
   connectedAt?: Prisma.DateTimeWithAggregatesFilter<"GoogleConnection"> | Date | string
   lastRefreshedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GoogleConnection"> | Date | string | null
+  lastSyncedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GoogleConnection"> | Date | string | null
   disconnectedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GoogleConnection"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"GoogleConnection"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"GoogleConnection"> | Date | string
@@ -486,6 +498,7 @@ export type GoogleConnectionCreateInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -519,6 +532,7 @@ export type GoogleConnectionUncheckedCreateInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -544,6 +558,7 @@ export type GoogleConnectionUpdateInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -577,6 +592,7 @@ export type GoogleConnectionUncheckedUpdateInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -606,6 +622,7 @@ export type GoogleConnectionCreateManyInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -629,6 +646,7 @@ export type GoogleConnectionUpdateManyMutationInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -656,6 +674,7 @@ export type GoogleConnectionUncheckedUpdateManyInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -706,6 +725,7 @@ export type GoogleConnectionCountOrderByAggregateInput = {
   lastError?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
   lastRefreshedAt?: Prisma.SortOrder
+  lastSyncedAt?: Prisma.SortOrder
   disconnectedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -732,6 +752,7 @@ export type GoogleConnectionMaxOrderByAggregateInput = {
   lastError?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
   lastRefreshedAt?: Prisma.SortOrder
+  lastSyncedAt?: Prisma.SortOrder
   disconnectedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -758,6 +779,7 @@ export type GoogleConnectionMinOrderByAggregateInput = {
   lastError?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
   lastRefreshedAt?: Prisma.SortOrder
+  lastSyncedAt?: Prisma.SortOrder
   disconnectedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1007,6 +1029,7 @@ export type GoogleConnectionCreateWithoutConnectedByInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1038,6 +1061,7 @@ export type GoogleConnectionUncheckedCreateWithoutConnectedByInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1073,6 +1097,7 @@ export type GoogleConnectionCreateWithoutConsentConfirmedByInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1104,6 +1129,7 @@ export type GoogleConnectionUncheckedCreateWithoutConsentConfirmedByInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1162,6 +1188,7 @@ export type GoogleConnectionScalarWhereInput = {
   lastError?: Prisma.StringNullableFilter<"GoogleConnection"> | string | null
   connectedAt?: Prisma.DateTimeFilter<"GoogleConnection"> | Date | string
   lastRefreshedAt?: Prisma.DateTimeNullableFilter<"GoogleConnection"> | Date | string | null
+  lastSyncedAt?: Prisma.DateTimeNullableFilter<"GoogleConnection"> | Date | string | null
   disconnectedAt?: Prisma.DateTimeNullableFilter<"GoogleConnection"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GoogleConnection"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GoogleConnection"> | Date | string
@@ -1201,6 +1228,7 @@ export type GoogleConnectionCreateWithoutOrganizationInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1232,6 +1260,7 @@ export type GoogleConnectionUncheckedCreateWithoutOrganizationInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1283,6 +1312,7 @@ export type GoogleConnectionCreateWithoutGoogleAccountsInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1315,6 +1345,7 @@ export type GoogleConnectionUncheckedCreateWithoutGoogleAccountsInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1355,6 +1386,7 @@ export type GoogleConnectionUpdateWithoutGoogleAccountsInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1387,6 +1419,7 @@ export type GoogleConnectionUncheckedUpdateWithoutGoogleAccountsInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1411,6 +1444,7 @@ export type GoogleConnectionCreateWithoutSyncJobsInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1443,6 +1477,7 @@ export type GoogleConnectionUncheckedCreateWithoutSyncJobsInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1483,6 +1518,7 @@ export type GoogleConnectionUpdateWithoutSyncJobsInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1515,6 +1551,7 @@ export type GoogleConnectionUncheckedUpdateWithoutSyncJobsInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1539,6 +1576,7 @@ export type GoogleConnectionCreateWithoutAgencyClientInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1570,6 +1608,7 @@ export type GoogleConnectionUncheckedCreateWithoutAgencyClientInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1624,6 +1663,7 @@ export type GoogleConnectionCreateManyConnectedByInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1650,6 +1690,7 @@ export type GoogleConnectionCreateManyConsentConfirmedByInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1673,6 +1714,7 @@ export type GoogleConnectionUpdateWithoutConnectedByInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1704,6 +1746,7 @@ export type GoogleConnectionUncheckedUpdateWithoutConnectedByInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1732,6 +1775,7 @@ export type GoogleConnectionUncheckedUpdateManyWithoutConnectedByInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1755,6 +1799,7 @@ export type GoogleConnectionUpdateWithoutConsentConfirmedByInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1786,6 +1831,7 @@ export type GoogleConnectionUncheckedUpdateWithoutConsentConfirmedByInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1814,6 +1860,7 @@ export type GoogleConnectionUncheckedUpdateManyWithoutConsentConfirmedByInput = 
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1840,6 +1887,7 @@ export type GoogleConnectionCreateManyOrganizationInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1863,6 +1911,7 @@ export type GoogleConnectionUpdateWithoutOrganizationInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1894,6 +1943,7 @@ export type GoogleConnectionUncheckedUpdateWithoutOrganizationInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1922,6 +1972,7 @@ export type GoogleConnectionUncheckedUpdateManyWithoutOrganizationInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1948,6 +1999,7 @@ export type GoogleConnectionCreateManyAgencyClientInput = {
   lastError?: string | null
   connectedAt?: Date | string
   lastRefreshedAt?: Date | string | null
+  lastSyncedAt?: Date | string | null
   disconnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1971,6 +2023,7 @@ export type GoogleConnectionUpdateWithoutAgencyClientInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2002,6 +2055,7 @@ export type GoogleConnectionUncheckedUpdateWithoutAgencyClientInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2030,6 +2084,7 @@ export type GoogleConnectionUncheckedUpdateManyWithoutAgencyClientInput = {
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastRefreshedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disconnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2097,6 +2152,7 @@ export type GoogleConnectionSelect<ExtArgs extends runtime.Types.Extensions.Inte
   lastError?: boolean
   connectedAt?: boolean
   lastRefreshedAt?: boolean
+  lastSyncedAt?: boolean
   disconnectedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2131,6 +2187,7 @@ export type GoogleConnectionSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   lastError?: boolean
   connectedAt?: boolean
   lastRefreshedAt?: boolean
+  lastSyncedAt?: boolean
   disconnectedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2162,6 +2219,7 @@ export type GoogleConnectionSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   lastError?: boolean
   connectedAt?: boolean
   lastRefreshedAt?: boolean
+  lastSyncedAt?: boolean
   disconnectedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2193,12 +2251,13 @@ export type GoogleConnectionSelectScalar = {
   lastError?: boolean
   connectedAt?: boolean
   lastRefreshedAt?: boolean
+  lastSyncedAt?: boolean
   disconnectedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type GoogleConnectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "connectedByUserId" | "agencyClientId" | "authModel" | "consentConfirmedByUserId" | "userConsentAt" | "projectOwnershipNote" | "offboardingStatus" | "offboardingRequestedAt" | "offboardingDueAt" | "googleSubjectId" | "googleEmail" | "accessTokenEncrypted" | "refreshTokenEncrypted" | "accessTokenExpiresAt" | "scopes" | "status" | "lastError" | "connectedAt" | "lastRefreshedAt" | "disconnectedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["googleConnection"]>
+export type GoogleConnectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "connectedByUserId" | "agencyClientId" | "authModel" | "consentConfirmedByUserId" | "userConsentAt" | "projectOwnershipNote" | "offboardingStatus" | "offboardingRequestedAt" | "offboardingDueAt" | "googleSubjectId" | "googleEmail" | "accessTokenEncrypted" | "refreshTokenEncrypted" | "accessTokenExpiresAt" | "scopes" | "status" | "lastError" | "connectedAt" | "lastRefreshedAt" | "lastSyncedAt" | "disconnectedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["googleConnection"]>
 export type GoogleConnectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   connectedBy?: boolean | Prisma.GoogleConnection$connectedByArgs<ExtArgs>
@@ -2253,6 +2312,7 @@ export type $GoogleConnectionPayload<ExtArgs extends runtime.Types.Extensions.In
     lastError: string | null
     connectedAt: Date
     lastRefreshedAt: Date | null
+    lastSyncedAt: Date | null
     disconnectedAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -2706,6 +2766,7 @@ export interface GoogleConnectionFieldRefs {
   readonly lastError: Prisma.FieldRef<"GoogleConnection", 'String'>
   readonly connectedAt: Prisma.FieldRef<"GoogleConnection", 'DateTime'>
   readonly lastRefreshedAt: Prisma.FieldRef<"GoogleConnection", 'DateTime'>
+  readonly lastSyncedAt: Prisma.FieldRef<"GoogleConnection", 'DateTime'>
   readonly disconnectedAt: Prisma.FieldRef<"GoogleConnection", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"GoogleConnection", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"GoogleConnection", 'DateTime'>

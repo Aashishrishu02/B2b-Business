@@ -12,7 +12,9 @@ import {
   Optional,
 } from '@nestjs/common';
 import { type Job, type Queue, UnrecoverableError } from 'bullmq';
+import { QuotaExceededException } from '../common/exceptions/app.exceptions.js';
 import {
+  GoogleConnectionStatus,
   SyncJobStatus,
   SyncJobType,
 } from '../generated/prisma/enums.js';
@@ -37,6 +39,8 @@ export interface GbpSyncJobPayload {
   googleConnectionId?: string;
   googleAccountId?: string;
   locationId?: string;
+  agencyClientId?: string;
+  actorUserId?: string;
 }
 
 const ACTIVE_BULLMQ_STATES = new Set([
@@ -258,6 +262,7 @@ export class GbpSyncQueueService implements OnModuleInit {
     googleConnectionId?: string;
     googleAccountId?: string;
     locationId?: string;
+    agencyClientId?: string;
   }) {
     const isConnectionWideJob =
       Boolean(params.googleConnectionId) &&
@@ -270,6 +275,7 @@ export class GbpSyncQueueService implements OnModuleInit {
       params.googleConnectionId ?? 'all',
       params.googleAccountId ?? 'all',
       params.locationId ?? 'all',
+      params.agencyClientId ?? 'all',
     ].join('_');
 
     const lockClient = this.redisService?.getClient();
@@ -309,6 +315,9 @@ export class GbpSyncQueueService implements OnModuleInit {
             ...(params.googleAccountId
               ? { googleAccountId: params.googleAccountId }
               : {}),
+            ...(params.agencyClientId
+              ? { agencyClientId: params.agencyClientId }
+              : {}),
             maxAttempts,
             attempt: 0,
           },
@@ -328,6 +337,8 @@ export class GbpSyncQueueService implements OnModuleInit {
             googleConnectionId: params.googleConnectionId,
             googleAccountId: params.googleAccountId,
             locationId: params.locationId,
+            agencyClientId: params.agencyClientId,
+            actorUserId: params.triggeredByUserId,
           },
           {
             ...GBP_SYNC_JOB_OPTIONS,
@@ -469,6 +480,8 @@ export class GbpSyncProcessor extends WorkerHost {
       googleConnectionId,
       googleAccountId,
       locationId,
+      agencyClientId,
+      actorUserId,
     } = job.data;
 
     const maxAttempts = job.opts?.attempts ?? GBP_SYNC_JOB_OPTIONS.attempts ?? 5;
@@ -523,7 +536,12 @@ export class GbpSyncProcessor extends WorkerHost {
           const res = await this.gbpSyncService.syncLocationsForOrganization(
             organizationId,
             googleAccountId,
-            { isBackgroundJob: true },
+            {
+              isBackgroundJob: true,
+              googleConnectionId,
+              agencyClientId,
+              actorUserId,
+            },
           );
           itemsProcessed = res.locationsSynced;
           break;
@@ -578,22 +596,71 @@ export class GbpSyncProcessor extends WorkerHost {
           break;
         }
         case SyncJobType.FULL_SYNC: {
-          if (googleConnectionId) {
-            await this.gbpSyncService.syncAccountsForConnection(
+          let locationWhere: Record<string, unknown> = {
+            organizationId,
+            isActive: true,
+          };
+
+          if (locationId) {
+            locationWhere = { id: locationId, organizationId, isActive: true };
+          } else if (googleConnectionId) {
+            const connRes = await this.gbpSyncService.syncConnectionFull(
               organizationId,
               googleConnectionId,
-              { isBackgroundJob: true },
+              { isBackgroundJob: true, actorUserId },
             );
+            itemsProcessed += connRes.locationsSynced;
+            locationWhere = {
+              organizationId,
+              isActive: true,
+              googleAccount: { googleConnectionId },
+            };
+          } else if (agencyClientId) {
+            const clientRes = await this.gbpSyncService.syncClientConnections(
+              organizationId,
+              agencyClientId,
+              { isBackgroundJob: true, actorUserId },
+            );
+            itemsProcessed += clientRes.locationsSynced;
+            locationWhere = {
+              organizationId,
+              isActive: true,
+              agencyClientId,
+            };
+          } else if (googleAccountId) {
+            const locRes = await this.gbpSyncService.syncLocationsForOrganization(
+              organizationId,
+              googleAccountId,
+              { isBackgroundJob: true, actorUserId },
+            );
+            itemsProcessed += locRes.locationsSynced;
+            locationWhere = {
+              organizationId,
+              isActive: true,
+              googleAccountId,
+            };
+          } else {
+            // Isolate sync per active GoogleConnection so one account's failure doesn't interrupt others
+            const activeConns = await this.prisma.googleConnection.findMany({
+              where: {
+                organizationId,
+                status: GoogleConnectionStatus.ACTIVE,
+              },
+              select: { id: true },
+            });
+            for (const conn of activeConns) {
+              const connRes = await this.gbpSyncService
+                .syncConnectionFull(organizationId, conn.id, {
+                  isBackgroundJob: true,
+                  actorUserId,
+                })
+                .catch(() => ({ locationsSynced: 0 }));
+              itemsProcessed += connRes.locationsSynced;
+            }
           }
-          const locRes = await this.gbpSyncService.syncLocationsForOrganization(
-            organizationId,
-            googleAccountId,
-            { isBackgroundJob: true },
-          );
-          itemsProcessed += locRes.locationsSynced;
 
           const locs = await this.prisma.location.findMany({
-            where: { organizationId, isActive: true },
+            where: locationWhere,
             select: { id: true },
           });
           for (const loc of locs) {
@@ -643,7 +710,8 @@ export class GbpSyncProcessor extends WorkerHost {
     } catch (error) {
       const parsed = parseGoogleApiError(error);
       const isTransient =
-        parsed.isTransient || error instanceof ConflictException;
+        !(error instanceof QuotaExceededException) &&
+        (parsed.isTransient || error instanceof ConflictException);
       const hasRetriesRemaining = currentAttempt < maxAttempts;
 
       const sanitized = sanitizeGoogleErrorForLog(error, {

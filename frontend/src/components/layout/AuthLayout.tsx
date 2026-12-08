@@ -17,13 +17,7 @@ export function AuthLayout({
     <div className="flex min-h-screen flex-col justify-between bg-[#F7F6F2] px-4 py-8 sm:px-6">
       <div className="mx-auto flex w-full max-w-md items-center justify-between">
         <Link to="/login" className="flex items-center gap-2.5">
-          <div
-            className={
-              isPlatform
-                ? 'flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F766E] text-white'
-                : 'flex h-8 w-8 items-center justify-center rounded-lg bg-[#1D4ED8] text-sm font-semibold text-white'
-            }
-          >
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F766E] text-sm font-semibold text-white">
             {isPlatform ? <ShieldCheck className="h-4 w-4" /> : 'M'}
           </div>
           <span className="text-sm font-semibold tracking-tight text-[#17191E]">

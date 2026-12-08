@@ -30,6 +30,14 @@ export class GoogleConnectQueryDto {
   @IsOptional()
   @IsEnum(GoogleAuthModel)
   authModel?: GoogleAuthModel;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'Existing GoogleConnection ID when initiating an explicit reconnect flow',
+  })
+  @IsOptional()
+  @IsUUID()
+  reconnectConnectionId?: string;
 }
 
 export class GoogleCallbackQueryDto {
@@ -72,6 +80,21 @@ export class GoogleCallbackQueryDto {
   @IsOptional()
   @IsString()
   prompt?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  hd?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  session_state?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  flowName?: string;
 }
 
 export class SyncLocationsDto {

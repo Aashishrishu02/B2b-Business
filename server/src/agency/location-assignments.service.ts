@@ -3,14 +3,17 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service.js';
 import type { OrganizationContext } from '../common/types/auth.types.js';
 import {
   AuditActorType,
   OrganizationRole,
+  UsageMetricType,
 } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { UsageService } from '../usage/usage.service.js';
 import type {
   AssignLocationDto,
   ListLocationAssignmentsQueryDto,
@@ -21,6 +24,7 @@ export class LocationAssignmentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    @Optional() private readonly usageService?: UsageService,
   ) {}
 
   async listAssignments(
@@ -83,7 +87,7 @@ export class LocationAssignmentsService {
 
     const location = await this.prisma.location.findFirst({
       where: { id: dto.locationId, organizationId: org.organizationId },
-      select: { id: true, name: true },
+      select: { id: true, name: true, agencyClientId: true },
     });
     if (!location) {
       throw new NotFoundException('Location not found in this organization');
@@ -117,6 +121,15 @@ export class LocationAssignmentsService {
       if (!client) {
         throw new NotFoundException(
           'Agency client not found in this organization',
+        );
+      }
+
+      if (location.agencyClientId !== dto.agencyClientId && this.usageService) {
+        await this.usageService.checkQuota(
+          org.organizationId,
+          UsageMetricType.LOCATIONS_PER_CLIENT,
+          1,
+          { agencyClientId: dto.agencyClientId },
         );
       }
     }

@@ -9,6 +9,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { Public } from '../common/decorators/public.decorator.js';
 import type {
@@ -35,6 +36,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 5 } })
   @Post('register')
   @ApiOperation({ summary: 'Register a new SaaS user account' })
   async register(@Body() dto: RegisterDto, @Req() req: RequestWithContext) {
@@ -45,6 +47,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Authenticate with email and password' })
@@ -63,6 +66,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 20 } })
   @Get('google')
   @ApiOperation({
     summary: 'Generate Google OAuth 2.0 URL for workspace user login/signup',
@@ -72,6 +76,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 20 } })
   @Post('google/exchange')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -82,6 +87,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 30 } })
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Rotate refresh token and issue new session tokens' })
@@ -122,6 +128,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 5 } })
   @Post('password-reset/request')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -139,6 +146,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @Post('password-reset/confirm')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Confirm password reset with a valid reset token' })
@@ -153,6 +161,7 @@ export class AuthController {
   }
 
   @ApiBearerAuth()
+  @Throttle({ default: { ttl: 60_000, limit: 5 } })
   @Post('email-verification/request')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -170,6 +179,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @Post('email-verification/confirm')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Verify email address using a verification token' })

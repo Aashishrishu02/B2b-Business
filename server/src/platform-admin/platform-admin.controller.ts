@@ -19,6 +19,7 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { QueryAuditLogsDto } from '../audit/dto/query-audit-logs.dto.js';
 import { CurrentPlatformAdmin } from '../common/decorators/current-platform-admin.decorator.js';
 import { PlatformRoles } from '../common/decorators/platform-roles.decorator.js';
@@ -51,6 +52,7 @@ export class PlatformAdminController {
   constructor(private readonly platformAdminService: PlatformAdminService) {}
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @Post('auth/login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Authenticate a Platform Admin account' })
@@ -65,6 +67,7 @@ export class PlatformAdminController {
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 30 } })
   @Post('auth/refresh')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Rotate Platform Admin refresh token' })

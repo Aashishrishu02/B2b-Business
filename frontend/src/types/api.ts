@@ -84,6 +84,8 @@ export type SubscriptionStatus =
 export const UsageMetricType = {
   CONNECTED_GOOGLE_ACCOUNTS: 'CONNECTED_GOOGLE_ACCOUNTS',
   MANAGED_LOCATIONS: 'MANAGED_LOCATIONS',
+  LOCATIONS_PER_CLIENT: 'LOCATIONS_PER_CLIENT',
+  AGENCY_CLIENTS: 'AGENCY_CLIENTS',
   REVIEWS_PROCESSED: 'REVIEWS_PROCESSED',
   AI_RESPONSES_GENERATED: 'AI_RESPONSES_GENERATED',
   API_OPERATIONS: 'API_OPERATIONS',
@@ -375,8 +377,23 @@ export interface GoogleConnectionItem {
   lastError: string | null;
   connectedAt: string;
   lastRefreshedAt: string | null;
+  lastSyncedAt?: string | null;
   disconnectedAt: string | null;
   accessTokenExpiresAt: string | null;
+  locationsCount?: number;
+  googleAccounts?: Array<{
+    id: string;
+    accountResourceName: string;
+    accountName: string | null;
+    accountType?: string | null;
+    role?: string | null;
+    status: GoogleConnectionStatus;
+    lastSyncedAt: string | null;
+    lastSyncError: string | null;
+    _count?: {
+      locations: number;
+    };
+  }>;
   agencyClient?: {
     id: string;
     name: string;
@@ -410,6 +427,12 @@ export interface GoogleAccountItem {
     name: string;
     slug: string;
     status: AgencyClientStatus;
+  } | null;
+  googleConnection?: {
+    id: string;
+    googleEmail: string | null;
+    status: GoogleConnectionStatus;
+    lastSyncedAt: string | null;
   } | null;
   _count?: {
     locations: number;
@@ -608,9 +631,28 @@ export interface AgencyClientDetailItem extends AgencyClientItem {
     googleEmail: string | null;
     authModel: GoogleAuthModel;
     status: GoogleConnectionStatus;
+    lastError?: string | null;
     connectedAt: string;
+    lastRefreshedAt?: string | null;
+    lastSyncedAt?: string | null;
     disconnectedAt: string | null;
     offboardingStatus: string;
+    _count?: {
+      googleAccounts: number;
+    };
+  }>;
+  googleAccounts?: Array<{
+    id: string;
+    googleConnectionId: string | null;
+    accountName: string | null;
+    accountResourceName: string;
+    googleEmail?: string | null;
+    status: GoogleConnectionStatus;
+    lastSyncedAt?: string | null;
+    lastSyncError?: string | null;
+    _count?: {
+      locations: number;
+    };
   }>;
   locations: Array<{
     id: string;

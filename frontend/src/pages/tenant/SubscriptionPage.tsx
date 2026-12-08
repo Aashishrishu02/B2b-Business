@@ -19,6 +19,8 @@ import type { UsageMetricType } from '../../types/api';
 const metricLabels: Record<UsageMetricType, string> = {
   CONNECTED_GOOGLE_ACCOUNTS: 'Connected Google Accounts',
   MANAGED_LOCATIONS: 'Managed Locations',
+  LOCATIONS_PER_CLIENT: 'Locations per Client',
+  AGENCY_CLIENTS: 'Agency Clients',
   REVIEWS_PROCESSED: 'Reviews Processed',
   AI_RESPONSES_GENERATED: 'AI Responses Generated',
   API_OPERATIONS: 'API Operations',

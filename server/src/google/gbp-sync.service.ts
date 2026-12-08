@@ -12,6 +12,7 @@ import {
 import type { mybusinessbusinessinformation_v1 } from 'googleapis';
 import { TenantAccessPolicyService } from '../agency/tenant-access-policy.service.js';
 import { AuditService } from '../audit/audit.service.js';
+import { QuotaExceededException } from '../common/exceptions/app.exceptions.js';
 import type { OrganizationContext } from '../common/types/auth.types.js';
 import { DatabaseService } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -38,6 +39,10 @@ import { GoogleOAuthService } from './google-oauth.service.js';
 
 export interface GbpSyncExecutionOptions {
   isBackgroundJob?: boolean;
+  googleConnectionId?: string;
+  agencyClientId?: string;
+  allowedClientIds?: string[] | null;
+  actorUserId?: string;
 }
 
 const RELEASE_LOCK_LUA =
@@ -172,6 +177,7 @@ export class GbpSyncService {
           .update?.({
             where: { id: context.connectionId },
             data: { lastError: exception.message },
+            select: { id: true },
           })
           .catch(() => undefined);
       }
@@ -279,6 +285,24 @@ export class GbpSyncService {
         .update?.({
           where: { id: connection.id },
           data: { lastError: null },
+          select: { id: true },
+        })
+        .catch(() => undefined);
+
+      await this.auditService
+        .record({
+          actorType: options?.actorUserId
+            ? AuditActorType.USER
+            : AuditActorType.SYSTEM,
+          userId: options?.actorUserId ?? null,
+          organizationId,
+          action: 'GOOGLE_CONNECTION_ACCOUNTS_SYNCED',
+          resourceType: 'GoogleConnection',
+          resourceId: connection.id,
+          metadata: {
+            accountsFound: syncedAccounts.length,
+            agencyClientId: connection.agencyClientId,
+          },
         })
         .catch(() => undefined);
 
@@ -286,6 +310,165 @@ export class GbpSyncService {
     } finally {
       await releaseLock();
     }
+  }
+
+  async syncConnectionFull(
+    organizationId: string,
+    connectionId: string,
+    options?: GbpSyncExecutionOptions,
+  ) {
+    const accounts = await this.syncAccountsForConnection(
+      organizationId,
+      connectionId,
+      options,
+    );
+
+    const locResult = await this.syncLocationsForOrganization(
+      organizationId,
+      undefined,
+      {
+        ...options,
+        googleConnectionId: connectionId,
+      },
+    );
+
+    await this.prisma.googleConnection
+      .update?.({
+        where: { id: connectionId },
+        data: { lastError: null },
+        select: { id: true },
+      })
+      .catch(() => undefined);
+
+    await this.auditService
+      .record({
+        actorType: options?.actorUserId
+          ? AuditActorType.USER
+          : AuditActorType.SYSTEM,
+        userId: options?.actorUserId ?? null,
+        organizationId,
+        action: 'GOOGLE_CONNECTION_SYNCED',
+        resourceType: 'GoogleConnection',
+        resourceId: connectionId,
+        metadata: {
+          accountsSynced: accounts.length,
+          locationsSynced: locResult.locationsSynced,
+          warningsCount: locResult.warnings.length,
+        },
+      })
+      .catch(() => undefined);
+
+    return {
+      connectionId,
+      accountsSynced: accounts.length,
+      locationsSynced: locResult.locationsSynced,
+      warnings: locResult.warnings,
+    };
+  }
+
+  async syncClientConnections(
+    organizationId: string,
+    agencyClientId: string,
+    options?: GbpSyncExecutionOptions,
+  ) {
+    const connections = await this.prisma.googleConnection.findMany({
+      where: {
+        organizationId,
+        agencyClientId,
+        status: GoogleConnectionStatus.ACTIVE,
+      },
+      select: { id: true, googleEmail: true },
+      orderBy: { connectedAt: 'asc' },
+    });
+
+    if (connections.length === 0) {
+      return {
+        agencyClientId,
+        connectionsProcessed: 0,
+        accountsSynced: 0,
+        locationsSynced: 0,
+        results: [] as Array<{
+          connectionId: string;
+          googleEmail: string | null;
+          status: 'ok' | 'failed';
+          accountsSynced: number;
+          locationsSynced: number;
+          error?: string;
+        }>,
+        warnings: [] as string[],
+      };
+    }
+
+    let totalAccounts = 0;
+    let totalLocations = 0;
+    const warnings: string[] = [];
+    const results: Array<{
+      connectionId: string;
+      googleEmail: string | null;
+      status: 'ok' | 'failed';
+      accountsSynced: number;
+      locationsSynced: number;
+      error?: string;
+    }> = [];
+
+    for (const conn of connections) {
+      try {
+        const res = await this.syncConnectionFull(organizationId, conn.id, {
+          ...options,
+          agencyClientId,
+        });
+        totalAccounts += res.accountsSynced;
+        totalLocations += res.locationsSynced;
+        warnings.push(...res.warnings);
+        results.push({
+          connectionId: conn.id,
+          googleEmail: conn.googleEmail,
+          status: 'ok',
+          accountsSynced: res.accountsSynced,
+          locationsSynced: res.locationsSynced,
+        });
+      } catch (err) {
+        const msg =
+          err instanceof Error ? err.message : 'Google connection sync failed';
+        warnings.push(`${conn.googleEmail ?? conn.id}: ${msg}`);
+        results.push({
+          connectionId: conn.id,
+          googleEmail: conn.googleEmail,
+          status: 'failed',
+          accountsSynced: 0,
+          locationsSynced: 0,
+          error: msg,
+        });
+      }
+    }
+
+    await this.auditService
+      .record({
+        actorType: options?.actorUserId
+          ? AuditActorType.USER
+          : AuditActorType.SYSTEM,
+        userId: options?.actorUserId ?? null,
+        organizationId,
+        action: 'AGENCY_CLIENT_GBP_SYNCED',
+        resourceType: 'AgencyClient',
+        resourceId: agencyClientId,
+        metadata: {
+          connectionsProcessed: connections.length,
+          accountsSynced: totalAccounts,
+          locationsSynced: totalLocations,
+          failuresCount: results.filter((r) => r.status === 'failed').length,
+        },
+      })
+      .catch(() => undefined);
+
+    return {
+      agencyClientId,
+      connectionsProcessed: connections.length,
+      accountsSynced: totalAccounts,
+      locationsSynced: totalLocations,
+      results,
+      warnings,
+    };
   }
 
   async syncLocationsForOrganization(
@@ -297,7 +480,18 @@ export class GbpSyncService {
       where: {
         organizationId,
         status: GoogleConnectionStatus.ACTIVE,
+        googleConnection: { status: GoogleConnectionStatus.ACTIVE },
         ...(googleAccountId ? { id: googleAccountId } : {}),
+        ...(options?.googleConnectionId
+          ? { googleConnectionId: options.googleConnectionId }
+          : {}),
+        ...(options?.agencyClientId
+          ? { agencyClientId: options.agencyClientId }
+          : {}),
+        ...(options?.allowedClientIds !== undefined &&
+        options?.allowedClientIds !== null
+          ? { agencyClientId: { in: options.allowedClientIds } }
+          : {}),
       },
     });
 
@@ -350,6 +544,14 @@ export class GbpSyncService {
               UsageMetricType.MANAGED_LOCATIONS,
               1,
             );
+            if (account.agencyClientId) {
+              await this.usageService.checkQuota(
+                organizationId,
+                UsageMetricType.LOCATIONS_PER_CLIENT,
+                1,
+                { agencyClientId: account.agencyClientId },
+              );
+            }
           }
 
           let attributesPayload: Prisma.InputJsonValue | undefined;
@@ -457,11 +659,28 @@ export class GbpSyncService {
           locationsSynced++;
         }
 
+        const syncedAt = new Date();
         await this.prisma.googleAccount.update({
           where: { id: account.id },
-          data: { lastSyncedAt: new Date(), lastSyncError: null },
+          data: { lastSyncedAt: syncedAt, lastSyncError: null },
         });
+        await this.prisma.googleConnection
+          .update?.({
+            where: { id: account.googleConnectionId },
+            data: { lastError: null },
+            select: { id: true },
+          })
+          .catch(() => undefined);
       } catch (error) {
+        if (error instanceof QuotaExceededException) {
+          await this.prisma.googleAccount
+            .update({
+              where: { id: account.id },
+              data: { lastSyncError: error.message },
+            })
+            .catch(() => undefined);
+          throw error;
+        }
         const parsed = parseGoogleApiError(error);
         const sanitized = sanitizeGoogleErrorForLog(error, {
           operation: 'accounts.locations.list',
@@ -1161,6 +1380,24 @@ export class GbpSyncService {
     );
   }
 
+  async getAccountScope(
+    organizationId: string,
+    googleAccountId: string,
+  ): Promise<{
+    id: string;
+    agencyClientId: string | null;
+    googleConnectionId: string | null;
+  }> {
+    const account = await this.prisma.googleAccount.findFirst({
+      where: { id: googleAccountId, organizationId },
+      select: { id: true, agencyClientId: true, googleConnectionId: true },
+    });
+    if (!account) {
+      throw new NotFoundException('Google account not found in this organization');
+    }
+    return account;
+  }
+
   async listAccounts(
     organizationId: string,
     accessScope?: { org: OrganizationContext; userId: string },
@@ -1195,12 +1432,29 @@ export class GbpSyncService {
         agencyClient: {
           select: { id: true, name: true, slug: true, status: true },
         },
+        googleConnection: {
+          select: {
+            id: true,
+            googleEmail: true,
+            status: true,
+          },
+        },
         _count: {
           select: { locations: true },
         },
       },
       orderBy: { createdAt: 'desc' },
-    });
+    }).then((accounts) =>
+      accounts.map((acct) => ({
+        ...acct,
+        googleConnection: acct.googleConnection
+          ? {
+              ...acct.googleConnection,
+              lastSyncedAt: acct.lastSyncedAt ?? null,
+            }
+          : null,
+      })),
+    );
   }
 
   async listLocations(

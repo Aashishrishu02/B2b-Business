@@ -50,4 +50,46 @@ describe('Environment Validation', () => {
       }),
     ).toThrow(/distinct/);
   });
+
+  it('accepts REDIS_URL (redis:// and rediss://) without REDIS_HOST/REDIS_PORT', () => {
+    const { REDIS_HOST: _h, REDIS_PORT: _p, ...withoutHost } = validEnv;
+    const plain = validateEnv({
+      ...withoutHost,
+      REDIS_URL: 'redis://default:secret@redis.internal:6380/1',
+    });
+    expect(plain.REDIS_URL).toContain('redis://');
+
+    const tls = validateEnv({
+      ...withoutHost,
+      REDIS_URL: 'rediss://default:secret@upstash.example.com:6379',
+    });
+    expect(tls.REDIS_URL).toContain('rediss://');
+  });
+
+  it('rejects invalid REDIS_URL or missing both REDIS_URL and REDIS_HOST', () => {
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        REDIS_URL: 'https://not-redis.example.com',
+      }),
+    ).toThrow(/REDIS_URL/);
+
+    const { REDIS_HOST: _h, REDIS_PORT: _p, ...withoutRedis } = validEnv;
+    expect(() => validateEnv(withoutRedis)).toThrow(/REDIS_HOST/);
+  });
+
+  it('validates CORS_ORIGINS and rejects wildcard "*"', () => {
+    const ok = validateEnv({
+      ...validEnv,
+      CORS_ORIGINS: 'https://app.example.com, https://admin.example.com',
+    });
+    expect(ok.CORS_ORIGINS).toContain('https://app.example.com');
+
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        CORS_ORIGINS: '*',
+      }),
+    ).toThrow(/wildcard/);
+  });
 });

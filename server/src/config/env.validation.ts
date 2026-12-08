@@ -10,6 +10,7 @@ import {
   Max,
   Min,
   MinLength,
+  ValidateIf,
   validateSync,
 } from 'class-validator';
 
@@ -32,6 +33,10 @@ export class EnvironmentVariables {
     protocols: ['http', 'https'],
   })
   FRONTEND_URL!: string;
+
+  @IsOptional()
+  @IsString()
+  CORS_ORIGINS?: string;
 
   @IsString()
   @IsNotEmpty()
@@ -59,19 +64,30 @@ export class EnvironmentVariables {
   @IsNotEmpty()
   JWT_REFRESH_EXPIRES_IN: string = '7d';
 
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
-  REDIS_HOST!: string;
+  REDIS_URL?: string;
 
+  @ValidateIf((o: EnvironmentVariables) => !o.REDIS_URL)
+  @IsString()
+  @IsNotEmpty()
+  REDIS_HOST?: string;
+
+  @ValidateIf((o: EnvironmentVariables) => !o.REDIS_URL)
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(65535)
-  REDIS_PORT!: number;
+  REDIS_PORT?: number;
 
   @IsOptional()
   @IsString()
   REDIS_PASSWORD?: string;
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  REDIS_TLS?: string;
 
   @IsOptional()
   @IsString()
@@ -136,6 +152,55 @@ export function validateEnv(
     throw new Error(
       'Environment validation failed: JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be distinct',
     );
+  }
+
+  if (validatedConfig.REDIS_URL) {
+    let parsedRedisUrl: URL;
+    try {
+      parsedRedisUrl = new URL(validatedConfig.REDIS_URL);
+    } catch {
+      throw new Error(
+        'Environment validation failed: REDIS_URL must be a valid URL',
+      );
+    }
+    if (
+      (parsedRedisUrl.protocol !== 'redis:' &&
+        parsedRedisUrl.protocol !== 'rediss:') ||
+      !parsedRedisUrl.hostname
+    ) {
+      throw new Error(
+        'Environment validation failed: REDIS_URL must use redis:// or rediss:// protocol with a valid host',
+      );
+    }
+  }
+
+  if (validatedConfig.CORS_ORIGINS) {
+    const origins = validatedConfig.CORS_ORIGINS.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (const origin of origins) {
+      if (origin === '*') {
+        throw new Error(
+          'Environment validation failed: CORS_ORIGINS cannot contain wildcard "*"',
+        );
+      }
+      let parsedOrigin: URL;
+      try {
+        parsedOrigin = new URL(origin);
+      } catch {
+        throw new Error(
+          `Environment validation failed: CORS_ORIGINS contains invalid URL "${origin}"`,
+        );
+      }
+      if (
+        parsedOrigin.protocol !== 'http:' &&
+        parsedOrigin.protocol !== 'https:'
+      ) {
+        throw new Error(
+          `Environment validation failed: CORS_ORIGINS entries must use http:// or https://`,
+        );
+      }
+    }
   }
 
   return validatedConfig;

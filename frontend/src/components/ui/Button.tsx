@@ -14,7 +14,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#1D4ED8] text-white hover:bg-[#1E40AF] shadow-xs disabled:bg-[#1D4ED8]/50',
+    'bg-[#0F766E] text-white hover:bg-[#115E59] shadow-xs disabled:bg-[#0F766E]/50',
   secondary:
     'bg-[#16181D] text-white hover:bg-[#242830] shadow-xs disabled:bg-[#16181D]/50',
   outline:
@@ -46,7 +46,7 @@ export function Button({
       type={type}
       disabled={disabled || isLoading}
       className={cn(
-        'inline-flex items-center justify-center gap-2 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-2 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] disabled:cursor-not-allowed',
         variantClasses[variant],
         sizeClasses[size],
         className,

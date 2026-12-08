@@ -27,7 +27,8 @@ process.env.REDIS_HOST ??= '127.0.0.1';
 process.env.REDIS_PORT ??= '6379';
 
 const { AppModule } = await import('../src/app.module.js');
-const { configureApp } = await import('../src/app-setup.js');
+const { configureApp, buildAllowedCorsOrigins, shouldEnableSwagger } =
+  await import('../src/app-setup.js');
 
 class StubRedisService {
   redisHealthy = true;
@@ -529,5 +530,85 @@ describe('B2B SaaS Foundation (e2e)', () => {
       .post('/api/v1/auth/google/exchange')
       .send({})
       .expect(400);
+  });
+
+  it('configures trust proxy, Helmet security headers, strict CORS, and production Swagger disablement', async () => {
+    const httpInstance = app.getHttpAdapter().getInstance() as {
+      get?: (setting: string) => unknown;
+    };
+    expect(httpInstance.get?.('trust proxy')).toBe(1);
+
+    // Helmet headers present & X-Powered-By disabled
+    const healthRes = await request(app.getHttpServer())
+      .get('/api/v1/health')
+      .set('Origin', 'http://localhost:3001')
+      .expect(200);
+
+    expect(healthRes.headers['x-content-type-options']).toBe('nosniff');
+    expect(healthRes.headers['x-frame-options']).toBe('SAMEORIGIN');
+    expect(healthRes.headers['cross-origin-resource-policy']).toBe('cross-origin');
+    expect(healthRes.headers['x-powered-by']).toBeUndefined();
+    expect(healthRes.headers['access-control-allow-origin']).toBe(
+      'http://localhost:3001',
+    );
+
+    // Arbitrary origins rejected strictly
+    const evilRes = await request(app.getHttpServer())
+      .get('/api/v1/health')
+      .set('Origin', 'https://evil-attacker.example.com')
+      .expect(403);
+    expect(evilRes.headers['access-control-allow-origin']).toBeUndefined();
+
+    // Production Swagger toggle & origin allowlist helpers
+    expect(shouldEnableSwagger('production')).toBe(false);
+    expect(shouldEnableSwagger('development')).toBe(true);
+    const allowlist = buildAllowedCorsOrigins('https://app.example.com/', [
+      'https://admin.example.com/',
+      '*',
+    ]);
+    expect(allowlist.has('https://app.example.com')).toBe(true);
+    expect(allowlist.has('https://admin.example.com')).toBe(true);
+    expect(allowlist.has('*')).toBe(false);
+  });
+
+  it('enforces rate limiting on auth & Google OAuth endpoints while exempting /health', async () => {
+    // Health endpoint can be polled rapidly without throttling
+    for (let i = 0; i < 15; i++) {
+      await request(app.getHttpServer()).get('/api/v1/health').expect(200);
+    }
+
+    // Login endpoint enforces 10 req/min limit (11th returns 429)
+    for (let i = 0; i < 10; i++) {
+      await request(app.getHttpServer())
+        .post('/api/v1/auth/login')
+        .send({ email: 'nobody@example.com', password: 'WrongPassword123!' })
+        .expect(401);
+    }
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email: 'nobody@example.com', password: 'WrongPassword123!' })
+      .expect(429);
+
+    // Password reset request enforces 5 req/min limit (6th returns 429)
+    for (let i = 0; i < 5; i++) {
+      await request(app.getHttpServer())
+        .post('/api/v1/auth/password-reset/request')
+        .send({ email: 'nobody@example.com' })
+        .expect(503);
+    }
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/password-reset/request')
+      .send({ email: 'nobody@example.com' })
+      .expect(429);
+
+    // Google OAuth callback enforces 30 req/min limit (31st returns 429)
+    for (let i = 0; i < 30; i++) {
+      await request(app.getHttpServer())
+        .get('/api/v1/google/callback?error=access_denied')
+        .expect(302);
+    }
+    await request(app.getHttpServer())
+      .get('/api/v1/google/callback?error=access_denied')
+      .expect(429);
   });
 });

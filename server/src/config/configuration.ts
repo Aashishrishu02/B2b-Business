@@ -2,6 +2,7 @@ export interface AppConfiguration {
   nodeEnv: string;
   port: number;
   frontendUrl: string;
+  corsOrigins: string[];
   database: {
     url: string;
   };
@@ -12,9 +13,11 @@ export interface AppConfiguration {
     refreshExpiresIn: string;
   };
   redis: {
+    url?: string;
     host: string;
     port: number;
     password?: string;
+    tls: boolean;
   };
   google: {
     clientId?: string;
@@ -31,6 +34,10 @@ export default (): AppConfiguration => ({
   nodeEnv: process.env.NODE_ENV ?? 'development',
   port: Number(process.env.PORT ?? 3000),
   frontendUrl: process.env.FRONTEND_URL ?? 'http://localhost:3001',
+  corsOrigins: (process.env.CORS_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
   database: {
     url: process.env.DATABASE_URL ?? '',
   },
@@ -41,9 +48,11 @@ export default (): AppConfiguration => ({
     refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN ?? '7d',
   },
   redis: {
+    url: process.env.REDIS_URL || undefined,
     host: process.env.REDIS_HOST ?? '127.0.0.1',
     port: Number(process.env.REDIS_PORT ?? 6379),
     password: process.env.REDIS_PASSWORD || undefined,
+    tls: process.env.REDIS_TLS === 'true',
   },
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID || undefined,

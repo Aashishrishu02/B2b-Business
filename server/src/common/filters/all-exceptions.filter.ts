@@ -62,6 +62,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
         statusCode = HttpStatus.BAD_REQUEST;
         error = 'Bad Request';
         message = 'Invalid reference provided';
+      } else if (exception.code === 'P2022' || exception.code === 'P2007') {
+        statusCode = HttpStatus.SERVICE_UNAVAILABLE;
+        error = 'Service Unavailable';
+        message = 'Database schema requires pending migration updates';
+        this.logger.error(
+          `Prisma schema compatibility error ${exception.code} on ${request.method} ${safePath} [requestId=${request.requestId ?? 'none'}]: ${JSON.stringify(exception.meta ?? {})}`,
+        );
       } else {
         this.logger.error(
           `Prisma error ${exception.code} on ${request.method} ${safePath} [requestId=${request.requestId ?? 'none'}]`,
