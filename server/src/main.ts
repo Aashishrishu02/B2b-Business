@@ -10,6 +10,7 @@ import { API_PREFIX } from './common/constants/api.constants.js';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
+    bodyParser: false,
   });
 
   configureApp(app);

@@ -30,6 +30,14 @@ export type OrganizationMinAggregateOutputType = {
   slug: string | null
   type: $Enums.OrganizationType | null
   status: $Enums.OrganizationStatus | null
+  category: string | null
+  contactName: string | null
+  contactEmail: string | null
+  contactPhone: string | null
+  websiteUrl: string | null
+  city: string | null
+  country: string | null
+  notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -40,6 +48,14 @@ export type OrganizationMaxAggregateOutputType = {
   slug: string | null
   type: $Enums.OrganizationType | null
   status: $Enums.OrganizationStatus | null
+  category: string | null
+  contactName: string | null
+  contactEmail: string | null
+  contactPhone: string | null
+  websiteUrl: string | null
+  city: string | null
+  country: string | null
+  notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +66,14 @@ export type OrganizationCountAggregateOutputType = {
   slug: number
   type: number
   status: number
+  category: number
+  contactName: number
+  contactEmail: number
+  contactPhone: number
+  websiteUrl: number
+  city: number
+  country: number
+  notes: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -62,6 +86,14 @@ export type OrganizationMinAggregateInputType = {
   slug?: true
   type?: true
   status?: true
+  category?: true
+  contactName?: true
+  contactEmail?: true
+  contactPhone?: true
+  websiteUrl?: true
+  city?: true
+  country?: true
+  notes?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -72,6 +104,14 @@ export type OrganizationMaxAggregateInputType = {
   slug?: true
   type?: true
   status?: true
+  category?: true
+  contactName?: true
+  contactEmail?: true
+  contactPhone?: true
+  websiteUrl?: true
+  city?: true
+  country?: true
+  notes?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -82,6 +122,14 @@ export type OrganizationCountAggregateInputType = {
   slug?: true
   type?: true
   status?: true
+  category?: true
+  contactName?: true
+  contactEmail?: true
+  contactPhone?: true
+  websiteUrl?: true
+  city?: true
+  country?: true
+  notes?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -165,6 +213,14 @@ export type OrganizationGroupByOutputType = {
   slug: string
   type: $Enums.OrganizationType
   status: $Enums.OrganizationStatus
+  category: string | null
+  contactName: string | null
+  contactEmail: string | null
+  contactPhone: string | null
+  websiteUrl: string | null
+  city: string | null
+  country: string | null
+  notes: string | null
   createdAt: Date
   updatedAt: Date
   _count: OrganizationCountAggregateOutputType | null
@@ -196,6 +252,14 @@ export type OrganizationWhereInput = {
   slug?: Prisma.StringFilter<"Organization"> | string
   type?: Prisma.EnumOrganizationTypeFilter<"Organization"> | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFilter<"Organization"> | $Enums.OrganizationStatus
+  category?: Prisma.StringNullableFilter<"Organization"> | string | null
+  contactName?: Prisma.StringNullableFilter<"Organization"> | string | null
+  contactEmail?: Prisma.StringNullableFilter<"Organization"> | string | null
+  contactPhone?: Prisma.StringNullableFilter<"Organization"> | string | null
+  websiteUrl?: Prisma.StringNullableFilter<"Organization"> | string | null
+  city?: Prisma.StringNullableFilter<"Organization"> | string | null
+  country?: Prisma.StringNullableFilter<"Organization"> | string | null
+  notes?: Prisma.StringNullableFilter<"Organization"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   memberships?: Prisma.OrganizationMembershipListRelationFilter
@@ -217,6 +281,11 @@ export type OrganizationWhereInput = {
   clientMemberships?: Prisma.ClientMembershipListRelationFilter
   locationAssignments?: Prisma.LocationAssignmentListRelationFilter
   retentionAudits?: Prisma.GoogleRetentionAuditListRelationFilter
+  paymentTransactions?: Prisma.PaymentTransactionListRelationFilter
+  paymentAttempts?: Prisma.PaymentAttemptListRelationFilter
+  userPermissionGrants?: Prisma.UserPermissionGrantListRelationFilter
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentListRelationFilter
+  permissionChangeLogs?: Prisma.PermissionChangeLogListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -225,6 +294,14 @@ export type OrganizationOrderByWithRelationInput = {
   slug?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  category?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactName?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  websiteUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  city?: Prisma.SortOrderInput | Prisma.SortOrder
+  country?: Prisma.SortOrderInput | Prisma.SortOrder
+  notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   memberships?: Prisma.OrganizationMembershipOrderByRelationAggregateInput
@@ -246,6 +323,11 @@ export type OrganizationOrderByWithRelationInput = {
   clientMemberships?: Prisma.ClientMembershipOrderByRelationAggregateInput
   locationAssignments?: Prisma.LocationAssignmentOrderByRelationAggregateInput
   retentionAudits?: Prisma.GoogleRetentionAuditOrderByRelationAggregateInput
+  paymentTransactions?: Prisma.PaymentTransactionOrderByRelationAggregateInput
+  paymentAttempts?: Prisma.PaymentAttemptOrderByRelationAggregateInput
+  userPermissionGrants?: Prisma.UserPermissionGrantOrderByRelationAggregateInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentOrderByRelationAggregateInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -257,6 +339,14 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Organization"> | string
   type?: Prisma.EnumOrganizationTypeFilter<"Organization"> | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFilter<"Organization"> | $Enums.OrganizationStatus
+  category?: Prisma.StringNullableFilter<"Organization"> | string | null
+  contactName?: Prisma.StringNullableFilter<"Organization"> | string | null
+  contactEmail?: Prisma.StringNullableFilter<"Organization"> | string | null
+  contactPhone?: Prisma.StringNullableFilter<"Organization"> | string | null
+  websiteUrl?: Prisma.StringNullableFilter<"Organization"> | string | null
+  city?: Prisma.StringNullableFilter<"Organization"> | string | null
+  country?: Prisma.StringNullableFilter<"Organization"> | string | null
+  notes?: Prisma.StringNullableFilter<"Organization"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   memberships?: Prisma.OrganizationMembershipListRelationFilter
@@ -278,6 +368,11 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   clientMemberships?: Prisma.ClientMembershipListRelationFilter
   locationAssignments?: Prisma.LocationAssignmentListRelationFilter
   retentionAudits?: Prisma.GoogleRetentionAuditListRelationFilter
+  paymentTransactions?: Prisma.PaymentTransactionListRelationFilter
+  paymentAttempts?: Prisma.PaymentAttemptListRelationFilter
+  userPermissionGrants?: Prisma.UserPermissionGrantListRelationFilter
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentListRelationFilter
+  permissionChangeLogs?: Prisma.PermissionChangeLogListRelationFilter
 }, "id" | "slug">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -286,6 +381,14 @@ export type OrganizationOrderByWithAggregationInput = {
   slug?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  category?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactName?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  websiteUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  city?: Prisma.SortOrderInput | Prisma.SortOrder
+  country?: Prisma.SortOrderInput | Prisma.SortOrder
+  notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OrganizationCountOrderByAggregateInput
@@ -302,6 +405,14 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   slug?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   type?: Prisma.EnumOrganizationTypeWithAggregatesFilter<"Organization"> | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusWithAggregatesFilter<"Organization"> | $Enums.OrganizationStatus
+  category?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  contactName?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  contactEmail?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  contactPhone?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  websiteUrl?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  city?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  country?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  notes?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
 }
@@ -312,6 +423,14 @@ export type OrganizationCreateInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -333,6 +452,11 @@ export type OrganizationCreateInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -341,6 +465,14 @@ export type OrganizationUncheckedCreateInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -362,6 +494,11 @@ export type OrganizationUncheckedCreateInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -370,6 +507,14 @@ export type OrganizationUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -391,6 +536,11 @@ export type OrganizationUpdateInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -399,6 +549,14 @@ export type OrganizationUncheckedUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -420,6 +578,11 @@ export type OrganizationUncheckedUpdateInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -428,6 +591,14 @@ export type OrganizationCreateManyInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -438,6 +609,14 @@ export type OrganizationUpdateManyMutationInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -448,6 +627,14 @@ export type OrganizationUncheckedUpdateManyInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -458,6 +645,14 @@ export type OrganizationCountOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  contactName?: Prisma.SortOrder
+  contactEmail?: Prisma.SortOrder
+  contactPhone?: Prisma.SortOrder
+  websiteUrl?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  country?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -468,6 +663,14 @@ export type OrganizationMaxOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  contactName?: Prisma.SortOrder
+  contactEmail?: Prisma.SortOrder
+  contactPhone?: Prisma.SortOrder
+  websiteUrl?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  country?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -478,6 +681,14 @@ export type OrganizationMinOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  contactName?: Prisma.SortOrder
+  contactEmail?: Prisma.SortOrder
+  contactPhone?: Prisma.SortOrder
+  websiteUrl?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  country?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -526,6 +737,34 @@ export type OrganizationUpdateOneRequiredWithoutSubscriptionsNestedInput = {
   upsert?: Prisma.OrganizationUpsertWithoutSubscriptionsInput
   connect?: Prisma.OrganizationWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutSubscriptionsInput, Prisma.OrganizationUpdateWithoutSubscriptionsInput>, Prisma.OrganizationUncheckedUpdateWithoutSubscriptionsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutPaymentTransactionsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPaymentTransactionsInput, Prisma.OrganizationUncheckedCreateWithoutPaymentTransactionsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPaymentTransactionsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutPaymentTransactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPaymentTransactionsInput, Prisma.OrganizationUncheckedCreateWithoutPaymentTransactionsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPaymentTransactionsInput
+  upsert?: Prisma.OrganizationUpsertWithoutPaymentTransactionsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutPaymentTransactionsInput, Prisma.OrganizationUpdateWithoutPaymentTransactionsInput>, Prisma.OrganizationUncheckedUpdateWithoutPaymentTransactionsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutPaymentAttemptsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPaymentAttemptsInput, Prisma.OrganizationUncheckedCreateWithoutPaymentAttemptsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPaymentAttemptsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutPaymentAttemptsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPaymentAttemptsInput, Prisma.OrganizationUncheckedCreateWithoutPaymentAttemptsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPaymentAttemptsInput
+  upsert?: Prisma.OrganizationUpsertWithoutPaymentAttemptsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutPaymentAttemptsInput, Prisma.OrganizationUpdateWithoutPaymentAttemptsInput>, Prisma.OrganizationUncheckedUpdateWithoutPaymentAttemptsInput>
 }
 
 export type OrganizationCreateNestedOneWithoutUsageRecordsInput = {
@@ -772,12 +1011,64 @@ export type OrganizationUpdateOneRequiredWithoutRetentionAuditsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutRetentionAuditsInput, Prisma.OrganizationUpdateWithoutRetentionAuditsInput>, Prisma.OrganizationUncheckedUpdateWithoutRetentionAuditsInput>
 }
 
+export type OrganizationCreateNestedOneWithoutUserPermissionGrantsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutUserPermissionGrantsInput, Prisma.OrganizationUncheckedCreateWithoutUserPermissionGrantsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutUserPermissionGrantsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutUserPermissionGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutUserPermissionGrantsInput, Prisma.OrganizationUncheckedCreateWithoutUserPermissionGrantsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutUserPermissionGrantsInput
+  upsert?: Prisma.OrganizationUpsertWithoutUserPermissionGrantsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutUserPermissionGrantsInput, Prisma.OrganizationUpdateWithoutUserPermissionGrantsInput>, Prisma.OrganizationUncheckedUpdateWithoutUserPermissionGrantsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutPlatformManagerAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPlatformManagerAssignmentsInput, Prisma.OrganizationUncheckedCreateWithoutPlatformManagerAssignmentsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPlatformManagerAssignmentsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutPlatformManagerAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPlatformManagerAssignmentsInput, Prisma.OrganizationUncheckedCreateWithoutPlatformManagerAssignmentsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPlatformManagerAssignmentsInput
+  upsert?: Prisma.OrganizationUpsertWithoutPlatformManagerAssignmentsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutPlatformManagerAssignmentsInput, Prisma.OrganizationUpdateWithoutPlatformManagerAssignmentsInput>, Prisma.OrganizationUncheckedUpdateWithoutPlatformManagerAssignmentsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutPermissionChangeLogsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPermissionChangeLogsInput, Prisma.OrganizationUncheckedCreateWithoutPermissionChangeLogsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPermissionChangeLogsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneWithoutPermissionChangeLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPermissionChangeLogsInput, Prisma.OrganizationUncheckedCreateWithoutPermissionChangeLogsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPermissionChangeLogsInput
+  upsert?: Prisma.OrganizationUpsertWithoutPermissionChangeLogsInput
+  disconnect?: Prisma.OrganizationWhereInput | boolean
+  delete?: Prisma.OrganizationWhereInput | boolean
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutPermissionChangeLogsInput, Prisma.OrganizationUpdateWithoutPermissionChangeLogsInput>, Prisma.OrganizationUncheckedUpdateWithoutPermissionChangeLogsInput>
+}
+
 export type OrganizationCreateWithoutMembershipsInput = {
   id?: string
   name: string
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
@@ -798,6 +1089,11 @@ export type OrganizationCreateWithoutMembershipsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMembershipsInput = {
@@ -806,6 +1102,14 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -826,6 +1130,11 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMembershipsInput = {
@@ -850,6 +1159,14 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
@@ -870,6 +1187,11 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
@@ -878,6 +1200,14 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -898,6 +1228,11 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSubscriptionsInput = {
@@ -906,6 +1241,14 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -926,6 +1269,11 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
@@ -934,6 +1282,14 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -954,6 +1310,11 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSubscriptionsInput = {
@@ -978,6 +1339,14 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -998,6 +1367,11 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
@@ -1006,6 +1380,14 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1026,6 +1408,371 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutPaymentTransactionsInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutPaymentTransactionsInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaUncheckedCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostUncheckedCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientUncheckedCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutPaymentTransactionsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPaymentTransactionsInput, Prisma.OrganizationUncheckedCreateWithoutPaymentTransactionsInput>
+}
+
+export type OrganizationUpsertWithoutPaymentTransactionsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutPaymentTransactionsInput, Prisma.OrganizationUncheckedUpdateWithoutPaymentTransactionsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPaymentTransactionsInput, Prisma.OrganizationUncheckedCreateWithoutPaymentTransactionsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutPaymentTransactionsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutPaymentTransactionsInput, Prisma.OrganizationUncheckedUpdateWithoutPaymentTransactionsInput>
+}
+
+export type OrganizationUpdateWithoutPaymentTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutPaymentTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutPaymentAttemptsInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutPaymentAttemptsInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaUncheckedCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostUncheckedCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientUncheckedCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutPaymentAttemptsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPaymentAttemptsInput, Prisma.OrganizationUncheckedCreateWithoutPaymentAttemptsInput>
+}
+
+export type OrganizationUpsertWithoutPaymentAttemptsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutPaymentAttemptsInput, Prisma.OrganizationUncheckedUpdateWithoutPaymentAttemptsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPaymentAttemptsInput, Prisma.OrganizationUncheckedCreateWithoutPaymentAttemptsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutPaymentAttemptsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutPaymentAttemptsInput, Prisma.OrganizationUncheckedUpdateWithoutPaymentAttemptsInput>
+}
+
+export type OrganizationUpdateWithoutPaymentAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutPaymentAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutUsageRecordsInput = {
@@ -1034,6 +1781,14 @@ export type OrganizationCreateWithoutUsageRecordsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -1054,6 +1809,11 @@ export type OrganizationCreateWithoutUsageRecordsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUsageRecordsInput = {
@@ -1062,6 +1822,14 @@ export type OrganizationUncheckedCreateWithoutUsageRecordsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1082,6 +1850,11 @@ export type OrganizationUncheckedCreateWithoutUsageRecordsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUsageRecordsInput = {
@@ -1106,6 +1879,14 @@ export type OrganizationUpdateWithoutUsageRecordsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -1126,6 +1907,11 @@ export type OrganizationUpdateWithoutUsageRecordsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUsageRecordsInput = {
@@ -1134,6 +1920,14 @@ export type OrganizationUncheckedUpdateWithoutUsageRecordsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1154,6 +1948,11 @@ export type OrganizationUncheckedUpdateWithoutUsageRecordsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAuditLogsInput = {
@@ -1162,6 +1961,14 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -1182,6 +1989,11 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
@@ -1190,6 +2002,14 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1210,6 +2030,11 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAuditLogsInput = {
@@ -1234,6 +2059,14 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -1254,6 +2087,11 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
@@ -1262,6 +2100,14 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1282,6 +2128,11 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutNotificationsInput = {
@@ -1290,6 +2141,14 @@ export type OrganizationCreateWithoutNotificationsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -1310,6 +2169,11 @@ export type OrganizationCreateWithoutNotificationsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutNotificationsInput = {
@@ -1318,6 +2182,14 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1338,6 +2210,11 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutNotificationsInput = {
@@ -1362,6 +2239,14 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -1382,6 +2267,11 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
@@ -1390,6 +2280,14 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1410,6 +2308,11 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutGoogleConnectionsInput = {
@@ -1418,6 +2321,14 @@ export type OrganizationCreateWithoutGoogleConnectionsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -1438,6 +2349,11 @@ export type OrganizationCreateWithoutGoogleConnectionsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutGoogleConnectionsInput = {
@@ -1446,6 +2362,14 @@ export type OrganizationUncheckedCreateWithoutGoogleConnectionsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1466,6 +2390,11 @@ export type OrganizationUncheckedCreateWithoutGoogleConnectionsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutGoogleConnectionsInput = {
@@ -1490,6 +2419,14 @@ export type OrganizationUpdateWithoutGoogleConnectionsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -1510,6 +2447,11 @@ export type OrganizationUpdateWithoutGoogleConnectionsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutGoogleConnectionsInput = {
@@ -1518,6 +2460,14 @@ export type OrganizationUncheckedUpdateWithoutGoogleConnectionsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1538,6 +2488,11 @@ export type OrganizationUncheckedUpdateWithoutGoogleConnectionsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutGoogleAccountsInput = {
@@ -1546,6 +2501,14 @@ export type OrganizationCreateWithoutGoogleAccountsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -1566,6 +2529,11 @@ export type OrganizationCreateWithoutGoogleAccountsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutGoogleAccountsInput = {
@@ -1574,6 +2542,14 @@ export type OrganizationUncheckedCreateWithoutGoogleAccountsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1594,6 +2570,11 @@ export type OrganizationUncheckedCreateWithoutGoogleAccountsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutGoogleAccountsInput = {
@@ -1618,6 +2599,14 @@ export type OrganizationUpdateWithoutGoogleAccountsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -1638,6 +2627,11 @@ export type OrganizationUpdateWithoutGoogleAccountsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutGoogleAccountsInput = {
@@ -1646,6 +2640,14 @@ export type OrganizationUncheckedUpdateWithoutGoogleAccountsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1666,6 +2668,11 @@ export type OrganizationUncheckedUpdateWithoutGoogleAccountsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLocationsInput = {
@@ -1674,6 +2681,14 @@ export type OrganizationCreateWithoutLocationsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -1694,6 +2709,11 @@ export type OrganizationCreateWithoutLocationsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLocationsInput = {
@@ -1702,6 +2722,14 @@ export type OrganizationUncheckedCreateWithoutLocationsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1722,6 +2750,11 @@ export type OrganizationUncheckedCreateWithoutLocationsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLocationsInput = {
@@ -1746,6 +2779,14 @@ export type OrganizationUpdateWithoutLocationsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -1766,6 +2807,11 @@ export type OrganizationUpdateWithoutLocationsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLocationsInput = {
@@ -1774,6 +2820,14 @@ export type OrganizationUncheckedUpdateWithoutLocationsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1794,6 +2848,11 @@ export type OrganizationUncheckedUpdateWithoutLocationsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutReviewsInput = {
@@ -1802,6 +2861,14 @@ export type OrganizationCreateWithoutReviewsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -1822,6 +2889,11 @@ export type OrganizationCreateWithoutReviewsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutReviewsInput = {
@@ -1830,6 +2902,14 @@ export type OrganizationUncheckedCreateWithoutReviewsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1850,6 +2930,11 @@ export type OrganizationUncheckedCreateWithoutReviewsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutReviewsInput = {
@@ -1874,6 +2959,14 @@ export type OrganizationUpdateWithoutReviewsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -1894,6 +2987,11 @@ export type OrganizationUpdateWithoutReviewsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutReviewsInput = {
@@ -1902,6 +3000,14 @@ export type OrganizationUncheckedUpdateWithoutReviewsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1922,6 +3028,11 @@ export type OrganizationUncheckedUpdateWithoutReviewsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutReviewRepliesInput = {
@@ -1930,6 +3041,14 @@ export type OrganizationCreateWithoutReviewRepliesInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -1950,6 +3069,11 @@ export type OrganizationCreateWithoutReviewRepliesInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutReviewRepliesInput = {
@@ -1958,6 +3082,14 @@ export type OrganizationUncheckedCreateWithoutReviewRepliesInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1978,6 +3110,11 @@ export type OrganizationUncheckedCreateWithoutReviewRepliesInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutReviewRepliesInput = {
@@ -2002,6 +3139,14 @@ export type OrganizationUpdateWithoutReviewRepliesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -2022,6 +3167,11 @@ export type OrganizationUpdateWithoutReviewRepliesInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutReviewRepliesInput = {
@@ -2030,6 +3180,14 @@ export type OrganizationUncheckedUpdateWithoutReviewRepliesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2050,6 +3208,11 @@ export type OrganizationUncheckedUpdateWithoutReviewRepliesInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutBusinessMediaInput = {
@@ -2058,6 +3221,14 @@ export type OrganizationCreateWithoutBusinessMediaInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -2078,6 +3249,11 @@ export type OrganizationCreateWithoutBusinessMediaInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutBusinessMediaInput = {
@@ -2086,6 +3262,14 @@ export type OrganizationUncheckedCreateWithoutBusinessMediaInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2106,6 +3290,11 @@ export type OrganizationUncheckedCreateWithoutBusinessMediaInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutBusinessMediaInput = {
@@ -2130,6 +3319,14 @@ export type OrganizationUpdateWithoutBusinessMediaInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -2150,6 +3347,11 @@ export type OrganizationUpdateWithoutBusinessMediaInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutBusinessMediaInput = {
@@ -2158,6 +3360,14 @@ export type OrganizationUncheckedUpdateWithoutBusinessMediaInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2178,6 +3388,11 @@ export type OrganizationUncheckedUpdateWithoutBusinessMediaInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutBusinessPostsInput = {
@@ -2186,6 +3401,14 @@ export type OrganizationCreateWithoutBusinessPostsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -2206,6 +3429,11 @@ export type OrganizationCreateWithoutBusinessPostsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutBusinessPostsInput = {
@@ -2214,6 +3442,14 @@ export type OrganizationUncheckedCreateWithoutBusinessPostsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2234,6 +3470,11 @@ export type OrganizationUncheckedCreateWithoutBusinessPostsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutBusinessPostsInput = {
@@ -2258,6 +3499,14 @@ export type OrganizationUpdateWithoutBusinessPostsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -2278,6 +3527,11 @@ export type OrganizationUpdateWithoutBusinessPostsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutBusinessPostsInput = {
@@ -2286,6 +3540,14 @@ export type OrganizationUncheckedUpdateWithoutBusinessPostsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2306,6 +3568,11 @@ export type OrganizationUncheckedUpdateWithoutBusinessPostsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLocationMetricsInput = {
@@ -2314,6 +3581,14 @@ export type OrganizationCreateWithoutLocationMetricsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -2334,6 +3609,11 @@ export type OrganizationCreateWithoutLocationMetricsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLocationMetricsInput = {
@@ -2342,6 +3622,14 @@ export type OrganizationUncheckedCreateWithoutLocationMetricsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2362,6 +3650,11 @@ export type OrganizationUncheckedCreateWithoutLocationMetricsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLocationMetricsInput = {
@@ -2386,6 +3679,14 @@ export type OrganizationUpdateWithoutLocationMetricsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -2406,6 +3707,11 @@ export type OrganizationUpdateWithoutLocationMetricsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLocationMetricsInput = {
@@ -2414,6 +3720,14 @@ export type OrganizationUncheckedUpdateWithoutLocationMetricsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2434,6 +3748,11 @@ export type OrganizationUncheckedUpdateWithoutLocationMetricsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSyncJobsInput = {
@@ -2442,6 +3761,14 @@ export type OrganizationCreateWithoutSyncJobsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -2462,6 +3789,11 @@ export type OrganizationCreateWithoutSyncJobsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSyncJobsInput = {
@@ -2470,6 +3802,14 @@ export type OrganizationUncheckedCreateWithoutSyncJobsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2490,6 +3830,11 @@ export type OrganizationUncheckedCreateWithoutSyncJobsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSyncJobsInput = {
@@ -2514,6 +3859,14 @@ export type OrganizationUpdateWithoutSyncJobsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -2534,6 +3887,11 @@ export type OrganizationUpdateWithoutSyncJobsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSyncJobsInput = {
@@ -2542,6 +3900,14 @@ export type OrganizationUncheckedUpdateWithoutSyncJobsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2562,6 +3928,11 @@ export type OrganizationUncheckedUpdateWithoutSyncJobsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAgencyClientsInput = {
@@ -2570,6 +3941,14 @@ export type OrganizationCreateWithoutAgencyClientsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -2590,6 +3969,11 @@ export type OrganizationCreateWithoutAgencyClientsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAgencyClientsInput = {
@@ -2598,6 +3982,14 @@ export type OrganizationUncheckedCreateWithoutAgencyClientsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2618,6 +4010,11 @@ export type OrganizationUncheckedCreateWithoutAgencyClientsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAgencyClientsInput = {
@@ -2642,6 +4039,14 @@ export type OrganizationUpdateWithoutAgencyClientsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -2662,6 +4067,11 @@ export type OrganizationUpdateWithoutAgencyClientsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAgencyClientsInput = {
@@ -2670,6 +4080,14 @@ export type OrganizationUncheckedUpdateWithoutAgencyClientsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2690,6 +4108,11 @@ export type OrganizationUncheckedUpdateWithoutAgencyClientsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutClientInvitationsInput = {
@@ -2698,6 +4121,14 @@ export type OrganizationCreateWithoutClientInvitationsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -2718,6 +4149,11 @@ export type OrganizationCreateWithoutClientInvitationsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutClientInvitationsInput = {
@@ -2726,6 +4162,14 @@ export type OrganizationUncheckedCreateWithoutClientInvitationsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2746,6 +4190,11 @@ export type OrganizationUncheckedCreateWithoutClientInvitationsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutClientInvitationsInput = {
@@ -2770,6 +4219,14 @@ export type OrganizationUpdateWithoutClientInvitationsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -2790,6 +4247,11 @@ export type OrganizationUpdateWithoutClientInvitationsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutClientInvitationsInput = {
@@ -2798,6 +4260,14 @@ export type OrganizationUncheckedUpdateWithoutClientInvitationsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2818,6 +4288,11 @@ export type OrganizationUncheckedUpdateWithoutClientInvitationsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutClientMembershipsInput = {
@@ -2826,6 +4301,14 @@ export type OrganizationCreateWithoutClientMembershipsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -2846,6 +4329,11 @@ export type OrganizationCreateWithoutClientMembershipsInput = {
   clientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutClientMembershipsInput = {
@@ -2854,6 +4342,14 @@ export type OrganizationUncheckedCreateWithoutClientMembershipsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2874,6 +4370,11 @@ export type OrganizationUncheckedCreateWithoutClientMembershipsInput = {
   clientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutClientMembershipsInput = {
@@ -2898,6 +4399,14 @@ export type OrganizationUpdateWithoutClientMembershipsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -2918,6 +4427,11 @@ export type OrganizationUpdateWithoutClientMembershipsInput = {
   clientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutClientMembershipsInput = {
@@ -2926,6 +4440,14 @@ export type OrganizationUncheckedUpdateWithoutClientMembershipsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2946,6 +4468,11 @@ export type OrganizationUncheckedUpdateWithoutClientMembershipsInput = {
   clientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLocationAssignmentsInput = {
@@ -2954,6 +4481,14 @@ export type OrganizationCreateWithoutLocationAssignmentsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -2974,6 +4509,11 @@ export type OrganizationCreateWithoutLocationAssignmentsInput = {
   clientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutOrganizationInput
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLocationAssignmentsInput = {
@@ -2982,6 +4522,14 @@ export type OrganizationUncheckedCreateWithoutLocationAssignmentsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3002,6 +4550,11 @@ export type OrganizationUncheckedCreateWithoutLocationAssignmentsInput = {
   clientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutOrganizationInput
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLocationAssignmentsInput = {
@@ -3026,6 +4579,14 @@ export type OrganizationUpdateWithoutLocationAssignmentsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -3046,6 +4607,11 @@ export type OrganizationUpdateWithoutLocationAssignmentsInput = {
   clientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutOrganizationNestedInput
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLocationAssignmentsInput = {
@@ -3054,6 +4620,14 @@ export type OrganizationUncheckedUpdateWithoutLocationAssignmentsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3074,6 +4648,11 @@ export type OrganizationUncheckedUpdateWithoutLocationAssignmentsInput = {
   clientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutRetentionAuditsInput = {
@@ -3082,6 +4661,14 @@ export type OrganizationCreateWithoutRetentionAuditsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -3102,6 +4689,11 @@ export type OrganizationCreateWithoutRetentionAuditsInput = {
   clientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutOrganizationInput
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutRetentionAuditsInput = {
@@ -3110,6 +4702,14 @@ export type OrganizationUncheckedCreateWithoutRetentionAuditsInput = {
   slug: string
   type?: $Enums.OrganizationType
   status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3130,6 +4730,11 @@ export type OrganizationUncheckedCreateWithoutRetentionAuditsInput = {
   clientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutOrganizationInput
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutRetentionAuditsInput = {
@@ -3154,6 +4759,14 @@ export type OrganizationUpdateWithoutRetentionAuditsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -3174,6 +4787,11 @@ export type OrganizationUpdateWithoutRetentionAuditsInput = {
   clientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutOrganizationNestedInput
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutRetentionAuditsInput = {
@@ -3182,6 +4800,14 @@ export type OrganizationUncheckedUpdateWithoutRetentionAuditsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3202,6 +4828,551 @@ export type OrganizationUncheckedUpdateWithoutRetentionAuditsInput = {
   clientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutUserPermissionGrantsInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutUserPermissionGrantsInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaUncheckedCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostUncheckedCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientUncheckedCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutUserPermissionGrantsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutUserPermissionGrantsInput, Prisma.OrganizationUncheckedCreateWithoutUserPermissionGrantsInput>
+}
+
+export type OrganizationUpsertWithoutUserPermissionGrantsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutUserPermissionGrantsInput, Prisma.OrganizationUncheckedUpdateWithoutUserPermissionGrantsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutUserPermissionGrantsInput, Prisma.OrganizationUncheckedCreateWithoutUserPermissionGrantsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutUserPermissionGrantsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutUserPermissionGrantsInput, Prisma.OrganizationUncheckedUpdateWithoutUserPermissionGrantsInput>
+}
+
+export type OrganizationUpdateWithoutUserPermissionGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutUserPermissionGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutPlatformManagerAssignmentsInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutPlatformManagerAssignmentsInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaUncheckedCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostUncheckedCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientUncheckedCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutPlatformManagerAssignmentsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPlatformManagerAssignmentsInput, Prisma.OrganizationUncheckedCreateWithoutPlatformManagerAssignmentsInput>
+}
+
+export type OrganizationUpsertWithoutPlatformManagerAssignmentsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutPlatformManagerAssignmentsInput, Prisma.OrganizationUncheckedUpdateWithoutPlatformManagerAssignmentsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPlatformManagerAssignmentsInput, Prisma.OrganizationUncheckedCreateWithoutPlatformManagerAssignmentsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutPlatformManagerAssignmentsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutPlatformManagerAssignmentsInput, Prisma.OrganizationUncheckedUpdateWithoutPlatformManagerAssignmentsInput>
+}
+
+export type OrganizationUpdateWithoutPlatformManagerAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutPlatformManagerAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutPermissionChangeLogsInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutPermissionChangeLogsInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaUncheckedCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostUncheckedCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientUncheckedCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutPermissionChangeLogsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPermissionChangeLogsInput, Prisma.OrganizationUncheckedCreateWithoutPermissionChangeLogsInput>
+}
+
+export type OrganizationUpsertWithoutPermissionChangeLogsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutPermissionChangeLogsInput, Prisma.OrganizationUncheckedUpdateWithoutPermissionChangeLogsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPermissionChangeLogsInput, Prisma.OrganizationUncheckedCreateWithoutPermissionChangeLogsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutPermissionChangeLogsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutPermissionChangeLogsInput, Prisma.OrganizationUncheckedUpdateWithoutPermissionChangeLogsInput>
+}
+
+export type OrganizationUpdateWithoutPermissionChangeLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutPermissionChangeLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 
@@ -3229,6 +5400,11 @@ export type OrganizationCountOutputType = {
   clientMemberships: number
   locationAssignments: number
   retentionAudits: number
+  paymentTransactions: number
+  paymentAttempts: number
+  userPermissionGrants: number
+  platformManagerAssignments: number
+  permissionChangeLogs: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3251,6 +5427,11 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   clientMemberships?: boolean | OrganizationCountOutputTypeCountClientMembershipsArgs
   locationAssignments?: boolean | OrganizationCountOutputTypeCountLocationAssignmentsArgs
   retentionAudits?: boolean | OrganizationCountOutputTypeCountRetentionAuditsArgs
+  paymentTransactions?: boolean | OrganizationCountOutputTypeCountPaymentTransactionsArgs
+  paymentAttempts?: boolean | OrganizationCountOutputTypeCountPaymentAttemptsArgs
+  userPermissionGrants?: boolean | OrganizationCountOutputTypeCountUserPermissionGrantsArgs
+  platformManagerAssignments?: boolean | OrganizationCountOutputTypeCountPlatformManagerAssignmentsArgs
+  permissionChangeLogs?: boolean | OrganizationCountOutputTypeCountPermissionChangeLogsArgs
 }
 
 /**
@@ -3396,6 +5577,41 @@ export type OrganizationCountOutputTypeCountRetentionAuditsArgs<ExtArgs extends 
   where?: Prisma.GoogleRetentionAuditWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountPaymentTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentTransactionWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountPaymentAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentAttemptWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountUserPermissionGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserPermissionGrantWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountPlatformManagerAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlatformManagerBusinessAssignmentWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountPermissionChangeLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PermissionChangeLogWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3403,6 +5619,14 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   slug?: boolean
   type?: boolean
   status?: boolean
+  category?: boolean
+  contactName?: boolean
+  contactEmail?: boolean
+  contactPhone?: boolean
+  websiteUrl?: boolean
+  city?: boolean
+  country?: boolean
+  notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   memberships?: boolean | Prisma.Organization$membershipsArgs<ExtArgs>
@@ -3424,6 +5648,11 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   clientMemberships?: boolean | Prisma.Organization$clientMembershipsArgs<ExtArgs>
   locationAssignments?: boolean | Prisma.Organization$locationAssignmentsArgs<ExtArgs>
   retentionAudits?: boolean | Prisma.Organization$retentionAuditsArgs<ExtArgs>
+  paymentTransactions?: boolean | Prisma.Organization$paymentTransactionsArgs<ExtArgs>
+  paymentAttempts?: boolean | Prisma.Organization$paymentAttemptsArgs<ExtArgs>
+  userPermissionGrants?: boolean | Prisma.Organization$userPermissionGrantsArgs<ExtArgs>
+  platformManagerAssignments?: boolean | Prisma.Organization$platformManagerAssignmentsArgs<ExtArgs>
+  permissionChangeLogs?: boolean | Prisma.Organization$permissionChangeLogsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -3433,6 +5662,14 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   slug?: boolean
   type?: boolean
   status?: boolean
+  category?: boolean
+  contactName?: boolean
+  contactEmail?: boolean
+  contactPhone?: boolean
+  websiteUrl?: boolean
+  city?: boolean
+  country?: boolean
+  notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["organization"]>
@@ -3443,6 +5680,14 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   slug?: boolean
   type?: boolean
   status?: boolean
+  category?: boolean
+  contactName?: boolean
+  contactEmail?: boolean
+  contactPhone?: boolean
+  websiteUrl?: boolean
+  city?: boolean
+  country?: boolean
+  notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["organization"]>
@@ -3453,11 +5698,19 @@ export type OrganizationSelectScalar = {
   slug?: boolean
   type?: boolean
   status?: boolean
+  category?: boolean
+  contactName?: boolean
+  contactEmail?: boolean
+  contactPhone?: boolean
+  websiteUrl?: boolean
+  city?: boolean
+  country?: boolean
+  notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "type" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "type" | "status" | "category" | "contactName" | "contactEmail" | "contactPhone" | "websiteUrl" | "city" | "country" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   memberships?: boolean | Prisma.Organization$membershipsArgs<ExtArgs>
   subscriptions?: boolean | Prisma.Organization$subscriptionsArgs<ExtArgs>
@@ -3478,6 +5731,11 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   clientMemberships?: boolean | Prisma.Organization$clientMembershipsArgs<ExtArgs>
   locationAssignments?: boolean | Prisma.Organization$locationAssignmentsArgs<ExtArgs>
   retentionAudits?: boolean | Prisma.Organization$retentionAuditsArgs<ExtArgs>
+  paymentTransactions?: boolean | Prisma.Organization$paymentTransactionsArgs<ExtArgs>
+  paymentAttempts?: boolean | Prisma.Organization$paymentAttemptsArgs<ExtArgs>
+  userPermissionGrants?: boolean | Prisma.Organization$userPermissionGrantsArgs<ExtArgs>
+  platformManagerAssignments?: boolean | Prisma.Organization$platformManagerAssignmentsArgs<ExtArgs>
+  permissionChangeLogs?: boolean | Prisma.Organization$permissionChangeLogsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -3505,6 +5763,11 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     clientMemberships: Prisma.$ClientMembershipPayload<ExtArgs>[]
     locationAssignments: Prisma.$LocationAssignmentPayload<ExtArgs>[]
     retentionAudits: Prisma.$GoogleRetentionAuditPayload<ExtArgs>[]
+    paymentTransactions: Prisma.$PaymentTransactionPayload<ExtArgs>[]
+    paymentAttempts: Prisma.$PaymentAttemptPayload<ExtArgs>[]
+    userPermissionGrants: Prisma.$UserPermissionGrantPayload<ExtArgs>[]
+    platformManagerAssignments: Prisma.$PlatformManagerBusinessAssignmentPayload<ExtArgs>[]
+    permissionChangeLogs: Prisma.$PermissionChangeLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3512,6 +5775,14 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     slug: string
     type: $Enums.OrganizationType
     status: $Enums.OrganizationStatus
+    category: string | null
+    contactName: string | null
+    contactEmail: string | null
+    contactPhone: string | null
+    websiteUrl: string | null
+    city: string | null
+    country: string | null
+    notes: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["organization"]>
@@ -3927,6 +6198,11 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   clientMemberships<T extends Prisma.Organization$clientMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$clientMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClientMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   locationAssignments<T extends Prisma.Organization$locationAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$locationAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   retentionAudits<T extends Prisma.Organization$retentionAuditsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$retentionAuditsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoogleRetentionAuditPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  paymentTransactions<T extends Prisma.Organization$paymentTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$paymentTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  paymentAttempts<T extends Prisma.Organization$paymentAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$paymentAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  userPermissionGrants<T extends Prisma.Organization$userPermissionGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$userPermissionGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPermissionGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  platformManagerAssignments<T extends Prisma.Organization$platformManagerAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$platformManagerAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformManagerBusinessAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  permissionChangeLogs<T extends Prisma.Organization$permissionChangeLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$permissionChangeLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PermissionChangeLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3961,6 +6237,14 @@ export interface OrganizationFieldRefs {
   readonly slug: Prisma.FieldRef<"Organization", 'String'>
   readonly type: Prisma.FieldRef<"Organization", 'OrganizationType'>
   readonly status: Prisma.FieldRef<"Organization", 'OrganizationStatus'>
+  readonly category: Prisma.FieldRef<"Organization", 'String'>
+  readonly contactName: Prisma.FieldRef<"Organization", 'String'>
+  readonly contactEmail: Prisma.FieldRef<"Organization", 'String'>
+  readonly contactPhone: Prisma.FieldRef<"Organization", 'String'>
+  readonly websiteUrl: Prisma.FieldRef<"Organization", 'String'>
+  readonly city: Prisma.FieldRef<"Organization", 'String'>
+  readonly country: Prisma.FieldRef<"Organization", 'String'>
+  readonly notes: Prisma.FieldRef<"Organization", 'String'>
   readonly createdAt: Prisma.FieldRef<"Organization", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Organization", 'DateTime'>
 }
@@ -4809,6 +7093,126 @@ export type Organization$retentionAuditsArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.GoogleRetentionAuditScalarFieldEnum | Prisma.GoogleRetentionAuditScalarFieldEnum[]
+}
+
+/**
+ * Organization.paymentTransactions
+ */
+export type Organization$paymentTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentTransaction
+   */
+  select?: Prisma.PaymentTransactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentTransaction
+   */
+  omit?: Prisma.PaymentTransactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentTransactionInclude<ExtArgs> | null
+  where?: Prisma.PaymentTransactionWhereInput
+  orderBy?: Prisma.PaymentTransactionOrderByWithRelationInput | Prisma.PaymentTransactionOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentTransactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PaymentTransactionScalarFieldEnum | Prisma.PaymentTransactionScalarFieldEnum[]
+}
+
+/**
+ * Organization.paymentAttempts
+ */
+export type Organization$paymentAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentAttempt
+   */
+  select?: Prisma.PaymentAttemptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentAttempt
+   */
+  omit?: Prisma.PaymentAttemptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentAttemptInclude<ExtArgs> | null
+  where?: Prisma.PaymentAttemptWhereInput
+  orderBy?: Prisma.PaymentAttemptOrderByWithRelationInput | Prisma.PaymentAttemptOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentAttemptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PaymentAttemptScalarFieldEnum | Prisma.PaymentAttemptScalarFieldEnum[]
+}
+
+/**
+ * Organization.userPermissionGrants
+ */
+export type Organization$userPermissionGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserPermissionGrant
+   */
+  select?: Prisma.UserPermissionGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserPermissionGrant
+   */
+  omit?: Prisma.UserPermissionGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserPermissionGrantInclude<ExtArgs> | null
+  where?: Prisma.UserPermissionGrantWhereInput
+  orderBy?: Prisma.UserPermissionGrantOrderByWithRelationInput | Prisma.UserPermissionGrantOrderByWithRelationInput[]
+  cursor?: Prisma.UserPermissionGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserPermissionGrantScalarFieldEnum | Prisma.UserPermissionGrantScalarFieldEnum[]
+}
+
+/**
+ * Organization.platformManagerAssignments
+ */
+export type Organization$platformManagerAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlatformManagerBusinessAssignment
+   */
+  select?: Prisma.PlatformManagerBusinessAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlatformManagerBusinessAssignment
+   */
+  omit?: Prisma.PlatformManagerBusinessAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformManagerBusinessAssignmentInclude<ExtArgs> | null
+  where?: Prisma.PlatformManagerBusinessAssignmentWhereInput
+  orderBy?: Prisma.PlatformManagerBusinessAssignmentOrderByWithRelationInput | Prisma.PlatformManagerBusinessAssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.PlatformManagerBusinessAssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlatformManagerBusinessAssignmentScalarFieldEnum | Prisma.PlatformManagerBusinessAssignmentScalarFieldEnum[]
+}
+
+/**
+ * Organization.permissionChangeLogs
+ */
+export type Organization$permissionChangeLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PermissionChangeLog
+   */
+  select?: Prisma.PermissionChangeLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PermissionChangeLog
+   */
+  omit?: Prisma.PermissionChangeLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PermissionChangeLogInclude<ExtArgs> | null
+  where?: Prisma.PermissionChangeLogWhereInput
+  orderBy?: Prisma.PermissionChangeLogOrderByWithRelationInput | Prisma.PermissionChangeLogOrderByWithRelationInput[]
+  cursor?: Prisma.PermissionChangeLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PermissionChangeLogScalarFieldEnum | Prisma.PermissionChangeLogScalarFieldEnum[]
 }
 
 /**

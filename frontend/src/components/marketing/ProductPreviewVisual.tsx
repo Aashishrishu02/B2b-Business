@@ -134,14 +134,14 @@ export function ProductPreviewVisual({ compact = false }: { compact?: boolean })
     previewTabs.find((t) => t.id === activeId) ?? previewTabs[0];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#DFDCD4] bg-white shadow-xl shadow-[#16181D]/6">
+    <div className="overflow-hidden rounded-2xl border border-[#DFDCD4] bg-white shadow-xl shadow-[#17181C]/6">
       {/* Browser Top Chrome */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E4DE] bg-[#FAF9F6] px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] bg-[#FAFBFC] px-4 py-2.5">
         <div className="flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-full bg-[#D6D3CB]" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#D6D3CB]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#0F766E]" />
-          <span className="ml-2 rounded-md border border-[#E6E4DE] bg-white px-2.5 py-0.5 font-mono text-[11px] text-[#646973]">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#5E6AD2]" />
+          <span className="ml-2 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-0.5 font-mono text-[11px] text-[#6B7280]">
             meridian.app{activeTab.routePath}
           </span>
         </div>
@@ -154,10 +154,10 @@ export function ProductPreviewVisual({ compact = false }: { compact?: boolean })
       {/* App Shell Composition (Dark Charcoal Mini Sidebar + Light Main Canvas matching real TenantShell) */}
       <div className="grid lg:grid-cols-12">
         {!compact && (
-          <aside className="hidden flex-col justify-between bg-[#16181D] p-4 text-[#F4F3EF] lg:col-span-4 lg:flex">
+          <aside className="hidden flex-col justify-between bg-[#17181C] p-4 text-[#F4F3EF] lg:col-span-4 lg:flex">
             <div>
               <div className="flex items-center gap-2 border-b border-[#262932] pb-3">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0F766E] text-xs font-bold text-white">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#5E6AD2] text-xs font-bold text-white">
                   M
                 </span>
                 <span className="text-xs font-semibold tracking-tight">
@@ -188,7 +188,7 @@ export function ProductPreviewVisual({ compact = false }: { compact?: boolean })
                       onClick={() => setActiveId(nav.id)}
                       className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors ${
                         current
-                          ? 'bg-[#0F766E] text-white'
+                          ? 'bg-[#5E6AD2] text-white'
                           : 'text-[#B5BAC4] hover:bg-[#21242C] hover:text-white'
                       }`}
                     >
@@ -213,12 +213,12 @@ export function ProductPreviewVisual({ compact = false }: { compact?: boolean })
           </aside>
         )}
 
-        <div className={`${compact ? 'lg:col-span-12' : 'lg:col-span-8'} bg-[#F7F6F2]`}>
+        <div className={`${compact ? 'lg:col-span-12' : 'lg:col-span-8'} bg-[#F7F8FA]`}>
           {/* Route Switcher Tabs */}
           <div
             role="tablist"
             aria-label="Product module preview"
-            className="flex flex-wrap gap-1.5 border-b border-[#E6E4DE] bg-white px-4 py-2.5"
+            className="flex flex-wrap gap-1.5 border-b border-[#E5E7EB] bg-white px-4 py-2.5"
           >
             {previewTabs.map((tab) => {
               const isSelected = tab.id === activeId;
@@ -231,8 +231,8 @@ export function ProductPreviewVisual({ compact = false }: { compact?: boolean })
                   onClick={() => setActiveId(tab.id)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                     isSelected
-                      ? 'bg-[#16181D] text-white'
-                      : 'text-[#646973] hover:bg-[#F7F6F2] hover:text-[#16181D]'
+                      ? 'bg-[#17181C] text-white'
+                      : 'text-[#6B7280] hover:bg-[#F7F8FA] hover:text-[#17181C]'
                   }`}
                 >
                   {tab.label}
@@ -242,18 +242,18 @@ export function ProductPreviewVisual({ compact = false }: { compact?: boolean })
           </div>
 
           <div className={compact ? 'p-4 sm:p-5' : 'p-5 sm:p-6'}>
-            <div className="rounded-xl border border-[#E6E4DE] bg-white p-4 shadow-2xs sm:p-5">
+            <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-2xs sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-[#16181D] sm:text-base">
+                  <h3 className="text-sm font-semibold text-[#17181C] sm:text-base">
                     {activeTab.title}
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#646973]">
+                  <p className="mt-1 text-xs leading-relaxed text-[#6B7280]">
                     {activeTab.description}
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-md border border-[#E6E4DE] bg-[#FAF9F6] px-2 py-1 text-[10px] font-semibold text-[#16181D]">
-                  <Database className="h-3 w-3 text-[#0F766E]" />
+                <span className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-[#FAFBFC] px-2 py-1 text-[10px] font-semibold text-[#17181C]">
+                  <Database className="h-3 w-3 text-[#5E6AD2]" />
                   Real Schema
                 </span>
               </div>
@@ -269,14 +269,14 @@ export function ProductPreviewVisual({ compact = false }: { compact?: boolean })
                   return (
                     <div
                       key={slot.label}
-                      className="rounded-lg border border-[#EFECE6] bg-[#FAF9F6] p-2.5"
+                      className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-2.5"
                     >
                       <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[#4B5563]">
-                        <Icon className="h-3 w-3 text-[#0F766E]" />
+                        <Icon className="h-3 w-3 text-[#5E6AD2]" />
                         <span>{slot.label}</span>
                       </div>
-                      <div className="mt-2 h-1.5 w-4/5 rounded-full bg-[#E6E4DE]" />
-                      <div className="mt-1.5 h-1.5 w-1/2 rounded-full bg-[#EFECE6]" />
+                      <div className="mt-2 h-1.5 w-4/5 rounded-full bg-[#E5E7EB]" />
+                      <div className="mt-1.5 h-1.5 w-1/2 rounded-full bg-[#ECEEF1]" />
                     </div>
                   );
                 })}
@@ -286,20 +286,20 @@ export function ProductPreviewVisual({ compact = false }: { compact?: boolean })
                 {activeTab.modules.map((mod) => (
                   <div
                     key={mod.name}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#EFECE6] bg-[#FAF9F6] px-3.5 py-2.5"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] px-3.5 py-2.5"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <CheckCircle2
                           className={`h-3.5 w-3.5 shrink-0 ${
-                            mod.soon ? 'text-[#D97706]' : 'text-[#0F766E]'
+                            mod.soon ? 'text-[#D97706]' : 'text-[#5E6AD2]'
                           }`}
                         />
-                        <p className="text-xs font-semibold text-[#16181D]">
+                        <p className="text-xs font-semibold text-[#17181C]">
                           {mod.name}
                         </p>
                       </div>
-                      <p className="mt-0.5 pl-5 text-[11px] text-[#646973]">
+                      <p className="mt-0.5 pl-5 text-[11px] text-[#6B7280]">
                         {mod.detail}
                       </p>
                     </div>
@@ -307,7 +307,7 @@ export function ProductPreviewVisual({ compact = false }: { compact?: boolean })
                       className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
                         mod.soon
                           ? 'bg-[#FFFBEB] text-[#B45309] ring-1 ring-[#FDE68A]'
-                          : 'bg-white text-[#16181D] ring-1 ring-[#E6E4DE]'
+                          : 'bg-white text-[#17181C] ring-1 ring-[#E5E7EB]'
                       }`}
                     >
                       {mod.badge}

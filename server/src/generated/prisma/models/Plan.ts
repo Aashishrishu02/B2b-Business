@@ -27,10 +27,12 @@ export type AggregatePlan = {
 }
 
 export type PlanAvgAggregateOutputType = {
+  amountPaise: number | null
   trialDays: number | null
 }
 
 export type PlanSumAggregateOutputType = {
+  amountPaise: number | null
   trialDays: number | null
 }
 
@@ -40,6 +42,8 @@ export type PlanMinAggregateOutputType = {
   name: string | null
   description: string | null
   interval: $Enums.PlanInterval | null
+  amountPaise: number | null
+  currency: string | null
   trialDays: number | null
   isActive: boolean | null
   isDefault: boolean | null
@@ -53,6 +57,8 @@ export type PlanMaxAggregateOutputType = {
   name: string | null
   description: string | null
   interval: $Enums.PlanInterval | null
+  amountPaise: number | null
+  currency: string | null
   trialDays: number | null
   isActive: boolean | null
   isDefault: boolean | null
@@ -66,6 +72,8 @@ export type PlanCountAggregateOutputType = {
   name: number
   description: number
   interval: number
+  amountPaise: number
+  currency: number
   trialDays: number
   isActive: number
   isDefault: number
@@ -76,10 +84,12 @@ export type PlanCountAggregateOutputType = {
 
 
 export type PlanAvgAggregateInputType = {
+  amountPaise?: true
   trialDays?: true
 }
 
 export type PlanSumAggregateInputType = {
+  amountPaise?: true
   trialDays?: true
 }
 
@@ -89,6 +99,8 @@ export type PlanMinAggregateInputType = {
   name?: true
   description?: true
   interval?: true
+  amountPaise?: true
+  currency?: true
   trialDays?: true
   isActive?: true
   isDefault?: true
@@ -102,6 +114,8 @@ export type PlanMaxAggregateInputType = {
   name?: true
   description?: true
   interval?: true
+  amountPaise?: true
+  currency?: true
   trialDays?: true
   isActive?: true
   isDefault?: true
@@ -115,6 +129,8 @@ export type PlanCountAggregateInputType = {
   name?: true
   description?: true
   interval?: true
+  amountPaise?: true
+  currency?: true
   trialDays?: true
   isActive?: true
   isDefault?: true
@@ -215,6 +231,8 @@ export type PlanGroupByOutputType = {
   name: string
   description: string | null
   interval: $Enums.PlanInterval
+  amountPaise: number
+  currency: string
   trialDays: number
   isActive: boolean
   isDefault: boolean
@@ -251,6 +269,8 @@ export type PlanWhereInput = {
   name?: Prisma.StringFilter<"Plan"> | string
   description?: Prisma.StringNullableFilter<"Plan"> | string | null
   interval?: Prisma.EnumPlanIntervalFilter<"Plan"> | $Enums.PlanInterval
+  amountPaise?: Prisma.IntFilter<"Plan"> | number
+  currency?: Prisma.StringFilter<"Plan"> | string
   trialDays?: Prisma.IntFilter<"Plan"> | number
   isActive?: Prisma.BoolFilter<"Plan"> | boolean
   isDefault?: Prisma.BoolFilter<"Plan"> | boolean
@@ -258,6 +278,7 @@ export type PlanWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Plan"> | Date | string
   limits?: Prisma.PlanLimitListRelationFilter
   subscriptions?: Prisma.SubscriptionListRelationFilter
+  paymentTransactions?: Prisma.PaymentTransactionListRelationFilter
 }
 
 export type PlanOrderByWithRelationInput = {
@@ -266,6 +287,8 @@ export type PlanOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   interval?: Prisma.SortOrder
+  amountPaise?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
   trialDays?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
@@ -273,6 +296,7 @@ export type PlanOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   limits?: Prisma.PlanLimitOrderByRelationAggregateInput
   subscriptions?: Prisma.SubscriptionOrderByRelationAggregateInput
+  paymentTransactions?: Prisma.PaymentTransactionOrderByRelationAggregateInput
 }
 
 export type PlanWhereUniqueInput = Prisma.AtLeast<{
@@ -284,6 +308,8 @@ export type PlanWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Plan"> | string
   description?: Prisma.StringNullableFilter<"Plan"> | string | null
   interval?: Prisma.EnumPlanIntervalFilter<"Plan"> | $Enums.PlanInterval
+  amountPaise?: Prisma.IntFilter<"Plan"> | number
+  currency?: Prisma.StringFilter<"Plan"> | string
   trialDays?: Prisma.IntFilter<"Plan"> | number
   isActive?: Prisma.BoolFilter<"Plan"> | boolean
   isDefault?: Prisma.BoolFilter<"Plan"> | boolean
@@ -291,6 +317,7 @@ export type PlanWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Plan"> | Date | string
   limits?: Prisma.PlanLimitListRelationFilter
   subscriptions?: Prisma.SubscriptionListRelationFilter
+  paymentTransactions?: Prisma.PaymentTransactionListRelationFilter
 }, "id" | "code">
 
 export type PlanOrderByWithAggregationInput = {
@@ -299,6 +326,8 @@ export type PlanOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   interval?: Prisma.SortOrder
+  amountPaise?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
   trialDays?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
@@ -320,6 +349,8 @@ export type PlanScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Plan"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Plan"> | string | null
   interval?: Prisma.EnumPlanIntervalWithAggregatesFilter<"Plan"> | $Enums.PlanInterval
+  amountPaise?: Prisma.IntWithAggregatesFilter<"Plan"> | number
+  currency?: Prisma.StringWithAggregatesFilter<"Plan"> | string
   trialDays?: Prisma.IntWithAggregatesFilter<"Plan"> | number
   isActive?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
   isDefault?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
@@ -333,6 +364,8 @@ export type PlanCreateInput = {
   name: string
   description?: string | null
   interval?: $Enums.PlanInterval
+  amountPaise?: number
+  currency?: string
   trialDays?: number
   isActive?: boolean
   isDefault?: boolean
@@ -340,6 +373,7 @@ export type PlanCreateInput = {
   updatedAt?: Date | string
   limits?: Prisma.PlanLimitCreateNestedManyWithoutPlanInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutPlanInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutPlanInput
 }
 
 export type PlanUncheckedCreateInput = {
@@ -348,6 +382,8 @@ export type PlanUncheckedCreateInput = {
   name: string
   description?: string | null
   interval?: $Enums.PlanInterval
+  amountPaise?: number
+  currency?: string
   trialDays?: number
   isActive?: boolean
   isDefault?: boolean
@@ -355,6 +391,7 @@ export type PlanUncheckedCreateInput = {
   updatedAt?: Date | string
   limits?: Prisma.PlanLimitUncheckedCreateNestedManyWithoutPlanInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutPlanInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutPlanInput
 }
 
 export type PlanUpdateInput = {
@@ -363,6 +400,8 @@ export type PlanUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interval?: Prisma.EnumPlanIntervalFieldUpdateOperationsInput | $Enums.PlanInterval
+  amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
   trialDays?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -370,6 +409,7 @@ export type PlanUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   limits?: Prisma.PlanLimitUpdateManyWithoutPlanNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutPlanNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutPlanNestedInput
 }
 
 export type PlanUncheckedUpdateInput = {
@@ -378,6 +418,8 @@ export type PlanUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interval?: Prisma.EnumPlanIntervalFieldUpdateOperationsInput | $Enums.PlanInterval
+  amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
   trialDays?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -385,6 +427,7 @@ export type PlanUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   limits?: Prisma.PlanLimitUncheckedUpdateManyWithoutPlanNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutPlanNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutPlanNestedInput
 }
 
 export type PlanCreateManyInput = {
@@ -393,6 +436,8 @@ export type PlanCreateManyInput = {
   name: string
   description?: string | null
   interval?: $Enums.PlanInterval
+  amountPaise?: number
+  currency?: string
   trialDays?: number
   isActive?: boolean
   isDefault?: boolean
@@ -406,6 +451,8 @@ export type PlanUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interval?: Prisma.EnumPlanIntervalFieldUpdateOperationsInput | $Enums.PlanInterval
+  amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
   trialDays?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -419,6 +466,8 @@ export type PlanUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interval?: Prisma.EnumPlanIntervalFieldUpdateOperationsInput | $Enums.PlanInterval
+  amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
   trialDays?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -432,6 +481,8 @@ export type PlanCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   interval?: Prisma.SortOrder
+  amountPaise?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
   trialDays?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
@@ -440,6 +491,7 @@ export type PlanCountOrderByAggregateInput = {
 }
 
 export type PlanAvgOrderByAggregateInput = {
+  amountPaise?: Prisma.SortOrder
   trialDays?: Prisma.SortOrder
 }
 
@@ -449,6 +501,8 @@ export type PlanMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   interval?: Prisma.SortOrder
+  amountPaise?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
   trialDays?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
@@ -462,6 +516,8 @@ export type PlanMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   interval?: Prisma.SortOrder
+  amountPaise?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
   trialDays?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
@@ -470,6 +526,7 @@ export type PlanMinOrderByAggregateInput = {
 }
 
 export type PlanSumOrderByAggregateInput = {
+  amountPaise?: Prisma.SortOrder
   trialDays?: Prisma.SortOrder
 }
 
@@ -480,14 +537,6 @@ export type PlanScalarRelationFilter = {
 
 export type EnumPlanIntervalFieldUpdateOperationsInput = {
   set?: $Enums.PlanInterval
-}
-
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
 }
 
 export type PlanCreateNestedOneWithoutLimitsInput = {
@@ -518,18 +567,35 @@ export type PlanUpdateOneRequiredWithoutSubscriptionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PlanUpdateToOneWithWhereWithoutSubscriptionsInput, Prisma.PlanUpdateWithoutSubscriptionsInput>, Prisma.PlanUncheckedUpdateWithoutSubscriptionsInput>
 }
 
+export type PlanCreateNestedOneWithoutPaymentTransactionsInput = {
+  create?: Prisma.XOR<Prisma.PlanCreateWithoutPaymentTransactionsInput, Prisma.PlanUncheckedCreateWithoutPaymentTransactionsInput>
+  connectOrCreate?: Prisma.PlanCreateOrConnectWithoutPaymentTransactionsInput
+  connect?: Prisma.PlanWhereUniqueInput
+}
+
+export type PlanUpdateOneRequiredWithoutPaymentTransactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlanCreateWithoutPaymentTransactionsInput, Prisma.PlanUncheckedCreateWithoutPaymentTransactionsInput>
+  connectOrCreate?: Prisma.PlanCreateOrConnectWithoutPaymentTransactionsInput
+  upsert?: Prisma.PlanUpsertWithoutPaymentTransactionsInput
+  connect?: Prisma.PlanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlanUpdateToOneWithWhereWithoutPaymentTransactionsInput, Prisma.PlanUpdateWithoutPaymentTransactionsInput>, Prisma.PlanUncheckedUpdateWithoutPaymentTransactionsInput>
+}
+
 export type PlanCreateWithoutLimitsInput = {
   id?: string
   code: string
   name: string
   description?: string | null
   interval?: $Enums.PlanInterval
+  amountPaise?: number
+  currency?: string
   trialDays?: number
   isActive?: boolean
   isDefault?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutPlanInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutPlanInput
 }
 
 export type PlanUncheckedCreateWithoutLimitsInput = {
@@ -538,12 +604,15 @@ export type PlanUncheckedCreateWithoutLimitsInput = {
   name: string
   description?: string | null
   interval?: $Enums.PlanInterval
+  amountPaise?: number
+  currency?: string
   trialDays?: number
   isActive?: boolean
   isDefault?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutPlanInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutPlanInput
 }
 
 export type PlanCreateOrConnectWithoutLimitsInput = {
@@ -568,12 +637,15 @@ export type PlanUpdateWithoutLimitsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interval?: Prisma.EnumPlanIntervalFieldUpdateOperationsInput | $Enums.PlanInterval
+  amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
   trialDays?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutPlanNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutPlanNestedInput
 }
 
 export type PlanUncheckedUpdateWithoutLimitsInput = {
@@ -582,12 +654,15 @@ export type PlanUncheckedUpdateWithoutLimitsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interval?: Prisma.EnumPlanIntervalFieldUpdateOperationsInput | $Enums.PlanInterval
+  amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
   trialDays?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutPlanNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutPlanNestedInput
 }
 
 export type PlanCreateWithoutSubscriptionsInput = {
@@ -596,12 +671,15 @@ export type PlanCreateWithoutSubscriptionsInput = {
   name: string
   description?: string | null
   interval?: $Enums.PlanInterval
+  amountPaise?: number
+  currency?: string
   trialDays?: number
   isActive?: boolean
   isDefault?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   limits?: Prisma.PlanLimitCreateNestedManyWithoutPlanInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutPlanInput
 }
 
 export type PlanUncheckedCreateWithoutSubscriptionsInput = {
@@ -610,12 +688,15 @@ export type PlanUncheckedCreateWithoutSubscriptionsInput = {
   name: string
   description?: string | null
   interval?: $Enums.PlanInterval
+  amountPaise?: number
+  currency?: string
   trialDays?: number
   isActive?: boolean
   isDefault?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   limits?: Prisma.PlanLimitUncheckedCreateNestedManyWithoutPlanInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutPlanInput
 }
 
 export type PlanCreateOrConnectWithoutSubscriptionsInput = {
@@ -640,12 +721,15 @@ export type PlanUpdateWithoutSubscriptionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interval?: Prisma.EnumPlanIntervalFieldUpdateOperationsInput | $Enums.PlanInterval
+  amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
   trialDays?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   limits?: Prisma.PlanLimitUpdateManyWithoutPlanNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutPlanNestedInput
 }
 
 export type PlanUncheckedUpdateWithoutSubscriptionsInput = {
@@ -654,12 +738,99 @@ export type PlanUncheckedUpdateWithoutSubscriptionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interval?: Prisma.EnumPlanIntervalFieldUpdateOperationsInput | $Enums.PlanInterval
+  amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
   trialDays?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   limits?: Prisma.PlanLimitUncheckedUpdateManyWithoutPlanNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutPlanNestedInput
+}
+
+export type PlanCreateWithoutPaymentTransactionsInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  interval?: $Enums.PlanInterval
+  amountPaise?: number
+  currency?: string
+  trialDays?: number
+  isActive?: boolean
+  isDefault?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  limits?: Prisma.PlanLimitCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutPlanInput
+}
+
+export type PlanUncheckedCreateWithoutPaymentTransactionsInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  interval?: $Enums.PlanInterval
+  amountPaise?: number
+  currency?: string
+  trialDays?: number
+  isActive?: boolean
+  isDefault?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  limits?: Prisma.PlanLimitUncheckedCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutPlanInput
+}
+
+export type PlanCreateOrConnectWithoutPaymentTransactionsInput = {
+  where: Prisma.PlanWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlanCreateWithoutPaymentTransactionsInput, Prisma.PlanUncheckedCreateWithoutPaymentTransactionsInput>
+}
+
+export type PlanUpsertWithoutPaymentTransactionsInput = {
+  update: Prisma.XOR<Prisma.PlanUpdateWithoutPaymentTransactionsInput, Prisma.PlanUncheckedUpdateWithoutPaymentTransactionsInput>
+  create: Prisma.XOR<Prisma.PlanCreateWithoutPaymentTransactionsInput, Prisma.PlanUncheckedCreateWithoutPaymentTransactionsInput>
+  where?: Prisma.PlanWhereInput
+}
+
+export type PlanUpdateToOneWithWhereWithoutPaymentTransactionsInput = {
+  where?: Prisma.PlanWhereInput
+  data: Prisma.XOR<Prisma.PlanUpdateWithoutPaymentTransactionsInput, Prisma.PlanUncheckedUpdateWithoutPaymentTransactionsInput>
+}
+
+export type PlanUpdateWithoutPaymentTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interval?: Prisma.EnumPlanIntervalFieldUpdateOperationsInput | $Enums.PlanInterval
+  amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  limits?: Prisma.PlanLimitUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutPlanNestedInput
+}
+
+export type PlanUncheckedUpdateWithoutPaymentTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interval?: Prisma.EnumPlanIntervalFieldUpdateOperationsInput | $Enums.PlanInterval
+  amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  limits?: Prisma.PlanLimitUncheckedUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutPlanNestedInput
 }
 
 
@@ -670,11 +841,13 @@ export type PlanUncheckedUpdateWithoutSubscriptionsInput = {
 export type PlanCountOutputType = {
   limits: number
   subscriptions: number
+  paymentTransactions: number
 }
 
 export type PlanCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   limits?: boolean | PlanCountOutputTypeCountLimitsArgs
   subscriptions?: boolean | PlanCountOutputTypeCountSubscriptionsArgs
+  paymentTransactions?: boolean | PlanCountOutputTypeCountPaymentTransactionsArgs
 }
 
 /**
@@ -701,6 +874,13 @@ export type PlanCountOutputTypeCountSubscriptionsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.SubscriptionWhereInput
 }
 
+/**
+ * PlanCountOutputType without action
+ */
+export type PlanCountOutputTypeCountPaymentTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentTransactionWhereInput
+}
+
 
 export type PlanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -708,6 +888,8 @@ export type PlanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   name?: boolean
   description?: boolean
   interval?: boolean
+  amountPaise?: boolean
+  currency?: boolean
   trialDays?: boolean
   isActive?: boolean
   isDefault?: boolean
@@ -715,6 +897,7 @@ export type PlanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updatedAt?: boolean
   limits?: boolean | Prisma.Plan$limitsArgs<ExtArgs>
   subscriptions?: boolean | Prisma.Plan$subscriptionsArgs<ExtArgs>
+  paymentTransactions?: boolean | Prisma.Plan$paymentTransactionsArgs<ExtArgs>
   _count?: boolean | Prisma.PlanCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["plan"]>
 
@@ -724,6 +907,8 @@ export type PlanSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   name?: boolean
   description?: boolean
   interval?: boolean
+  amountPaise?: boolean
+  currency?: boolean
   trialDays?: boolean
   isActive?: boolean
   isDefault?: boolean
@@ -737,6 +922,8 @@ export type PlanSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   name?: boolean
   description?: boolean
   interval?: boolean
+  amountPaise?: boolean
+  currency?: boolean
   trialDays?: boolean
   isActive?: boolean
   isDefault?: boolean
@@ -750,6 +937,8 @@ export type PlanSelectScalar = {
   name?: boolean
   description?: boolean
   interval?: boolean
+  amountPaise?: boolean
+  currency?: boolean
   trialDays?: boolean
   isActive?: boolean
   isDefault?: boolean
@@ -757,10 +946,11 @@ export type PlanSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "name" | "description" | "interval" | "trialDays" | "isActive" | "isDefault" | "createdAt" | "updatedAt", ExtArgs["result"]["plan"]>
+export type PlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "name" | "description" | "interval" | "amountPaise" | "currency" | "trialDays" | "isActive" | "isDefault" | "createdAt" | "updatedAt", ExtArgs["result"]["plan"]>
 export type PlanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   limits?: boolean | Prisma.Plan$limitsArgs<ExtArgs>
   subscriptions?: boolean | Prisma.Plan$subscriptionsArgs<ExtArgs>
+  paymentTransactions?: boolean | Prisma.Plan$paymentTransactionsArgs<ExtArgs>
   _count?: boolean | Prisma.PlanCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PlanIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -771,6 +961,7 @@ export type $PlanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     limits: Prisma.$PlanLimitPayload<ExtArgs>[]
     subscriptions: Prisma.$SubscriptionPayload<ExtArgs>[]
+    paymentTransactions: Prisma.$PaymentTransactionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -778,6 +969,8 @@ export type $PlanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     name: string
     description: string | null
     interval: $Enums.PlanInterval
+    amountPaise: number
+    currency: string
     trialDays: number
     isActive: boolean
     isDefault: boolean
@@ -1179,6 +1372,7 @@ export interface Prisma__PlanClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   limits<T extends Prisma.Plan$limitsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Plan$limitsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlanLimitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   subscriptions<T extends Prisma.Plan$subscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Plan$subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  paymentTransactions<T extends Prisma.Plan$paymentTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Plan$paymentTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1213,6 +1407,8 @@ export interface PlanFieldRefs {
   readonly name: Prisma.FieldRef<"Plan", 'String'>
   readonly description: Prisma.FieldRef<"Plan", 'String'>
   readonly interval: Prisma.FieldRef<"Plan", 'PlanInterval'>
+  readonly amountPaise: Prisma.FieldRef<"Plan", 'Int'>
+  readonly currency: Prisma.FieldRef<"Plan", 'String'>
   readonly trialDays: Prisma.FieldRef<"Plan", 'Int'>
   readonly isActive: Prisma.FieldRef<"Plan", 'Boolean'>
   readonly isDefault: Prisma.FieldRef<"Plan", 'Boolean'>
@@ -1656,6 +1852,30 @@ export type Plan$subscriptionsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.SubscriptionScalarFieldEnum | Prisma.SubscriptionScalarFieldEnum[]
+}
+
+/**
+ * Plan.paymentTransactions
+ */
+export type Plan$paymentTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentTransaction
+   */
+  select?: Prisma.PaymentTransactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentTransaction
+   */
+  omit?: Prisma.PaymentTransactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentTransactionInclude<ExtArgs> | null
+  where?: Prisma.PaymentTransactionWhereInput
+  orderBy?: Prisma.PaymentTransactionOrderByWithRelationInput | Prisma.PaymentTransactionOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentTransactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PaymentTransactionScalarFieldEnum | Prisma.PaymentTransactionScalarFieldEnum[]
 }
 
 /**

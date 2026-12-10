@@ -30,6 +30,7 @@ export type OrganizationMembershipMinAggregateOutputType = {
   userId: string | null
   role: $Enums.OrganizationRole | null
   status: $Enums.MembershipStatus | null
+  locationAccessMode: $Enums.LocationAccessMode | null
   invitedByUserId: string | null
   invitedAt: Date | null
   joinedAt: Date | null
@@ -43,6 +44,7 @@ export type OrganizationMembershipMaxAggregateOutputType = {
   userId: string | null
   role: $Enums.OrganizationRole | null
   status: $Enums.MembershipStatus | null
+  locationAccessMode: $Enums.LocationAccessMode | null
   invitedByUserId: string | null
   invitedAt: Date | null
   joinedAt: Date | null
@@ -56,6 +58,7 @@ export type OrganizationMembershipCountAggregateOutputType = {
   userId: number
   role: number
   status: number
+  locationAccessMode: number
   invitedByUserId: number
   invitedAt: number
   joinedAt: number
@@ -71,6 +74,7 @@ export type OrganizationMembershipMinAggregateInputType = {
   userId?: true
   role?: true
   status?: true
+  locationAccessMode?: true
   invitedByUserId?: true
   invitedAt?: true
   joinedAt?: true
@@ -84,6 +88,7 @@ export type OrganizationMembershipMaxAggregateInputType = {
   userId?: true
   role?: true
   status?: true
+  locationAccessMode?: true
   invitedByUserId?: true
   invitedAt?: true
   joinedAt?: true
@@ -97,6 +102,7 @@ export type OrganizationMembershipCountAggregateInputType = {
   userId?: true
   role?: true
   status?: true
+  locationAccessMode?: true
   invitedByUserId?: true
   invitedAt?: true
   joinedAt?: true
@@ -183,6 +189,7 @@ export type OrganizationMembershipGroupByOutputType = {
   userId: string
   role: $Enums.OrganizationRole
   status: $Enums.MembershipStatus
+  locationAccessMode: $Enums.LocationAccessMode
   invitedByUserId: string | null
   invitedAt: Date | null
   joinedAt: Date | null
@@ -217,6 +224,7 @@ export type OrganizationMembershipWhereInput = {
   userId?: Prisma.UuidFilter<"OrganizationMembership"> | string
   role?: Prisma.EnumOrganizationRoleFilter<"OrganizationMembership"> | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFilter<"OrganizationMembership"> | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFilter<"OrganizationMembership"> | $Enums.LocationAccessMode
   invitedByUserId?: Prisma.UuidNullableFilter<"OrganizationMembership"> | string | null
   invitedAt?: Prisma.DateTimeNullableFilter<"OrganizationMembership"> | Date | string | null
   joinedAt?: Prisma.DateTimeNullableFilter<"OrganizationMembership"> | Date | string | null
@@ -234,6 +242,7 @@ export type OrganizationMembershipOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  locationAccessMode?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   invitedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   joinedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -255,6 +264,7 @@ export type OrganizationMembershipWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.UuidFilter<"OrganizationMembership"> | string
   role?: Prisma.EnumOrganizationRoleFilter<"OrganizationMembership"> | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFilter<"OrganizationMembership"> | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFilter<"OrganizationMembership"> | $Enums.LocationAccessMode
   invitedByUserId?: Prisma.UuidNullableFilter<"OrganizationMembership"> | string | null
   invitedAt?: Prisma.DateTimeNullableFilter<"OrganizationMembership"> | Date | string | null
   joinedAt?: Prisma.DateTimeNullableFilter<"OrganizationMembership"> | Date | string | null
@@ -272,6 +282,7 @@ export type OrganizationMembershipOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  locationAccessMode?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   invitedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   joinedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -291,6 +302,7 @@ export type OrganizationMembershipScalarWhereWithAggregatesInput = {
   userId?: Prisma.UuidWithAggregatesFilter<"OrganizationMembership"> | string
   role?: Prisma.EnumOrganizationRoleWithAggregatesFilter<"OrganizationMembership"> | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusWithAggregatesFilter<"OrganizationMembership"> | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeWithAggregatesFilter<"OrganizationMembership"> | $Enums.LocationAccessMode
   invitedByUserId?: Prisma.UuidNullableWithAggregatesFilter<"OrganizationMembership"> | string | null
   invitedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrganizationMembership"> | Date | string | null
   joinedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrganizationMembership"> | Date | string | null
@@ -302,6 +314,7 @@ export type OrganizationMembershipCreateInput = {
   id?: string
   role?: $Enums.OrganizationRole
   status?: $Enums.MembershipStatus
+  locationAccessMode?: $Enums.LocationAccessMode
   invitedAt?: Date | string | null
   joinedAt?: Date | string | null
   createdAt?: Date | string
@@ -318,6 +331,7 @@ export type OrganizationMembershipUncheckedCreateInput = {
   userId: string
   role?: $Enums.OrganizationRole
   status?: $Enums.MembershipStatus
+  locationAccessMode?: $Enums.LocationAccessMode
   invitedByUserId?: string | null
   invitedAt?: Date | string | null
   joinedAt?: Date | string | null
@@ -330,6 +344,7 @@ export type OrganizationMembershipUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFieldUpdateOperationsInput | $Enums.LocationAccessMode
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -346,6 +361,7 @@ export type OrganizationMembershipUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFieldUpdateOperationsInput | $Enums.LocationAccessMode
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -360,6 +376,7 @@ export type OrganizationMembershipCreateManyInput = {
   userId: string
   role?: $Enums.OrganizationRole
   status?: $Enums.MembershipStatus
+  locationAccessMode?: $Enums.LocationAccessMode
   invitedByUserId?: string | null
   invitedAt?: Date | string | null
   joinedAt?: Date | string | null
@@ -371,6 +388,7 @@ export type OrganizationMembershipUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFieldUpdateOperationsInput | $Enums.LocationAccessMode
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -383,6 +401,7 @@ export type OrganizationMembershipUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFieldUpdateOperationsInput | $Enums.LocationAccessMode
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -411,6 +430,7 @@ export type OrganizationMembershipCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  locationAccessMode?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrder
   invitedAt?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
@@ -424,6 +444,7 @@ export type OrganizationMembershipMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  locationAccessMode?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrder
   invitedAt?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
@@ -437,6 +458,7 @@ export type OrganizationMembershipMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  locationAccessMode?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrder
   invitedAt?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
@@ -583,6 +605,10 @@ export type EnumMembershipStatusFieldUpdateOperationsInput = {
   set?: $Enums.MembershipStatus
 }
 
+export type EnumLocationAccessModeFieldUpdateOperationsInput = {
+  set?: $Enums.LocationAccessMode
+}
+
 export type OrganizationMembershipCreateNestedOneWithoutLocationAssignmentsInput = {
   create?: Prisma.XOR<Prisma.OrganizationMembershipCreateWithoutLocationAssignmentsInput, Prisma.OrganizationMembershipUncheckedCreateWithoutLocationAssignmentsInput>
   connectOrCreate?: Prisma.OrganizationMembershipCreateOrConnectWithoutLocationAssignmentsInput
@@ -603,6 +629,7 @@ export type OrganizationMembershipCreateWithoutUserInput = {
   id?: string
   role?: $Enums.OrganizationRole
   status?: $Enums.MembershipStatus
+  locationAccessMode?: $Enums.LocationAccessMode
   invitedAt?: Date | string | null
   joinedAt?: Date | string | null
   createdAt?: Date | string
@@ -617,6 +644,7 @@ export type OrganizationMembershipUncheckedCreateWithoutUserInput = {
   organizationId: string
   role?: $Enums.OrganizationRole
   status?: $Enums.MembershipStatus
+  locationAccessMode?: $Enums.LocationAccessMode
   invitedByUserId?: string | null
   invitedAt?: Date | string | null
   joinedAt?: Date | string | null
@@ -639,6 +667,7 @@ export type OrganizationMembershipCreateWithoutInvitedByInput = {
   id?: string
   role?: $Enums.OrganizationRole
   status?: $Enums.MembershipStatus
+  locationAccessMode?: $Enums.LocationAccessMode
   invitedAt?: Date | string | null
   joinedAt?: Date | string | null
   createdAt?: Date | string
@@ -654,6 +683,7 @@ export type OrganizationMembershipUncheckedCreateWithoutInvitedByInput = {
   userId: string
   role?: $Enums.OrganizationRole
   status?: $Enums.MembershipStatus
+  locationAccessMode?: $Enums.LocationAccessMode
   invitedAt?: Date | string | null
   joinedAt?: Date | string | null
   createdAt?: Date | string
@@ -696,6 +726,7 @@ export type OrganizationMembershipScalarWhereInput = {
   userId?: Prisma.UuidFilter<"OrganizationMembership"> | string
   role?: Prisma.EnumOrganizationRoleFilter<"OrganizationMembership"> | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFilter<"OrganizationMembership"> | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFilter<"OrganizationMembership"> | $Enums.LocationAccessMode
   invitedByUserId?: Prisma.UuidNullableFilter<"OrganizationMembership"> | string | null
   invitedAt?: Prisma.DateTimeNullableFilter<"OrganizationMembership"> | Date | string | null
   joinedAt?: Prisma.DateTimeNullableFilter<"OrganizationMembership"> | Date | string | null
@@ -723,6 +754,7 @@ export type OrganizationMembershipCreateWithoutOrganizationInput = {
   id?: string
   role?: $Enums.OrganizationRole
   status?: $Enums.MembershipStatus
+  locationAccessMode?: $Enums.LocationAccessMode
   invitedAt?: Date | string | null
   joinedAt?: Date | string | null
   createdAt?: Date | string
@@ -737,6 +769,7 @@ export type OrganizationMembershipUncheckedCreateWithoutOrganizationInput = {
   userId: string
   role?: $Enums.OrganizationRole
   status?: $Enums.MembershipStatus
+  locationAccessMode?: $Enums.LocationAccessMode
   invitedByUserId?: string | null
   invitedAt?: Date | string | null
   joinedAt?: Date | string | null
@@ -775,6 +808,7 @@ export type OrganizationMembershipCreateWithoutLocationAssignmentsInput = {
   id?: string
   role?: $Enums.OrganizationRole
   status?: $Enums.MembershipStatus
+  locationAccessMode?: $Enums.LocationAccessMode
   invitedAt?: Date | string | null
   joinedAt?: Date | string | null
   createdAt?: Date | string
@@ -790,6 +824,7 @@ export type OrganizationMembershipUncheckedCreateWithoutLocationAssignmentsInput
   userId: string
   role?: $Enums.OrganizationRole
   status?: $Enums.MembershipStatus
+  locationAccessMode?: $Enums.LocationAccessMode
   invitedByUserId?: string | null
   invitedAt?: Date | string | null
   joinedAt?: Date | string | null
@@ -817,6 +852,7 @@ export type OrganizationMembershipUpdateWithoutLocationAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFieldUpdateOperationsInput | $Enums.LocationAccessMode
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -832,6 +868,7 @@ export type OrganizationMembershipUncheckedUpdateWithoutLocationAssignmentsInput
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFieldUpdateOperationsInput | $Enums.LocationAccessMode
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -844,6 +881,7 @@ export type OrganizationMembershipCreateManyUserInput = {
   organizationId: string
   role?: $Enums.OrganizationRole
   status?: $Enums.MembershipStatus
+  locationAccessMode?: $Enums.LocationAccessMode
   invitedByUserId?: string | null
   invitedAt?: Date | string | null
   joinedAt?: Date | string | null
@@ -857,6 +895,7 @@ export type OrganizationMembershipCreateManyInvitedByInput = {
   userId: string
   role?: $Enums.OrganizationRole
   status?: $Enums.MembershipStatus
+  locationAccessMode?: $Enums.LocationAccessMode
   invitedAt?: Date | string | null
   joinedAt?: Date | string | null
   createdAt?: Date | string
@@ -867,6 +906,7 @@ export type OrganizationMembershipUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFieldUpdateOperationsInput | $Enums.LocationAccessMode
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -881,6 +921,7 @@ export type OrganizationMembershipUncheckedUpdateWithoutUserInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFieldUpdateOperationsInput | $Enums.LocationAccessMode
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -894,6 +935,7 @@ export type OrganizationMembershipUncheckedUpdateManyWithoutUserInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFieldUpdateOperationsInput | $Enums.LocationAccessMode
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -905,6 +947,7 @@ export type OrganizationMembershipUpdateWithoutInvitedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFieldUpdateOperationsInput | $Enums.LocationAccessMode
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -920,6 +963,7 @@ export type OrganizationMembershipUncheckedUpdateWithoutInvitedByInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFieldUpdateOperationsInput | $Enums.LocationAccessMode
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -933,6 +977,7 @@ export type OrganizationMembershipUncheckedUpdateManyWithoutInvitedByInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFieldUpdateOperationsInput | $Enums.LocationAccessMode
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -944,6 +989,7 @@ export type OrganizationMembershipCreateManyOrganizationInput = {
   userId: string
   role?: $Enums.OrganizationRole
   status?: $Enums.MembershipStatus
+  locationAccessMode?: $Enums.LocationAccessMode
   invitedByUserId?: string | null
   invitedAt?: Date | string | null
   joinedAt?: Date | string | null
@@ -955,6 +1001,7 @@ export type OrganizationMembershipUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFieldUpdateOperationsInput | $Enums.LocationAccessMode
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -969,6 +1016,7 @@ export type OrganizationMembershipUncheckedUpdateWithoutOrganizationInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFieldUpdateOperationsInput | $Enums.LocationAccessMode
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -982,6 +1030,7 @@ export type OrganizationMembershipUncheckedUpdateManyWithoutOrganizationInput = 
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  locationAccessMode?: Prisma.EnumLocationAccessModeFieldUpdateOperationsInput | $Enums.LocationAccessMode
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1026,6 +1075,7 @@ export type OrganizationMembershipSelect<ExtArgs extends runtime.Types.Extension
   userId?: boolean
   role?: boolean
   status?: boolean
+  locationAccessMode?: boolean
   invitedByUserId?: boolean
   invitedAt?: boolean
   joinedAt?: boolean
@@ -1044,6 +1094,7 @@ export type OrganizationMembershipSelectCreateManyAndReturn<ExtArgs extends runt
   userId?: boolean
   role?: boolean
   status?: boolean
+  locationAccessMode?: boolean
   invitedByUserId?: boolean
   invitedAt?: boolean
   joinedAt?: boolean
@@ -1060,6 +1111,7 @@ export type OrganizationMembershipSelectUpdateManyAndReturn<ExtArgs extends runt
   userId?: boolean
   role?: boolean
   status?: boolean
+  locationAccessMode?: boolean
   invitedByUserId?: boolean
   invitedAt?: boolean
   joinedAt?: boolean
@@ -1076,6 +1128,7 @@ export type OrganizationMembershipSelectScalar = {
   userId?: boolean
   role?: boolean
   status?: boolean
+  locationAccessMode?: boolean
   invitedByUserId?: boolean
   invitedAt?: boolean
   joinedAt?: boolean
@@ -1083,7 +1136,7 @@ export type OrganizationMembershipSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrganizationMembershipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "userId" | "role" | "status" | "invitedByUserId" | "invitedAt" | "joinedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["organizationMembership"]>
+export type OrganizationMembershipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "userId" | "role" | "status" | "locationAccessMode" | "invitedByUserId" | "invitedAt" | "joinedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["organizationMembership"]>
 export type OrganizationMembershipInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1116,6 +1169,7 @@ export type $OrganizationMembershipPayload<ExtArgs extends runtime.Types.Extensi
     userId: string
     role: $Enums.OrganizationRole
     status: $Enums.MembershipStatus
+    locationAccessMode: $Enums.LocationAccessMode
     invitedByUserId: string | null
     invitedAt: Date | null
     joinedAt: Date | null
@@ -1553,6 +1607,7 @@ export interface OrganizationMembershipFieldRefs {
   readonly userId: Prisma.FieldRef<"OrganizationMembership", 'String'>
   readonly role: Prisma.FieldRef<"OrganizationMembership", 'OrganizationRole'>
   readonly status: Prisma.FieldRef<"OrganizationMembership", 'MembershipStatus'>
+  readonly locationAccessMode: Prisma.FieldRef<"OrganizationMembership", 'LocationAccessMode'>
   readonly invitedByUserId: Prisma.FieldRef<"OrganizationMembership", 'String'>
   readonly invitedAt: Prisma.FieldRef<"OrganizationMembership", 'DateTime'>
   readonly joinedAt: Prisma.FieldRef<"OrganizationMembership", 'DateTime'>

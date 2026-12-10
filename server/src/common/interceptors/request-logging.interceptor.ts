@@ -36,14 +36,39 @@ export class RequestLoggingInterceptor implements NestInterceptor {
         },
         error: (err: unknown) => {
           const durationMs = Math.round(performance.now() - startedAt);
-          const statusCode =
-            err instanceof HttpException
-              ? err.getStatus()
-              : HttpStatus.INTERNAL_SERVER_ERROR;
+          const statusCode = this.resolveLoggedStatusCode(err);
           this.logRequest(request, statusCode, durationMs);
         },
       }),
     );
+  }
+
+  private resolveLoggedStatusCode(err: unknown): number {
+    if (err instanceof HttpException) {
+      return err.getStatus();
+    }
+    if (err instanceof Error) {
+      const bodyParserStatus =
+        'status' in err &&
+        typeof (err as { status?: unknown }).status === 'number'
+          ? (err as { status: number }).status
+          : null;
+      const bodyParserType =
+        'type' in err && typeof (err as { type?: unknown }).type === 'string'
+          ? (err as { type: string }).type
+          : null;
+
+      if (bodyParserType === 'entity.too.large' || bodyParserStatus === 413) {
+        return HttpStatus.PAYLOAD_TOO_LARGE;
+      }
+      if (
+        bodyParserType === 'entity.parse.failed' ||
+        (err instanceof SyntaxError && bodyParserStatus === 400)
+      ) {
+        return HttpStatus.BAD_REQUEST;
+      }
+    }
+    return HttpStatus.INTERNAL_SERVER_ERROR;
   }
 
   private logRequest(

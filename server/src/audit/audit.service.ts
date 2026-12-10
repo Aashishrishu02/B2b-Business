@@ -5,6 +5,8 @@ import { DatabaseService } from '../database/database.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { QueryAuditLogsDto } from './dto/query-audit-logs.dto.js';
 
+export type AuditDbClient = Pick<PrismaService, 'auditLog'> | Prisma.TransactionClient;
+
 export interface RecordAuditInput {
   actorType: AuditActorType;
   userId?: string | null;
@@ -66,10 +68,13 @@ export class AuditService {
     return value;
   }
 
-  async record(input: RecordAuditInput): Promise<void> {
+  async record(
+    input: RecordAuditInput,
+    db: AuditDbClient = this.prisma,
+  ): Promise<void> {
     const metadata = this.sanitizeMetadata(input.metadata);
 
-    await this.prisma.auditLog.create({
+    await db.auditLog.create({
       data: {
         actorType: input.actorType,
         userId: input.userId ?? null,
@@ -131,13 +136,44 @@ export class AuditService {
     };
   }
 
-  async listPlatformLogs(query: QueryAuditLogsDto & { organizationId?: string }) {
+  async listPlatformLogs(
+    query: QueryAuditLogsDto & {
+      organizationId?: string;
+      organizationIds?: string[];
+      startDate?: Date;
+      endDate?: Date;
+    },
+  ) {
     const { page, limit, skip, take } = this.database.buildPagination(query);
 
+    if (query.organizationIds && query.organizationIds.length === 0) {
+      return {
+        items: [],
+        meta: {
+          page,
+          limit,
+          total: 0,
+          totalPages: 0,
+        },
+      };
+    }
+
     const where: Prisma.AuditLogWhereInput = {
-      ...(query.organizationId ? { organizationId: query.organizationId } : {}),
+      ...(query.organizationId
+        ? { organizationId: query.organizationId }
+        : query.organizationIds
+          ? { organizationId: { in: query.organizationIds } }
+          : {}),
       ...(query.action ? { action: query.action } : {}),
       ...(query.resourceType ? { resourceType: query.resourceType } : {}),
+      ...(query.startDate || query.endDate
+        ? {
+            createdAt: {
+              ...(query.startDate ? { gte: query.startDate } : {}),
+              ...(query.endDate ? { lte: query.endDate } : {}),
+            },
+          }
+        : {}),
     };
 
     const [items, total] = await Promise.all([

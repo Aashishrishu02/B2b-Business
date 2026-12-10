@@ -3,8 +3,15 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service.js';
+import {
+  BUSINESS_ASSIGNABLE_PERMISSIONS,
+  BUSINESS_ROLE_PRESETS,
+  PLATFORM_ONLY_PERMISSIONS,
+  resolveEffectivePermissionSet,
+} from '../common/constants/permissions.constants.js';
 import { slugify } from '../common/utils/slug.util.js';
 import {
   AuditActorType,
@@ -13,6 +20,7 @@ import {
   OrganizationStatus,
   OrganizationType,
 } from '../generated/prisma/enums.js';
+import { PermissionsService } from '../permissions/permissions.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateOrganizationDto } from './dto/create-organization.dto.js';
 import { UpdateOrganizationDto } from './dto/update-organization.dto.js';
@@ -22,6 +30,7 @@ export class OrganizationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    @Optional() private readonly permissionsService?: PermissionsService,
   ) {}
 
   async createOrganization(
@@ -96,6 +105,10 @@ export class OrganizationsService {
   }
 
   async listUserOrganizations(userId: string) {
+    if (this.permissionsService) {
+      return this.permissionsService.listUserWorkspaceAccess(userId);
+    }
+
     const memberships = await this.prisma.organizationMembership.findMany({
       where: {
         userId,
@@ -117,6 +130,12 @@ export class OrganizationsService {
         role: membership.role,
         status: membership.status,
         joinedAt: membership.joinedAt,
+        effectivePermissions: resolveEffectivePermissionSet(
+          BUSINESS_ROLE_PRESETS[membership.role] ??
+            BUSINESS_ASSIGNABLE_PERMISSIONS,
+          [],
+          PLATFORM_ONLY_PERMISSIONS,
+        ),
       },
     }));
   }

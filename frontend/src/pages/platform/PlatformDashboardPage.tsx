@@ -1,5 +1,26 @@
-import { Activity, Building2, Layers, RefreshCw } from 'lucide-react';
-import { healthApi } from '../../api/health.api';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  Building2,
+  Calendar,
+  CalendarCheck,
+  CheckCircle2,
+  Clock,
+  Globe,
+  LayoutGrid,
+  Link2,
+  List,
+  MapPin,
+  MessageSquareText,
+  Navigation,
+  PhoneCall,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  Star,
+} from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { platformApiService } from '../../api/platform.api';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
@@ -13,182 +34,1529 @@ import {
 } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { LoadingState } from '../../components/ui/LoadingState';
+import {
+  PERMISSION_KEYS,
+  hasPlatformPermission,
+} from '../../constants/permissions';
+import { usePlatformAuth } from '../../contexts/platform-auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
+import {
+  GoogleConnectionStatus,
+  OrganizationStatus,
+  type PlatformDatePreset,
+  type PlatformLocationPortfolioItem,
+  type PlatformOrganizationItem,
+} from '../../types/api';
+
+function formatMetricNumber(
+  available: boolean,
+  value: number | null,
+): string {
+  if (!available || value === null) {
+    return 'Unavailable';
+  }
+  return value.toLocaleString();
+}
+
+function formatSyncTimestamp(iso: string | null): string {
+  if (!iso) return 'Never synced';
+  return new Date(iso).toLocaleString();
+}
+
+function connectionStatusTone(
+  status: GoogleConnectionStatus | null | undefined,
+): 'success' | 'warning' | 'danger' | 'neutral' {
+  if (status === GoogleConnectionStatus.ACTIVE) return 'success';
+  if (status === GoogleConnectionStatus.REAUTH_REQUIRED) return 'warning';
+  if (status === GoogleConnectionStatus.DISCONNECTED) return 'danger';
+  return 'neutral';
+}
+
+function verificationTone(
+  state: PlatformLocationPortfolioItem['verificationStatus'],
+): 'success' | 'warning' | 'neutral' {
+  if (state === 'VERIFIED') return 'success';
+  if (state === 'UNVERIFIED') return 'warning';
+  return 'neutral';
+}
+
+function businessStatusTone(
+  status: OrganizationStatus,
+): 'success' | 'warning' | 'neutral' {
+  if (status === OrganizationStatus.ACTIVE) return 'success';
+  if (status === OrganizationStatus.SUSPENDED) return 'warning';
+  return 'neutral';
+}
 
 export function PlatformDashboardPage() {
-  const { data, loading, error, reload } = useAsyncQuery(async () => {
-    const [health, orgsRes, plansRes, logsRes] = await Promise.all([
-      healthApi.getHealth(),
-      platformApiService.listOrganizations({ page: 1, limit: 1 }),
-      platformApiService.listPlans(),
-      platformApiService.listAuditLogs({ page: 1, limit: 12 }),
-    ]);
-    return {
-      health,
-      orgTotal: orgsRes.meta?.total ?? orgsRes.items.length,
-      plansCount: plansRes.length,
-      auditLogs: logsRes.items,
-    };
-  }, []);
+  const {
+    admin,
+    businesses,
+    selectBusiness,
+    gbpAuthNotice,
+    clearGbpAuthNotice,
+  } = usePlatformAuth();
+  const navigate = useNavigate();
 
-  if (loading && !data) {
-    return <LoadingState label="Loading platform telemetry..." />;
-  }
+  const canViewBusinesses = hasPlatformPermission(
+    admin,
+    PERMISSION_KEYS.BUSINESSES_VIEW,
+  );
+  const canViewLocations = hasPlatformPermission(
+    admin,
+    PERMISSION_KEYS.LOCATIONS_VIEW,
+  );
+  const canSyncGoogle = hasPlatformPermission(
+    admin,
+    PERMISSION_KEYS.LOCATIONS_ADD,
+  );
+  const canManageGoogle = hasPlatformPermission(
+    admin,
+    PERMISSION_KEYS.LOCATIONS_MANAGE_CONNECTIONS,
+  );
+  const canManageUsers = hasPlatformPermission(
+    admin,
+    PERMISSION_KEYS.TEAM_VIEW,
+  );
 
-  const health = data?.health ?? null;
-  const orgTotal = data?.orgTotal ?? 0;
-  const plansCount = data?.plansCount ?? 0;
-  const auditLogs = data?.auditLogs ?? [];
+  const [syncingGoogle, setSyncingGoogle] = useState(false);
+  const [connectingGoogle, setConnectingGoogle] = useState(false);
+  const [quickActionBanner, setQuickActionBanner] = useState<{
+    tone: 'info' | 'error';
+    message: string;
+  } | null>(null);
+
+  // Global Dashboard Filters
+  const [filterBusinessId, setFilterBusinessId] = useState<string>('');
+  const [filterLocationId, setFilterLocationId] = useState<string>('');
+  const [filterBusinessStatus, setFilterBusinessStatus] = useState<
+    OrganizationStatus | ''
+  >('');
+  const [filterGoogleStatus, setFilterGoogleStatus] = useState<
+    GoogleConnectionStatus | ''
+  >('');
+  const [filterLocationSearch, setFilterLocationSearch] = useState<string>('');
+  const [debouncedLocationSearch, setDebouncedLocationSearch] =
+    useState<string>('');
+  const [datePreset, setDatePreset] = useState<PlatformDatePreset>('30d');
+  const [customStartDate, setCustomStartDate] = useState<string>('');
+  const [customEndDate, setCustomEndDate] = useState<string>('');
+
+  // Portfolio view modes & server-side pagination
+  const [bizViewMode, setBizViewMode] = useState<'grid' | 'list'>('grid');
+  const [locViewMode, setLocViewMode] = useState<'grid' | 'list'>('grid');
+  const [bizPage, setBizPage] = useState(1);
+  const [locPage, setLocPage] = useState(1);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedLocationSearch(filterLocationSearch.trim());
+      setBizPage(1);
+      setLocPage(1);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [filterLocationSearch]);
+
+  // Dependent location dropdown options updated by selected business
+  const locationOptionsQuery = useAsyncQuery(
+    async () => {
+      if (!canViewLocations) return [];
+      const res = await platformApiService.listLocations({
+        page: 1,
+        limit: 100,
+        ...(filterBusinessId ? { organizationId: filterBusinessId } : {}),
+      });
+      return res.items;
+    },
+    [canViewLocations, filterBusinessId],
+    { enabled: canViewLocations },
+  );
+
+  const locationOptions = useMemo(
+    () => locationOptionsQuery.data ?? [],
+    [locationOptionsQuery.data],
+  );
+
+  // Reset selected location when changing business if it no longer belongs to that business
+  const handleFilterBusinessChange = (nextOrgId: string) => {
+    setFilterBusinessId(nextOrgId);
+    setFilterLocationId('');
+    setBizPage(1);
+    setLocPage(1);
+  };
+
+  const handleResetFilters = () => {
+    setFilterBusinessId('');
+    setFilterLocationId('');
+    setFilterBusinessStatus('');
+    setFilterGoogleStatus('');
+    setFilterLocationSearch('');
+    setDebouncedLocationSearch('');
+    setDatePreset('30d');
+    setCustomStartDate('');
+    setCustomEndDate('');
+    setBizPage(1);
+    setLocPage(1);
+  };
+
+  const customRangeReady =
+    datePreset !== 'custom' ||
+    Boolean(customStartDate && customEndDate && customStartDate <= customEndDate);
+
+  const customDateRangeInvalid =
+    datePreset === 'custom' &&
+    Boolean(customStartDate && customEndDate && customStartDate > customEndDate);
+
+  // 1. Overview KPI Query
+  const overviewQuery = useAsyncQuery(
+    async () => {
+      if (!customRangeReady) return null;
+      return platformApiService.getOverview({
+        ...(filterBusinessId ? { organizationId: filterBusinessId } : {}),
+        ...(filterLocationId ? { locationId: filterLocationId } : {}),
+        ...(filterBusinessStatus
+          ? { businessStatus: filterBusinessStatus }
+          : {}),
+        ...(filterGoogleStatus
+          ? { googleConnectionStatus: filterGoogleStatus }
+          : {}),
+        ...(debouncedLocationSearch
+          ? { locationSearch: debouncedLocationSearch }
+          : {}),
+        datePreset,
+        ...(datePreset === 'custom'
+          ? { startDate: customStartDate, endDate: customEndDate }
+          : {}),
+      });
+    },
+    [
+      filterBusinessId,
+      filterLocationId,
+      filterBusinessStatus,
+      filterGoogleStatus,
+      debouncedLocationSearch,
+      datePreset,
+      customStartDate,
+      customEndDate,
+      customRangeReady,
+    ],
+    { enabled: customRangeReady },
+  );
+
+  // 2. Business Portfolio Query (server-paginated when browsing all businesses)
+  const businessPortfolioQuery = useAsyncQuery(
+    async () => {
+      if (!canViewBusinesses) return { items: [], meta: undefined };
+      const res = await platformApiService.listOrganizations({
+        page: bizPage,
+        limit: filterBusinessId ? 100 : 6,
+        ...(filterBusinessStatus ? { status: filterBusinessStatus } : {}),
+        ...(filterGoogleStatus
+          ? { googleConnectionStatus: filterGoogleStatus }
+          : {}),
+        ...(debouncedLocationSearch
+          ? { locationSearch: debouncedLocationSearch }
+          : {}),
+      });
+      if (filterBusinessId) {
+        const filtered = res.items.filter((b) => b.id === filterBusinessId);
+        return {
+          items: filtered,
+          meta: {
+            page: 1,
+            limit: filtered.length || 1,
+            total: filtered.length,
+            totalPages: 1,
+          },
+        };
+      }
+      return res;
+    },
+    [
+      canViewBusinesses,
+      bizPage,
+      filterBusinessId,
+      filterBusinessStatus,
+      filterGoogleStatus,
+      debouncedLocationSearch,
+    ],
+    { enabled: canViewBusinesses },
+  );
+
+  // 3. Location Portfolio Query (server-paginated & filtered)
+  const locationPortfolioQuery = useAsyncQuery(
+    async () => {
+      if (!canViewLocations) return { items: [], meta: undefined };
+      return platformApiService.listLocations({
+        page: locPage,
+        limit: 6,
+        ...(filterBusinessId ? { organizationId: filterBusinessId } : {}),
+        ...(filterBusinessStatus
+          ? { businessStatus: filterBusinessStatus }
+          : {}),
+        ...(filterGoogleStatus
+          ? { googleConnectionStatus: filterGoogleStatus }
+          : {}),
+        ...(debouncedLocationSearch
+          ? { search: debouncedLocationSearch }
+          : {}),
+      });
+    },
+    [
+      canViewLocations,
+      locPage,
+      filterBusinessId,
+      filterBusinessStatus,
+      filterGoogleStatus,
+      debouncedLocationSearch,
+    ],
+    { enabled: canViewLocations },
+  );
+
+  const overview = overviewQuery.data;
+  const bizItems = businessPortfolioQuery.data?.items ?? [];
+  const bizMeta = businessPortfolioQuery.data?.meta;
+  const locItems = locationPortfolioQuery.data?.items ?? [];
+  const locMeta = locationPortfolioQuery.data?.meta;
+
+  const hasActiveFilters = Boolean(
+    filterBusinessId ||
+      filterLocationId ||
+      filterBusinessStatus ||
+      filterGoogleStatus ||
+      filterLocationSearch.trim() ||
+      datePreset !== '30d',
+  );
+
+  const handleOpenBusinessDashboard = (biz: PlatformOrganizationItem) => {
+    selectBusiness(biz.id, null);
+    navigate(`/businesses/${biz.id}?tab=overview`);
+  };
+
+  const handleOpenLocationDashboard = (loc: PlatformLocationPortfolioItem) => {
+    selectBusiness(loc.organizationId, loc.id);
+    navigate(`/businesses/${loc.organizationId}?tab=overview`);
+  };
+
+  const reloadAll = () => {
+    void overviewQuery.reload();
+    if (canViewBusinesses) void businessPortfolioQuery.reload();
+    if (canViewLocations) void locationPortfolioQuery.reload();
+  };
+
+  const handleSyncNow = async () => {
+    setSyncingGoogle(true);
+    setQuickActionBanner(null);
+    try {
+      const res = await platformApiService.syncAllGoogleConnections();
+      setQuickActionBanner({
+        tone: 'info',
+        message:
+          res.queuedCount > 0
+            ? `Queued GBP synchronization for ${res.queuedCount} active Google connection(s).`
+            : 'No active Google connections found. Connect a Google account to start syncing.',
+      });
+      reloadAll();
+    } catch (err) {
+      setQuickActionBanner({
+        tone: 'error',
+        message:
+          err instanceof Error ? err.message : 'Failed to trigger GBP sync.',
+      });
+    } finally {
+      setSyncingGoogle(false);
+    }
+  };
+
+  const handleConnectAnotherGoogle = async () => {
+    setConnectingGoogle(true);
+    setQuickActionBanner(null);
+    try {
+      const res = await platformApiService.connectGoogleAccount({
+        returnPath: '/google-accounts',
+      });
+      window.location.assign(res.authorizationUrl);
+    } catch (err) {
+      setQuickActionBanner({
+        tone: 'error',
+        message:
+          err instanceof Error
+            ? err.message
+            : 'Failed to initiate Google OAuth connection.',
+      });
+      setConnectingGoogle(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#17191E]">
-            Platform Operations Overview
+          <h1 className="text-xl font-semibold tracking-tight text-[#17181C] sm:text-2xl">
+            Multi-Business Command Center
           </h1>
-          <p className="mt-0.5 text-xs text-[#646973]">
-            Infrastructure connectivity, customer count, plans, and recent
-            platform audit events.
+          <p className="mt-0.5 text-xs text-[#6B7280]">
+            Centralized visibility across managed businesses, Google accounts,
+            GBP locations, review activity, and team access.
           </p>
         </div>
-
-        <Button variant="outline" size="sm" onClick={() => void reload()}>
-          <RefreshCw className="h-3.5 w-3.5" />
-          Refresh
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={reloadAll}
+            isLoading={
+              overviewQuery.loading ||
+              businessPortfolioQuery.loading ||
+              locationPortfolioQuery.loading
+            }
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Refresh
+          </Button>
+          {canSyncGoogle && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => void handleSyncNow()}
+              isLoading={syncingGoogle}
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Sync Now
+            </Button>
+          )}
+          {canManageGoogle && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => void handleConnectAnotherGoogle()}
+              isLoading={connectingGoogle}
+            >
+              <Link2 className="h-3.5 w-3.5" />
+              Connect Google Account
+            </Button>
+          )}
+          {canManageUsers && (
+            <Link to="/users">
+              <Button variant="secondary" size="sm">
+                Create User
+              </Button>
+            </Link>
+          )}
+          {canViewBusinesses && (
+            <Link to="/businesses">
+              <Button variant="primary" size="sm">
+                <Building2 className="h-3.5 w-3.5" />
+                Manage Businesses
+              </Button>
+            </Link>
+          )}
+        </div>
       </div>
 
-      {error && <Alert tone="error">{error}</Alert>}
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#646973]">
-                Customer Organizations
-              </span>
-              <Building2 className="h-4 w-4 text-[#646973]" />
-            </div>
-            <p className="mt-2 text-2xl font-semibold text-[#17191E]">
-              {orgTotal}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#646973]">
-                Configured Plans
-              </span>
-              <Layers className="h-4 w-4 text-[#646973]" />
-            </div>
-            <p className="mt-2 text-2xl font-semibold text-[#17191E]">
-              {plansCount}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#646973]">
-                PostgreSQL
-              </span>
-              <Activity className="h-4 w-4 text-[#646973]" />
-            </div>
-            <div className="mt-2 flex items-center justify-between">
-              <Badge
-                tone={
-                  health?.checks.postgres.status === 'up' ? 'success' : 'danger'
-                }
+      {gbpAuthNotice && (
+        <Alert
+          tone={gbpAuthNotice.granted ? 'info' : 'warning'}
+          title={
+            gbpAuthNotice.granted
+              ? 'Google authentication & GBP authorization succeeded'
+              : 'Google Business Profile permissions declined'
+          }
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>{gbpAuthNotice.message}</span>
+            <div className="flex items-center gap-3">
+              <Link
+                to="/google-accounts"
+                className="font-semibold underline underline-offset-2"
               >
-                {health?.checks.postgres.status ?? 'unknown'}
-              </Badge>
-              <span className="text-xs text-[#646973]">
-                {health?.checks.postgres.latencyMs !== undefined
-                  ? `${health.checks.postgres.latencyMs}ms`
-                  : ''}
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#646973]">
-                Redis / BullMQ
-              </span>
-              <Activity className="h-4 w-4 text-[#646973]" />
-            </div>
-            <div className="mt-2 flex items-center justify-between">
-              <Badge
-                tone={
-                  health?.checks.redis.status === 'up' ? 'success' : 'danger'
-                }
+                View Google Accounts
+              </Link>
+              <button
+                type="button"
+                onClick={clearGbpAuthNotice}
+                className="text-xs font-medium underline underline-offset-2"
               >
-                {health?.checks.redis.status ?? 'unknown'}
-              </Badge>
-              <span className="text-xs text-[#646973]">
-                {health?.checks.redis.latencyMs !== undefined
-                  ? `${health.checks.redis.latencyMs}ms`
-                  : ''}
-              </span>
+                Dismiss
+              </button>
             </div>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </Alert>
+      )}
 
+      {quickActionBanner && (
+        <Alert tone={quickActionBanner.tone}>{quickActionBanner.message}</Alert>
+      )}
+
+      {/* Global Filters Card */}
       <Card>
-        <CardHeader>
-          <CardTitle>Recent Platform Audit Logs</CardTitle>
-          <CardDescription>
-            System-wide activity recorded across tenant and platform actors.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {auditLogs.length === 0 ? (
-            <EmptyState
-              icon={Activity}
-              title="No audit events yet"
-              description="Audit events will appear as accounts, organizations, and plans are modified."
-            />
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#EFECE6] text-[11px] uppercase tracking-wider text-[#646973]">
-                    <th className="py-2 pr-4 font-semibold">Action</th>
-                    <th className="py-2 pr-4 font-semibold">Actor</th>
-                    <th className="py-2 pr-4 font-semibold">Resource</th>
-                    <th className="py-2 font-semibold">Timestamp</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EFECE6]">
-                  {auditLogs.map((log) => (
-                    <tr key={log.id}>
-                      <td className="py-2.5 pr-4 font-medium text-[#17191E]">
-                        {log.action}
-                      </td>
-                      <td className="py-2.5 pr-4 text-[#4B5563]">
-                        {log.actorType}
-                      </td>
-                      <td className="py-2.5 pr-4 text-[#646973]">
-                        {log.resourceType}
-                      </td>
-                      <td className="py-2.5 text-[#646973]">
-                        {new Date(log.createdAt).toLocaleString()}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle className="text-sm">Global Filters</CardTitle>
+              <CardDescription className="text-xs">
+                Filter portfolio telemetry by business, dependent location,
+                connection health, and date window.
+              </CardDescription>
             </div>
+            {hasActiveFilters && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleResetFilters}
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset Filters
+              </Button>
+            )}
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6B7280]">
+                Business
+              </label>
+              <select
+                value={filterBusinessId}
+                onChange={(e) => handleFilterBusinessChange(e.target.value)}
+                aria-label="Filter by business"
+                className="h-9 w-full rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+              >
+                <option value="">All Authorized Businesses</option>
+                {businesses.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6B7280]">
+                Location
+              </label>
+              <select
+                value={filterLocationId}
+                onChange={(e) => setFilterLocationId(e.target.value)}
+                aria-label="Filter by location"
+                disabled={!canViewLocations}
+                className="h-9 w-full rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none disabled:bg-[#F7F8FA]"
+              >
+                <option value="">
+                  {filterBusinessId
+                    ? 'All Locations in Selected Business'
+                    : 'All Authorized Locations'}
+                </option>
+                {locationOptions.map((loc) => (
+                  <option key={loc.id} value={loc.id}>
+                    {loc.name}
+                    {!filterBusinessId && loc.organization
+                      ? ` (${loc.organization.name})`
+                      : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6B7280]">
+                Business Status
+              </label>
+              <select
+                value={filterBusinessStatus}
+                onChange={(e) => {
+                  setFilterBusinessStatus(
+                    e.target.value as OrganizationStatus | '',
+                  );
+                  setBizPage(1);
+                  setLocPage(1);
+                }}
+                aria-label="Filter by business status"
+                className="h-9 w-full rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+              >
+                <option value="">All Statuses</option>
+                <option value={OrganizationStatus.ACTIVE}>Active</option>
+                <option value={OrganizationStatus.SUSPENDED}>Suspended</option>
+                <option value={OrganizationStatus.ARCHIVED}>Archived</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6B7280]">
+                Google Connection
+              </label>
+              <select
+                value={filterGoogleStatus}
+                onChange={(e) => {
+                  setFilterGoogleStatus(
+                    e.target.value as GoogleConnectionStatus | '',
+                  );
+                  setBizPage(1);
+                  setLocPage(1);
+                }}
+                aria-label="Filter by Google connection status"
+                className="h-9 w-full rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+              >
+                <option value="">All Connection States</option>
+                <option value={GoogleConnectionStatus.ACTIVE}>Active</option>
+                <option value={GoogleConnectionStatus.REAUTH_REQUIRED}>
+                  Reauth Required
+                </option>
+                <option value={GoogleConnectionStatus.DISCONNECTED}>
+                  Disconnected
+                </option>
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6B7280]">
+                Location Search
+              </label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#9CA3AF]" />
+                <input
+                  type="text"
+                  value={filterLocationSearch}
+                  onChange={(e) => setFilterLocationSearch(e.target.value)}
+                  placeholder="Name, address, category..."
+                  aria-label="Search locations"
+                  className="h-9 w-full rounded-lg border border-[#D1D5DB] bg-white pl-8 pr-2.5 text-xs text-[#17181C] placeholder:text-[#9CA3AF] focus:border-[#5E6AD2] focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Date Range Filter Row */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#ECEEF1] pt-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#6B7280]">
+                <Calendar className="h-3.5 w-3.5" />
+                Activity Range:
+              </span>
+              {(
+                [
+                  { id: '7d', label: 'Last 7 days' },
+                  { id: '30d', label: 'Last 30 days' },
+                  { id: '90d', label: 'Last 90 days' },
+                  { id: 'custom', label: 'Custom' },
+                ] as const
+              ).map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setDatePreset(preset.id)}
+                  className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                    datePreset === preset.id
+                      ? 'bg-[#5E6AD2] text-white'
+                      : 'border border-[#D1D5DB] bg-white text-[#374151] hover:bg-[#F7F8FA]'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            {datePreset === 'custom' && (
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="date"
+                  value={customStartDate}
+                  onChange={(e) => setCustomStartDate(e.target.value)}
+                  aria-label="Custom start date"
+                  className="h-8 rounded-lg border border-[#D1D5DB] bg-white px-2 text-xs text-[#17181C]"
+                />
+                <span className="text-xs text-[#6B7280]">to</span>
+                <input
+                  type="date"
+                  value={customEndDate}
+                  onChange={(e) => setCustomEndDate(e.target.value)}
+                  aria-label="Custom end date"
+                  className="h-8 rounded-lg border border-[#D1D5DB] bg-white px-2 text-xs text-[#17181C]"
+                />
+              </div>
+            )}
+          </div>
+
+          {customDateRangeInvalid && (
+            <Alert tone="warning">
+              Start date must be earlier than or equal to end date.
+            </Alert>
           )}
         </CardContent>
       </Card>
+
+      {overviewQuery.error && (
+        <Alert tone="error">{overviewQuery.error}</Alert>
+      )}
+
+      {overviewQuery.loading && !overview ? (
+        <LoadingState label="Loading central command metrics..." />
+      ) : overview ? (
+        <>
+          {/* Section A: Current State Counts */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-semibold text-[#17181C]">
+                  Current Portfolio State
+                </h2>
+                <Badge tone="neutral">Live Snapshots</Badge>
+              </div>
+              <span className="text-[11px] text-[#6B7280]">
+                Reflects current database state across authorized businesses
+              </span>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Card>
+                <CardContent className="pt-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-[#6B7280]">
+                      Authorized Businesses
+                    </span>
+                    <Building2 className="h-4 w-4 text-[#5E6AD2]" />
+                  </div>
+                  <p className="mt-2 text-2xl font-semibold text-[#17181C]">
+                    {overview.businesses.total}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
+                    {overview.businesses.active} active ·{' '}
+                    {overview.businesses.inactive} inactive
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="pt-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-[#6B7280]">
+                      Connected Locations
+                    </span>
+                    <MapPin className="h-4 w-4 text-[#5E6AD2]" />
+                  </div>
+                  <p className="mt-2 text-2xl font-semibold text-[#17181C]">
+                    {overview.locations.total}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
+                    {overview.locations.verified} verified ·{' '}
+                    {overview.locations.unverified} unverified
+                    {overview.locations.verificationUnknown > 0
+                      ? ` · ${overview.locations.verificationUnknown} unknown`
+                      : ''}
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="pt-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-[#6B7280]">
+                      Google OAuth & Sync
+                    </span>
+                    <Link2 className="h-4 w-4 text-[#5E6AD2]" />
+                  </div>
+                  <p className="mt-2 text-2xl font-semibold text-[#17181C]">
+                    {overview.googleAccounts.connectionsActive}
+                    <span className="text-sm font-normal text-[#6B7280]">
+                      {' '}
+                      / {overview.googleAccounts.connectionsTotal} active
+                    </span>
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
+                    {overview.googleAccounts.total} GBP accounts ·{' '}
+                    {overview.googleAccounts.connectionsReauthRequired > 0 ? (
+                      <span className="font-medium text-[#B45309]">
+                        {overview.googleAccounts.connectionsReauthRequired}{' '}
+                        reauth required
+                      </span>
+                    ) : (
+                      'No reauth alerts'
+                    )}
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="pt-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-[#6B7280]">
+                      All-Time Reviews & Rating
+                    </span>
+                    <Star className="h-4 w-4 text-[#D97706]" />
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-2">
+                    <p className="text-2xl font-semibold text-[#17181C]">
+                      {overview.reviews.averageRating !== null
+                        ? overview.reviews.averageRating.toFixed(1)
+                        : '—'}
+                    </p>
+                    <span className="text-xs text-[#6B7280]">
+                      ({overview.reviews.total.toLocaleString()} total)
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
+                    {overview.reviews.pendingReplies} pending replies ·{' '}
+                    {overview.reviews.repliedCount} replied
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+
+          {/* Section B: Date-Filtered Activity & GBP Performance */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-semibold text-[#17181C]">
+                  Date-Filtered Activity & GBP Performance
+                </h2>
+                <Badge tone="info">
+                  {overview.performance.dateRange.startDate} →{' '}
+                  {overview.performance.dateRange.endDate}
+                </Badge>
+              </div>
+              {!overview.performance.metricsAvailable && (
+                <span className="text-[11px] text-[#B45309]">
+                  No synced GBP Performance rows in this range (shown honestly
+                  as Unavailable)
+                </span>
+              )}
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              <Card>
+                <CardContent className="pt-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-[#6B7280]">
+                      Reviews in Range
+                    </span>
+                    <MessageSquareText className="h-4 w-4 text-[#5E6AD2]" />
+                  </div>
+                  <p className="mt-2 text-2xl font-semibold text-[#17181C]">
+                    {overview.dateFilteredReviews.total.toLocaleString()}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
+                    {overview.dateFilteredReviews.pendingReplies} pending · avg{' '}
+                    {overview.dateFilteredReviews.averageRating !== null
+                      ? overview.dateFilteredReviews.averageRating.toFixed(1)
+                      : '—'}
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="pt-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-[#6B7280]">
+                      Website Clicks
+                    </span>
+                    <Globe className="h-4 w-4 text-[#5E6AD2]" />
+                  </div>
+                  <p
+                    className={`mt-2 font-semibold ${
+                      overview.performance.metricsAvailable &&
+                      overview.performance.websiteClicks !== null
+                        ? 'text-2xl text-[#17181C]'
+                        : 'text-base text-[#6B7280]'
+                    }`}
+                  >
+                    {formatMetricNumber(
+                      overview.performance.metricsAvailable,
+                      overview.performance.websiteClicks,
+                    )}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
+                    GBP website click actions
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="pt-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-[#6B7280]">
+                      Phone Calls
+                    </span>
+                    <PhoneCall className="h-4 w-4 text-[#5E6AD2]" />
+                  </div>
+                  <p
+                    className={`mt-2 font-semibold ${
+                      overview.performance.metricsAvailable &&
+                      overview.performance.phoneCalls !== null
+                        ? 'text-2xl text-[#17181C]'
+                        : 'text-base text-[#6B7280]'
+                    }`}
+                  >
+                    {formatMetricNumber(
+                      overview.performance.metricsAvailable,
+                      overview.performance.phoneCalls,
+                    )}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
+                    GBP click-to-call actions
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="pt-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-[#6B7280]">
+                      Direction Requests
+                    </span>
+                    <Navigation className="h-4 w-4 text-[#5E6AD2]" />
+                  </div>
+                  <p
+                    className={`mt-2 font-semibold ${
+                      overview.performance.metricsAvailable &&
+                      overview.performance.directionRequests !== null
+                        ? 'text-2xl text-[#17181C]'
+                        : 'text-base text-[#6B7280]'
+                    }`}
+                  >
+                    {formatMetricNumber(
+                      overview.performance.metricsAvailable,
+                      overview.performance.directionRequests,
+                    )}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
+                    Maps directions requested
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="pt-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-[#6B7280]">
+                      Bookings
+                    </span>
+                    <CalendarCheck className="h-4 w-4 text-[#5E6AD2]" />
+                  </div>
+                  <p
+                    className={`mt-2 font-semibold ${
+                      overview.performance.bookingsAvailable &&
+                      overview.performance.bookings !== null
+                        ? 'text-2xl text-[#17181C]'
+                        : 'text-base text-[#6B7280]'
+                    }`}
+                  >
+                    {formatMetricNumber(
+                      overview.performance.bookingsAvailable,
+                      overview.performance.bookings,
+                    )}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
+                    {overview.performance.bookingsAvailable
+                      ? 'Synced GBP booking actions'
+                      : 'No booking telemetry synced'}
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+
+          {/* Section C: Business Portfolio */}
+          {canViewBusinesses && (
+            <Card>
+              <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <CardTitle>Business Portfolio</CardTitle>
+                  <CardDescription>
+                    Authorized client businesses with location, sync, and review
+                    rollups ({bizMeta?.total ?? bizItems.length} total).
+                  </CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="inline-flex rounded-lg border border-[#D1D5DB] bg-white p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setBizViewMode('grid')}
+                      aria-label="Business portfolio grid view"
+                      className={`rounded-md p-1.5 ${
+                        bizViewMode === 'grid'
+                          ? 'bg-[#5E6AD2] text-white'
+                          : 'text-[#6B7280] hover:text-[#17181C]'
+                      }`}
+                    >
+                      <LayoutGrid className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBizViewMode('list')}
+                      aria-label="Business portfolio list view"
+                      className={`rounded-md p-1.5 ${
+                        bizViewMode === 'list'
+                          ? 'bg-[#5E6AD2] text-white'
+                          : 'text-[#6B7280] hover:text-[#17181C]'
+                      }`}
+                    >
+                      <List className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {businessPortfolioQuery.error && (
+                  <Alert tone="error">{businessPortfolioQuery.error}</Alert>
+                )}
+                {businessPortfolioQuery.loading && bizItems.length === 0 ? (
+                  <LoadingState label="Loading authorized businesses..." />
+                ) : bizItems.length === 0 ? (
+                  <EmptyState
+                    icon={Building2}
+                    title="No authorized businesses match these filters"
+                    description="Adjust the global filters above or check business assignments."
+                  />
+                ) : bizViewMode === 'grid' ? (
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {bizItems.map((biz) => {
+                      const summary = biz.portfolioSummary;
+                      const connStatus =
+                        summary?.googleConnectionSummary.latestStatus ?? null;
+                      return (
+                        <div
+                          key={biz.id}
+                          className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-4"
+                        >
+                          <div className="space-y-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <h3 className="truncate text-sm font-semibold text-[#17181C]">
+                                  {biz.name}
+                                </h3>
+                                <p className="truncate text-[11px] text-[#6B7280]">
+                                  {biz.category ?? biz.type}
+                                  {biz.city ? ` · ${biz.city}` : ''}
+                                </p>
+                              </div>
+                              <Badge tone={businessStatusTone(biz.status)}>
+                                {biz.status}
+                              </Badge>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2 text-xs">
+                              <div className="rounded-lg border border-[#ECEEF1] bg-white p-2">
+                                <p className="text-[10px] text-[#6B7280]">
+                                  Locations
+                                </p>
+                                <p className="mt-0.5 font-semibold text-[#17181C]">
+                                  {summary?.locationsCount ??
+                                    biz._count.locations}{' '}
+                                  <span className="text-[10px] font-normal text-[#6B7280]">
+                                    ({summary?.verifiedLocationsCount ?? 0}{' '}
+                                    verified)
+                                  </span>
+                                </p>
+                              </div>
+                              <div className="rounded-lg border border-[#ECEEF1] bg-white p-2">
+                                <p className="text-[10px] text-[#6B7280]">
+                                  Reviews & Avg
+                                </p>
+                                <p className="mt-0.5 font-semibold text-[#17181C]">
+                                  {summary?.totalReviews ??
+                                    biz._count.reviews ??
+                                    0}{' '}
+                                  ·{' '}
+                                  {summary?.averageRating !== null &&
+                                  summary?.averageRating !== undefined
+                                    ? `${summary.averageRating.toFixed(1)}★`
+                                    : '—'}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="space-y-1.5 text-[11px]">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[#6B7280]">
+                                  Pending Replies:
+                                </span>
+                                <span className="font-semibold text-[#17181C]">
+                                  {summary?.pendingReplies ?? 0}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[#6B7280]">
+                                  Google Account:
+                                </span>
+                                <Badge tone={connectionStatusTone(connStatus)}>
+                                  {connStatus ?? 'NOT_CONNECTED'}
+                                </Badge>
+                              </div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[#6B7280]">
+                                  Last Sync:
+                                </span>
+                                <span className="truncate text-[#374151]">
+                                  {formatSyncTimestamp(
+                                    summary?.lastSyncedAt ?? null,
+                                  )}
+                                </span>
+                              </div>
+                            </div>
+
+                            {summary?.syncError && (
+                              <div className="flex items-start gap-1.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-2 text-[11px] text-[#92400E]">
+                                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                                <span className="line-clamp-2">
+                                  {summary.syncError}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="mt-4 pt-3 border-t border-[#ECEEF1]">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              className="w-full justify-between"
+                              onClick={() => handleOpenBusinessDashboard(biz)}
+                            >
+                              <span>Open Business Dashboard</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
+                          <th className="py-2 pr-3 font-semibold">Business</th>
+                          <th className="py-2 pr-3 font-semibold">Status</th>
+                          <th className="py-2 pr-3 font-semibold">Locations</th>
+                          <th className="py-2 pr-3 font-semibold">Google</th>
+                          <th className="py-2 pr-3 font-semibold">Reviews</th>
+                          <th className="py-2 pr-3 font-semibold">Last Sync</th>
+                          <th className="py-2 font-semibold text-right">
+                            Action
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#ECEEF1]">
+                        {bizItems.map((biz) => {
+                          const s = biz.portfolioSummary;
+                          const connStatus =
+                            s?.googleConnectionSummary.latestStatus ?? null;
+                          return (
+                            <tr key={biz.id}>
+                              <td className="py-2.5 pr-3">
+                                <p className="font-semibold text-[#17181C]">
+                                  {biz.name}
+                                </p>
+                                {s?.syncError && (
+                                  <p className="mt-0.5 text-[11px] text-[#B45309]">
+                                    Sync issue: {s.syncError}
+                                  </p>
+                                )}
+                              </td>
+                              <td className="py-2.5 pr-3">
+                                <Badge tone={businessStatusTone(biz.status)}>
+                                  {biz.status}
+                                </Badge>
+                              </td>
+                              <td className="py-2.5 pr-3 text-[#374151]">
+                                {s?.locationsCount ?? biz._count.locations}
+                              </td>
+                              <td className="py-2.5 pr-3">
+                                <Badge tone={connectionStatusTone(connStatus)}>
+                                  {connStatus ?? 'NOT_CONNECTED'}
+                                </Badge>
+                              </td>
+                              <td className="py-2.5 pr-3 text-[#374151]">
+                                {s?.totalReviews ?? 0} ({s?.pendingReplies ?? 0}{' '}
+                                pending)
+                              </td>
+                              <td className="py-2.5 pr-3 text-[#6B7280]">
+                                {formatSyncTimestamp(s?.lastSyncedAt ?? null)}
+                              </td>
+                              <td className="py-2.5 text-right">
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
+                                  onClick={() =>
+                                    handleOpenBusinessDashboard(biz)
+                                  }
+                                >
+                                  Open
+                                </Button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {bizMeta && bizMeta.totalPages > 1 && (
+                  <div className="flex items-center justify-between border-t border-[#ECEEF1] pt-3 text-xs">
+                    <span className="text-[#6B7280]">
+                      Page {bizMeta.page} of {bizMeta.totalPages} (
+                      {bizMeta.total} businesses)
+                    </span>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={bizPage <= 1}
+                        onClick={() => setBizPage((p) => Math.max(1, p - 1))}
+                      >
+                        Previous
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={bizPage >= bizMeta.totalPages}
+                        onClick={() => setBizPage((p) => p + 1)}
+                      >
+                        Next
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Section D: Location Portfolio */}
+          {canViewLocations && (
+            <Card>
+              <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <CardTitle>Location Portfolio</CardTitle>
+                  <CardDescription>
+                    Authorized Google Business Profile locations across filtered
+                    businesses ({locMeta?.total ?? locItems.length} total).
+                  </CardDescription>
+                </div>
+                <div className="inline-flex rounded-lg border border-[#D1D5DB] bg-white p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setLocViewMode('grid')}
+                    aria-label="Location portfolio grid view"
+                    className={`rounded-md p-1.5 ${
+                      locViewMode === 'grid'
+                        ? 'bg-[#5E6AD2] text-white'
+                        : 'text-[#6B7280] hover:text-[#17181C]'
+                    }`}
+                  >
+                    <LayoutGrid className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLocViewMode('list')}
+                    aria-label="Location portfolio list view"
+                    className={`rounded-md p-1.5 ${
+                      locViewMode === 'list'
+                        ? 'bg-[#5E6AD2] text-white'
+                        : 'text-[#6B7280] hover:text-[#17181C]'
+                    }`}
+                  >
+                    <List className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {locationPortfolioQuery.error && (
+                  <Alert tone="error">{locationPortfolioQuery.error}</Alert>
+                )}
+                {locationPortfolioQuery.loading && locItems.length === 0 ? (
+                  <LoadingState label="Loading authorized locations..." />
+                ) : locItems.length === 0 ? (
+                  <EmptyState
+                    icon={MapPin}
+                    title="No locations match these filters"
+                    description="Synced GBP locations appear here once connected or search filters match."
+                  />
+                ) : locViewMode === 'grid' ? (
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {locItems.map((loc) => (
+                      <div
+                        key={loc.id}
+                        className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-4"
+                      >
+                        <div className="space-y-2.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <h3 className="truncate text-sm font-semibold text-[#17181C]">
+                                {loc.name}
+                              </h3>
+                              <p className="truncate text-[11px] font-medium text-[#5E6AD2]">
+                                {loc.organization?.name ?? 'Business'}
+                              </p>
+                            </div>
+                            <Badge
+                              tone={verificationTone(loc.verificationStatus)}
+                            >
+                              {loc.verificationStatus}
+                            </Badge>
+                          </div>
+
+                          <p className="line-clamp-2 text-[11px] text-[#6B7280]">
+                            {loc.address ?? 'No address stored'}
+                          </p>
+
+                          <div className="flex flex-wrap items-center gap-2 text-xs">
+                            <span className="inline-flex items-center gap-1 rounded bg-white px-2 py-1 font-medium text-[#17181C] border border-[#ECEEF1]">
+                              <Star className="h-3 w-3 text-[#D97706]" />
+                              {loc.averageRating !== null
+                                ? loc.averageRating.toFixed(1)
+                                : '—'}
+                            </span>
+                            <span className="rounded bg-white px-2 py-1 text-[#374151] border border-[#ECEEF1]">
+                              {loc.reviewCount} reviews
+                            </span>
+                            <span className="rounded bg-white px-2 py-1 text-[#B45309] border border-[#ECEEF1]">
+                              {loc.pendingReplies} pending
+                            </span>
+                          </div>
+
+                          <div className="space-y-1 text-[11px]">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[#6B7280]">Connection:</span>
+                              <Badge
+                                tone={connectionStatusTone(loc.connectionStatus)}
+                              >
+                                {loc.connectionStatus ?? 'UNKNOWN'}
+                              </Badge>
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[#6B7280]">Last Sync:</span>
+                              <span className="truncate text-[#374151]">
+                                {formatSyncTimestamp(loc.lastSyncedAt)}
+                              </span>
+                            </div>
+                          </div>
+
+                          {loc.syncError && (
+                            <div className="flex items-start gap-1.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1.5 text-[11px] text-[#92400E]">
+                              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                              <span className="line-clamp-2">
+                                {loc.syncError}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="mt-4 pt-3 border-t border-[#ECEEF1]">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            className="w-full justify-between"
+                            onClick={() => handleOpenLocationDashboard(loc)}
+                          >
+                            <span>Open Location</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
+                          <th className="py-2 pr-3 font-semibold">Location</th>
+                          <th className="py-2 pr-3 font-semibold">Business</th>
+                          <th className="py-2 pr-3 font-semibold">
+                            Verification
+                          </th>
+                          <th className="py-2 pr-3 font-semibold">
+                            Rating / Reviews
+                          </th>
+                          <th className="py-2 pr-3 font-semibold">
+                            Connection
+                          </th>
+                          <th className="py-2 font-semibold text-right">
+                            Action
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#ECEEF1]">
+                        {locItems.map((loc) => (
+                          <tr key={loc.id}>
+                            <td className="py-2.5 pr-3">
+                              <p className="font-semibold text-[#17181C]">
+                                {loc.name}
+                              </p>
+                              <p className="text-[11px] text-[#6B7280]">
+                                {loc.address ?? '—'}
+                              </p>
+                            </td>
+                            <td className="py-2.5 pr-3 text-[#374151]">
+                              {loc.organization?.name ?? '—'}
+                            </td>
+                            <td className="py-2.5 pr-3">
+                              <Badge
+                                tone={verificationTone(loc.verificationStatus)}
+                              >
+                                {loc.verificationStatus}
+                              </Badge>
+                            </td>
+                            <td className="py-2.5 pr-3 text-[#374151]">
+                              {loc.averageRating !== null
+                                ? `${loc.averageRating.toFixed(1)}★`
+                                : '—'}{' '}
+                              · {loc.reviewCount} ({loc.pendingReplies} pending)
+                            </td>
+                            <td className="py-2.5 pr-3">
+                              <Badge
+                                tone={connectionStatusTone(loc.connectionStatus)}
+                              >
+                                {loc.connectionStatus ?? 'UNKNOWN'}
+                              </Badge>
+                            </td>
+                            <td className="py-2.5 text-right">
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => handleOpenLocationDashboard(loc)}
+                              >
+                                Open Location
+                              </Button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {locMeta && locMeta.totalPages > 1 && (
+                  <div className="flex items-center justify-between border-t border-[#ECEEF1] pt-3 text-xs">
+                    <span className="text-[#6B7280]">
+                      Page {locMeta.page} of {locMeta.totalPages} (
+                      {locMeta.total} locations)
+                    </span>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={locPage <= 1}
+                        onClick={() => setLocPage((p) => Math.max(1, p - 1))}
+                      >
+                        Previous
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={locPage >= locMeta.totalPages}
+                        onClick={() => setLocPage((p) => p + 1)}
+                      >
+                        Next
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Section E: Subscriptions & Recent Activity */}
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Subscription Distribution</CardTitle>
+                <CardDescription>
+                  Status breakdown across authorized businesses matching current
+                  filters
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
+                  <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
+                    <span className="text-[#6B7280]">Active</span>
+                    <p className="mt-1 text-lg font-semibold text-[#15803D]">
+                      {overview.subscriptions.active}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
+                    <span className="text-[#6B7280]">Trialing</span>
+                    <p className="mt-1 text-lg font-semibold text-[#5E6AD2]">
+                      {overview.subscriptions.trialing}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
+                    <span className="text-[#6B7280]">Past Due</span>
+                    <p className="mt-1 text-lg font-semibold text-[#B45309]">
+                      {overview.subscriptions.pastDue}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
+                    <span className="text-[#6B7280]">Expired</span>
+                    <p className="mt-1 text-lg font-semibold text-[#4B5563]">
+                      {overview.subscriptions.expired}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
+                    <span className="text-[#6B7280]">Canceled</span>
+                    <p className="mt-1 text-lg font-semibold text-[#4B5563]">
+                      {overview.subscriptions.canceled}
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between gap-2">
+                <div>
+                  <CardTitle>Recent Platform & Business Activity</CardTitle>
+                  <CardDescription>
+                    Scoped audit events within selected date window
+                  </CardDescription>
+                </div>
+                <Link
+                  to="/activity"
+                  className="text-xs font-medium text-[#5E6AD2] hover:underline"
+                >
+                  View all
+                </Link>
+              </CardHeader>
+              <CardContent>
+                {overview.recentActivity.length === 0 ? (
+                  <EmptyState
+                    icon={Clock}
+                    title="No activity in selected range"
+                    description="Authorized audit events for matching businesses appear here."
+                  />
+                ) : (
+                  <div className="space-y-2.5">
+                    {overview.recentActivity.slice(0, 6).map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] px-3 py-2 text-xs"
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#5E6AD2]" />
+                          <span className="truncate font-semibold text-[#17181C]">
+                            {entry.action}
+                          </span>
+                          {entry.organization && (
+                            <Badge tone="neutral">
+                              {entry.organization.name}
+                            </Badge>
+                          )}
+                        </div>
+                        <span className="text-[11px] text-[#6B7280]">
+                          {new Date(entry.createdAt).toLocaleString()}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

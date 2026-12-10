@@ -80,16 +80,16 @@ export function AnalyticsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#17191E]">
+          <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
             Performance Analytics
           </h1>
-          <p className="mt-0.5 text-xs text-[#646973]">
+          <p className="mt-0.5 text-xs text-[#6B7280]">
             Rating distribution, Google Business Profile performance metrics,
             and workspace quota consumption.
           </p>
         </div>
 
-        <Button variant="outline" size="sm" onClick={() => void refreshAll()}>
+        <Button variant="secondary" size="sm" onClick={() => void refreshAll()}>
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
         </Button>
@@ -114,23 +114,23 @@ export function AnalyticsPage() {
                     data={ratingChartData}
                     margin={{ top: 8, right: 16, left: -12, bottom: 0 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#EFECE6" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#ECEEF1" />
                     <XAxis
                       dataKey="rating"
-                      tick={{ fill: '#646973', fontSize: 11 }}
-                      axisLine={{ stroke: '#E6E4DE' }}
+                      tick={{ fill: '#6B7280', fontSize: 11 }}
+                      axisLine={{ stroke: '#E5E7EB' }}
                       tickLine={false}
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fill: '#646973', fontSize: 11 }}
+                      tick={{ fill: '#6B7280', fontSize: 11 }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: '#FFFFFF',
-                        borderColor: '#E6E4DE',
+                        borderColor: '#E5E7EB',
                         borderRadius: '8px',
                         fontSize: '12px',
                       }}
@@ -138,7 +138,7 @@ export function AnalyticsPage() {
                     <Bar
                       dataKey="count"
                       name="Reviews"
-                      fill="#1D4ED8"
+                      fill="#5E6AD2"
                       radius={[4, 4, 0, 0]}
                     />
                   </BarChart>
@@ -168,12 +168,12 @@ export function AnalyticsPage() {
                 {performanceTotals.map((item) => (
                   <div
                     key={item.metricType}
-                    className="rounded-lg border border-[#E6E4DE] bg-[#FAF9F6] p-3"
+                    className="rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] p-3"
                   >
-                    <p className="text-[11px] font-medium text-[#646973]">
+                    <p className="text-[11px] font-medium text-[#6B7280]">
                       {item.metricType.replaceAll('_', ' ')}
                     </p>
-                    <p className="mt-1 text-lg font-semibold text-[#17191E]">
+                    <p className="mt-1 text-lg font-semibold text-[#17181C]">
                       {item.total.toLocaleString()}
                     </p>
                   </div>
@@ -210,23 +210,23 @@ export function AnalyticsPage() {
                   data={quotaChartData}
                   margin={{ top: 8, right: 16, left: -12, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EFECE6" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#ECEEF1" />
                   <XAxis
                     dataKey="metric"
-                    tick={{ fill: '#646973', fontSize: 11 }}
-                    axisLine={{ stroke: '#E6E4DE' }}
+                    tick={{ fill: '#6B7280', fontSize: 11 }}
+                    axisLine={{ stroke: '#E5E7EB' }}
                     tickLine={false}
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fill: '#646973', fontSize: 11 }}
+                    tick={{ fill: '#6B7280', fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: '#FFFFFF',
-                      borderColor: '#E6E4DE',
+                      borderColor: '#E5E7EB',
                       borderRadius: '8px',
                       fontSize: '12px',
                     }}
@@ -234,7 +234,7 @@ export function AnalyticsPage() {
                   <Bar
                     dataKey="used"
                     name="Used"
-                    fill="#1D4ED8"
+                    fill="#5E6AD2"
                     radius={[4, 4, 0, 0]}
                   />
                   <Bar
@@ -275,17 +275,17 @@ export function AnalyticsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#EFECE6] text-[11px] uppercase tracking-wider text-[#646973]">
+                  <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
                     <th className="py-2 pr-4 font-semibold">Location</th>
                     <th className="py-2 pr-4 font-semibold">Category</th>
                     <th className="py-2 pr-4 font-semibold">Avg Rating</th>
                     <th className="py-2 font-semibold">Reviews Synced</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFECE6]">
+                <tbody className="divide-y divide-[#ECEEF1]">
                   {locations.map((loc) => (
                     <tr key={loc.id}>
-                      <td className="py-2.5 pr-4 font-medium text-[#17191E]">
+                      <td className="py-2.5 pr-4 font-medium text-[#17181C]">
                         {loc.name}
                       </td>
                       <td className="py-2.5 pr-4 text-[#4B5563]">

@@ -19,14 +19,14 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { CurrentOrganization } from '../common/decorators/current-organization.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
-import { OrgRoles } from '../common/decorators/org-roles.decorator.js';
+import { PERMISSION_KEYS } from '../common/constants/permissions.constants.js';
+import { RequirePermissions } from '../common/decorators/require-permissions.decorator.js';
 import { OrganizationMemberGuard } from '../common/guards/organization-member.guard.js';
-import { OrganizationRolesGuard } from '../common/guards/organization-roles.guard.js';
+import { TenantPermissionsGuard } from '../permissions/permissions.guard.js';
 import type {
   AuthenticatedUser,
   OrganizationContext,
 } from '../common/types/auth.types.js';
-import { OrganizationRole } from '../generated/prisma/enums.js';
 import { AiReviewService } from './ai-review.service.js';
 import {
   AnalyzeReviewDto,
@@ -38,7 +38,7 @@ import { GeminiService } from './gemini.service.js';
 @ApiTags('Google Business AI Assistant')
 @ApiBearerAuth()
 @ApiHeader({ name: 'x-organization-id', required: true })
-@UseGuards(OrganizationMemberGuard)
+@UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
 @Controller('google')
 export class AiReviewController {
   constructor(
@@ -55,6 +55,7 @@ export class AiReviewController {
   }
 
   @Get('reviews/:reviewId/ai-analysis')
+  @RequirePermissions(PERMISSION_KEYS.AI_VIEW)
   @ApiParam({ name: 'reviewId', format: 'uuid' })
   @ApiOperation({
     summary:
@@ -68,13 +69,7 @@ export class AiReviewController {
     return this.aiReviewService.getReviewAiAnalysis(org, user.id, reviewId);
   }
 
-  @UseGuards(OrganizationRolesGuard)
-  @OrgRoles(
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-    OrganizationRole.STAFF,
-  )
+  @RequirePermissions(PERMISSION_KEYS.AI_USE)
   @Throttle({ default: { ttl: 60_000, limit: 15 } })
   @Post('reviews/:reviewId/analyze')
   @HttpCode(HttpStatus.ACCEPTED)
@@ -97,13 +92,7 @@ export class AiReviewController {
     );
   }
 
-  @UseGuards(OrganizationRolesGuard)
-  @OrgRoles(
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-    OrganizationRole.STAFF,
-  )
+  @RequirePermissions(PERMISSION_KEYS.AI_GENERATE)
   @Throttle({ default: { ttl: 60_000, limit: 20 } })
   @Post('reviews/:reviewId/generate-draft')
   @HttpCode(HttpStatus.ACCEPTED)
@@ -127,13 +116,7 @@ export class AiReviewController {
     );
   }
 
-  @UseGuards(OrganizationRolesGuard)
-  @OrgRoles(
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-    OrganizationRole.STAFF,
-  )
+  @RequirePermissions(PERMISSION_KEYS.AI_GENERATE)
   @Throttle({ default: { ttl: 60_000, limit: 15 } })
   @Post('reviews/:reviewId/regenerate-draft')
   @HttpCode(HttpStatus.ACCEPTED)
@@ -157,13 +140,7 @@ export class AiReviewController {
     );
   }
 
-  @UseGuards(OrganizationRolesGuard)
-  @OrgRoles(
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-    OrganizationRole.STAFF,
-  )
+  @RequirePermissions(PERMISSION_KEYS.AI_GENERATE)
   @Throttle({ default: { ttl: 60_000, limit: 6 } })
   @Post('locations/:locationId/reviews/generate-drafts')
   @HttpCode(HttpStatus.ACCEPTED)

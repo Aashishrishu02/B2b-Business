@@ -7,6 +7,7 @@ import {
   HttpCode,
   HttpException,
   HttpStatus,
+  Inject,
   Logger,
   Param,
   ParseUUIDPipe,
@@ -15,6 +16,7 @@ import {
   Req,
   Res,
   UseGuards,
+  forwardRef,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -28,21 +30,19 @@ import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { TenantAccessPolicyService } from '../agency/tenant-access-policy.service.js';
 import { AuthService } from '../auth/auth.service.js';
+import { PERMISSION_KEYS } from '../common/constants/permissions.constants.js';
 import { CurrentOrganization } from '../common/decorators/current-organization.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
-import { OrgRoles } from '../common/decorators/org-roles.decorator.js';
 import { Public } from '../common/decorators/public.decorator.js';
+import { RequirePermissions } from '../common/decorators/require-permissions.decorator.js';
 import { OrganizationMemberGuard } from '../common/guards/organization-member.guard.js';
-import { OrganizationRolesGuard } from '../common/guards/organization-roles.guard.js';
+import { TenantPermissionsGuard } from '../permissions/permissions.guard.js';
 import type {
   AuthenticatedUser,
   OrganizationContext,
   RequestWithContext,
 } from '../common/types/auth.types.js';
-import {
-  OrganizationRole,
-  SyncJobType,
-} from '../generated/prisma/enums.js';
+import { SyncJobType } from '../generated/prisma/enums.js';
 import {
   GoogleCallbackQueryDto,
   GoogleConnectQueryDto,
@@ -56,6 +56,7 @@ import { GbpRetentionService } from './gbp-retention.service.js';
 import { GbpSyncQueueService } from './gbp-sync.processor.js';
 import { GbpSyncService } from './gbp-sync.service.js';
 import { GoogleOAuthService } from './google-oauth.service.js';
+import { PlatformAdminService } from '../platform-admin/platform-admin.service.js';
 
 @ApiTags('Google Business Profile')
 @Controller('google')
@@ -70,6 +71,8 @@ export class GoogleController {
     private readonly retentionService: GbpRetentionService,
     private readonly accessPolicy: TenantAccessPolicyService,
     private readonly configService: ConfigService,
+    @Inject(forwardRef(() => PlatformAdminService))
+    private readonly platformAdminService: PlatformAdminService,
   ) {}
 
   @ApiBearerAuth()
@@ -85,7 +88,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_MANAGE_CONNECTIONS)
   @Throttle({ default: { ttl: 60_000, limit: 20 } })
   @Get('connect')
   @ApiOperation({
@@ -131,7 +135,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_MANAGE_CONNECTIONS)
   @Throttle({ default: { ttl: 60_000, limit: 20 } })
   @Get('connections/:connectionId/reconnect')
   @ApiParam({ name: 'connectionId', format: 'uuid' })
@@ -186,6 +191,49 @@ export class GoogleController {
       .getOrThrow<string>('frontendUrl')
       .replace(/\/+$/, '');
 
+    if (this.platformAdminService.isSuperAdminGoogleState(query.state)) {
+      if (query.error) {
+        res.redirect(
+          `${frontendUrl}/?google_auth_error=${encodeURIComponent(query.error)}`,
+        );
+        return;
+      }
+
+      try {
+        const result =
+          await this.platformAdminService.handleSuperAdminGoogleCallback(
+            query.code ?? '',
+            query.state ?? '',
+            {
+              ipAddress: req.ip,
+              userAgent: req.headers['user-agent'],
+            },
+          );
+        res.redirect(
+          `${frontendUrl}/auth/google-callback?platform_google_code=${encodeURIComponent(result.exchangeCode)}`,
+        );
+      } catch (error) {
+        const errorCode =
+          typeof error === 'object' &&
+          error !== null &&
+          'code' in error &&
+          typeof (error as { code?: unknown }).code === 'string'
+            ? (error as { code: string }).code
+            : undefined;
+        this.logger.warn(
+          `Super Admin Google OAuth callback failed [requestId=${req.requestId ?? 'none'}, type=${error instanceof Error ? error.name : 'Unknown'}${errorCode ? `, code=${errorCode}` : ''}]`,
+        );
+        const safeMsg =
+          error instanceof HttpException
+            ? error.message
+            : 'Google authentication failed due to a temporary server error. Please try again.';
+        res.redirect(
+          `${frontendUrl}/?google_auth_error=${encodeURIComponent(safeMsg)}`,
+        );
+      }
+      return;
+    }
+
     if (this.authService.isGoogleLoginState(query.state)) {
       if (query.error) {
         res.redirect(
@@ -207,10 +255,12 @@ export class GoogleController {
           `${frontendUrl}${result.returnPath}?google_auth_code=${encodeURIComponent(result.exchangeCode)}`,
         );
       } catch (error) {
-        const msg =
-          error instanceof Error ? error.message : 'Google Sign-In failed';
+        const safeMsg =
+          error instanceof HttpException
+            ? error.message
+            : 'Google Sign-In failed due to a temporary server error. Please try again.';
         res.redirect(
-          `${frontendUrl}/login?google_auth_error=${encodeURIComponent(msg)}`,
+          `${frontendUrl}/login?google_auth_error=${encodeURIComponent(safeMsg)}`,
         );
       }
       return;
@@ -272,7 +322,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_VIEW)
   @Get('connections')
   @ApiOperation({ summary: 'List Google OAuth connections for organization' })
   async listConnections(
@@ -291,7 +342,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_MANAGE_CONNECTIONS)
   @Delete('connections/:connectionId')
   @ApiParam({ name: 'connectionId', format: 'uuid' })
   @ApiOperation({ summary: 'Disconnect and revoke a Google OAuth connection' })
@@ -329,7 +381,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_ADD)
   @Post('connections/:connectionId/sync-accounts')
   @HttpCode(HttpStatus.OK)
   @ApiParam({ name: 'connectionId', format: 'uuid' })
@@ -374,7 +427,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_ADD)
   @Post('connections/:connectionId/sync')
   @HttpCode(HttpStatus.OK)
   @ApiParam({ name: 'connectionId', format: 'uuid' })
@@ -420,7 +474,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_ADD)
   @Post('accounts/:accountId/sync')
   @HttpCode(HttpStatus.OK)
   @ApiParam({ name: 'accountId', format: 'uuid' })
@@ -465,7 +520,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_VIEW)
   @Get('accounts')
   @ApiOperation({ summary: 'List imported Google Business Profile accounts' })
   async listAccounts(
@@ -480,7 +536,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_VIEW)
   @Get('locations')
   @ApiOperation({ summary: 'List imported business locations for organization' })
   async listLocations(
@@ -496,7 +553,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_ADD)
   @Post('locations/sync')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Synchronize business locations from Google APIs' })
@@ -575,7 +633,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_VIEW)
   @Get('locations/:locationId')
   @ApiParam({ name: 'locationId', format: 'uuid' })
   @ApiOperation({
@@ -595,12 +654,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-  )
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_EDIT)
   @Post('locations/:locationId/sync-profile')
   @HttpCode(HttpStatus.OK)
   @ApiParam({ name: 'locationId', format: 'uuid' })
@@ -653,7 +708,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.REVIEWS_VIEW)
   @Get('reviews')
   @ApiOperation({
     summary: 'List synced reviews across all locations in the organization',
@@ -672,7 +728,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.REVIEWS_VIEW)
   @Get('locations/:locationId/reviews')
   @ApiParam({ name: 'locationId', format: 'uuid' })
   @ApiOperation({ summary: 'List synced reviews for a specific location' })
@@ -692,12 +749,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-  )
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_ADD)
   @Post('locations/:locationId/reviews/sync')
   @HttpCode(HttpStatus.OK)
   @ApiParam({ name: 'locationId', format: 'uuid' })
@@ -730,12 +783,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-  )
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.REVIEWS_REPLY)
   @Post('locations/:locationId/reviews/:reviewId/reply')
   @HttpCode(HttpStatus.OK)
   @ApiParam({ name: 'locationId', format: 'uuid' })
@@ -768,7 +817,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.DASHBOARD_VIEW)
   @Get('dashboard')
   @ApiOperation({
     summary: 'Get real PostgreSQL GBP summary metrics for organization dashboard',
@@ -785,12 +835,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-  )
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.SETTINGS_VIEW)
   @Get('retention-audit')
   @ApiOperation({
     summary: 'Audit Google Business Profile API 30-day cached content retention & offboarding SLA',
@@ -801,8 +847,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(OrganizationRole.OWNER, OrganizationRole.ADMIN)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.SETTINGS_EDIT)
   @Post('retention-audit/purge')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -825,7 +871,8 @@ export class GoogleController {
 
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_VIEW)
   @Get('sync-jobs')
   @ApiOperation({ summary: 'List recent GBP background sync jobs' })
   async listSyncJobs(@CurrentOrganization() org: OrganizationContext) {

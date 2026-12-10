@@ -92,4 +92,41 @@ describe('Environment Validation', () => {
       }),
     ).toThrow(/wildcard/);
   });
+
+  it('validates Razorpay Test Mode configuration and rejects live mode or live keys', () => {
+    const ok = validateEnv({
+      ...validEnv,
+      RAZORPAY_MODE: 'test',
+      RAZORPAY_KEY_ID: 'rzp_test_1234567890abcd',
+      RAZORPAY_KEY_SECRET: 'test-key-secret-value',
+      RAZORPAY_WEBHOOK_SECRET: 'test-webhook-secret-value',
+    });
+    expect(ok.RAZORPAY_MODE).toBe('test');
+    expect(ok.RAZORPAY_KEY_ID).toBe('rzp_test_1234567890abcd');
+
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        RAZORPAY_MODE: 'live',
+      }),
+    ).toThrow(/RAZORPAY_MODE/);
+
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        RAZORPAY_MODE: 'test',
+        RAZORPAY_KEY_ID: 'rzp_live_9999999999abcd',
+        RAZORPAY_KEY_SECRET: 'test-key-secret-value',
+        RAZORPAY_WEBHOOK_SECRET: 'test-webhook-secret-value',
+      }),
+    ).toThrow(/Test Mode prefix/);
+
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        RAZORPAY_MODE: 'test',
+        RAZORPAY_KEY_ID: 'rzp_test_only_id_without_secrets',
+      }),
+    ).toThrow(/must all be configured together/);
+  });
 });

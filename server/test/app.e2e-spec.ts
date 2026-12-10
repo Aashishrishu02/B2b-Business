@@ -25,6 +25,7 @@ process.env.JWT_REFRESH_SECRET ??=
   'e2e-test-refresh-secret-at-least-32-characters!';
 process.env.REDIS_HOST ??= '127.0.0.1';
 process.env.REDIS_PORT ??= '6379';
+process.env.ALLOW_PUBLIC_REGISTRATION ??= 'true';
 
 const { AppModule } = await import('../src/app.module.js');
 const { configureApp, buildAllowedCorsOrigins, shouldEnableSwagger } =

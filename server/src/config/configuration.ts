@@ -3,6 +3,7 @@ export interface AppConfiguration {
   port: number;
   frontendUrl: string;
   corsOrigins: string[];
+  allowPublicRegistration: boolean;
   database: {
     url: string;
   };
@@ -24,6 +25,9 @@ export interface AppConfiguration {
     clientSecret?: string;
     redirectUri?: string;
     tokenEncryptionKey?: string;
+    tokenEncryptionLegacyKey?: string;
+    superAdminEmails: string[];
+    superAdminSubjects: string[];
   };
   gemini: {
     apiKey?: string;
@@ -31,6 +35,12 @@ export interface AppConfiguration {
     timeoutMs: number;
     analyzeMonthlyLimit: number;
     analyzeOrgRpm: number;
+  };
+  razorpay: {
+    mode: string;
+    keyId?: string;
+    keySecret?: string;
+    webhookSecret?: string;
   };
 }
 
@@ -42,6 +52,7 @@ export default (): AppConfiguration => ({
     .split(',')
     .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean),
+  allowPublicRegistration: process.env.ALLOW_PUBLIC_REGISTRATION === 'true',
   database: {
     url: process.env.DATABASE_URL ?? '',
   },
@@ -63,6 +74,20 @@ export default (): AppConfiguration => ({
     clientSecret: process.env.GOOGLE_CLIENT_SECRET || undefined,
     redirectUri: process.env.GOOGLE_REDIRECT_URI || undefined,
     tokenEncryptionKey: process.env.GOOGLE_TOKEN_ENCRYPTION_KEY || undefined,
+    tokenEncryptionLegacyKey:
+      process.env.GOOGLE_TOKEN_ENCRYPTION_LEGACY_KEY || undefined,
+    superAdminEmails: [
+      ...(process.env.SUPER_ADMIN_GOOGLE_EMAILS ?? '').split(','),
+      process.env.SUPER_ADMIN_GOOGLE_EMAIL ?? '',
+    ]
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean),
+    superAdminSubjects: [
+      ...(process.env.SUPER_ADMIN_GOOGLE_SUBJECTS ?? '').split(','),
+      process.env.SUPER_ADMIN_GOOGLE_SUB ?? '',
+    ]
+      .map((sub) => sub.trim())
+      .filter(Boolean),
   },
   gemini: {
     apiKey: process.env.GEMINI_API_KEY || undefined,
@@ -70,5 +95,11 @@ export default (): AppConfiguration => ({
     timeoutMs: Number(process.env.GEMINI_TIMEOUT_MS ?? 20000),
     analyzeMonthlyLimit: Number(process.env.GEMINI_ANALYZE_MONTHLY_LIMIT ?? 500),
     analyzeOrgRpm: Number(process.env.GEMINI_ANALYZE_ORG_RPM ?? 20),
+  },
+  razorpay: {
+    mode: (process.env.RAZORPAY_MODE ?? 'test').trim().toLowerCase(),
+    keyId: process.env.RAZORPAY_KEY_ID?.trim() || undefined,
+    keySecret: process.env.RAZORPAY_KEY_SECRET?.trim() || undefined,
+    webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET?.trim() || undefined,
   },
 });

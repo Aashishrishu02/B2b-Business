@@ -9,6 +9,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { AllowPasswordChange } from '../common/decorators/allow-password-change.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import type {
   AuthenticatedUser,
@@ -24,6 +25,7 @@ import { UsersService } from './users.service.js';
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
+  @AllowPasswordChange()
   @Get('me')
   @ApiOperation({ summary: 'Get authenticated user profile' })
   async getMe(@CurrentUser() user: AuthenticatedUser) {
@@ -43,6 +45,7 @@ export class UsersController {
     });
   }
 
+  @AllowPasswordChange()
   @Post('me/change-password')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

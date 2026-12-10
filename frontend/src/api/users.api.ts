@@ -19,9 +19,12 @@ export const usersApi = {
   async changePassword(payload: {
     currentPassword: string;
     newPassword: string;
-  }): Promise<{ revokedSessionsCount: number }> {
+  }): Promise<{ revokedSessionsCount: number; mustChangePassword?: boolean }> {
     const res = await tenantApi.post<
-      ApiSuccessResponse<{ revokedSessionsCount: number }>
+      ApiSuccessResponse<{
+        revokedSessionsCount: number;
+        mustChangePassword?: boolean;
+      }>
     >('/users/me/change-password', payload);
     return res.data.data;
   },

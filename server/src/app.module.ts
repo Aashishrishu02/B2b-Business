@@ -23,6 +23,7 @@ import { MembershipsModule } from './memberships/memberships.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { OrganizationsModule } from './organizations/organizations.module.js';
 import { PlatformAdminModule } from './platform-admin/platform-admin.module.js';
+import { PermissionsModule } from './permissions/permissions.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { QueueModule } from './queue/queue.module.js';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module.js';
@@ -47,6 +48,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'server',
     }),
     PrismaModule,
+    PermissionsModule,
     DatabaseModule,
     QueueModule,
     NotificationsModule,

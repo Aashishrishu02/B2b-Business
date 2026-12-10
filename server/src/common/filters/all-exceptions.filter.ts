@@ -24,6 +24,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
     let error = 'Internal Server Error';
+    let code: string | undefined;
     let message: string | string[] = 'An unexpected internal error occurred';
 
     if (exception instanceof HttpException) {
@@ -47,6 +48,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
           error = body.error;
         } else {
           error = exception.name;
+        }
+        if (typeof body.code === 'string') {
+          code = body.code;
         }
       }
     } else if (exception instanceof Prisma.PrismaClientKnownRequestError) {
@@ -75,10 +79,34 @@ export class AllExceptionsFilter implements ExceptionFilter {
         );
       }
     } else if (exception instanceof Error) {
-      this.logger.error(
-        `Unhandled error on ${request.method} ${safePath} [requestId=${request.requestId ?? 'none'}]: ${exception.message}`,
-        exception.stack,
-      );
+      const bodyParserStatus =
+        'status' in exception &&
+        typeof (exception as { status?: unknown }).status === 'number'
+          ? (exception as { status: number }).status
+          : null;
+      const bodyParserType =
+        'type' in exception &&
+        typeof (exception as { type?: unknown }).type === 'string'
+          ? (exception as { type: string }).type
+          : null;
+
+      if (bodyParserType === 'entity.too.large' || bodyParserStatus === 413) {
+        statusCode = HttpStatus.PAYLOAD_TOO_LARGE;
+        error = 'Payload Too Large';
+        message = 'Request payload exceeds maximum allowed size';
+      } else if (
+        bodyParserType === 'entity.parse.failed' ||
+        (exception instanceof SyntaxError && bodyParserStatus === 400)
+      ) {
+        statusCode = HttpStatus.BAD_REQUEST;
+        error = 'Bad Request';
+        message = 'Malformed JSON request payload';
+      } else {
+        this.logger.error(
+          `Unhandled error on ${request.method} ${safePath} [requestId=${request.requestId ?? 'none'}]: ${exception.message}`,
+          exception.stack,
+        );
+      }
     } else {
       this.logger.error(
         `Unknown non-Error exception on ${request.method} ${safePath} [requestId=${request.requestId ?? 'none'}]`,
@@ -89,6 +117,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       success: false,
       statusCode,
       error,
+      ...(code ? { code } : {}),
       message,
       path: safePath,
       timestamp: new Date().toISOString(),

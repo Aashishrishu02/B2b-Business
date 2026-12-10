@@ -78,6 +78,21 @@ export type PlanLimit = Prisma.PlanLimitModel
  */
 export type Subscription = Prisma.SubscriptionModel
 /**
+ * Model PaymentTransaction
+ * 
+ */
+export type PaymentTransaction = Prisma.PaymentTransactionModel
+/**
+ * Model PaymentAttempt
+ * 
+ */
+export type PaymentAttempt = Prisma.PaymentAttemptModel
+/**
+ * Model PaymentWebhookEvent
+ * 
+ */
+export type PaymentWebhookEvent = Prisma.PaymentWebhookEventModel
+/**
  * Model UsageRecord
  * 
  */
@@ -177,3 +192,23 @@ export type LocationAssignment = Prisma.LocationAssignmentModel
  * 
  */
 export type GoogleRetentionAudit = Prisma.GoogleRetentionAuditModel
+/**
+ * Model UserPermissionGrant
+ * 
+ */
+export type UserPermissionGrant = Prisma.UserPermissionGrantModel
+/**
+ * Model PlatformPermissionGrant
+ * 
+ */
+export type PlatformPermissionGrant = Prisma.PlatformPermissionGrantModel
+/**
+ * Model PlatformManagerBusinessAssignment
+ * 
+ */
+export type PlatformManagerBusinessAssignment = Prisma.PlatformManagerBusinessAssignmentModel
+/**
+ * Model PermissionChangeLog
+ * 
+ */
+export type PermissionChangeLog = Prisma.PermissionChangeLogModel

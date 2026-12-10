@@ -3,6 +3,7 @@ import { cn } from '../../lib/cn';
 
 type BadgeTone =
   | 'neutral'
+  | 'primary'
   | 'success'
   | 'warning'
   | 'danger'
@@ -10,31 +11,45 @@ type BadgeTone =
   | 'charcoal';
 
 const toneClasses: Record<BadgeTone, string> = {
-  neutral: 'bg-[#F2F0EB] text-[#4B5563] border-[#E6E4DE]',
-  success: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]',
+  neutral: 'bg-[#F0F1F4] text-[#4B5563] border-[#E5E7EB]',
+  primary: 'bg-[#EEF0FF] text-[#3E48A8] border-[#D4D8FA]',
+  success: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]',
   warning: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
   danger: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
   info: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]',
-  charcoal: 'bg-[#16181D] text-[#F4F3EF] border-[#2A2E38]',
+  charcoal: 'bg-[#17181C] text-[#F7F8FA] border-[#2A2D35]',
+};
+
+const dotClasses: Record<BadgeTone, string> = {
+  neutral: 'bg-[#6B7280]',
+  primary: 'bg-[#5E6AD2]',
+  success: 'bg-[#16A34A]',
+  warning: 'bg-[#D97706]',
+  danger: 'bg-[#DC2626]',
+  info: 'bg-[#2563EB]',
+  charcoal: 'bg-[#9CA3AF]',
 };
 
 export function Badge({
   tone = 'neutral',
+  dot = false,
   className,
   children,
 }: {
   tone?: BadgeTone;
+  dot?: boolean;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium leading-4',
+        'inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-[11px] font-medium leading-4 whitespace-nowrap',
         toneClasses[tone],
         className,
       )}
     >
+      {dot && <span className={cn('h-1.5 w-1.5 rounded-full', dotClasses[tone])} />}
       {children}
     </span>
   );

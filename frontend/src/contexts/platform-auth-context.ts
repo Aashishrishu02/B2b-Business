@@ -1,13 +1,40 @@
 import { createContext, useContext } from 'react';
-import type { PlatformAdminProfile } from '../types/api';
+import type {
+  PlatformAdminProfile,
+  PlatformLocationPortfolioItem,
+  PlatformOrganizationItem,
+} from '../types/api';
+
+export interface GbpAuthNotice {
+  granted: boolean;
+  status: 'SYNC_QUEUED' | 'SCOPE_DECLINED' | 'SYNC_QUEUE_ERROR';
+  connectionId?: string;
+  syncJobId?: string;
+  message: string;
+}
 
 export interface PlatformAuthContextValue {
   admin: PlatformAdminProfile | null;
+  businesses: PlatformOrganizationItem[];
+  activeBusinessId: string | null;
+  activeBusiness: PlatformOrganizationItem | null;
+  activeBusinessLocations: PlatformLocationPortfolioItem[];
+  activeLocationId: string | null;
+  activeLocation: PlatformLocationPortfolioItem | null;
+  locationsLoading: boolean;
   isInitialized: boolean;
   isLoading: boolean;
   error: string | null;
+  gbpAuthNotice: GbpAuthNotice | null;
+  clearGbpAuthNotice: () => void;
   login: (payload: { email: string; password: string }) => Promise<void>;
+  completeGoogleLogin: (code: string) => Promise<{ returnPath: string }>;
   logout: () => Promise<void>;
+  selectBusiness: (businessId: string | null, locationId?: string | null) => void;
+  selectLocation: (locationId: string | null) => void;
+  refreshBusinesses: () => Promise<void>;
+  refreshBusinessLocations: (organizationId?: string | null) => Promise<void>;
+  refreshSession: () => Promise<void>;
 }
 
 export const PlatformAuthContext =

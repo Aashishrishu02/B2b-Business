@@ -425,10 +425,6 @@ export type PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput = 
   deleteMany?: Prisma.PlatformConfigScalarWhereInput | Prisma.PlatformConfigScalarWhereInput[]
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type PlatformConfigCreateWithoutUpdatedByAdminInput = {
   id?: string
   key: string

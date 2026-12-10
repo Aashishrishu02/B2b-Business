@@ -35,7 +35,7 @@ interface ContinueWithGoogleButtonProps
 
 export function ContinueWithGoogleButton({
   label = 'Continue with Google',
-  variant = 'outline',
+  variant = 'secondary',
   className,
   ...props
 }: ContinueWithGoogleButtonProps) {
@@ -44,8 +44,8 @@ export function ContinueWithGoogleButton({
       type="button"
       variant={variant}
       className={cn(
-        variant === 'outline' &&
-          'border-[#D6D3CD] bg-white font-semibold text-[#17191E] shadow-[0_1px_2px_rgba(16,24,40,0.05)] hover:bg-[#FAF9F6]',
+        variant === 'secondary' &&
+          'border-[#E5E7EB] bg-white font-medium text-[#17181C] shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:bg-[#F5F6F8]',
         'gap-2',
         className,
       )}

@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import { AllowPasswordChange } from '../common/decorators/allow-password-change.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { Public } from '../common/decorators/public.decorator.js';
 import type {
@@ -99,6 +100,7 @@ export class AuthController {
   }
 
   @ApiBearerAuth()
+  @AllowPasswordChange()
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Revoke the current refresh session' })
@@ -114,6 +116,7 @@ export class AuthController {
   }
 
   @ApiBearerAuth()
+  @AllowPasswordChange()
   @Post('logout-all')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Revoke all active refresh sessions for the user' })

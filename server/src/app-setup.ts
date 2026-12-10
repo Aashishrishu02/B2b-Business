@@ -4,6 +4,11 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import express, {
+  type NextFunction,
+  type Request,
+  type Response,
+} from 'express';
 import helmet from 'helmet';
 import { API_PREFIX } from './common/constants/api.constants.js';
 
@@ -64,6 +69,32 @@ export function configureApp(app: INestApplication): void {
 
   app.enableShutdownHooks();
   app.setGlobalPrefix(API_PREFIX);
+
+  const webhookPath = `/${API_PREFIX}/billing/webhooks/razorpay`;
+  const webhookRawParser = express.raw({
+    type: '*/*',
+    limit: '100kb',
+    verify: (req, _res, buf) => {
+      (req as Request & { rawBody?: Buffer }).rawBody = buf;
+    },
+  });
+  const jsonParser = express.json();
+  const urlencodedParser = express.urlencoded({ extended: true });
+
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const requestPath = (req.originalUrl ?? req.url ?? '').split('?')[0];
+    if (req.method === 'POST' && requestPath === webhookPath) {
+      webhookRawParser(req, res, next);
+      return;
+    }
+    jsonParser(req, res, (jsonErr) => {
+      if (jsonErr) {
+        next(jsonErr);
+        return;
+      }
+      urlencodedParser(req, res, next);
+    });
+  });
 
   app.enableCors({
     origin: (

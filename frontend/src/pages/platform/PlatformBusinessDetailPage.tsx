@@ -1,0 +1,1732 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import {
+  Activity,
+  ArrowLeft,
+  BarChart3,
+  Building2,
+  CreditCard,
+  FileText,
+  Globe,
+  Image,
+  Link2,
+  Mail,
+  MapPin,
+  MessageSquareText,
+  Pencil,
+  Phone,
+  Power,
+  RefreshCw,
+  Settings,
+  Star,
+  Users,
+} from 'lucide-react';
+import {
+  Link,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { extractApiError } from '../../api/errors';
+import { platformApiService } from '../../api/platform.api';
+import { BusinessFormModal } from '../../components/platform/BusinessFormModal';
+import { Alert } from '../../components/ui/Alert';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '../../components/ui/Card';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { Input, Select } from '../../components/ui/Input';
+import {
+  PERMISSION_KEYS,
+  hasPlatformPermission,
+} from '../../constants/permissions';
+import { LoadingState } from '../../components/ui/LoadingState';
+import { Modal } from '../../components/ui/Modal';
+import { usePlatformAuth } from '../../contexts/platform-auth-context';
+import { useAsyncQuery } from '../../hooks/useAsyncQuery';
+import { cn } from '../../lib/cn';
+import {
+  GoogleConnectionStatus,
+  OrganizationStatus,
+  SubscriptionStatus,
+  UsageMetricType,
+  type PlatformDatePreset,
+} from '../../types/api';
+
+type BusinessTabId =
+  | 'overview'
+  | 'locations'
+  | 'reviews'
+  | 'posts'
+  | 'media'
+  | 'analytics'
+  | 'team'
+  | 'subscription'
+  | 'activity'
+  | 'settings';
+
+const TABS: Array<{ id: BusinessTabId; label: string; icon: typeof Building2 }> =
+  [
+    { id: 'overview', label: 'Overview', icon: Building2 },
+    { id: 'locations', label: 'Locations', icon: MapPin },
+    { id: 'reviews', label: 'Reviews', icon: MessageSquareText },
+    { id: 'posts', label: 'Posts', icon: FileText },
+    { id: 'media', label: 'Media', icon: Image },
+    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+    { id: 'team', label: 'Team Access', icon: Users },
+    { id: 'subscription', label: 'Subscription', icon: CreditCard },
+    { id: 'activity', label: 'Activity', icon: Activity },
+    { id: 'settings', label: 'Settings', icon: Settings },
+  ];
+
+const orgStatusTone: Record<
+  OrganizationStatus,
+  'success' | 'warning' | 'neutral'
+> = {
+  ACTIVE: 'success',
+  SUSPENDED: 'warning',
+  ARCHIVED: 'neutral',
+};
+
+const connTone: Record<
+  GoogleConnectionStatus,
+  'success' | 'warning' | 'neutral'
+> = {
+  ACTIVE: 'success',
+  REAUTH_REQUIRED: 'warning',
+  DISCONNECTED: 'neutral',
+};
+
+const metricNames: Record<UsageMetricType, string> = {
+  CONNECTED_GOOGLE_ACCOUNTS: 'Google Accounts',
+  MANAGED_LOCATIONS: 'GBP Locations',
+  LOCATIONS_PER_CLIENT: 'Locs / Client',
+  AGENCY_CLIENTS: 'Clients',
+  REVIEWS_PROCESSED: 'Reviews Processed',
+  AI_RESPONSES_GENERATED: 'AI Replies',
+  API_OPERATIONS: 'API Operations',
+};
+
+export function PlatformBusinessDetailPage({
+  forcedBusinessId,
+}: {
+  forcedBusinessId?: string;
+} = {}) {
+  const { businessId: paramBusinessId } = useParams<{ businessId: string }>();
+  const businessId = forcedBusinessId ?? paramBusinessId;
+  const [searchParams, setSearchParams] = useSearchParams();
+  const {
+    admin,
+    activeBusinessId,
+    activeBusinessLocations,
+    activeLocationId,
+    activeLocation,
+    selectBusiness,
+    selectLocation,
+    refreshBusinesses,
+  } = usePlatformAuth();
+
+  const canEdit = hasPlatformPermission(
+    admin,
+    PERMISSION_KEYS.BUSINESSES_EDIT,
+  );
+  const canDeactivate = hasPlatformPermission(
+    admin,
+    PERMISSION_KEYS.BUSINESSES_DEACTIVATE,
+  );
+  const canManageSubscription = hasPlatformPermission(
+    admin,
+    PERMISSION_KEYS.BILLING_MANAGE_SUBSCRIPTION,
+  );
+
+  const rawTab = searchParams.get('tab') as BusinessTabId | null;
+  const activeTab: BusinessTabId = TABS.some((t) => t.id === rawTab)
+    ? (rawTab as BusinessTabId)
+    : 'overview';
+
+  useEffect(() => {
+    if (businessId && businessId !== activeBusinessId) {
+      selectBusiness(businessId);
+    }
+  }, [businessId, activeBusinessId, selectBusiness]);
+
+  const setTab = (tab: BusinessTabId) => {
+    setSearchParams({ tab });
+  };
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [confirmSuspendOpen, setConfirmSuspendOpen] = useState(false);
+  const [statusBusy, setStatusBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+
+  // Filter states for child tabs
+  const [locSearch, setLocSearch] = useState('');
+  const [revPage, setRevPage] = useState(1);
+  const [revSearch, setRevSearch] = useState('');
+  const [revRating, setRevRating] = useState('');
+  const [revUnanswered, setRevUnanswered] = useState(false);
+  const [postsPage, setPostsPage] = useState(1);
+  const [mediaPage, setMediaPage] = useState(1);
+  const [activityPage, setActivityPage] = useState(1);
+  const [analyticsDatePreset, setAnalyticsDatePreset] =
+    useState<PlatformDatePreset>('30d');
+
+  // Subscription assign controls
+  const [assignPlanId, setAssignPlanId] = useState('');
+  const [assignStatus, setAssignStatus] = useState<string>('');
+  const [assignPeriodDays, setAssignPeriodDays] = useState('30');
+  const [assigningPlan, setAssigningPlan] = useState(false);
+
+  const overviewQuery = useAsyncQuery(
+    async () => {
+      if (!businessId) return null;
+      return platformApiService.getBusinessOverview(
+        businessId,
+        activeLocationId ? { locationId: activeLocationId } : undefined,
+      );
+    },
+    [businessId, activeLocationId],
+    { enabled: Boolean(businessId) },
+  );
+
+  const locationsQuery = useAsyncQuery(
+    async () => {
+      if (!businessId) return [];
+      return platformApiService.listBusinessLocations(businessId, {
+        ...(locSearch.trim() ? { search: locSearch.trim() } : {}),
+      });
+    },
+    [businessId, locSearch, activeTab],
+    {
+      enabled:
+        Boolean(businessId) &&
+        (activeTab === 'locations' || activeTab === 'settings'),
+    },
+  );
+
+  const reviewsQuery = useAsyncQuery(
+    async () => {
+      if (!businessId) return { items: [] };
+      return platformApiService.listBusinessReviews(businessId, {
+        page: revPage,
+        limit: 15,
+        ...(activeLocationId ? { locationId: activeLocationId } : {}),
+        ...(revSearch.trim() ? { search: revSearch.trim() } : {}),
+        ...(revRating ? { rating: Number(revRating) } : {}),
+        ...(revUnanswered ? { unansweredOnly: true } : {}),
+      });
+    },
+    [
+      businessId,
+      revPage,
+      revSearch,
+      revRating,
+      revUnanswered,
+      activeLocationId,
+      activeTab,
+    ],
+    { enabled: Boolean(businessId) && activeTab === 'reviews' },
+  );
+
+  const postsQuery = useAsyncQuery(
+    async () => {
+      if (!businessId) return { items: [] };
+      return platformApiService.listBusinessPosts(businessId, {
+        page: postsPage,
+        limit: 15,
+        ...(activeLocationId ? { locationId: activeLocationId } : {}),
+      });
+    },
+    [businessId, postsPage, activeLocationId, activeTab],
+    { enabled: Boolean(businessId) && activeTab === 'posts' },
+  );
+
+  const mediaQuery = useAsyncQuery(
+    async () => {
+      if (!businessId) return { items: [] };
+      return platformApiService.listBusinessMedia(businessId, {
+        page: mediaPage,
+        limit: 16,
+        ...(activeLocationId ? { locationId: activeLocationId } : {}),
+      });
+    },
+    [businessId, mediaPage, activeLocationId, activeTab],
+    { enabled: Boolean(businessId) && activeTab === 'media' },
+  );
+
+  const analyticsQuery = useAsyncQuery(
+    async () => {
+      if (!businessId) return null;
+      return platformApiService.getBusinessAnalytics(businessId, {
+        ...(activeLocationId ? { locationId: activeLocationId } : {}),
+        datePreset: analyticsDatePreset,
+      });
+    },
+    [businessId, activeLocationId, analyticsDatePreset, activeTab],
+    { enabled: Boolean(businessId) && activeTab === 'analytics' },
+  );
+
+  const teamQuery = useAsyncQuery(
+    async () => {
+      if (!businessId) return null;
+      return platformApiService.listBusinessMembers(businessId);
+    },
+    [businessId, activeTab],
+    { enabled: Boolean(businessId) && activeTab === 'team' },
+  );
+
+  const subscriptionQuery = useAsyncQuery(
+    async () => {
+      if (!businessId) return null;
+      const [subDetails, plans] = await Promise.all([
+        platformApiService.getBusinessSubscription(businessId),
+        platformApiService.listPlans(),
+      ]);
+      return { subDetails, plans };
+    },
+    [businessId, activeTab],
+    { enabled: Boolean(businessId) && activeTab === 'subscription' },
+  );
+
+  const activityQuery = useAsyncQuery(
+    async () => {
+      if (!businessId) return { items: [] };
+      return platformApiService.listBusinessAuditLogs(businessId, {
+        page: activityPage,
+        limit: 20,
+      });
+    },
+    [businessId, activityPage, activeTab],
+    { enabled: Boolean(businessId) && activeTab === 'activity' },
+  );
+
+  const overview = overviewQuery.data;
+  const org = overview?.organization ?? null;
+
+  const handleToggleStatus = async () => {
+    if (!org) return;
+    const nextStatus =
+      org.status === OrganizationStatus.ACTIVE
+        ? OrganizationStatus.SUSPENDED
+        : OrganizationStatus.ACTIVE;
+
+    setStatusBusy(true);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      await platformApiService.updateOrganizationStatus(org.id, nextStatus);
+      setActionSuccess(`Business status updated to ${nextStatus}.`);
+      setConfirmSuspendOpen(false);
+      await Promise.all([overviewQuery.reload(), refreshBusinesses()]);
+    } catch (err) {
+      setActionError(extractApiError(err).message);
+    } finally {
+      setStatusBusy(false);
+    }
+  };
+
+  const handleAssignPlan = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!businessId) return;
+    const activePlans = (subscriptionQuery.data?.plans ?? []).filter(
+      (p) => p.isActive,
+    );
+    const chosenPlanId = assignPlanId || activePlans[0]?.id;
+    if (!chosenPlanId) return;
+
+    setAssigningPlan(true);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      const assigned = await platformApiService.assignSubscription(businessId, {
+        planId: chosenPlanId,
+        ...(assignStatus ? { status: assignStatus as SubscriptionStatus } : {}),
+        periodDays: Number(assignPeriodDays) || 30,
+      });
+      setActionSuccess(
+        `Assigned plan "${assigned.plan.name}" (${assigned.status}).`,
+      );
+      await Promise.all([
+        subscriptionQuery.reload(),
+        overviewQuery.reload(),
+        refreshBusinesses(),
+      ]);
+    } catch (err) {
+      setActionError(extractApiError(err).message);
+    } finally {
+      setAssigningPlan(false);
+    }
+  };
+
+  if (overviewQuery.loading && !overview) {
+    return <LoadingState label="Loading business workspace..." />;
+  }
+
+  if (overviewQuery.error && !overview) {
+    return (
+      <div className="space-y-4">
+        <Link
+          to="/businesses"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5E6AD2] hover:underline"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to Businesses
+        </Link>
+        <Alert tone="error">{overviewQuery.error}</Alert>
+      </div>
+    );
+  }
+
+  if (!org || !overview) {
+    return null;
+  }
+
+  const activePlans = (subscriptionQuery.data?.plans ?? []).filter(
+    (p) => p.isActive,
+  );
+  const effectivePlanId = assignPlanId || activePlans[0]?.id || '';
+
+  return (
+    <div className="space-y-5">
+      {/* Top Breadcrumb & Action Bar */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-1">
+          <Link
+            to="/businesses"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] hover:text-[#17181C]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            All Businesses
+          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
+              {org.name}
+            </h1>
+            <Badge tone={orgStatusTone[org.status]}>{org.status}</Badge>
+            <Badge tone="neutral">{org.type}</Badge>
+            {org.category && <Badge tone="info">{org.category}</Badge>}
+          </div>
+          <p className="text-xs text-[#6B7280]">
+            /{org.slug}
+            {org.city || org.country
+              ? ` · ${[org.city, org.country].filter(Boolean).join(', ')}`
+              : ''}
+            {org.contactEmail ? ` · ${org.contactEmail}` : ''}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {activeBusinessLocations.length > 0 && (
+            <select
+              value={activeLocationId ?? ''}
+              onChange={(e) => selectLocation(e.target.value || null)}
+              aria-label="Scope business workspace by location"
+              className="h-8 max-w-[220px] rounded-md border border-[#DEDAD2] bg-white px-2.5 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+            >
+              <option value="">All Locations ({activeBusinessLocations.length})</option>
+              {activeBusinessLocations.map((loc) => (
+                <option key={loc.id} value={loc.id}>
+                  {loc.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void overviewQuery.reload()}
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Refresh
+          </Button>
+          {canEdit && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setEditOpen(true)}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              Edit Details
+            </Button>
+          )}
+          {canDeactivate && (
+            <Button
+              variant={
+                org.status === OrganizationStatus.ACTIVE
+                  ? 'secondary'
+                  : 'primary'
+              }
+              size="sm"
+              onClick={() => setConfirmSuspendOpen(true)}
+            >
+              <Power className="h-3.5 w-3.5" />
+              {org.status === OrganizationStatus.ACTIVE
+                ? 'Suspend'
+                : 'Activate'}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {actionError && <Alert tone="error">{actionError}</Alert>}
+      {actionSuccess && <Alert tone="success">{actionSuccess}</Alert>}
+
+      {/* 9-Tab Horizontal Scrollable Bar */}
+      <div className="overflow-x-auto border-b border-[#E5E7EB]">
+        <nav className="flex min-w-max gap-1" aria-label="Business sections">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setTab(tab.id)}
+                className={cn(
+                  'inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium whitespace-nowrap transition-colors',
+                  active
+                    ? 'border-[#5E6AD2] text-[#5E6AD2]'
+                    : 'border-transparent text-[#6B7280] hover:border-[#D1D5DB] hover:text-[#17181C]',
+                )}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* TAB 1: OVERVIEW */}
+      {activeTab === 'overview' && (
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Card>
+              <CardContent className="pt-5">
+                <span className="text-xs text-[#6B7280]">GBP Locations</span>
+                <p className="mt-1.5 text-2xl font-semibold text-[#17181C]">
+                  {overview.kpis.totalLocations}
+                </p>
+                <p className="mt-1 text-[11px] text-[#6B7280]">
+                  {overview.kpis.connectedGoogleAccounts} GBP account(s)
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="pt-5">
+                <span className="text-xs text-[#6B7280]">Reviews</span>
+                <div className="mt-1.5 flex items-baseline gap-2">
+                  <p className="text-2xl font-semibold text-[#17181C]">
+                    {overview.kpis.totalReviews}
+                  </p>
+                  <span className="text-xs text-[#6B7280]">
+                    {overview.kpis.averageRating !== null
+                      ? `${overview.kpis.averageRating.toFixed(1)}★`
+                      : 'No ratings'}
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] text-[#6B7280]">
+                  {overview.kpis.pendingReplies} pending reply
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="pt-5">
+                <span className="text-xs text-[#6B7280]">Content & Team</span>
+                <p className="mt-1.5 text-2xl font-semibold text-[#17181C]">
+                  {overview.kpis.postsCount + overview.kpis.mediaCount}
+                </p>
+                <p className="mt-1 text-[11px] text-[#6B7280]">
+                  {overview.kpis.postsCount} posts · {overview.kpis.mediaCount}{' '}
+                  media · {overview.kpis.membersCount} users
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="pt-5">
+                <span className="text-xs text-[#6B7280]">Subscription</span>
+                <p className="mt-1.5 truncate text-lg font-semibold text-[#17181C]">
+                  {overview.subscription?.plan.name ?? 'Unassigned'}
+                </p>
+                <p className="mt-1 text-[11px] text-[#6B7280]">
+                  {overview.subscription?.status ?? 'No active subscription'}
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            {/* Metadata Card */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Business Profile</CardTitle>
+                <CardDescription>
+                  Contact and onboarding details stored in PostgreSQL
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3 text-xs">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <p className="text-[#6B7280]">Contact Name</p>
+                    <p className="mt-0.5 font-medium text-[#17181C]">
+                      {org.contactName ?? '—'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[#6B7280]">Category</p>
+                    <p className="mt-0.5 font-medium text-[#17181C]">
+                      {org.category ?? '—'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[#6B7280]">Contact Email</p>
+                    <p className="mt-0.5 inline-flex items-center gap-1 font-medium text-[#17181C]">
+                      <Mail className="h-3 w-3 text-[#6B7280]" />
+                      {org.contactEmail ?? '—'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[#6B7280]">Contact Phone</p>
+                    <p className="mt-0.5 inline-flex items-center gap-1 font-medium text-[#17181C]">
+                      <Phone className="h-3 w-3 text-[#6B7280]" />
+                      {org.contactPhone ?? '—'}
+                    </p>
+                  </div>
+                  <div className="col-span-2">
+                    <p className="text-[#6B7280]">Website</p>
+                    {org.websiteUrl ? (
+                      <a
+                        href={org.websiteUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-0.5 inline-flex items-center gap-1 font-medium text-[#5E6AD2] hover:underline"
+                      >
+                        <Globe className="h-3 w-3" />
+                        {org.websiteUrl}
+                      </a>
+                    ) : (
+                      <p className="mt-0.5 text-[#17181C]">—</p>
+                    )}
+                  </div>
+                </div>
+                {org.notes && (
+                  <div className="rounded-lg border border-[#ECEEF1] bg-[#F7F8FA] p-3">
+                    <p className="text-[11px] font-medium text-[#6B7280]">
+                      Operator Notes
+                    </p>
+                    <p className="mt-1 whitespace-pre-wrap text-[#17181C]">
+                      {org.notes}
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Google Connections & Accounts Card */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Connected Google Accounts</CardTitle>
+                <CardDescription>
+                  OAuth connections and linked GBP accounts (tokens never
+                  exposed)
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {overview.googleConnections.length === 0 ? (
+                  <EmptyState
+                    icon={Link2}
+                    title="No Google accounts connected"
+                    description="Authorized business members can connect Google accounts from the tenant portal."
+                  />
+                ) : (
+                  <div className="space-y-2.5">
+                    {overview.googleConnections.map((conn) => (
+                      <div
+                        key={conn.id}
+                        className="rounded-lg border border-[#ECEEF1] p-3 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium text-[#17181C]">
+                            {conn.googleEmail ?? conn.googleSubjectId}
+                          </span>
+                          <Badge tone={connTone[conn.status]}>
+                            {conn.status}
+                          </Badge>
+                        </div>
+                        <p className="mt-1 text-[11px] text-[#6B7280]">
+                          {conn._count.googleAccounts} GBP account(s) ·{' '}
+                          {conn.lastSyncedAt
+                            ? `Last synced ${new Date(conn.lastSyncedAt).toLocaleString()}`
+                            : 'Not synced yet'}
+                        </p>
+                        {conn.lastError && (
+                          <p className="mt-1 text-[11px] text-[#B91C1C]">
+                            Last error: {conn.lastError}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: LOCATIONS */}
+      {activeTab === 'locations' && (
+        <Card>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle>Business Locations</CardTitle>
+              <CardDescription>
+                GBP locations isolated strictly to {org.name}.
+              </CardDescription>
+            </div>
+            <input
+              type="text"
+              value={locSearch}
+              onChange={(e) => setLocSearch(e.target.value)}
+              placeholder="Filter locations..."
+              aria-label="Filter business locations"
+              className="h-8 rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+            />
+          </CardHeader>
+          <CardContent>
+            {locationsQuery.error && (
+              <Alert tone="error">{locationsQuery.error}</Alert>
+            )}
+            {locationsQuery.loading && !locationsQuery.data ? (
+              <LoadingState label="Loading locations..." />
+            ) : (locationsQuery.data ?? []).length === 0 ? (
+              <EmptyState
+                icon={MapPin}
+                title="No GBP locations stored yet"
+                description="Locations appear here once Google Business Profile API quota permits account & location sync."
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
+                      <th className="py-2 pr-4 font-semibold">Location</th>
+                      <th className="py-2 pr-4 font-semibold">Category</th>
+                      <th className="py-2 pr-4 font-semibold">Google Account</th>
+                      <th className="py-2 pr-4 font-semibold">Reviews</th>
+                      <th className="py-2 font-semibold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#ECEEF1]">
+                    {(locationsQuery.data ?? []).map((loc) => (
+                      <tr key={loc.id}>
+                        <td className="py-2.5 pr-4">
+                          <p className="font-medium text-[#17181C]">
+                            {loc.name}
+                          </p>
+                          <p className="text-[11px] text-[#6B7280]">
+                            {loc.address ?? loc.googleLocationId}
+                          </p>
+                        </td>
+                        <td className="py-2.5 pr-4 text-[#4B5563]">
+                          {loc.primaryCategory ?? '—'}
+                        </td>
+                        <td className="py-2.5 pr-4 text-[#6B7280]">
+                          {loc.googleAccount?.accountName ??
+                            loc.googleAccount?.googleEmail ??
+                            '—'}
+                        </td>
+                        <td className="py-2.5 pr-4 text-[#374151]">
+                          {loc._count.reviews} reviews{' '}
+                          {loc.averageRating !== null
+                            ? `(${loc.averageRating.toFixed(1)}★)`
+                            : ''}
+                        </td>
+                        <td className="py-2.5">
+                          <Badge tone={loc.isActive ? 'success' : 'neutral'}>
+                            {loc.isActive ? 'ACTIVE' : 'INACTIVE'}
+                          </Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* TAB 3: REVIEWS */}
+      {activeTab === 'reviews' && (
+        <Card>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <CardTitle>Synced Reviews</CardTitle>
+              <CardDescription>
+                Reviews stored strictly for {org.name}.
+              </CardDescription>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                value={revSearch}
+                onChange={(e) => {
+                  setRevSearch(e.target.value);
+                  setRevPage(1);
+                }}
+                placeholder="Search reviewer or text..."
+                className="h-8 rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs"
+              />
+              <select
+                value={revRating}
+                onChange={(e) => {
+                  setRevRating(e.target.value);
+                  setRevPage(1);
+                }}
+                aria-label="Filter by star rating"
+                className="h-8 rounded-lg border border-[#D1D5DB] bg-white px-2 text-xs"
+              >
+                <option value="">All ratings</option>
+                <option value="5">5★</option>
+                <option value="4">4★</option>
+                <option value="3">3★</option>
+                <option value="2">2★</option>
+                <option value="1">1★</option>
+              </select>
+              <label className="inline-flex items-center gap-1.5 text-xs text-[#374151]">
+                <input
+                  type="checkbox"
+                  checked={revUnanswered}
+                  onChange={(e) => {
+                    setRevUnanswered(e.target.checked);
+                    setRevPage(1);
+                  }}
+                />
+                Unreplied only
+              </label>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {reviewsQuery.error && (
+              <Alert tone="error">{reviewsQuery.error}</Alert>
+            )}
+            {reviewsQuery.loading && !reviewsQuery.data ? (
+              <LoadingState label="Loading reviews..." />
+            ) : (reviewsQuery.data?.items ?? []).length === 0 ? (
+              <EmptyState
+                icon={MessageSquareText}
+                title="No reviews stored yet"
+                description="Synced GBP customer reviews for this business will appear here."
+              />
+            ) : (
+              <div className="space-y-3">
+                {(reviewsQuery.data?.items ?? []).map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="rounded-lg border border-[#ECEEF1] p-3.5 text-xs"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-[#17181C]">
+                          {rev.reviewerName ?? 'Anonymous Reviewer'}
+                        </span>
+                        <Badge tone="neutral">{rev.starRating}★</Badge>
+                        <Badge tone="info">{rev.sentiment}</Badge>
+                        {rev.location && (
+                          <span className="text-[11px] text-[#6B7280]">
+                            · {rev.location.name}
+                          </span>
+                        )}
+                      </div>
+                      <Badge tone={rev.publishedReply ? 'success' : 'warning'}>
+                        {rev.publishedReply ? 'REPLIED' : rev.status}
+                      </Badge>
+                    </div>
+                    {rev.comment && (
+                      <p className="mt-2 text-[#374151]">{rev.comment}</p>
+                    )}
+                    {rev.publishedReply && (
+                      <div className="mt-2 rounded border border-[#A7F3D0] bg-[#ECFDF5] p-2 text-[11px] text-[#065F46]">
+                        Published reply: {rev.publishedReply}
+                      </div>
+                    )}
+                    {!rev.publishedReply && rev.aiDraft && (
+                      <div className="mt-2 rounded border border-[#D4D8FA] bg-[#EEF0FF] p-2 text-[11px] text-[#5E6AD2]">
+                        AI Draft: {rev.aiDraft}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* TAB 4: POSTS */}
+      {activeTab === 'posts' && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Google Business Posts</CardTitle>
+            <CardDescription>
+              Local posts synchronized for {org.name}.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {postsQuery.error && <Alert tone="error">{postsQuery.error}</Alert>}
+            {postsQuery.loading && !postsQuery.data ? (
+              <LoadingState label="Loading posts..." />
+            ) : (postsQuery.data?.items ?? []).length === 0 ? (
+              <EmptyState
+                icon={FileText}
+                title="No GBP posts stored yet"
+                description="Local posts synced from Google Business Profile will appear here."
+              />
+            ) : (
+              <div className="grid gap-3 md:grid-cols-2">
+                {(postsQuery.data?.items ?? []).map((post) => (
+                  <div
+                    key={post.id}
+                    className="rounded-lg border border-[#ECEEF1] p-3.5 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[#17181C]">
+                        {post.location?.name ?? 'Location'}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {post.topicType && (
+                          <Badge tone="neutral">{post.topicType}</Badge>
+                        )}
+                        {post.state && <Badge tone="info">{post.state}</Badge>}
+                      </div>
+                    </div>
+                    <p className="mt-2 text-[#374151]">
+                      {post.summary ?? '(No summary text)'}
+                    </p>
+                    <p className="mt-2 text-[11px] text-[#6B7280]">
+                      {post.googleCreatedAt
+                        ? new Date(post.googleCreatedAt).toLocaleString()
+                        : '—'}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+            {(postsQuery.data?.meta?.totalPages ?? 1) > 1 && (
+              <div className="mt-4 flex justify-end gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={postsPage <= 1}
+                  onClick={() => setPostsPage((p) => Math.max(1, p - 1))}
+                >
+                  Prev
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={
+                    postsPage >= (postsQuery.data?.meta?.totalPages ?? 1)
+                  }
+                  onClick={() => setPostsPage((p) => p + 1)}
+                >
+                  Next
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* TAB 5: MEDIA */}
+      {activeTab === 'media' && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Business Media Library</CardTitle>
+            <CardDescription>
+              Media assets synced from GBP locations for {org.name}.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {mediaQuery.error && <Alert tone="error">{mediaQuery.error}</Alert>}
+            {mediaQuery.loading && !mediaQuery.data ? (
+              <LoadingState label="Loading media items..." />
+            ) : (mediaQuery.data?.items ?? []).length === 0 ? (
+              <EmptyState
+                icon={Image}
+                title="No media items synced yet"
+                description="Business photos and media cached from GBP will appear here."
+              />
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {(mediaQuery.data?.items ?? []).map((item) => (
+                  <div
+                    key={item.id}
+                    className="overflow-hidden rounded-lg border border-[#ECEEF1] bg-white text-xs"
+                  >
+                    {item.thumbnailUrl || item.googleUrl ? (
+                      <img
+                        src={item.thumbnailUrl ?? item.googleUrl ?? ''}
+                        alt={item.description ?? item.mediaFormat}
+                        className="h-36 w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-36 items-center justify-center bg-[#F7F8FA] text-[#9CA3AF]">
+                        <Image className="h-6 w-6" />
+                      </div>
+                    )}
+                    <div className="p-2.5">
+                      <div className="flex items-center justify-between gap-1">
+                        <Badge tone="neutral">{item.mediaFormat}</Badge>
+                        {item.category && (
+                          <span className="truncate text-[11px] text-[#6B7280]">
+                            {item.category}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 truncate font-medium text-[#17181C]">
+                        {item.location?.name ?? 'Location'}
+                      </p>
+                      {item.description && (
+                        <p className="mt-0.5 truncate text-[11px] text-[#6B7280]">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {(mediaQuery.data?.meta?.totalPages ?? 1) > 1 && (
+              <div className="mt-4 flex justify-end gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={mediaPage <= 1}
+                  onClick={() => setMediaPage((p) => Math.max(1, p - 1))}
+                >
+                  Prev
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={
+                    mediaPage >= (mediaQuery.data?.meta?.totalPages ?? 1)
+                  }
+                  onClick={() => setMediaPage((p) => p + 1)}
+                >
+                  Next
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* TAB 6: ANALYTICS */}
+      {activeTab === 'analytics' && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs">
+            <span className="font-medium text-[#374151]">
+              Scope:{' '}
+              <strong>
+                {activeLocation ? activeLocation.name : 'All Business Locations'}
+              </strong>
+              {analyticsQuery.data?.dateRange
+                ? ` · ${analyticsQuery.data.dateRange.startDate} → ${analyticsQuery.data.dateRange.endDate}`
+                : ''}
+            </span>
+            <div className="flex items-center gap-1.5">
+              {(['7d', '30d', '90d'] as const).map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setAnalyticsDatePreset(preset)}
+                  className={`rounded px-2.5 py-1 text-xs font-medium ${
+                    analyticsDatePreset === preset
+                      ? 'bg-[#5E6AD2] text-white'
+                      : 'border border-[#D1D5DB] text-[#374151] hover:bg-[#F7F8FA]'
+                  }`}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+          </div>
+          {analyticsQuery.error && (
+            <Alert tone="error">{analyticsQuery.error}</Alert>
+          )}
+          {analyticsQuery.loading && !analyticsQuery.data ? (
+            <LoadingState label="Loading analytics..." />
+          ) : analyticsQuery.data ? (
+            <>
+              <div className="grid gap-6 lg:grid-cols-2">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Rating Distribution (1★ – 5★)</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {analyticsQuery.data.dashboard.totalReviews > 0 ? (
+                      <div className="h-60 w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart
+                            data={analyticsQuery.data.dashboard.ratingDistribution.map(
+                              (r) => ({
+                                rating: `${r.rating}★`,
+                                count: r.count,
+                              }),
+                            )}
+                          >
+                            <CartesianGrid
+                              strokeDasharray="3 3"
+                              stroke="#ECEEF1"
+                            />
+                            <XAxis
+                              dataKey="rating"
+                              tick={{ fill: '#6B7280', fontSize: 11 }}
+                            />
+                            <YAxis tick={{ fill: '#6B7280', fontSize: 11 }} />
+                            <Tooltip />
+                            <Bar
+                              dataKey="count"
+                              fill="#5E6AD2"
+                              radius={[4, 4, 0, 0]}
+                            />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                    ) : (
+                      <EmptyState
+                        icon={Star}
+                        title="No rating telemetry yet"
+                        description="Star distribution populates once GBP reviews are synced."
+                      />
+                    )}
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Current Billing Period Usage</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2.5 text-xs">
+                    {analyticsQuery.data.usageSummary.metrics.map((m) => (
+                      <div
+                        key={m.metricType}
+                        className="flex items-center justify-between rounded-lg border border-[#ECEEF1] px-3 py-2"
+                      >
+                        <span className="font-medium text-[#17181C]">
+                          {metricNames[m.metricType] ?? m.metricType}
+                        </span>
+                        <span className="text-[#4B5563]">
+                          {m.quantity} /{' '}
+                          {m.isUnlimited
+                            ? 'Unlimited'
+                            : (m.limitValue ?? 0)}
+                        </span>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              </div>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>GBP Performance Totals</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {analyticsQuery.data.dashboard.performanceTotals.length ===
+                  0 ? (
+                    <EmptyState
+                      icon={BarChart3}
+                      title="No GBP performance metrics yet"
+                      description="Impressions, clicks, and direction request metrics appear after GBP Performance API sync."
+                    />
+                  ) : (
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                      {analyticsQuery.data.dashboard.performanceTotals.map(
+                        (metric) => (
+                          <div
+                            key={metric.metricType}
+                            className="rounded-lg border border-[#ECEEF1] bg-[#F7F8FA] p-3 text-xs"
+                          >
+                            <p className="truncate text-[11px] text-[#6B7280]">
+                              {metric.metricType}
+                            </p>
+                            <p className="mt-1 text-lg font-semibold text-[#17181C]">
+                              {metric.total}
+                            </p>
+                          </div>
+                        ),
+                      )}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </>
+          ) : null}
+        </div>
+      )}
+
+      {/* TAB 7: TEAM ACCESS */}
+      {activeTab === 'team' && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Team Members & Workspace Access</CardTitle>
+            <CardDescription>
+              Users assigned to {org.name}. Multi-business user provisioning &
+              custom permissions are managed in Phase 3.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {teamQuery.error && <Alert tone="error">{teamQuery.error}</Alert>}
+            {teamQuery.loading && !teamQuery.data ? (
+              <LoadingState label="Loading team members..." />
+            ) : teamQuery.data ? (
+              <>
+                {teamQuery.data.memberships.length === 0 ? (
+                  <EmptyState
+                    icon={Users}
+                    title="No team members assigned yet"
+                    description="Create and assign business user accounts in Phase 3 User & Access Management."
+                  />
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
+                          <th className="py-2 pr-4 font-semibold">User</th>
+                          <th className="py-2 pr-4 font-semibold">Role</th>
+                          <th className="py-2 pr-4 font-semibold">Membership</th>
+                          <th className="py-2 font-semibold">Last Login</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#ECEEF1]">
+                        {teamQuery.data.memberships.map((m) => (
+                          <tr key={m.id}>
+                            <td className="py-2.5 pr-4">
+                              <p className="font-medium text-[#17181C]">
+                                {m.user.name}
+                              </p>
+                              <p className="text-[11px] text-[#6B7280]">
+                                {m.user.email}
+                              </p>
+                            </td>
+                            <td className="py-2.5 pr-4">
+                              <Badge tone="neutral">{m.role}</Badge>
+                            </td>
+                            <td className="py-2.5 pr-4">
+                              <Badge
+                                tone={
+                                  m.status === 'ACTIVE' ? 'success' : 'warning'
+                                }
+                              >
+                                {m.status}
+                              </Badge>
+                            </td>
+                            <td className="py-2.5 text-[#6B7280]">
+                              {m.user.lastLoginAt
+                                ? new Date(m.user.lastLoginAt).toLocaleString()
+                                : 'Never'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {teamQuery.data.agencyClients.length > 0 && (
+                  <div className="border-t border-[#ECEEF1] pt-4">
+                    <p className="mb-2 text-xs font-semibold text-[#17181C]">
+                      Agency Sub-Clients ({teamQuery.data.agencyClients.length})
+                    </p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {teamQuery.data.agencyClients.map((client) => (
+                        <div
+                          key={client.id}
+                          className="rounded-lg border border-[#ECEEF1] p-3 text-xs"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-medium text-[#17181C]">
+                              {client.name}
+                            </span>
+                            <Badge tone="neutral">{client.status}</Badge>
+                          </div>
+                          <p className="mt-1 text-[11px] text-[#6B7280]">
+                            {client._count.locations} locs ·{' '}
+                            {client._count.googleConnections} connections ·{' '}
+                            {client._count.memberships} users
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : null}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* TAB 8: SUBSCRIPTION */}
+      {activeTab === 'subscription' && (
+        <div className="space-y-6">
+          {subscriptionQuery.error && (
+            <Alert tone="error">{subscriptionQuery.error}</Alert>
+          )}
+          {subscriptionQuery.loading && !subscriptionQuery.data ? (
+            <LoadingState label="Loading subscription & billing details..." />
+          ) : subscriptionQuery.data ? (
+            <>
+              <div className="grid gap-6 lg:grid-cols-2">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Active Subscription</CardTitle>
+                    <CardDescription>
+                      Plan and billing period for {org.name}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-3 text-xs">
+                    {subscriptionQuery.data.subDetails.currentSubscription ? (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-semibold text-[#17181C]">
+                            {
+                              subscriptionQuery.data.subDetails
+                                .currentSubscription.plan.name
+                            }
+                          </span>
+                          <Badge tone="success">
+                            {
+                              subscriptionQuery.data.subDetails
+                                .currentSubscription.status
+                            }
+                          </Badge>
+                        </div>
+                        <p className="text-[#6B7280]">
+                          Period:{' '}
+                          {new Date(
+                            subscriptionQuery.data.subDetails
+                              .currentSubscription.currentPeriodStart,
+                          ).toLocaleDateString()}{' '}
+                          –{' '}
+                          {new Date(
+                            subscriptionQuery.data.subDetails
+                              .currentSubscription.currentPeriodEnd,
+                          ).toLocaleDateString()}
+                        </p>
+                      </div>
+                    ) : (
+                      <EmptyState
+                        icon={CreditCard}
+                        title="No active subscription"
+                        description="Assign a subscription plan using the form alongside."
+                      />
+                    )}
+                  </CardContent>
+                </Card>
+
+                {canManageSubscription && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Assign Plan</CardTitle>
+                      <CardDescription>
+                        Assign an active SaaS plan directly to {org.name}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <form onSubmit={handleAssignPlan} className="space-y-3">
+                        <Select
+                          id="biz-assign-plan"
+                          label="Plan"
+                          value={effectivePlanId}
+                          onChange={(e) => setAssignPlanId(e.target.value)}
+                          disabled={activePlans.length === 0}
+                        >
+                          {activePlans.length === 0 ? (
+                            <option value="">No active plans</option>
+                          ) : (
+                            activePlans.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name} ({p.code})
+                              </option>
+                            ))
+                          )}
+                        </Select>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <Select
+                            id="biz-assign-status"
+                            label="Status Override"
+                            value={assignStatus}
+                            onChange={(e) => setAssignStatus(e.target.value)}
+                          >
+                            <option value="">Auto (Trial / Active)</option>
+                            <option value={SubscriptionStatus.ACTIVE}>
+                              ACTIVE
+                            </option>
+                            <option value={SubscriptionStatus.TRIALING}>
+                              TRIALING
+                            </option>
+                            <option value={SubscriptionStatus.PAST_DUE}>
+                              PAST_DUE
+                            </option>
+                          </Select>
+
+                          <Input
+                            id="biz-assign-days"
+                            type="number"
+                            min={1}
+                            max={365}
+                            label="Period (Days)"
+                            value={assignPeriodDays}
+                            onChange={(e) =>
+                              setAssignPeriodDays(e.target.value)
+                            }
+                          />
+                        </div>
+
+                        <Button
+                          type="submit"
+                          size="sm"
+                          disabled={activePlans.length === 0}
+                          isLoading={assigningPlan}
+                        >
+                          Assign Plan
+                        </Button>
+                      </form>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Payment Transactions (Razorpay Test Mode)</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {subscriptionQuery.data.subDetails.paymentTransactions
+                    .length === 0 ? (
+                    <EmptyState
+                      icon={CreditCard}
+                      title="No payment transactions yet"
+                      description="Razorpay Checkout transactions for this business will appear here."
+                    />
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
+                            <th className="py-2 pr-4 font-semibold">Receipt</th>
+                            <th className="py-2 pr-4 font-semibold">Order ID</th>
+                            <th className="py-2 pr-4 font-semibold">Plan</th>
+                            <th className="py-2 pr-4 font-semibold">Amount</th>
+                            <th className="py-2 pr-4 font-semibold">Status</th>
+                            <th className="py-2 font-semibold">Created</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#ECEEF1]">
+                          {subscriptionQuery.data.subDetails.paymentTransactions.map(
+                            (tx) => (
+                              <tr key={tx.id}>
+                                <td className="py-2.5 pr-4 font-medium text-[#17181C]">
+                                  {tx.receipt}
+                                </td>
+                                <td className="py-2.5 pr-4 text-[#4B5563]">
+                                  {tx.razorpayOrderId}
+                                </td>
+                                <td className="py-2.5 pr-4 text-[#4B5563]">
+                                  {tx.plan?.name ?? tx.planId}
+                                </td>
+                                <td className="py-2.5 pr-4 text-[#17181C]">
+                                  {(tx.amountPaise / 100).toFixed(2)}{' '}
+                                  {tx.currency}
+                                </td>
+                                <td className="py-2.5 pr-4">
+                                  <Badge
+                                    tone={
+                                      tx.status === 'CAPTURED'
+                                        ? 'success'
+                                        : tx.status === 'FAILED'
+                                          ? 'danger'
+                                          : 'info'
+                                    }
+                                  >
+                                    {tx.status}
+                                  </Badge>
+                                </td>
+                                <td className="py-2.5 text-[#6B7280]">
+                                  {new Date(tx.createdAt).toLocaleString()}
+                                </td>
+                              </tr>
+                            ),
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </>
+          ) : null}
+        </div>
+      )}
+
+      {/* TAB 9: ACTIVITY */}
+      {activeTab === 'activity' && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Business Activity Logs</CardTitle>
+            <CardDescription>
+              Audit trail strictly isolated to {org.name}.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {activityQuery.error && (
+              <Alert tone="error">{activityQuery.error}</Alert>
+            )}
+            {activityQuery.loading && !activityQuery.data ? (
+              <LoadingState label="Loading business activity..." />
+            ) : (activityQuery.data?.items ?? []).length === 0 ? (
+              <EmptyState
+                icon={Activity}
+                title="No activity recorded for this business yet"
+                description="Business lifecycle, GBP, team, and subscription actions appear here."
+              />
+            ) : (
+              <div className="space-y-3">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
+                        <th className="py-2 pr-4 font-semibold">Action</th>
+                        <th className="py-2 pr-4 font-semibold">Actor</th>
+                        <th className="py-2 pr-4 font-semibold">Resource</th>
+                        <th className="py-2 font-semibold">Timestamp</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#ECEEF1]">
+                      {(activityQuery.data?.items ?? []).map((log) => (
+                        <tr key={log.id}>
+                          <td className="py-2.5 pr-4 font-medium text-[#17181C]">
+                            {log.action}
+                          </td>
+                          <td className="py-2.5 pr-4 text-[#4B5563]">
+                            {log.actorType}
+                          </td>
+                          <td className="py-2.5 pr-4 text-[#6B7280]">
+                            {log.resourceType}
+                          </td>
+                          <td className="py-2.5 text-[#6B7280]">
+                            {new Date(log.createdAt).toLocaleString()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {(activityQuery.data?.meta?.totalPages ?? 1) > 1 && (
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={activityPage <= 1}
+                      onClick={() =>
+                        setActivityPage((p) => Math.max(1, p - 1))
+                      }
+                    >
+                      Prev
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={
+                        activityPage >=
+                        (activityQuery.data?.meta?.totalPages ?? 1)
+                      }
+                      onClick={() => setActivityPage((p) => p + 1)}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* TAB 10: SETTINGS */}
+      {activeTab === 'settings' && (
+        <div className="space-y-6">
+          <Card>
+            <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <CardTitle>Business Workspace Configuration</CardTitle>
+                <CardDescription>
+                  Organization profile, status controls, and isolated metadata
+                  for {org.name}.
+                </CardDescription>
+              </div>
+              {canEdit && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setEditOpen(true)}
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                  Edit Business Profile
+                </Button>
+              )}
+            </CardHeader>
+            <CardContent className="grid gap-4 text-xs sm:grid-cols-2 lg:grid-cols-3">
+              <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
+                <p className="text-[#6B7280]">Business Name & Slug</p>
+                <p className="mt-1 font-semibold text-[#17181C]">
+                  {org.name} (/{org.slug})
+                </p>
+              </div>
+              <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
+                <p className="text-[#6B7280]">Lifecycle Status</p>
+                <div className="mt-1">
+                  <Badge tone={orgStatusTone[org.status]}>{org.status}</Badge>
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
+                <p className="text-[#6B7280]">Business Type & Category</p>
+                <p className="mt-1 font-semibold text-[#17181C]">
+                  {org.type}
+                  {org.category ? ` · ${org.category}` : ''}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Location Reply & Sync Posture</CardTitle>
+              <CardDescription>
+                Current database configuration for connected GBP locations.
+                Automated publishing & Auto-Pilot rule configuration belong to
+                Phase 1B.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {locationsQuery.loading && !locationsQuery.data ? (
+                <LoadingState label="Loading location settings..." />
+              ) : (locationsQuery.data ?? []).length === 0 ? (
+                <EmptyState
+                  icon={Settings}
+                  title="No synced locations configured"
+                  description="Location-level reply modes and sync timestamps will appear once GBP locations are connected."
+                />
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
+                        <th className="py-2 pr-4 font-semibold">Location</th>
+                        <th className="py-2 pr-4 font-semibold">Reply Mode</th>
+                        <th className="py-2 pr-4 font-semibold">Auto-Pilot</th>
+                        <th className="py-2 font-semibold">Last Sync</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#ECEEF1]">
+                      {(locationsQuery.data ?? []).map((loc) => (
+                        <tr key={loc.id}>
+                          <td className="py-2.5 pr-4 font-medium text-[#17181C]">
+                            {loc.name}
+                          </td>
+                          <td className="py-2.5 pr-4">
+                            <Badge tone="neutral">{loc.replyMode}</Badge>
+                          </td>
+                          <td className="py-2.5 pr-4">
+                            <Badge
+                              tone={
+                                loc.autoPilotEnabled ? 'success' : 'neutral'
+                              }
+                            >
+                              {loc.autoPilotEnabled ? 'ENABLED' : 'DISABLED'}
+                            </Badge>
+                          </td>
+                          <td className="py-2.5 text-[#6B7280]">
+                            {loc.lastProfileSyncAt
+                              ? new Date(loc.lastProfileSyncAt).toLocaleString()
+                              : 'Never synced'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      <BusinessFormModal
+        open={editOpen}
+        mode="edit"
+        initialBusiness={org}
+        onClose={() => setEditOpen(false)}
+        onSaved={async () => {
+          setActionSuccess('Business profile updated.');
+          await Promise.all([overviewQuery.reload(), refreshBusinesses()]);
+        }}
+      />
+
+      <Modal
+        open={confirmSuspendOpen}
+        onClose={() => setConfirmSuspendOpen(false)}
+        title={
+          org.status === OrganizationStatus.ACTIVE
+            ? 'Suspend Business Workspace?'
+            : 'Activate Business Workspace?'
+        }
+        description={
+          org.status === OrganizationStatus.ACTIVE
+            ? `Suspending "${org.name}" blocks tenant member API access until reactivated.`
+            : `Activating "${org.name}" restores normal access for assigned users.`
+        }
+      >
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => setConfirmSuspendOpen(false)}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant={
+              org.status === OrganizationStatus.ACTIVE ? 'danger' : 'primary'
+            }
+            isLoading={statusBusy}
+            onClick={() => void handleToggleStatus()}
+          >
+            {org.status === OrganizationStatus.ACTIVE
+              ? 'Confirm Suspend'
+              : 'Confirm Activate'}
+          </Button>
+        </div>
+      </Modal>
+    </div>
+  );
+}

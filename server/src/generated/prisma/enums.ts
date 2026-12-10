@@ -11,6 +11,7 @@
 
 export const PlatformRole = {
   SUPER_ADMIN: 'SUPER_ADMIN',
+  PLATFORM_MANAGER: 'PLATFORM_MANAGER',
   PLATFORM_ADMIN: 'PLATFORM_ADMIN',
   SUPPORT: 'SUPPORT'
 } as const
@@ -104,7 +105,10 @@ export const OrganizationRole = {
   ADMIN: 'ADMIN',
   MANAGER: 'MANAGER',
   STAFF: 'STAFF',
-  VIEWER: 'VIEWER'
+  VIEWER: 'VIEWER',
+  BUSINESS_MANAGER: 'BUSINESS_MANAGER',
+  BUSINESS_STAFF: 'BUSINESS_STAFF',
+  BUSINESS_VIEWER: 'BUSINESS_VIEWER'
 } as const
 
 export type OrganizationRole = (typeof OrganizationRole)[keyof typeof OrganizationRole]
@@ -118,6 +122,14 @@ export const MembershipStatus = {
 } as const
 
 export type MembershipStatus = (typeof MembershipStatus)[keyof typeof MembershipStatus]
+
+
+export const LocationAccessMode = {
+  ALL_LOCATIONS: 'ALL_LOCATIONS',
+  SELECTED_LOCATIONS: 'SELECTED_LOCATIONS'
+} as const
+
+export type LocationAccessMode = (typeof LocationAccessMode)[keyof typeof LocationAccessMode]
 
 
 export const PlanInterval = {
@@ -152,6 +164,57 @@ export const UsageMetricType = {
 } as const
 
 export type UsageMetricType = (typeof UsageMetricType)[keyof typeof UsageMetricType]
+
+
+export const PaymentProvider = {
+  RAZORPAY: 'RAZORPAY'
+} as const
+
+export type PaymentProvider = (typeof PaymentProvider)[keyof typeof PaymentProvider]
+
+
+export const PaymentPurpose = {
+  INITIAL_PURCHASE: 'INITIAL_PURCHASE',
+  RENEWAL: 'RENEWAL',
+  PLAN_UPGRADE: 'PLAN_UPGRADE'
+} as const
+
+export type PaymentPurpose = (typeof PaymentPurpose)[keyof typeof PaymentPurpose]
+
+
+export const PaymentTransactionStatus = {
+  CREATED: 'CREATED',
+  ATTEMPTED: 'ATTEMPTED',
+  AUTHORIZED: 'AUTHORIZED',
+  CAPTURED: 'CAPTURED',
+  FAILED: 'FAILED',
+  REFUNDED: 'REFUNDED',
+  EXPIRED: 'EXPIRED'
+} as const
+
+export type PaymentTransactionStatus = (typeof PaymentTransactionStatus)[keyof typeof PaymentTransactionStatus]
+
+
+export const PaymentAttemptStatus = {
+  CREATED: 'CREATED',
+  AUTHORIZED: 'AUTHORIZED',
+  CAPTURED: 'CAPTURED',
+  FAILED: 'FAILED',
+  REFUNDED: 'REFUNDED'
+} as const
+
+export type PaymentAttemptStatus = (typeof PaymentAttemptStatus)[keyof typeof PaymentAttemptStatus]
+
+
+export const WebhookProcessingStatus = {
+  RECEIVED: 'RECEIVED',
+  PROCESSING: 'PROCESSING',
+  PROCESSED: 'PROCESSED',
+  IGNORED: 'IGNORED',
+  FAILED: 'FAILED'
+} as const
+
+export type WebhookProcessingStatus = (typeof WebhookProcessingStatus)[keyof typeof WebhookProcessingStatus]
 
 
 export const AuditActorType = {

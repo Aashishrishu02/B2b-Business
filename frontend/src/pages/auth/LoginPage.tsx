@@ -74,7 +74,7 @@ export function LoginPage() {
           <div className="flex justify-end">
             <Link
               to="/forgot-password"
-              className="text-xs font-medium text-[#1D4ED8] hover:underline"
+              className="text-xs font-medium text-[#5E6AD2] hover:text-[#505BC0] hover:underline"
             >
               Forgot password?
             </Link>
@@ -91,11 +91,11 @@ export function LoginPage() {
           onError={setError}
         />
 
-        <p className="pt-2 text-center text-xs text-[#646973]">
+        <p className="pt-2 text-center text-xs text-[#6B7280]">
           Don&apos;t have an account?{' '}
           <Link
             to="/register"
-            className="font-medium text-[#1D4ED8] hover:underline"
+            className="font-medium text-[#5E6AD2] hover:text-[#505BC0] hover:underline"
           >
             Create an account
           </Link>

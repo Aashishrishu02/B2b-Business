@@ -409,6 +409,9 @@ export const ModelName = {
   Plan: 'Plan',
   PlanLimit: 'PlanLimit',
   Subscription: 'Subscription',
+  PaymentTransaction: 'PaymentTransaction',
+  PaymentAttempt: 'PaymentAttempt',
+  PaymentWebhookEvent: 'PaymentWebhookEvent',
   UsageRecord: 'UsageRecord',
   AuditLog: 'AuditLog',
   Notification: 'Notification',
@@ -428,7 +431,11 @@ export const ModelName = {
   AgencyClientInvitation: 'AgencyClientInvitation',
   ClientMembership: 'ClientMembership',
   LocationAssignment: 'LocationAssignment',
-  GoogleRetentionAudit: 'GoogleRetentionAudit'
+  GoogleRetentionAudit: 'GoogleRetentionAudit',
+  UserPermissionGrant: 'UserPermissionGrant',
+  PlatformPermissionGrant: 'PlatformPermissionGrant',
+  PlatformManagerBusinessAssignment: 'PlatformManagerBusinessAssignment',
+  PermissionChangeLog: 'PermissionChangeLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -444,7 +451,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "platformAdmin" | "platformRefreshSession" | "platformConfig" | "user" | "refreshSession" | "passwordResetToken" | "emailVerificationToken" | "organization" | "organizationMembership" | "plan" | "planLimit" | "subscription" | "usageRecord" | "auditLog" | "notification" | "googleConnection" | "googleAccount" | "location" | "review" | "reviewReply" | "businessMedia" | "businessPost" | "locationPerformance" | "syncJob" | "reviewAudit" | "syncCheckpoint" | "outboxEvent" | "agencyClient" | "agencyClientInvitation" | "clientMembership" | "locationAssignment" | "googleRetentionAudit"
+    modelProps: "platformAdmin" | "platformRefreshSession" | "platformConfig" | "user" | "refreshSession" | "passwordResetToken" | "emailVerificationToken" | "organization" | "organizationMembership" | "plan" | "planLimit" | "subscription" | "paymentTransaction" | "paymentAttempt" | "paymentWebhookEvent" | "usageRecord" | "auditLog" | "notification" | "googleConnection" | "googleAccount" | "location" | "review" | "reviewReply" | "businessMedia" | "businessPost" | "locationPerformance" | "syncJob" | "reviewAudit" | "syncCheckpoint" | "outboxEvent" | "agencyClient" | "agencyClientInvitation" | "clientMembership" | "locationAssignment" | "googleRetentionAudit" | "userPermissionGrant" | "platformPermissionGrant" | "platformManagerBusinessAssignment" | "permissionChangeLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1333,6 +1340,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.SubscriptionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.SubscriptionCountAggregateOutputType> | number
+        }
+      }
+    }
+    PaymentTransaction: {
+      payload: Prisma.$PaymentTransactionPayload<ExtArgs>
+      fields: Prisma.PaymentTransactionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PaymentTransactionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentTransactionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PaymentTransactionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentTransactionPayload>
+        }
+        findFirst: {
+          args: Prisma.PaymentTransactionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentTransactionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PaymentTransactionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentTransactionPayload>
+        }
+        findMany: {
+          args: Prisma.PaymentTransactionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentTransactionPayload>[]
+        }
+        create: {
+          args: Prisma.PaymentTransactionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentTransactionPayload>
+        }
+        createMany: {
+          args: Prisma.PaymentTransactionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PaymentTransactionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentTransactionPayload>[]
+        }
+        delete: {
+          args: Prisma.PaymentTransactionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentTransactionPayload>
+        }
+        update: {
+          args: Prisma.PaymentTransactionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentTransactionPayload>
+        }
+        deleteMany: {
+          args: Prisma.PaymentTransactionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PaymentTransactionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PaymentTransactionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentTransactionPayload>[]
+        }
+        upsert: {
+          args: Prisma.PaymentTransactionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentTransactionPayload>
+        }
+        aggregate: {
+          args: Prisma.PaymentTransactionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePaymentTransaction>
+        }
+        groupBy: {
+          args: Prisma.PaymentTransactionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentTransactionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PaymentTransactionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentTransactionCountAggregateOutputType> | number
+        }
+      }
+    }
+    PaymentAttempt: {
+      payload: Prisma.$PaymentAttemptPayload<ExtArgs>
+      fields: Prisma.PaymentAttemptFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PaymentAttemptFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAttemptPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PaymentAttemptFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAttemptPayload>
+        }
+        findFirst: {
+          args: Prisma.PaymentAttemptFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAttemptPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PaymentAttemptFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAttemptPayload>
+        }
+        findMany: {
+          args: Prisma.PaymentAttemptFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAttemptPayload>[]
+        }
+        create: {
+          args: Prisma.PaymentAttemptCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAttemptPayload>
+        }
+        createMany: {
+          args: Prisma.PaymentAttemptCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PaymentAttemptCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAttemptPayload>[]
+        }
+        delete: {
+          args: Prisma.PaymentAttemptDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAttemptPayload>
+        }
+        update: {
+          args: Prisma.PaymentAttemptUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAttemptPayload>
+        }
+        deleteMany: {
+          args: Prisma.PaymentAttemptDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PaymentAttemptUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PaymentAttemptUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAttemptPayload>[]
+        }
+        upsert: {
+          args: Prisma.PaymentAttemptUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentAttemptPayload>
+        }
+        aggregate: {
+          args: Prisma.PaymentAttemptAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePaymentAttempt>
+        }
+        groupBy: {
+          args: Prisma.PaymentAttemptGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentAttemptGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PaymentAttemptCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentAttemptCountAggregateOutputType> | number
+        }
+      }
+    }
+    PaymentWebhookEvent: {
+      payload: Prisma.$PaymentWebhookEventPayload<ExtArgs>
+      fields: Prisma.PaymentWebhookEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PaymentWebhookEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentWebhookEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PaymentWebhookEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentWebhookEventPayload>
+        }
+        findFirst: {
+          args: Prisma.PaymentWebhookEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentWebhookEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PaymentWebhookEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentWebhookEventPayload>
+        }
+        findMany: {
+          args: Prisma.PaymentWebhookEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentWebhookEventPayload>[]
+        }
+        create: {
+          args: Prisma.PaymentWebhookEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentWebhookEventPayload>
+        }
+        createMany: {
+          args: Prisma.PaymentWebhookEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PaymentWebhookEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentWebhookEventPayload>[]
+        }
+        delete: {
+          args: Prisma.PaymentWebhookEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentWebhookEventPayload>
+        }
+        update: {
+          args: Prisma.PaymentWebhookEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentWebhookEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.PaymentWebhookEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PaymentWebhookEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PaymentWebhookEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentWebhookEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.PaymentWebhookEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentWebhookEventPayload>
+        }
+        aggregate: {
+          args: Prisma.PaymentWebhookEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePaymentWebhookEvent>
+        }
+        groupBy: {
+          args: Prisma.PaymentWebhookEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentWebhookEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PaymentWebhookEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentWebhookEventCountAggregateOutputType> | number
         }
       }
     }
@@ -2816,6 +3045,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    UserPermissionGrant: {
+      payload: Prisma.$UserPermissionGrantPayload<ExtArgs>
+      fields: Prisma.UserPermissionGrantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserPermissionGrantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPermissionGrantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserPermissionGrantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPermissionGrantPayload>
+        }
+        findFirst: {
+          args: Prisma.UserPermissionGrantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPermissionGrantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserPermissionGrantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPermissionGrantPayload>
+        }
+        findMany: {
+          args: Prisma.UserPermissionGrantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPermissionGrantPayload>[]
+        }
+        create: {
+          args: Prisma.UserPermissionGrantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPermissionGrantPayload>
+        }
+        createMany: {
+          args: Prisma.UserPermissionGrantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserPermissionGrantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPermissionGrantPayload>[]
+        }
+        delete: {
+          args: Prisma.UserPermissionGrantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPermissionGrantPayload>
+        }
+        update: {
+          args: Prisma.UserPermissionGrantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPermissionGrantPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserPermissionGrantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserPermissionGrantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserPermissionGrantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPermissionGrantPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserPermissionGrantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPermissionGrantPayload>
+        }
+        aggregate: {
+          args: Prisma.UserPermissionGrantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserPermissionGrant>
+        }
+        groupBy: {
+          args: Prisma.UserPermissionGrantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserPermissionGrantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserPermissionGrantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserPermissionGrantCountAggregateOutputType> | number
+        }
+      }
+    }
+    PlatformPermissionGrant: {
+      payload: Prisma.$PlatformPermissionGrantPayload<ExtArgs>
+      fields: Prisma.PlatformPermissionGrantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PlatformPermissionGrantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformPermissionGrantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PlatformPermissionGrantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformPermissionGrantPayload>
+        }
+        findFirst: {
+          args: Prisma.PlatformPermissionGrantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformPermissionGrantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PlatformPermissionGrantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformPermissionGrantPayload>
+        }
+        findMany: {
+          args: Prisma.PlatformPermissionGrantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformPermissionGrantPayload>[]
+        }
+        create: {
+          args: Prisma.PlatformPermissionGrantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformPermissionGrantPayload>
+        }
+        createMany: {
+          args: Prisma.PlatformPermissionGrantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PlatformPermissionGrantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformPermissionGrantPayload>[]
+        }
+        delete: {
+          args: Prisma.PlatformPermissionGrantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformPermissionGrantPayload>
+        }
+        update: {
+          args: Prisma.PlatformPermissionGrantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformPermissionGrantPayload>
+        }
+        deleteMany: {
+          args: Prisma.PlatformPermissionGrantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PlatformPermissionGrantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PlatformPermissionGrantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformPermissionGrantPayload>[]
+        }
+        upsert: {
+          args: Prisma.PlatformPermissionGrantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformPermissionGrantPayload>
+        }
+        aggregate: {
+          args: Prisma.PlatformPermissionGrantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePlatformPermissionGrant>
+        }
+        groupBy: {
+          args: Prisma.PlatformPermissionGrantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlatformPermissionGrantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PlatformPermissionGrantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlatformPermissionGrantCountAggregateOutputType> | number
+        }
+      }
+    }
+    PlatformManagerBusinessAssignment: {
+      payload: Prisma.$PlatformManagerBusinessAssignmentPayload<ExtArgs>
+      fields: Prisma.PlatformManagerBusinessAssignmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PlatformManagerBusinessAssignmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformManagerBusinessAssignmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PlatformManagerBusinessAssignmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformManagerBusinessAssignmentPayload>
+        }
+        findFirst: {
+          args: Prisma.PlatformManagerBusinessAssignmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformManagerBusinessAssignmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PlatformManagerBusinessAssignmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformManagerBusinessAssignmentPayload>
+        }
+        findMany: {
+          args: Prisma.PlatformManagerBusinessAssignmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformManagerBusinessAssignmentPayload>[]
+        }
+        create: {
+          args: Prisma.PlatformManagerBusinessAssignmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformManagerBusinessAssignmentPayload>
+        }
+        createMany: {
+          args: Prisma.PlatformManagerBusinessAssignmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PlatformManagerBusinessAssignmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformManagerBusinessAssignmentPayload>[]
+        }
+        delete: {
+          args: Prisma.PlatformManagerBusinessAssignmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformManagerBusinessAssignmentPayload>
+        }
+        update: {
+          args: Prisma.PlatformManagerBusinessAssignmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformManagerBusinessAssignmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.PlatformManagerBusinessAssignmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PlatformManagerBusinessAssignmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PlatformManagerBusinessAssignmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformManagerBusinessAssignmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.PlatformManagerBusinessAssignmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformManagerBusinessAssignmentPayload>
+        }
+        aggregate: {
+          args: Prisma.PlatformManagerBusinessAssignmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePlatformManagerBusinessAssignment>
+        }
+        groupBy: {
+          args: Prisma.PlatformManagerBusinessAssignmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlatformManagerBusinessAssignmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PlatformManagerBusinessAssignmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlatformManagerBusinessAssignmentCountAggregateOutputType> | number
+        }
+      }
+    }
+    PermissionChangeLog: {
+      payload: Prisma.$PermissionChangeLogPayload<ExtArgs>
+      fields: Prisma.PermissionChangeLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PermissionChangeLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PermissionChangeLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PermissionChangeLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PermissionChangeLogPayload>
+        }
+        findFirst: {
+          args: Prisma.PermissionChangeLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PermissionChangeLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PermissionChangeLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PermissionChangeLogPayload>
+        }
+        findMany: {
+          args: Prisma.PermissionChangeLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PermissionChangeLogPayload>[]
+        }
+        create: {
+          args: Prisma.PermissionChangeLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PermissionChangeLogPayload>
+        }
+        createMany: {
+          args: Prisma.PermissionChangeLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PermissionChangeLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PermissionChangeLogPayload>[]
+        }
+        delete: {
+          args: Prisma.PermissionChangeLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PermissionChangeLogPayload>
+        }
+        update: {
+          args: Prisma.PermissionChangeLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PermissionChangeLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.PermissionChangeLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PermissionChangeLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PermissionChangeLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PermissionChangeLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.PermissionChangeLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PermissionChangeLogPayload>
+        }
+        aggregate: {
+          args: Prisma.PermissionChangeLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePermissionChangeLog>
+        }
+        groupBy: {
+          args: Prisma.PermissionChangeLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PermissionChangeLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PermissionChangeLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PermissionChangeLogCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2862,6 +3387,9 @@ export const PlatformAdminScalarFieldEnum = {
   passwordHash: 'passwordHash',
   role: 'role',
   status: 'status',
+  mustChangePassword: 'mustChangePassword',
+  passwordResetAt: 'passwordResetAt',
+  sessionVersion: 'sessionVersion',
   lastLoginAt: 'lastLoginAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2909,6 +3437,9 @@ export const UserScalarFieldEnum = {
   isEmailVerified: 'isEmailVerified',
   emailVerifiedAt: 'emailVerifiedAt',
   status: 'status',
+  mustChangePassword: 'mustChangePassword',
+  passwordResetAt: 'passwordResetAt',
+  sessionVersion: 'sessionVersion',
   lastLoginAt: 'lastLoginAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2965,6 +3496,14 @@ export const OrganizationScalarFieldEnum = {
   slug: 'slug',
   type: 'type',
   status: 'status',
+  category: 'category',
+  contactName: 'contactName',
+  contactEmail: 'contactEmail',
+  contactPhone: 'contactPhone',
+  websiteUrl: 'websiteUrl',
+  city: 'city',
+  country: 'country',
+  notes: 'notes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2978,6 +3517,7 @@ export const OrganizationMembershipScalarFieldEnum = {
   userId: 'userId',
   role: 'role',
   status: 'status',
+  locationAccessMode: 'locationAccessMode',
   invitedByUserId: 'invitedByUserId',
   invitedAt: 'invitedAt',
   joinedAt: 'joinedAt',
@@ -2994,6 +3534,8 @@ export const PlanScalarFieldEnum = {
   name: 'name',
   description: 'description',
   interval: 'interval',
+  amountPaise: 'amountPaise',
+  currency: 'currency',
   trialDays: 'trialDays',
   isActive: 'isActive',
   isDefault: 'isDefault',
@@ -3029,11 +3571,89 @@ export const SubscriptionScalarFieldEnum = {
   currentPeriodStart: 'currentPeriodStart',
   currentPeriodEnd: 'currentPeriodEnd',
   canceledAt: 'canceledAt',
+  cancelAtPeriodEnd: 'cancelAtPeriodEnd',
+  cancellationReason: 'cancellationReason',
+  pastDueAt: 'pastDueAt',
+  gracePeriodEndsAt: 'gracePeriodEndsAt',
+  lastRenewedAt: 'lastRenewedAt',
+  renewalCount: 'renewalCount',
+  expiredAt: 'expiredAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type SubscriptionScalarFieldEnum = (typeof SubscriptionScalarFieldEnum)[keyof typeof SubscriptionScalarFieldEnum]
+
+
+export const PaymentTransactionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  subscriptionId: 'subscriptionId',
+  planId: 'planId',
+  initiatedByUserId: 'initiatedByUserId',
+  provider: 'provider',
+  purpose: 'purpose',
+  status: 'status',
+  receipt: 'receipt',
+  razorpayOrderId: 'razorpayOrderId',
+  razorpayPaymentId: 'razorpayPaymentId',
+  amountPaise: 'amountPaise',
+  currency: 'currency',
+  periodDays: 'periodDays',
+  failureCode: 'failureCode',
+  failureReason: 'failureReason',
+  capturedAt: 'capturedAt',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentTransactionScalarFieldEnum = (typeof PaymentTransactionScalarFieldEnum)[keyof typeof PaymentTransactionScalarFieldEnum]
+
+
+export const PaymentAttemptScalarFieldEnum = {
+  id: 'id',
+  paymentTransactionId: 'paymentTransactionId',
+  organizationId: 'organizationId',
+  provider: 'provider',
+  razorpayPaymentId: 'razorpayPaymentId',
+  status: 'status',
+  method: 'method',
+  amountPaise: 'amountPaise',
+  currency: 'currency',
+  failureCode: 'failureCode',
+  failureReason: 'failureReason',
+  failureSource: 'failureSource',
+  failureStep: 'failureStep',
+  authorizedAt: 'authorizedAt',
+  capturedAt: 'capturedAt',
+  failedAt: 'failedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentAttemptScalarFieldEnum = (typeof PaymentAttemptScalarFieldEnum)[keyof typeof PaymentAttemptScalarFieldEnum]
+
+
+export const PaymentWebhookEventScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  externalEventId: 'externalEventId',
+  eventType: 'eventType',
+  razorpayOrderId: 'razorpayOrderId',
+  razorpayPaymentId: 'razorpayPaymentId',
+  signatureVerified: 'signatureVerified',
+  payloadHash: 'payloadHash',
+  sanitizedPayload: 'sanitizedPayload',
+  status: 'status',
+  processingAttempts: 'processingAttempts',
+  lastError: 'lastError',
+  receivedAt: 'receivedAt',
+  processedAt: 'processedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentWebhookEventScalarFieldEnum = (typeof PaymentWebhookEventScalarFieldEnum)[keyof typeof PaymentWebhookEventScalarFieldEnum]
 
 
 export const UsageRecordScalarFieldEnum = {
@@ -3469,6 +4089,65 @@ export const GoogleRetentionAuditScalarFieldEnum = {
 export type GoogleRetentionAuditScalarFieldEnum = (typeof GoogleRetentionAuditScalarFieldEnum)[keyof typeof GoogleRetentionAuditScalarFieldEnum]
 
 
+export const UserPermissionGrantScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  permissionKey: 'permissionKey',
+  granted: 'granted',
+  updatedByAdminId: 'updatedByAdminId',
+  updatedByUserId: 'updatedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserPermissionGrantScalarFieldEnum = (typeof UserPermissionGrantScalarFieldEnum)[keyof typeof UserPermissionGrantScalarFieldEnum]
+
+
+export const PlatformPermissionGrantScalarFieldEnum = {
+  id: 'id',
+  platformAdminId: 'platformAdminId',
+  permissionKey: 'permissionKey',
+  granted: 'granted',
+  updatedByAdminId: 'updatedByAdminId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlatformPermissionGrantScalarFieldEnum = (typeof PlatformPermissionGrantScalarFieldEnum)[keyof typeof PlatformPermissionGrantScalarFieldEnum]
+
+
+export const PlatformManagerBusinessAssignmentScalarFieldEnum = {
+  id: 'id',
+  platformAdminId: 'platformAdminId',
+  organizationId: 'organizationId',
+  assignedByAdminId: 'assignedByAdminId',
+  createdAt: 'createdAt'
+} as const
+
+export type PlatformManagerBusinessAssignmentScalarFieldEnum = (typeof PlatformManagerBusinessAssignmentScalarFieldEnum)[keyof typeof PlatformManagerBusinessAssignmentScalarFieldEnum]
+
+
+export const PermissionChangeLogScalarFieldEnum = {
+  id: 'id',
+  targetType: 'targetType',
+  targetUserId: 'targetUserId',
+  targetPlatformAdminId: 'targetPlatformAdminId',
+  organizationId: 'organizationId',
+  actorType: 'actorType',
+  actorPlatformAdminId: 'actorPlatformAdminId',
+  actorUserId: 'actorUserId',
+  previousRole: 'previousRole',
+  newRole: 'newRole',
+  addedPermissions: 'addedPermissions',
+  removedPermissions: 'removedPermissions',
+  summary: 'summary',
+  createdAt: 'createdAt'
+} as const
+
+export type PermissionChangeLogScalarFieldEnum = (typeof PermissionChangeLogScalarFieldEnum)[keyof typeof PermissionChangeLogScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3566,6 +4245,13 @@ export type ListEnumPlatformAdminStatusFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'DateTime'
  */
 export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
@@ -3580,9 +4266,16 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
- * Reference to a field of type 'Boolean'
+ * Reference to a field of type 'Int'
  */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+/**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
     
 
 
@@ -3657,6 +4350,20 @@ export type ListEnumMembershipStatusFieldRefInput<$PrismaModel> = FieldRefInputT
 
 
 /**
+ * Reference to a field of type 'LocationAccessMode'
+ */
+export type EnumLocationAccessModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LocationAccessMode'>
+    
+
+
+/**
+ * Reference to a field of type 'LocationAccessMode[]'
+ */
+export type ListEnumLocationAccessModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LocationAccessMode[]'>
+    
+
+
+/**
  * Reference to a field of type 'PlanInterval'
  */
 export type EnumPlanIntervalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PlanInterval'>
@@ -3667,20 +4374,6 @@ export type EnumPlanIntervalFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
  * Reference to a field of type 'PlanInterval[]'
  */
 export type ListEnumPlanIntervalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PlanInterval[]'>
-    
-
-
-/**
- * Reference to a field of type 'Int'
- */
-export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-/**
- * Reference to a field of type 'Int[]'
- */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
     
 
 
@@ -3713,16 +4406,58 @@ export type ListEnumSubscriptionStatusFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
- * Reference to a field of type 'AuditActorType'
+ * Reference to a field of type 'PaymentProvider'
  */
-export type EnumAuditActorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AuditActorType'>
+export type EnumPaymentProviderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentProvider'>
     
 
 
 /**
- * Reference to a field of type 'AuditActorType[]'
+ * Reference to a field of type 'PaymentProvider[]'
  */
-export type ListEnumAuditActorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AuditActorType[]'>
+export type ListEnumPaymentProviderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentProvider[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentPurpose'
+ */
+export type EnumPaymentPurposeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentPurpose'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentPurpose[]'
+ */
+export type ListEnumPaymentPurposeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentPurpose[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentTransactionStatus'
+ */
+export type EnumPaymentTransactionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentTransactionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentTransactionStatus[]'
+ */
+export type ListEnumPaymentTransactionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentTransactionStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentAttemptStatus'
+ */
+export type EnumPaymentAttemptStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentAttemptStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentAttemptStatus[]'
+ */
+export type ListEnumPaymentAttemptStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentAttemptStatus[]'>
     
 
 
@@ -3737,6 +4472,34 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'WebhookProcessingStatus'
+ */
+export type EnumWebhookProcessingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WebhookProcessingStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'WebhookProcessingStatus[]'
+ */
+export type ListEnumWebhookProcessingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WebhookProcessingStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AuditActorType'
+ */
+export type EnumAuditActorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AuditActorType'>
+    
+
+
+/**
+ * Reference to a field of type 'AuditActorType[]'
+ */
+export type ListEnumAuditActorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AuditActorType[]'>
     
 
 
@@ -4140,6 +4903,9 @@ export type GlobalOmitConfig = {
   plan?: Prisma.PlanOmit
   planLimit?: Prisma.PlanLimitOmit
   subscription?: Prisma.SubscriptionOmit
+  paymentTransaction?: Prisma.PaymentTransactionOmit
+  paymentAttempt?: Prisma.PaymentAttemptOmit
+  paymentWebhookEvent?: Prisma.PaymentWebhookEventOmit
   usageRecord?: Prisma.UsageRecordOmit
   auditLog?: Prisma.AuditLogOmit
   notification?: Prisma.NotificationOmit
@@ -4160,6 +4926,10 @@ export type GlobalOmitConfig = {
   clientMembership?: Prisma.ClientMembershipOmit
   locationAssignment?: Prisma.LocationAssignmentOmit
   googleRetentionAudit?: Prisma.GoogleRetentionAuditOmit
+  userPermissionGrant?: Prisma.UserPermissionGrantOmit
+  platformPermissionGrant?: Prisma.PlatformPermissionGrantOmit
+  platformManagerBusinessAssignment?: Prisma.PlatformManagerBusinessAssignmentOmit
+  permissionChangeLog?: Prisma.PermissionChangeLogOmit
 }
 
 /* Types for Logging */

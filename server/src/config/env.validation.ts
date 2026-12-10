@@ -101,13 +101,28 @@ export class EnvironmentVariables {
   @IsString()
   GOOGLE_REDIRECT_URI?: string;
 
-  @IsOptional()
+  @ValidateIf(
+    (o: EnvironmentVariables) =>
+      o.NODE_ENV === 'production' || Boolean(o.GOOGLE_TOKEN_ENCRYPTION_KEY),
+  )
   @IsString()
+  @IsNotEmpty({
+    message:
+      'GOOGLE_TOKEN_ENCRYPTION_KEY is required in production (min 32 characters)',
+  })
   @MinLength(32, {
     message:
       'GOOGLE_TOKEN_ENCRYPTION_KEY must be at least 32 characters long when set',
   })
   GOOGLE_TOKEN_ENCRYPTION_KEY?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(32, {
+    message:
+      'GOOGLE_TOKEN_ENCRYPTION_LEGACY_KEY must be at least 32 characters long when set',
+  })
+  GOOGLE_TOKEN_ENCRYPTION_LEGACY_KEY?: string;
 
   @IsOptional()
   @IsString()
@@ -137,6 +152,24 @@ export class EnvironmentVariables {
   @Min(1)
   @Max(1000)
   GEMINI_ANALYZE_ORG_RPM?: number;
+
+  @IsOptional()
+  @IsIn(['test'], {
+    message: 'RAZORPAY_MODE must be "test" (live mode is disabled)',
+  })
+  RAZORPAY_MODE: string = 'test';
+
+  @IsOptional()
+  @IsString()
+  RAZORPAY_KEY_ID?: string;
+
+  @IsOptional()
+  @IsString()
+  RAZORPAY_KEY_SECRET?: string;
+
+  @IsOptional()
+  @IsString()
+  RAZORPAY_WEBHOOK_SECRET?: string;
 
   @IsOptional()
   @IsString()
@@ -176,6 +209,19 @@ export function validateEnv(
   ) {
     throw new Error(
       'Environment validation failed: JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be distinct',
+    );
+  }
+
+  if (
+    validatedConfig.NODE_ENV === 'production' &&
+    (!validatedConfig.GOOGLE_TOKEN_ENCRYPTION_KEY ||
+      validatedConfig.GOOGLE_TOKEN_ENCRYPTION_KEY ===
+        validatedConfig.JWT_ACCESS_SECRET ||
+      validatedConfig.GOOGLE_TOKEN_ENCRYPTION_KEY ===
+        validatedConfig.JWT_REFRESH_SECRET)
+  ) {
+    throw new Error(
+      'Environment validation failed: GOOGLE_TOKEN_ENCRYPTION_KEY must be configured in production and must be distinct from JWT_ACCESS_SECRET and JWT_REFRESH_SECRET',
     );
   }
 
@@ -225,6 +271,27 @@ export function validateEnv(
           `Environment validation failed: CORS_ORIGINS entries must use http:// or https://`,
         );
       }
+    }
+  }
+
+  const razorpayKeyId = validatedConfig.RAZORPAY_KEY_ID?.trim() ?? '';
+  const razorpayKeySecret = validatedConfig.RAZORPAY_KEY_SECRET?.trim() ?? '';
+  const razorpayWebhookSecret =
+    validatedConfig.RAZORPAY_WEBHOOK_SECRET?.trim() ?? '';
+  const anyRazorpayCredential = Boolean(
+    razorpayKeyId || razorpayKeySecret || razorpayWebhookSecret,
+  );
+
+  if (anyRazorpayCredential) {
+    if (!razorpayKeyId || !razorpayKeySecret || !razorpayWebhookSecret) {
+      throw new Error(
+        'Environment validation failed: When any Razorpay credential is set, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, and RAZORPAY_WEBHOOK_SECRET must all be configured together',
+      );
+    }
+    if (!razorpayKeyId.startsWith('rzp_test_')) {
+      throw new Error(
+        'Environment validation failed: RAZORPAY_KEY_ID must use Test Mode prefix (rzp_test_)',
+      );
     }
   }
 

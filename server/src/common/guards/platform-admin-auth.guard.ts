@@ -1,10 +1,13 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { isUUID } from 'class-validator';
 import { PlatformAdminStatus } from '../../generated/prisma/enums.js';
@@ -13,6 +16,7 @@ import {
   JWT_ISSUER,
   JWT_PLATFORM_AUDIENCE,
 } from '../constants/api.constants.js';
+import { ALLOW_PASSWORD_CHANGE_KEY } from '../constants/roles.constants.js';
 import type {
   PlatformAccessTokenPayload,
   RequestWithContext,
@@ -24,6 +28,7 @@ export class PlatformAdminAuthGuard implements CanActivate {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly prisma: PrismaService,
+    @Optional() private readonly reflector?: Reflector,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -72,6 +77,8 @@ export class PlatformAdminAuthGuard implements CanActivate {
         name: true,
         role: true,
         status: true,
+        mustChangePassword: true,
+        sessionVersion: true,
       },
     });
 
@@ -81,7 +88,40 @@ export class PlatformAdminAuthGuard implements CanActivate {
       );
     }
 
-    request.platformAdmin = admin;
+    if (
+      (payload.sv ?? 1) !== (admin.sessionVersion ?? 1)
+    ) {
+      throw new UnauthorizedException(
+        'Platform session has been invalidated due to access or security changes',
+      );
+    }
+
+    request.platformAdmin = {
+      id: admin.id,
+      email: admin.email,
+      name: admin.name,
+      role: admin.role,
+      status: admin.status,
+      mustChangePassword: admin.mustChangePassword,
+    };
+
+    if (admin.mustChangePassword && this.reflector) {
+      const allowPasswordChange =
+        this.reflector.getAllAndOverride<boolean>(
+          ALLOW_PASSWORD_CHANGE_KEY,
+          [context.getHandler(), context.getClass()],
+        ) ?? false;
+
+      if (!allowPasswordChange) {
+        throw new ForbiddenException({
+          message:
+            'Temporary password change is required before accessing platform console resources',
+          error: 'Password Change Required',
+          code: 'PASSWORD_CHANGE_REQUIRED',
+        });
+      }
+    }
+
     return true;
   }
 

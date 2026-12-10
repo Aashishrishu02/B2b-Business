@@ -109,10 +109,10 @@ export function PlatformSubscriptionsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-[#17191E]">
+        <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
           Subscriptions &amp; Platform Settings
         </h1>
-        <p className="mt-0.5 text-xs text-[#646973]">
+        <p className="mt-0.5 text-xs text-[#6B7280]">
           Assign plans to customer organizations and manage non-secret platform
           settings.
         </p>
@@ -249,7 +249,7 @@ export function PlatformSubscriptionsPage() {
                   />
                   Public flag
                 </label>
-                <Button type="submit" variant="outline" isLoading={savingCfg}>
+                <Button type="submit" variant="secondary" isLoading={savingCfg}>
                   <Save className="h-3.5 w-3.5" />
                   Upsert Config
                 </Button>
@@ -260,16 +260,16 @@ export function PlatformSubscriptionsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#EFECE6] text-[11px] uppercase tracking-wider text-[#646973]">
+                    <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
                       <th className="py-2 pr-4 font-semibold">Key</th>
                       <th className="py-2 pr-4 font-semibold">Value</th>
                       <th className="py-2 font-semibold">Visibility</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFECE6]">
+                  <tbody className="divide-y divide-[#ECEEF1]">
                     {configs.map((cfg) => (
                       <tr key={cfg.id}>
-                        <td className="py-2 pr-4 font-medium text-[#17191E]">
+                        <td className="py-2 pr-4 font-medium text-[#17181C]">
                           {cfg.key}
                         </td>
                         <td className="py-2 pr-4 text-[#4B5563]">

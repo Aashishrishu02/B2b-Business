@@ -14,6 +14,10 @@ import { extractApiError } from '../api/errors';
 import { organizationsApi } from '../api/organizations.api';
 import { usersApi } from '../api/users.api';
 import {
+  PERMISSION_KEYS,
+  hasTenantPermission,
+} from '../constants/permissions';
+import {
   OrganizationRole,
   type PendingInvitation,
   type UserOrganizationItem,
@@ -42,13 +46,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const loadWorkspace = useCallback(async () => {
-    const [me, orgs, pendingInvites] = await Promise.all([
-      usersApi.getMe(),
+    const me = await usersApi.getMe();
+    setUser(me);
+
+    if (me.mustChangePassword) {
+      setOrganizations([]);
+      setInvitations([]);
+      setActiveOrgId(null);
+      tenantTokenStorage.setActiveOrganizationId(null);
+      return;
+    }
+
+    const [orgs, pendingInvites] = await Promise.all([
       organizationsApi.listMyOrganizations(),
       organizationsApi.listInvitations(),
     ]);
 
-    setUser(me);
     setOrganizations(orgs);
     setInvitations(pendingInvites);
 
@@ -236,15 +249,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [activeOrg],
   );
 
-  const canManageOrg = hasRole([
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-  ]);
-  const canManageTeam = hasRole([
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-  ]);
+  const canManageOrg = useMemo(() => {
+    if (!activeOrg) return false;
+    const perms = activeOrg.membership.effectivePermissions;
+    if (perms) {
+      return hasTenantPermission(perms, PERMISSION_KEYS.BUSINESSES_EDIT);
+    }
+    return (
+      activeOrg.membership.role === OrganizationRole.OWNER ||
+      activeOrg.membership.role === OrganizationRole.ADMIN
+    );
+  }, [activeOrg]);
+
+  const canManageTeam = useMemo(() => {
+    if (!activeOrg) return false;
+    const perms = activeOrg.membership.effectivePermissions;
+    if (perms) {
+      return hasTenantPermission(perms, PERMISSION_KEYS.TEAM_VIEW);
+    }
+    return [
+      OrganizationRole.OWNER,
+      OrganizationRole.ADMIN,
+      OrganizationRole.MANAGER,
+      OrganizationRole.BUSINESS_MANAGER,
+    ].some((role) => role === activeOrg.membership.role);
+  }, [activeOrg]);
 
   const value: AuthContextValue = {
     user,

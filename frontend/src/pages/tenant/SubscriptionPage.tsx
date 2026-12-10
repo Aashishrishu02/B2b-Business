@@ -60,16 +60,16 @@ export function SubscriptionPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#17191E]">
+          <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
             Subscription &amp; Usage
           </h1>
-          <p className="mt-0.5 text-xs text-[#646973]">
+          <p className="mt-0.5 text-xs text-[#6B7280]">
             Current plan entitlements, metered usage limits, and available SaaS
             tiers.
           </p>
         </div>
 
-        <Button variant="outline" size="sm" onClick={() => void reload()}>
+        <Button variant="secondary" size="sm" onClick={() => void reload()}>
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
         </Button>
@@ -104,35 +104,35 @@ export function SubscriptionPage() {
           {subscription ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <p className="text-[11px] font-medium text-[#646973]">Plan</p>
-                <p className="mt-1 text-sm font-semibold text-[#17191E]">
+                <p className="text-[11px] font-medium text-[#6B7280]">Plan</p>
+                <p className="mt-1 text-sm font-semibold text-[#17181C]">
                   {subscription.plan.name}
                 </p>
-                <p className="text-xs text-[#646973]">
+                <p className="text-xs text-[#6B7280]">
                   {subscription.plan.code} · {subscription.plan.interval}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-medium text-[#646973]">
+                <p className="text-[11px] font-medium text-[#6B7280]">
                   Current Period Start
                 </p>
-                <p className="mt-1 text-sm font-medium text-[#17191E]">
+                <p className="mt-1 text-sm font-medium text-[#17181C]">
                   {new Date(subscription.currentPeriodStart).toLocaleDateString()}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-medium text-[#646973]">
+                <p className="text-[11px] font-medium text-[#6B7280]">
                   Current Period End
                 </p>
-                <p className="mt-1 text-sm font-medium text-[#17191E]">
+                <p className="mt-1 text-sm font-medium text-[#17181C]">
                   {new Date(subscription.currentPeriodEnd).toLocaleDateString()}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-medium text-[#646973]">
+                <p className="text-[11px] font-medium text-[#6B7280]">
                   Trial Ends
                 </p>
-                <p className="mt-1 text-sm font-medium text-[#17191E]">
+                <p className="mt-1 text-sm font-medium text-[#17181C]">
                   {subscription.trialEndDate
                     ? new Date(subscription.trialEndDate).toLocaleDateString()
                     : 'No active trial'}
@@ -169,10 +169,10 @@ export function SubscriptionPage() {
               return (
                 <div key={metric.metricType} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[#17191E]">
+                    <span className="font-medium text-[#17181C]">
                       {metricLabels[metric.metricType] ?? metric.metricType}
                     </span>
-                    <span className="text-[#646973]">
+                    <span className="text-[#6B7280]">
                       {metric.quantity}{' '}
                       {metric.isUnlimited
                         ? '/ Unlimited'
@@ -181,9 +181,9 @@ export function SubscriptionPage() {
                           : '(no limit configured)'}
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#EFECE6]">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#ECEEF1]">
                     <div
-                      className="h-full rounded-full bg-[#1D4ED8] transition-all"
+                      className="h-full rounded-full bg-[#5E6AD2] transition-all"
                       style={{
                         width: metric.isUnlimited
                           ? '15%'
@@ -221,18 +221,18 @@ export function SubscriptionPage() {
                 return (
                   <div
                     key={plan.id}
-                    className="flex flex-col justify-between rounded-xl border border-[#E6E4DE] bg-[#FAF9F6] p-4"
+                    className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-4"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <h4 className="text-sm font-semibold text-[#17191E]">
+                        <h4 className="text-sm font-semibold text-[#17181C]">
                           {plan.name}
                         </h4>
                         <Badge tone={isCurrent ? 'success' : 'neutral'}>
                           {isCurrent ? 'Current' : plan.interval}
                         </Badge>
                       </div>
-                      <p className="mt-1 text-xs text-[#646973]">
+                      <p className="mt-1 text-xs text-[#6B7280]">
                         {plan.description || `Code: ${plan.code}`}
                       </p>
                       <p className="mt-2 text-[11px] font-medium text-[#4B5563]">
@@ -240,9 +240,9 @@ export function SubscriptionPage() {
                         {plan.trialDays === 1 ? '' : 's'}
                       </p>
 
-                      <ul className="mt-3 space-y-1.5 border-t border-[#E6E4DE] pt-3 text-xs text-[#374151]">
+                      <ul className="mt-3 space-y-1.5 border-t border-[#E5E7EB] pt-3 text-xs text-[#374151]">
                         {plan.limits.length === 0 ? (
-                          <li className="text-[#646973]">
+                          <li className="text-[#6B7280]">
                             No explicit limits configured
                           </li>
                         ) : (

@@ -11,23 +11,23 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CurrentOrganization } from '../common/decorators/current-organization.decorator.js';
-import { OrgRoles } from '../common/decorators/org-roles.decorator.js';
+import { PERMISSION_KEYS } from '../common/constants/permissions.constants.js';
+import { RequirePermissions } from '../common/decorators/require-permissions.decorator.js';
 import { OrganizationMemberGuard } from '../common/guards/organization-member.guard.js';
-import { OrganizationRolesGuard } from '../common/guards/organization-roles.guard.js';
+import { TenantPermissionsGuard } from '../permissions/permissions.guard.js';
 import type { OrganizationContext } from '../common/types/auth.types.js';
-import { OrganizationRole } from '../generated/prisma/enums.js';
 import { AuditService } from './audit.service.js';
 import { QueryAuditLogsDto } from './dto/query-audit-logs.dto.js';
 
 @ApiTags('Organization Audit Logs')
 @ApiBearerAuth()
 @Controller('organizations/:organizationId/audit-logs')
-@UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
+@UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
 export class AuditController {
   constructor(private readonly auditService: AuditService) {}
 
   @Get()
-  @OrgRoles(OrganizationRole.OWNER, OrganizationRole.ADMIN)
+  @RequirePermissions(PERMISSION_KEYS.SETTINGS_VIEW)
   @ApiParam({ name: 'organizationId', format: 'uuid' })
   @ApiOperation({
     summary: 'List audit logs scoped to the current organization',

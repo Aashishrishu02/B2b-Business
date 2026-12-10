@@ -95,10 +95,10 @@ export function PlatformPlansPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-[#17191E]">
+        <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
           SaaS Plans &amp; Quota Entitlements
         </h1>
-        <p className="mt-0.5 text-xs text-[#646973]">
+        <p className="mt-0.5 text-xs text-[#6B7280]">
           Create commercial plan tiers and configure normalized quota limits per
           usage metric.
         </p>
@@ -168,15 +168,15 @@ export function PlatformPlansPage() {
                 onChange={(e) => setDescription(e.target.value)}
               />
 
-              <div className="space-y-2 rounded-lg border border-[#E6E4DE] bg-[#FAF9F6] p-3">
-                <p className="text-xs font-semibold text-[#17191E]">
+              <div className="space-y-2 rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] p-3">
+                <p className="text-xs font-semibold text-[#17181C]">
                   Metric Limits
                 </p>
                 <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
                   {limits.map((lim, idx) => (
                     <div
                       key={lim.metricType}
-                      className="rounded-lg border border-[#E6E4DE] bg-white p-3"
+                      className="rounded-lg border border-[#E5E7EB] bg-white p-3"
                     >
                       <p className="text-[11px] font-semibold text-[#374151]">
                         {lim.metricType}
@@ -193,7 +193,7 @@ export function PlatformPlansPage() {
                             setLimits(next);
                           }}
                           aria-label={`Limit for ${lim.metricType}`}
-                          className="h-8 w-24 rounded-md border border-[#DCD8CF] px-2 text-xs disabled:bg-[#F7F6F2]"
+                          className="h-8 w-24 rounded-md border border-[#D1D5DB] bg-white px-2 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15 disabled:bg-[#F7F8FA] disabled:text-[#6B7280]"
                         />
                         <label className="flex items-center gap-1.5 text-xs text-[#4B5563]">
                           <input
@@ -248,20 +248,20 @@ export function PlatformPlansPage() {
               {plans.map((plan) => (
                 <div
                   key={plan.id}
-                  className="rounded-xl border border-[#E6E4DE] bg-[#FAF9F6] p-4"
+                  className="rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-sm font-semibold text-[#17191E]">
+                    <h4 className="text-sm font-semibold text-[#17181C]">
                       {plan.name}
                     </h4>
                     <Badge tone={plan.isActive ? 'success' : 'neutral'}>
                       {plan.isActive ? 'ACTIVE' : 'INACTIVE'}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-xs text-[#646973]">
+                  <p className="mt-1 text-xs text-[#6B7280]">
                     {plan.code} · {plan.interval} · {plan.trialDays}d trial
                   </p>
-                  <ul className="mt-3 space-y-1 border-t border-[#E6E4DE] pt-2.5 text-xs">
+                  <ul className="mt-3 space-y-1 border-t border-[#E5E7EB] pt-2.5 text-xs">
                     {plan.limits.map((lim) => (
                       <li
                         key={lim.id}

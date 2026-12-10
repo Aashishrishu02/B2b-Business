@@ -1,11 +1,14 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
+import { PERMISSION_KEYS } from '../common/constants/permissions.constants.js';
 import type { OrganizationContext } from '../common/types/auth.types.js';
 import {
   AgencyClientStatus,
+  LocationAccessMode,
   MembershipStatus,
   OrganizationRole,
   OrganizationType,
 } from '../generated/prisma/enums.js';
+import { PermissionsService } from '../permissions/permissions.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 export type LocationPermissionAction =
@@ -55,18 +58,22 @@ function mergeFlags(
 
 @Injectable()
 export class TenantAccessPolicyService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly permissionsService?: PermissionsService,
+  ) {}
 
   async resolveLocationAccessScope(
     org: Pick<
       OrganizationContext,
-      'organizationId' | 'organizationType' | 'membershipId' | 'role'
+      'organizationId' | 'organizationType' | 'membershipId' | 'role' | 'locationAccessMode'
     >,
     userId: string,
   ): Promise<ResolvedLocationScope> {
     if (
-      org.role === OrganizationRole.OWNER ||
-      org.role === OrganizationRole.ADMIN
+      (org.role === OrganizationRole.OWNER ||
+      org.role === OrganizationRole.ADMIN) &&
+      org.locationAccessMode !== LocationAccessMode.SELECTED_LOCATIONS
     ) {
       return {
         unrestricted: true,
@@ -120,7 +127,7 @@ export class TenantAccessPolicyService {
 
     const allowedClientIds = clientMemberships.map((m) => m.agencyClientId);
 
-    if (allowedClientIds.length > 0) {
+    if (allowedClientIds.length > 0 && org.locationAccessMode !== LocationAccessMode.SELECTED_LOCATIONS) {
       const clientById = new Map(
         clientMemberships.map((m) => [m.agencyClientId, m]),
       );
@@ -182,9 +189,10 @@ export class TenantAccessPolicyService {
 
     const mustRestrict =
       org.organizationType === OrganizationType.AGENCY ||
+      org.locationAccessMode === LocationAccessMode.SELECTED_LOCATIONS ||
       clientMemberships.length > 0 ||
       memberAssignments.length > 0 ||
-      orgAssignmentCount > 0;
+      (org.locationAccessMode === undefined && orgAssignmentCount > 0);
 
     if (!mustRestrict) {
       return {
@@ -206,15 +214,16 @@ export class TenantAccessPolicyService {
   async assertLocationPermission(
     org: Pick<
       OrganizationContext,
-      'organizationId' | 'organizationType' | 'membershipId' | 'role'
+      'organizationId' | 'organizationType' | 'membershipId' | 'role' | 'locationAccessMode'
     >,
     userId: string,
     locationId: string,
     action: LocationPermissionAction,
   ): Promise<LocationPermissionFlags> {
     if (
-      org.role === OrganizationRole.OWNER ||
-      org.role === OrganizationRole.ADMIN
+      (org.role === OrganizationRole.OWNER ||
+      org.role === OrganizationRole.ADMIN) &&
+      org.locationAccessMode !== LocationAccessMode.SELECTED_LOCATIONS
     ) {
       return FULL_PERMISSIONS;
     }
@@ -222,14 +231,48 @@ export class TenantAccessPolicyService {
     const scope = await this.resolveLocationAccessScope(org, userId);
 
     if (scope.unrestricted) {
+      if (this.permissionsService) {
+        const resolved =
+          await this.permissionsService.resolveTenantPermissions(
+            userId,
+            org.organizationId,
+            org.role,
+          );
+        const granted = new Set(resolved.effectivePermissions);
+        const roleFlags: LocationPermissionFlags = {
+          canView:
+            granted.has(PERMISSION_KEYS.LOCATIONS_VIEW) ||
+            granted.has(PERMISSION_KEYS.REVIEWS_VIEW),
+          canSync: granted.has(PERMISSION_KEYS.LOCATIONS_ADD),
+          canDraftReply:
+            granted.has(PERMISSION_KEYS.AI_GENERATE) ||
+            granted.has(PERMISSION_KEYS.AI_EDIT_DRAFT) ||
+            granted.has(PERMISSION_KEYS.REVIEWS_REPLY),
+          canPublishReply: granted.has(PERMISSION_KEYS.REVIEWS_REPLY),
+          canManageSettings:
+            granted.has(PERMISSION_KEYS.LOCATIONS_EDIT) ||
+            granted.has(PERMISSION_KEYS.LOCATIONS_MANAGE_CONNECTIONS),
+        };
+        if (!roleFlags[action]) {
+          throw new ForbiddenException(
+            `Missing location permission (${action}) for this location`,
+          );
+        }
+        return roleFlags;
+      }
+
+      const isMgr =
+        org.role === OrganizationRole.MANAGER ||
+        org.role === OrganizationRole.BUSINESS_MANAGER;
+      const isStaff =
+        org.role === OrganizationRole.STAFF ||
+        org.role === OrganizationRole.BUSINESS_STAFF;
       // Fallback role permissions for unsegmented BUSINESS workspaces
       const roleFlags: LocationPermissionFlags = {
         canView: true,
-        canSync: org.role === OrganizationRole.MANAGER,
-        canDraftReply:
-          org.role === OrganizationRole.MANAGER ||
-          org.role === OrganizationRole.STAFF,
-        canPublishReply: org.role === OrganizationRole.MANAGER,
+        canSync: isMgr,
+        canDraftReply: isMgr || isStaff,
+        canPublishReply: isMgr,
         canManageSettings: false,
       };
       if (!roleFlags[action]) {
@@ -253,19 +296,31 @@ export class TenantAccessPolicyService {
   async canManageClientConnection(
     org: Pick<
       OrganizationContext,
-      'organizationId' | 'organizationType' | 'membershipId' | 'role'
+      'organizationId' | 'organizationType' | 'membershipId' | 'role' | 'locationAccessMode'
     >,
     userId: string,
     agencyClientId?: string,
   ): Promise<boolean> {
     if (
-      org.role === OrganizationRole.OWNER ||
-      org.role === OrganizationRole.ADMIN
+      (org.role === OrganizationRole.OWNER ||
+      org.role === OrganizationRole.ADMIN) &&
+      org.locationAccessMode !== LocationAccessMode.SELECTED_LOCATIONS
     ) {
       return true;
     }
 
     if (!agencyClientId) {
+      if (this.permissionsService) {
+        const resolved =
+          await this.permissionsService.resolveTenantPermissions(
+            userId,
+            org.organizationId,
+            org.role,
+          );
+        return resolved.effectivePermissions.includes(
+          PERMISSION_KEYS.LOCATIONS_MANAGE_CONNECTIONS,
+        );
+      }
       return false;
     }
 
@@ -298,20 +353,37 @@ export class TenantAccessPolicyService {
   async canSyncClient(
     org: Pick<
       OrganizationContext,
-      'organizationId' | 'organizationType' | 'membershipId' | 'role'
+      'organizationId' | 'organizationType' | 'membershipId' | 'role' | 'locationAccessMode'
     >,
     userId: string,
     agencyClientId?: string | null,
   ): Promise<boolean> {
     if (
-      org.role === OrganizationRole.OWNER ||
-      org.role === OrganizationRole.ADMIN
+      (org.role === OrganizationRole.OWNER ||
+      org.role === OrganizationRole.ADMIN) &&
+      org.locationAccessMode !== LocationAccessMode.SELECTED_LOCATIONS
     ) {
       return true;
     }
 
-    if (org.role === OrganizationRole.VIEWER || org.role === OrganizationRole.STAFF) {
+    if (
+      org.role === OrganizationRole.VIEWER ||
+      org.role === OrganizationRole.BUSINESS_VIEWER ||
+      org.role === OrganizationRole.STAFF ||
+      org.role === OrganizationRole.BUSINESS_STAFF
+    ) {
       if (!agencyClientId) {
+        if (this.permissionsService) {
+          const resolved =
+            await this.permissionsService.resolveTenantPermissions(
+              userId,
+              org.organizationId,
+              org.role,
+            );
+          return resolved.effectivePermissions.includes(
+            PERMISSION_KEYS.LOCATIONS_ADD,
+          );
+        }
         return false;
       }
     }
@@ -343,7 +415,10 @@ export class TenantAccessPolicyService {
       }
     }
 
-    if (org.role === OrganizationRole.MANAGER) {
+    if (
+      org.role === OrganizationRole.MANAGER ||
+      org.role === OrganizationRole.BUSINESS_MANAGER
+    ) {
       const scope = await this.resolveLocationAccessScope(org, userId);
       if (scope.unrestricted) {
         return true;

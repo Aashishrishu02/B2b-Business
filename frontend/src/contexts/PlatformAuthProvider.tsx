@@ -1,26 +1,165 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   platformTokenStorage,
   registerPlatformSessionExpiredHandler,
 } from '../api/client';
 import { extractApiError } from '../api/errors';
 import { platformApiService } from '../api/platform.api';
-import type { PlatformAdminProfile } from '../types/api';
+import type {
+  PlatformAdminProfile,
+  PlatformLocationPortfolioItem,
+  PlatformOrganizationItem,
+} from '../types/api';
 import {
   PlatformAuthContext,
+  type GbpAuthNotice,
   type PlatformAuthContextValue,
 } from './platform-auth-context';
 
+const PLATFORM_ACTIVE_BUSINESS_KEY = 'meridian_platform_active_business_id';
+const PLATFORM_ACTIVE_LOCATION_KEY = 'meridian_platform_active_location_id';
+
+function readStoredId(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredId(key: string, value: string | null): void {
+  try {
+    if (value) {
+      localStorage.setItem(key, value);
+    } else {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage quota or SSR errors cleanly.
+  }
+}
+
 export function PlatformAuthProvider({ children }: { children: ReactNode }) {
   const [admin, setAdmin] = useState<PlatformAdminProfile | null>(null);
+  const [businesses, setBusinesses] = useState<PlatformOrganizationItem[]>([]);
+  const [activeBusinessId, setActiveBusinessId] = useState<string | null>(() =>
+    readStoredId(PLATFORM_ACTIVE_BUSINESS_KEY),
+  );
+  const [activeBusinessLocations, setActiveBusinessLocations] = useState<
+    PlatformLocationPortfolioItem[]
+  >([]);
+  const [activeLocationId, setActiveLocationId] = useState<string | null>(() =>
+    readStoredId(PLATFORM_ACTIVE_LOCATION_KEY),
+  );
+  const locationsRequest = useRef(0);
+  const activeBusinessIdRef = useRef<string | null>(activeBusinessId);
+  const activeLocationIdRef = useRef<string | null>(activeLocationId);
+
+  useEffect(() => {
+    activeBusinessIdRef.current = activeBusinessId;
+    activeLocationIdRef.current = activeLocationId;
+  }, [activeBusinessId, activeLocationId]);
+  const [locationsLoading, setLocationsLoading] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [gbpAuthNotice, setGbpAuthNotice] = useState<GbpAuthNotice | null>(null);
+
+  const clearGbpAuthNotice = useCallback(() => {
+    setGbpAuthNotice(null);
+  }, []);
 
   const clearState = useCallback(() => {
+    locationsRequest.current += 1;
     platformTokenStorage.clearTokens();
+    writeStoredId(PLATFORM_ACTIVE_BUSINESS_KEY, null);
+    writeStoredId(PLATFORM_ACTIVE_LOCATION_KEY, null);
+    activeBusinessIdRef.current = null;
+    activeLocationIdRef.current = null;
     setAdmin(null);
+    setBusinesses([]);
+    setActiveBusinessId(null);
+    setActiveBusinessLocations([]);
+    setActiveLocationId(null);
   }, []);
+
+  const loadLocationsForBusiness = useCallback(
+    async (organizationId: string | null) => {
+      const request = ++locationsRequest.current;
+      if (!organizationId) {
+        setActiveBusinessLocations([]);
+        setActiveLocationId(null);
+        writeStoredId(PLATFORM_ACTIVE_LOCATION_KEY, null);
+        return;
+      }
+
+      setLocationsLoading(true);
+      try {
+        const res = await platformApiService.listLocations({
+          organizationId,
+          page: 1,
+          limit: 100,
+        });
+        if (request !== locationsRequest.current || activeBusinessIdRef.current !== organizationId) return;
+        setActiveBusinessLocations(res.items);
+        const currentLocId =
+          activeLocationIdRef.current ?? readStoredId(PLATFORM_ACTIVE_LOCATION_KEY);
+        if (currentLocId) {
+          const valid = res.items.some(
+            (loc) =>
+              loc.id === currentLocId &&
+              loc.organizationId === organizationId,
+          );
+          if (!valid) {
+            setActiveLocationId(null);
+            writeStoredId(PLATFORM_ACTIVE_LOCATION_KEY, null);
+          }
+        }
+      } catch {
+        if (request !== locationsRequest.current) return;
+        setActiveBusinessLocations([]);
+        setActiveLocationId(null);
+        writeStoredId(PLATFORM_ACTIVE_LOCATION_KEY, null);
+      } finally {
+        if (request === locationsRequest.current) setLocationsLoading(false);
+      }
+    },
+    [],
+  );
+
+  const loadBusinesses = useCallback(async () => {
+    const res = await platformApiService.listOrganizations({
+      page: 1,
+      limit: 100,
+    });
+    setBusinesses(res.items);
+
+    const currentBizId =
+      activeBusinessIdRef.current ?? readStoredId(PLATFORM_ACTIVE_BUSINESS_KEY);
+    if (currentBizId) {
+      const stillExists = res.items.some((b) => b.id === currentBizId);
+      if (!stillExists) {
+        writeStoredId(PLATFORM_ACTIVE_BUSINESS_KEY, null);
+        writeStoredId(PLATFORM_ACTIVE_LOCATION_KEY, null);
+        setActiveBusinessId(null);
+        setActiveLocationId(null);
+        setActiveBusinessLocations([]);
+        return;
+      }
+      await loadLocationsForBusiness(currentBizId);
+    } else {
+      setActiveBusinessLocations([]);
+      setActiveLocationId(null);
+      writeStoredId(PLATFORM_ACTIVE_LOCATION_KEY, null);
+    }
+  }, [loadLocationsForBusiness]);
 
   useEffect(() => {
     registerPlatformSessionExpiredHandler(() => {
@@ -40,7 +179,13 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
       setIsLoading(true);
       try {
         const profile = await platformApiService.getMe();
-        if (active) setAdmin(profile);
+        if (!active) return;
+        setAdmin(profile);
+        if (!profile.mustChangePassword) {
+          await loadBusinesses();
+        } else {
+          setBusinesses([]);
+        }
       } catch (err) {
         if (active) {
           clearState();
@@ -58,7 +203,7 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [clearState]);
+  }, [clearState, loadBusinesses]);
 
   const login = useCallback(
     async (payload: { email: string; password: string }) => {
@@ -68,6 +213,11 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
         const res = await platformApiService.login(payload);
         platformTokenStorage.setTokens(res.tokens);
         setAdmin(res.admin);
+        if (!res.admin.mustChangePassword) {
+          await loadBusinesses();
+        } else {
+          setBusinesses([]);
+        }
       } catch (err) {
         const apiErr = extractApiError(err);
         setError(apiErr.message);
@@ -76,7 +226,30 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
         setIsLoading(false);
       }
     },
-    [],
+    [loadBusinesses],
+  );
+
+  const completeGoogleLogin = useCallback(
+    async (code: string): Promise<{ returnPath: string }> => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const res = await platformApiService.exchangeSuperAdminGoogleCode(code);
+        platformTokenStorage.setTokens(res.tokens);
+        const profile = await platformApiService.getMe();
+        setAdmin(profile);
+        setGbpAuthNotice(res.gbpAuthorization);
+        await loadBusinesses();
+        return { returnPath: res.returnPath || '/dashboard' };
+      } catch (err) {
+        const apiErr = extractApiError(err);
+        setError(apiErr.message);
+        throw apiErr;
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [loadBusinesses],
   );
 
   const logout = useCallback(async () => {
@@ -92,13 +265,91 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
     }
   }, [clearState]);
 
+  const selectBusiness = useCallback(
+    (businessId: string | null, locationId?: string | null) => {
+      const normalizedBiz = businessId && businesses.some((business) => business.id === businessId) ? businessId : null;
+      setActiveBusinessLocations([]);
+      const normalizedLoc =
+        normalizedBiz && locationId ? locationId : null;
+      activeBusinessIdRef.current = normalizedBiz;
+      activeLocationIdRef.current = normalizedLoc;
+      setActiveBusinessId(normalizedBiz);
+      writeStoredId(PLATFORM_ACTIVE_BUSINESS_KEY, normalizedBiz);
+      setActiveLocationId(normalizedLoc);
+      writeStoredId(PLATFORM_ACTIVE_LOCATION_KEY, normalizedLoc);
+      if (normalizedBiz) {
+        void loadLocationsForBusiness(normalizedBiz);
+      } else {
+        setActiveBusinessLocations([]);
+      }
+    },
+    [businesses, loadLocationsForBusiness],
+  );
+
+  const selectLocation = useCallback((locationId: string | null) => {
+    const normalized = locationId && activeBusinessLocations.some((location) => location.id === locationId && location.organizationId === activeBusinessIdRef.current) ? locationId : null;
+    activeLocationIdRef.current = normalized;
+    setActiveLocationId(normalized);
+    writeStoredId(PLATFORM_ACTIVE_LOCATION_KEY, normalized);
+  }, [activeBusinessLocations]);
+
+  const refreshBusinesses = useCallback(async () => {
+    await loadBusinesses();
+  }, [loadBusinesses]);
+
+  const refreshBusinessLocations = useCallback(
+    async (organizationId?: string | null) => {
+      const targetOrgId =
+        organizationId !== undefined ? organizationId : activeBusinessId;
+      await loadLocationsForBusiness(targetOrgId);
+    },
+    [activeBusinessId, loadLocationsForBusiness],
+  );
+
+  const refreshSession = useCallback(async () => {
+    const profile = await platformApiService.getMe();
+    setAdmin(profile);
+    if (!profile.mustChangePassword) {
+      await loadBusinesses();
+    } else {
+      setBusinesses([]);
+      setActiveBusinessLocations([]);
+    }
+  }, [loadBusinesses]);
+
+  const activeBusiness = useMemo(
+    () => businesses.find((b) => b.id === activeBusinessId) ?? null,
+    [businesses, activeBusinessId],
+  );
+
+  const activeLocation = useMemo(
+    () =>
+      activeBusinessLocations.find((l) => l.id === activeLocationId) ?? null,
+    [activeBusinessLocations, activeLocationId],
+  );
+
   const value: PlatformAuthContextValue = {
     admin,
+    businesses,
+    activeBusinessId,
+    activeBusiness,
+    activeBusinessLocations,
+    activeLocationId,
+    activeLocation,
+    locationsLoading,
     isInitialized,
     isLoading,
     error,
+    gbpAuthNotice,
+    clearGbpAuthNotice,
     login,
+    completeGoogleLogin,
     logout,
+    selectBusiness,
+    selectLocation,
+    refreshBusinesses,
+    refreshBusinessLocations,
+    refreshSession,
   };
 
   return (

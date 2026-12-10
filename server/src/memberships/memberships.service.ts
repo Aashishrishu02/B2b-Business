@@ -67,6 +67,16 @@ export class MembershipsService {
       );
     }
 
+    if (
+      dto.role === OrganizationRole.ADMIN &&
+      org.role !== OrganizationRole.OWNER &&
+      org.role !== OrganizationRole.ADMIN
+    ) {
+      throw new ForbiddenException(
+        'Only an organization OWNER or ADMIN can assign the ADMIN role',
+      );
+    }
+
     const email = dto.email.trim().toLowerCase();
     const targetUser = await this.prisma.user.findUnique({
       where: { email },
@@ -174,6 +184,12 @@ export class MembershipsService {
       throw new NotFoundException('Membership not found in this organization');
     }
 
+    if (membership.userId === actorUserId && org.role !== OrganizationRole.OWNER) {
+      throw new ForbiddenException(
+        'You cannot modify your own organization role or membership status',
+      );
+    }
+
     if (
       (membership.role === OrganizationRole.OWNER ||
         dto.role === OrganizationRole.OWNER) &&
@@ -181,6 +197,17 @@ export class MembershipsService {
     ) {
       throw new ForbiddenException(
         'Only an organization OWNER can modify or assign the OWNER role',
+      );
+    }
+
+    if (
+      (membership.role === OrganizationRole.ADMIN ||
+        dto.role === OrganizationRole.ADMIN) &&
+      org.role !== OrganizationRole.OWNER &&
+      org.role !== OrganizationRole.ADMIN
+    ) {
+      throw new ForbiddenException(
+        'Only an organization OWNER or ADMIN can modify or assign the ADMIN role',
       );
     }
 
@@ -276,6 +303,16 @@ export class MembershipsService {
     ) {
       throw new ForbiddenException(
         'Only an organization OWNER can remove another OWNER',
+      );
+    }
+
+    if (
+      membership.role === OrganizationRole.ADMIN &&
+      org.role !== OrganizationRole.OWNER &&
+      org.role !== OrganizationRole.ADMIN
+    ) {
+      throw new ForbiddenException(
+        'Only an organization OWNER or ADMIN can remove an ADMIN',
       );
     }
 

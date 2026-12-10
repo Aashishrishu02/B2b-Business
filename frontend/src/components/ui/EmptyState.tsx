@@ -21,20 +21,20 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-xl border border-dashed border-[#D9D5CC] bg-[#FAF9F6] px-6 py-10 text-center',
+        'flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#E5E7EB] bg-[#FAFBFC] px-6 py-10 text-center',
         className,
       )}
     >
-      <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#E6E4DE] bg-white text-[#4B5563] shadow-2xs">
-        <Icon className="h-5 w-5" />
+      <div className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#E5E7EB] bg-white text-[#4B5563] shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+        <Icon className="h-4.5 w-4.5" />
       </div>
       {badge && (
         <Badge tone="warning" className="mt-3">
           {badge}
         </Badge>
       )}
-      <h4 className="mt-3 text-sm font-semibold text-[#17191E]">{title}</h4>
-      <p className="mt-1 max-w-md text-xs leading-relaxed text-[#646973]">
+      <h4 className="mt-3 text-[13px] font-semibold text-[#17181C]">{title}</h4>
+      <p className="mt-1 max-w-md text-xs leading-relaxed text-[#6B7280]">
         {description}
       </p>
       {action && <div className="mt-4">{action}</div>}

@@ -83,7 +83,7 @@ export function CreateOrganizationModal({
         <div>
           <label
             htmlFor="create-org-type"
-            className="mb-1.5 block text-xs font-medium text-[#17191E]"
+            className="mb-1.5 block text-xs font-medium text-[#17181C]"
           >
             Workspace model
           </label>
@@ -91,7 +91,7 @@ export function CreateOrganizationModal({
             id="create-org-type"
             value={orgType}
             onChange={(e) => setOrgType(e.target.value as OrganizationType)}
-            className="w-full rounded-lg border border-[#D9D6CE] bg-white px-3 py-2 text-sm text-[#17191E] focus:border-[#0F766E] focus:outline-none"
+            className="w-full rounded-[8px] border border-[#D1D5DB] bg-white px-3 py-2 text-[13px] text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
           >
             <option value={OrganizationType.BUSINESS}>
               BUSINESS — Self-service business owner
@@ -103,7 +103,7 @@ export function CreateOrganizationModal({
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <Button variant="outline" onClick={onClose} disabled={submitting}>
+          <Button type="button" variant="secondary" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>
           <Button type="submit" isLoading={submitting}>

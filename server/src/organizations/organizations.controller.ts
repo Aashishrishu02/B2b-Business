@@ -15,15 +15,15 @@ import {
 } from '@nestjs/swagger';
 import { CurrentOrganization } from '../common/decorators/current-organization.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
-import { OrgRoles } from '../common/decorators/org-roles.decorator.js';
+import { PERMISSION_KEYS } from '../common/constants/permissions.constants.js';
+import { RequirePermissions } from '../common/decorators/require-permissions.decorator.js';
 import { OrganizationMemberGuard } from '../common/guards/organization-member.guard.js';
-import { OrganizationRolesGuard } from '../common/guards/organization-roles.guard.js';
+import { TenantPermissionsGuard } from '../permissions/permissions.guard.js';
 import type {
   AuthenticatedUser,
   OrganizationContext,
   RequestWithContext,
 } from '../common/types/auth.types.js';
-import { OrganizationRole } from '../generated/prisma/enums.js';
 import { CreateOrganizationDto } from './dto/create-organization.dto.js';
 import { UpdateOrganizationDto } from './dto/update-organization.dto.js';
 import { OrganizationsService } from './organizations.service.js';
@@ -58,7 +58,8 @@ export class OrganizationsController {
   }
 
   @Get(':organizationId')
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.BUSINESSES_VIEW)
   @ApiParam({ name: 'organizationId', format: 'uuid' })
   @ApiOperation({
     summary: 'Get organization details (requires active membership)',
@@ -68,8 +69,8 @@ export class OrganizationsController {
   }
 
   @Patch(':organizationId')
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(OrganizationRole.OWNER, OrganizationRole.ADMIN)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.BUSINESSES_EDIT)
   @ApiParam({ name: 'organizationId', format: 'uuid' })
   @ApiOperation({
     summary: 'Update organization details (OWNER or ADMIN only)',

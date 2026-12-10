@@ -58,6 +58,7 @@ export class OrganizationMemberGuard implements CanActivate {
         id: true,
         role: true,
         status: true,
+        locationAccessMode: true,
         organization: {
           select: {
             id: true,
@@ -86,6 +87,7 @@ export class OrganizationMemberGuard implements CanActivate {
       organizationType: membership.organization.type,
       membershipId: membership.id,
       role: membership.role,
+      locationAccessMode: membership.locationAccessMode,
     };
 
     return true;

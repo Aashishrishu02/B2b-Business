@@ -18,15 +18,15 @@ import {
 } from '@nestjs/swagger';
 import { CurrentOrganization } from '../common/decorators/current-organization.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
-import { OrgRoles } from '../common/decorators/org-roles.decorator.js';
+import { PERMISSION_KEYS } from '../common/constants/permissions.constants.js';
+import { RequirePermissions } from '../common/decorators/require-permissions.decorator.js';
 import { OrganizationMemberGuard } from '../common/guards/organization-member.guard.js';
-import { OrganizationRolesGuard } from '../common/guards/organization-roles.guard.js';
+import { TenantPermissionsGuard } from '../permissions/permissions.guard.js';
 import type {
   AuthenticatedUser,
   OrganizationContext,
   RequestWithContext,
 } from '../common/types/auth.types.js';
-import { OrganizationRole } from '../generated/prisma/enums.js';
 import { InviteMemberDto } from './dto/invite-member.dto.js';
 import { UpdateMembershipDto } from './dto/update-membership.dto.js';
 import { MembershipsService } from './memberships.service.js';
@@ -34,16 +34,12 @@ import { MembershipsService } from './memberships.service.js';
 @ApiTags('Organization Memberships')
 @ApiBearerAuth()
 @Controller('organizations/:organizationId/memberships')
-@UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
+@UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
 export class MembershipsController {
   constructor(private readonly membershipsService: MembershipsService) {}
 
   @Get()
-  @OrgRoles(
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-  )
+  @RequirePermissions(PERMISSION_KEYS.TEAM_VIEW)
   @ApiParam({ name: 'organizationId', format: 'uuid' })
   @ApiOperation({ summary: 'List members of the organization' })
   async list(@CurrentOrganization() org: OrganizationContext) {
@@ -51,7 +47,7 @@ export class MembershipsController {
   }
 
   @Post()
-  @OrgRoles(OrganizationRole.OWNER, OrganizationRole.ADMIN)
+  @RequirePermissions(PERMISSION_KEYS.TEAM_CREATE)
   @ApiParam({ name: 'organizationId', format: 'uuid' })
   @ApiOperation({ summary: 'Invite or add a user to the organization' })
   async inviteOrAdd(
@@ -67,7 +63,7 @@ export class MembershipsController {
   }
 
   @Patch(':membershipId')
-  @OrgRoles(OrganizationRole.OWNER, OrganizationRole.ADMIN)
+  @RequirePermissions(PERMISSION_KEYS.TEAM_EDIT_PERMISSIONS)
   @ApiParam({ name: 'organizationId', format: 'uuid' })
   @ApiParam({ name: 'membershipId', format: 'uuid' })
   @ApiOperation({ summary: 'Update a member role or status' })
@@ -91,7 +87,7 @@ export class MembershipsController {
   }
 
   @Delete(':membershipId')
-  @OrgRoles(OrganizationRole.OWNER, OrganizationRole.ADMIN)
+  @RequirePermissions(PERMISSION_KEYS.TEAM_EDIT_PERMISSIONS)
   @ApiParam({ name: 'organizationId', format: 'uuid' })
   @ApiParam({ name: 'membershipId', format: 'uuid' })
   @ApiOperation({ summary: 'Revoke an organization membership' })

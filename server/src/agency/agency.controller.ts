@@ -25,15 +25,16 @@ import {
 } from '@nestjs/swagger';
 import { CurrentOrganization } from '../common/decorators/current-organization.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
-import { OrgRoles } from '../common/decorators/org-roles.decorator.js';
+import { PERMISSION_KEYS } from '../common/constants/permissions.constants.js';
+import { RequirePermissions } from '../common/decorators/require-permissions.decorator.js';
 import { OrganizationMemberGuard } from '../common/guards/organization-member.guard.js';
-import { OrganizationRolesGuard } from '../common/guards/organization-roles.guard.js';
+import { TenantPermissionsGuard } from '../permissions/permissions.guard.js';
 import type {
   AuthenticatedUser,
   OrganizationContext,
   RequestWithContext,
 } from '../common/types/auth.types.js';
-import { OrganizationRole, SyncJobType } from '../generated/prisma/enums.js';
+import { SyncJobType } from '../generated/prisma/enums.js';
 import { SyncTriggerDto } from '../google/dto/google.dto.js';
 import { GbpSyncQueueService } from '../google/gbp-sync.processor.js';
 import { GbpSyncService } from '../google/gbp-sync.service.js';
@@ -90,7 +91,8 @@ export class AgencyController {
   }
 
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.BUSINESSES_VIEW)
   @Get('clients')
   @ApiOperation({ summary: 'List agency clients visible to the current user' })
   async listClients(
@@ -101,8 +103,8 @@ export class AgencyController {
   }
 
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(OrganizationRole.OWNER, OrganizationRole.ADMIN)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.BUSINESSES_EDIT)
   @Post('clients')
   @ApiOperation({ summary: 'Create a new agency client record' })
   async createClient(
@@ -118,7 +120,8 @@ export class AgencyController {
   }
 
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.BUSINESSES_VIEW)
   @Get('clients/:clientId')
   @ApiParam({ name: 'clientId', format: 'uuid' })
   @ApiOperation({ summary: 'Get details, memberships, and locations of a client' })
@@ -131,8 +134,8 @@ export class AgencyController {
   }
 
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(OrganizationRole.OWNER, OrganizationRole.ADMIN)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.BUSINESSES_EDIT)
   @Patch('clients/:clientId')
   @ApiParam({ name: 'clientId', format: 'uuid' })
   @ApiOperation({ summary: 'Update an agency client record' })
@@ -150,8 +153,8 @@ export class AgencyController {
   }
 
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(OrganizationRole.OWNER, OrganizationRole.ADMIN)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.TEAM_CREATE)
   @Post('clients/:clientId/invitations')
   @ApiParam({ name: 'clientId', format: 'uuid' })
   @ApiOperation({ summary: 'Invite a client stakeholder to an agency client' })
@@ -169,12 +172,8 @@ export class AgencyController {
   }
 
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-  )
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.TEAM_VIEW)
   @Get('clients/:clientId/invitations')
   @ApiParam({ name: 'clientId', format: 'uuid' })
   @ApiOperation({ summary: 'List invitations sent for an agency client' })
@@ -230,8 +229,8 @@ export class AgencyController {
   }
 
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(OrganizationRole.OWNER, OrganizationRole.ADMIN)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.TEAM_EDIT_PERMISSIONS)
   @Delete('clients/:clientId/invitations/:invitationId')
   @ApiParam({ name: 'clientId', format: 'uuid' })
   @ApiParam({ name: 'invitationId', format: 'uuid' })
@@ -256,8 +255,8 @@ export class AgencyController {
   }
 
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(OrganizationRole.OWNER, OrganizationRole.ADMIN)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.TEAM_EDIT_PERMISSIONS)
   @Patch('clients/:clientId/memberships/:clientMembershipId')
   @ApiParam({ name: 'clientId', format: 'uuid' })
   @ApiParam({ name: 'clientMembershipId', format: 'uuid' })
@@ -284,8 +283,8 @@ export class AgencyController {
   }
 
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(OrganizationRole.OWNER, OrganizationRole.ADMIN)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.TEAM_EDIT_PERMISSIONS)
   @Delete('clients/:clientId/memberships/:clientMembershipId')
   @ApiParam({ name: 'clientId', format: 'uuid' })
   @ApiParam({ name: 'clientMembershipId', format: 'uuid' })
@@ -332,7 +331,8 @@ export class AgencyController {
   }
 
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.BUSINESSES_VIEW)
   @Get('location-assignments')
   @ApiOperation({
     summary: 'List location assignments for team members and clients',
@@ -345,8 +345,8 @@ export class AgencyController {
   }
 
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(OrganizationRole.OWNER, OrganizationRole.ADMIN)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_EDIT)
   @Post('location-assignments')
   @ApiOperation({
     summary:
@@ -365,8 +365,8 @@ export class AgencyController {
   }
 
   @ApiHeader({ name: 'x-organization-id', required: true })
-  @UseGuards(OrganizationMemberGuard, OrganizationRolesGuard)
-  @OrgRoles(OrganizationRole.OWNER, OrganizationRole.ADMIN)
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_EDIT)
   @Delete('location-assignments/:assignmentId')
   @ApiParam({ name: 'assignmentId', format: 'uuid' })
   @ApiOperation({ summary: 'Deactivate a location assignment' })

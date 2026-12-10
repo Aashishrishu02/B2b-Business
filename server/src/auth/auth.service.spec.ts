@@ -20,6 +20,7 @@ describe('AuthService', () => {
     prisma = new InMemoryPrismaService();
     const configService = new ConfigService({
       frontendUrl: 'http://localhost:3001',
+      allowPublicRegistration: true,
       jwt: {
         accessSecret: 'test-access-secret-must-be-32-chars-minimum!',
         refreshSecret: 'test-refresh-secret-must-be-32-chars-minimum!',

@@ -9,14 +9,14 @@ const toneMap: Record<
   { box: string; icon: typeof Info; iconColor: string }
 > = {
   info: {
-    box: 'border-[#BFDBFE] bg-[#EFF6FF] text-[#1E3A8A]',
+    box: 'border-[#D4D8FA] bg-[#EEF0FF]/70 text-[#2E368F]',
     icon: Info,
-    iconColor: 'text-[#1D4ED8]',
+    iconColor: 'text-[#5E6AD2]',
   },
   success: {
-    box: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]',
+    box: 'border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]',
     icon: CheckCircle2,
-    iconColor: 'text-[#059669]',
+    iconColor: 'text-[#16A34A]',
   },
   warning: {
     box: 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]',
@@ -48,14 +48,14 @@ export function Alert({
     <div
       role={tone === 'error' ? 'alert' : 'status'}
       className={cn(
-        'flex items-start gap-3 rounded-lg border px-4 py-3 text-sm',
+        'flex items-start gap-2.5 rounded-[8px] border px-3.5 py-2.5 text-[13px]',
         cfg.box,
         className,
       )}
     >
       <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', cfg.iconColor)} />
       <div className="min-w-0 flex-1 space-y-0.5">
-        {title && <p className="font-medium">{title}</p>}
+        {title && <p className="text-xs font-semibold">{title}</p>}
         <div className="text-xs leading-relaxed opacity-90">{children}</div>
       </div>
     </div>

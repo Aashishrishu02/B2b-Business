@@ -32,6 +32,10 @@ import {
 } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { LoadingState } from '../../components/ui/LoadingState';
+import {
+  PERMISSION_KEYS,
+  hasTenantPermission,
+} from '../../constants/permissions';
 import { useAuth } from '../../contexts/auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
 import { evaluatePostConnectStatus } from '../../lib/google-connection-status';
@@ -63,11 +67,15 @@ function formatTime(t?: { hours?: number; minutes?: number }): string {
 export function LocationsPage() {
   const { activeOrg, canManageOrg, hasRole } = useAuth();
   const orgId = activeOrg?.organization.id ?? null;
-  const canSync = hasRole([
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-  ]);
+  const effectivePerms = activeOrg?.membership.effectivePermissions;
+  const canSync = effectivePerms
+    ? hasTenantPermission(effectivePerms, PERMISSION_KEYS.LOCATIONS_ADD)
+    : hasRole([
+        OrganizationRole.OWNER,
+        OrganizationRole.ADMIN,
+        OrganizationRole.MANAGER,
+        OrganizationRole.BUSINESS_MANAGER,
+      ]);
 
   const [searchParams] = useSearchParams();
   const googleConnectedFlag = searchParams.get('google_connected');
@@ -76,9 +84,9 @@ export function LocationsPage() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [accountFilter, setAccountFilter] = useState('');
-  const [selectedLocationId, setSelectedLocationId] = useState<string | null>(
-    null,
-  );
+  const [locationSelection, setLocationSelection] = useState<{ organizationId: string | null; id: string } | null>(null);
+  const selectedLocationId = locationSelection?.organizationId === orgId ? locationSelection?.id ?? null : null;
+  const setSelectedLocationId = (id: string) => setLocationSelection({ organizationId: orgId, id });
   const [connecting, setConnecting] = useState(false);
   const [syncingLocations, setSyncingLocations] = useState(false);
   const [syncingProfileId, setSyncingProfileId] = useState<string | null>(null);
@@ -124,8 +132,8 @@ export function LocationsPage() {
           ...(accountFilter ? { googleAccountId: accountFilter } : {}),
         }),
         googleApi.listSyncJobs(orgId),
-        agencyApi.listClients(orgId),
-        canSync ? googleApi.getRetentionAudit(orgId) : Promise.resolve(null),
+        effectivePerms && !hasTenantPermission(effectivePerms, PERMISSION_KEYS.BUSINESSES_VIEW) ? Promise.resolve([]) : agencyApi.listClients(orgId),
+        (effectivePerms ? hasTenantPermission(effectivePerms, PERMISSION_KEYS.SETTINGS_VIEW) : canManageOrg) ? googleApi.getRetentionAudit(orgId) : Promise.resolve(null),
       ]);
       return {
         status,
@@ -137,22 +145,24 @@ export function LocationsPage() {
         retentionAudit,
       };
     },
-    [orgId, searchQuery, accountFilter, canSync],
+    [orgId, searchQuery, accountFilter, canSync, effectivePerms, canManageOrg],
     { enabled: Boolean(orgId) },
   );
 
   const {
-    data: selectedDetail,
+    data: loadedDetail,
     loading: detailLoading,
     reload: reloadDetail,
   } = useAsyncQuery<BusinessLocationDetail | null>(
     async () => {
-      if (!orgId || !selectedLocationId) return null;
+      if (!orgId || !selectedLocationId || !data?.locations.some((location) => location.id === selectedLocationId)) return null;
       return googleApi.getLocationDetails(orgId, selectedLocationId);
     },
-    [orgId, selectedLocationId],
-    { enabled: Boolean(orgId && selectedLocationId) },
+    [orgId, selectedLocationId, data?.locations],
+    { enabled: Boolean(orgId && selectedLocationId && data?.locations.some((location) => location.id === selectedLocationId)) },
   );
+
+  const selectedDetail = loadedDetail && loadedDetail.id === selectedLocationId && data?.locations.some((location) => location.id === loadedDetail.id) ? loadedDetail : null;
 
   const trackedJobId = trackedJob?.orgId === orgId ? trackedJob.jobId : null;
   const pollingTimedOut = Boolean(orgId && timedOutOrgId === orgId);
@@ -460,10 +470,10 @@ export function LocationsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#17191E]">
+          <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
             Google Accounts &amp; Locations
           </h1>
-          <p className="mt-0.5 text-xs text-[#646973]">
+          <p className="mt-0.5 text-xs text-[#6B7280]">
             Connect Google Business Profile accounts, sync locations, and inspect
             verified profile metadata.
           </p>
@@ -471,7 +481,7 @@ export function LocationsPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={() => {
               setTimedOutOrgId(null);
@@ -484,7 +494,7 @@ export function LocationsPage() {
           </Button>
           {canSync && (
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               isLoading={syncingLocations}
               disabled={accounts.length === 0}
@@ -501,7 +511,7 @@ export function LocationsPage() {
               onChange={(e) =>
                 setConnectAuthModel(e.target.value as GoogleAuthModel)
               }
-              className="rounded-lg border border-[#D9D6CE] bg-white px-2.5 py-1.5 text-xs text-[#17191E]"
+              className="rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
             >
               <option value={GoogleAuthModel.OWNER_OAUTH}>
                 Owner OAuth Authorization
@@ -515,7 +525,7 @@ export function LocationsPage() {
                 aria-label="Client mapping for Google OAuth"
                 value={connectClientId}
                 onChange={(e) => setConnectClientId(e.target.value)}
-                className="rounded-lg border border-[#D9D6CE] bg-white px-2.5 py-1.5 text-xs text-[#17191E]"
+                className="rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
               >
                 <option value="">Workspace-wide connection</option>
                 {clients
@@ -610,7 +620,7 @@ export function LocationsPage() {
               }
             />
           ) : (
-            <div className="divide-y divide-[#EFECE6]">
+            <div className="divide-y divide-[#ECEEF1]">
               {connections.map((conn) => {
                 const latestJob = syncJobs.find(
                   (j) =>
@@ -650,12 +660,12 @@ export function LocationsPage() {
                           <button
                             type="button"
                             onClick={() => toggleExpandedConnection(conn.id)}
-                            className="inline-flex items-center gap-1.5 text-left text-sm font-semibold text-[#17191E] hover:text-[#0F766E]"
+                            className="inline-flex items-center gap-1.5 text-left text-sm font-semibold text-[#17181C] hover:text-[#5E6AD2]"
                           >
                             {isExpanded ? (
-                              <ChevronDown className="h-4 w-4 text-[#646973]" />
+                              <ChevronDown className="h-4 w-4 text-[#6B7280]" />
                             ) : (
-                              <ChevronRight className="h-4 w-4 text-[#646973]" />
+                              <ChevronRight className="h-4 w-4 text-[#6B7280]" />
                             )}
                             <span>{conn.googleEmail ?? conn.googleSubjectId}</span>
                           </button>
@@ -687,10 +697,10 @@ export function LocationsPage() {
                             </Badge>
                           )}
                         </div>
-                        <p className="mt-1 pl-5 text-[11px] text-[#646973]">
+                        <p className="mt-1 pl-5 text-[11px] text-[#6B7280]">
                           {conn._count?.googleAccounts ?? connAccounts.length}{' '}
                           GBP account(s) ·{' '}
-                          <strong className="font-medium text-[#17191E]">
+                          <strong className="font-medium text-[#17181C]">
                             {connLocationsCount} location(s)
                           </strong>{' '}
                           · Last sync:{' '}
@@ -722,7 +732,7 @@ export function LocationsPage() {
                           conn.status === GoogleConnectionStatus.ACTIVE && (
                             <Button
                               size="sm"
-                              variant="outline"
+                              variant="secondary"
                               isLoading={busyConnId === conn.id || isJobActive}
                               disabled={busyConnId === conn.id || isJobActive}
                               onClick={() => void handleSyncConnection(conn.id)}
@@ -740,7 +750,7 @@ export function LocationsPage() {
                             size="sm"
                             variant={
                               conn.status === GoogleConnectionStatus.ACTIVE
-                                ? 'outline'
+                                ? 'secondary'
                                 : 'primary'
                             }
                             disabled={
@@ -770,8 +780,8 @@ export function LocationsPage() {
                     </div>
 
                     {isExpanded && (
-                      <div className="mt-3 ml-5 space-y-3 rounded-xl border border-[#E6E4DE] bg-[#FAF9F6] p-3.5 text-xs">
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE6] pb-2 text-[11px] text-[#646973]">
+                      <div className="mt-3 ml-5 space-y-3 rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-3.5 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEEF1] pb-2 text-[11px] text-[#6B7280]">
                           <span>
                             Connected:{' '}
                             {new Date(conn.connectedAt).toLocaleString()}
@@ -785,11 +795,11 @@ export function LocationsPage() {
                         </div>
 
                         <div>
-                          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#646973]">
+                          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
                             GBP Accounts ({connAccounts.length})
                           </p>
                           {connAccounts.length === 0 ? (
-                            <p className="text-[11px] text-[#646973]">
+                            <p className="text-[11px] text-[#6B7280]">
                               {conn.lastSyncedAt
                                 ? 'No Google Business Profile accounts were returned for this Google account.'
                                 : 'No GBP accounts synced yet. Click Sync to retrieve accessible accounts.'}
@@ -799,14 +809,14 @@ export function LocationsPage() {
                               {connAccounts.map((acct) => (
                                 <div
                                   key={acct.id}
-                                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E6E4DE] bg-white px-3 py-2"
+                                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2"
                                 >
                                   <div>
-                                    <p className="font-medium text-[#17191E]">
+                                    <p className="font-medium text-[#17181C]">
                                       {acct.accountName ??
                                         acct.accountResourceName}
                                     </p>
-                                    <p className="text-[11px] text-[#646973]">
+                                    <p className="text-[11px] text-[#6B7280]">
                                       {acct.accountResourceName} ·{' '}
                                       {acct._count?.locations ?? 0} location(s)
                                       {acct.lastSyncError
@@ -823,7 +833,7 @@ export function LocationsPage() {
                                         GoogleConnectionStatus.ACTIVE && (
                                         <Button
                                           size="sm"
-                                          variant="outline"
+                                          variant="secondary"
                                           disabled={syncingLocations}
                                           onClick={() =>
                                             void handleSyncSingleAccount(acct.id)
@@ -840,11 +850,11 @@ export function LocationsPage() {
                         </div>
 
                         <div>
-                          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#646973]">
+                          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
                             Associated Locations ({connLocations.length})
                           </p>
                           {connLocations.length === 0 ? (
-                            <p className="text-[11px] text-[#646973]">
+                            <p className="text-[11px] text-[#6B7280]">
                               No accessible business locations stored under this
                               Google connection yet.
                             </p>
@@ -855,13 +865,13 @@ export function LocationsPage() {
                                   key={loc.id}
                                   type="button"
                                   onClick={() => setSelectedLocationId(loc.id)}
-                                  className="flex items-center justify-between rounded-lg border border-[#E6E4DE] bg-white px-3 py-2 text-left transition-colors hover:border-[#0F766E]/40"
+                                  className="flex items-center justify-between rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-left transition-colors hover:border-[#5E6AD2]/40"
                                 >
                                   <div className="min-w-0">
-                                    <p className="truncate font-medium text-[#17191E]">
+                                    <p className="truncate font-medium text-[#17181C]">
                                       {loc.name}
                                     </p>
-                                    <p className="truncate text-[11px] text-[#646973]">
+                                    <p className="truncate text-[11px] text-[#6B7280]">
                                       {loc.address ??
                                         loc.primaryCategory ??
                                         loc.googleLocationId}
@@ -900,7 +910,7 @@ export function LocationsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#EFECE6] text-[11px] uppercase tracking-wider text-[#646973]">
+                  <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
                     <th className="py-2 pr-4 font-semibold">Account Name</th>
                     <th className="py-2 pr-4 font-semibold">Type / Role</th>
                     <th className="py-2 pr-4 font-semibold">Locations</th>
@@ -908,14 +918,14 @@ export function LocationsPage() {
                     <th className="py-2 font-semibold">Last Sync</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFECE6]">
+                <tbody className="divide-y divide-[#ECEEF1]">
                   {accounts.map((acct) => (
                     <tr key={acct.id}>
                       <td className="py-2.5 pr-4">
-                        <p className="font-medium text-[#17191E]">
+                        <p className="font-medium text-[#17181C]">
                           {acct.accountName ?? acct.accountResourceName}
                         </p>
-                        <p className="text-[11px] text-[#646973]">
+                        <p className="text-[11px] text-[#6B7280]">
                           {acct.accountResourceName}
                         </p>
                       </td>
@@ -928,7 +938,7 @@ export function LocationsPage() {
                       <td className="py-2.5 pr-4">
                         <Badge tone={connTone[acct.status]}>{acct.status}</Badge>
                       </td>
-                      <td className="py-2.5 text-[#646973]">
+                      <td className="py-2.5 text-[#6B7280]">
                         {acct.lastSyncedAt
                           ? new Date(acct.lastSyncedAt).toLocaleString()
                           : 'Never'}
@@ -965,7 +975,7 @@ export function LocationsPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   aria-label="Search locations"
-                  className="h-9 w-full rounded-lg border border-[#DCD8CF] bg-white pr-3 pl-9 text-xs text-[#17191E] placeholder:text-[#9CA3AF] focus:border-[#0F766E] focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-[#D1D5DB] bg-white pr-3 pl-9 text-xs text-[#17181C] placeholder:text-[#9CA3AF] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
                 />
               </div>
 
@@ -973,7 +983,7 @@ export function LocationsPage() {
                 aria-label="Filter locations by Google account"
                 value={accountFilter}
                 onChange={(e) => setAccountFilter(e.target.value)}
-                className="h-9 rounded-lg border border-[#DCD8CF] bg-white px-3 text-xs text-[#17191E]"
+                className="h-9 rounded-lg border border-[#D1D5DB] bg-white px-3 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
               >
                 <option value="">All Google accounts</option>
                 {accounts.map((a) => (
@@ -992,7 +1002,7 @@ export function LocationsPage() {
                 description="Connect a Google Business Profile account and click Sync Locations to import authorized locations into PostgreSQL."
               />
             ) : (
-              <div className="divide-y divide-[#EFECE6]">
+              <div className="divide-y divide-[#ECEEF1]">
                 {locations.map((loc) => {
                   const isSelected = selectedLocationId === loc.id;
                   return (
@@ -1001,16 +1011,16 @@ export function LocationsPage() {
                       onClick={() => setSelectedLocationId(loc.id)}
                       className={`cursor-pointer rounded-lg p-3 transition-colors ${
                         isSelected
-                          ? 'bg-[#F0FDFA]'
-                          : 'hover:bg-[#FAF9F6]'
+                          ? 'bg-[#EEF0FF]'
+                          : 'hover:bg-[#FAFBFC]'
                       }`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
-                          <p className="text-sm font-semibold text-[#17191E]">
+                          <p className="text-sm font-semibold text-[#17181C]">
                             {loc.name}
                           </p>
-                          <p className="text-[11px] text-[#646973]">
+                          <p className="text-[11px] text-[#6B7280]">
                             {loc.primaryCategory ?? 'Uncategorized'} · ID:{' '}
                             {loc.googleLocationId}
                           </p>
@@ -1031,19 +1041,19 @@ export function LocationsPage() {
                       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#4B5563]">
                         {loc.address && (
                           <span className="flex items-center gap-1">
-                            <MapPin className="h-3.5 w-3.5 text-[#646973]" />
+                            <MapPin className="h-3.5 w-3.5 text-[#6B7280]" />
                             {loc.address}
                           </span>
                         )}
                         {loc.phoneNumber && (
                           <span className="flex items-center gap-1">
-                            <Phone className="h-3.5 w-3.5 text-[#646973]" />
+                            <Phone className="h-3.5 w-3.5 text-[#6B7280]" />
                             {loc.phoneNumber}
                           </span>
                         )}
                         {loc.websiteUri && (
                           <span className="flex items-center gap-1">
-                            <Globe className="h-3.5 w-3.5 text-[#646973]" />
+                            <Globe className="h-3.5 w-3.5 text-[#6B7280]" />
                             {loc.websiteUri}
                           </span>
                         )}
@@ -1068,7 +1078,7 @@ export function LocationsPage() {
             {selectedDetail && canSync && (
               <Button
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 isLoading={syncingProfileId === selectedDetail.id}
                 onClick={() => void handleSyncLocationProfile(selectedDetail.id)}
               >
@@ -1089,10 +1099,10 @@ export function LocationsPage() {
             ) : (
               <div className="space-y-4 text-xs">
                 <div>
-                  <h4 className="text-sm font-semibold text-[#17191E]">
+                  <h4 className="text-sm font-semibold text-[#17181C]">
                     {selectedDetail.name}
                   </h4>
-                  <p className="text-[11px] text-[#646973]">
+                  <p className="text-[11px] text-[#6B7280]">
                     {selectedDetail.googleResourceName}
                   </p>
                   {selectedDetail.description && (
@@ -1107,16 +1117,16 @@ export function LocationsPage() {
                     href={selectedDetail.websiteUri}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-[#0F766E] hover:underline"
+                    className="inline-flex items-center gap-1 font-medium text-[#5E6AD2] hover:underline"
                   >
                     <ExternalLink className="h-3 w-3" />
                     {selectedDetail.websiteUri}
                   </a>
                 )}
 
-                <div className="space-y-1.5 border-t border-[#EFECE6] pt-3">
-                  <p className="flex items-center gap-1.5 font-semibold text-[#17191E]">
-                    <Clock className="h-3.5 w-3.5 text-[#646973]" />
+                <div className="space-y-1.5 border-t border-[#ECEEF1] pt-3">
+                  <p className="flex items-center gap-1.5 font-semibold text-[#17181C]">
+                    <Clock className="h-3.5 w-3.5 text-[#6B7280]" />
                     Regular Hours
                   </p>
                   {selectedDetail.regularHours?.periods?.length ? (
@@ -1134,32 +1144,32 @@ export function LocationsPage() {
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-[#646973]">No operating hours synced.</p>
+                    <p className="text-[#6B7280]">No operating hours synced.</p>
                   )}
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 border-t border-[#EFECE6] pt-3 text-center">
-                  <div className="rounded-lg bg-[#FAF9F6] p-2">
-                    <p className="text-sm font-semibold text-[#17191E]">
+                <div className="grid grid-cols-3 gap-2 border-t border-[#ECEEF1] pt-3 text-center">
+                  <div className="rounded-lg bg-[#FAFBFC] p-2">
+                    <p className="text-sm font-semibold text-[#17181C]">
                       {selectedDetail._count?.reviews ?? 0}
                     </p>
-                    <p className="text-[10px] text-[#646973]">Reviews</p>
+                    <p className="text-[10px] text-[#6B7280]">Reviews</p>
                   </div>
-                  <div className="rounded-lg bg-[#FAF9F6] p-2">
-                    <p className="text-sm font-semibold text-[#17191E]">
+                  <div className="rounded-lg bg-[#FAFBFC] p-2">
+                    <p className="text-sm font-semibold text-[#17181C]">
                       {selectedDetail._count?.mediaItems ?? 0}
                     </p>
-                    <p className="text-[10px] text-[#646973]">Media</p>
+                    <p className="text-[10px] text-[#6B7280]">Media</p>
                   </div>
-                  <div className="rounded-lg bg-[#FAF9F6] p-2">
-                    <p className="text-sm font-semibold text-[#17191E]">
+                  <div className="rounded-lg bg-[#FAFBFC] p-2">
+                    <p className="text-sm font-semibold text-[#17181C]">
                       {selectedDetail._count?.posts ?? 0}
                     </p>
-                    <p className="text-[10px] text-[#646973]">Posts</p>
+                    <p className="text-[10px] text-[#6B7280]">Posts</p>
                   </div>
                 </div>
 
-                <div className="border-t border-[#EFECE6] pt-3 text-[11px] text-[#646973]">
+                <div className="border-t border-[#ECEEF1] pt-3 text-[11px] text-[#6B7280]">
                   <p>
                     Profile synced:{' '}
                     {selectedDetail.lastProfileSyncAt
@@ -1196,7 +1206,7 @@ export function LocationsPage() {
             {canManageOrg && (
               <Button
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 isLoading={purgingRetention}
                 onClick={() => void handlePurgeExpiredRetention()}
               >
@@ -1216,15 +1226,15 @@ export function LocationsPage() {
             ).map(([label, stat]) => (
               <div
                 key={label}
-                className="rounded-lg border border-[#E6E4DE] bg-[#FAF9F6] p-3"
+                className="rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] p-3"
               >
-                <p className="text-[11px] font-medium text-[#646973]">
+                <p className="text-[11px] font-medium text-[#6B7280]">
                   {label}
                 </p>
-                <p className="mt-1 text-base font-semibold text-[#17191E]">
+                <p className="mt-1 text-base font-semibold text-[#17181C]">
                   {stat.total}
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#646973]">
+                <p className="mt-0.5 text-[11px] text-[#6B7280]">
                   Expired (&gt;30d):{' '}
                   <strong
                     className={

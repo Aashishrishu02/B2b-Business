@@ -22,6 +22,7 @@ import {
   MembershipStatus,
   OrganizationRole,
   OrganizationStatus,
+  PlatformAdminStatus,
   UsageMetricType,
 } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -68,6 +69,7 @@ const SAFE_GOOGLE_CONNECTION_CREDENTIAL_SELECT = {
 interface StoredOAuthState {
   organizationId: string;
   userId: string;
+  platformAdminId?: string;
   returnPath: string;
   agencyClientId?: string;
   authModel: GoogleAuthModel;
@@ -174,6 +176,7 @@ export class GoogleOAuthService {
       agencyClientId?: string;
       authModel?: GoogleAuthModel;
       reconnectConnectionId?: string;
+      platformAdminId?: string;
     },
   ): Promise<{ authorizationUrl: string; expiresInSeconds: number }> {
     const oauth2Client = this.createOAuth2Client();
@@ -250,6 +253,7 @@ export class GoogleOAuthService {
     const payload: StoredOAuthState = {
       organizationId,
       userId,
+      ...(options?.platformAdminId ? { platformAdminId: options.platformAdminId } : {}),
       returnPath: safeReturnPath,
       agencyClientId: targetAgencyClientId,
       authModel: targetAuthModel,
@@ -330,65 +334,88 @@ export class GoogleOAuthService {
 
     const storedState = await this.consumeAndVerifyState(state);
 
-    // Re-verify active OWNER/ADMIN or authorized client membership before persisting anything
-    const membership = await this.prisma.organizationMembership.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: storedState.organizationId,
-          userId: storedState.userId,
-        },
-      },
-      include: {
-        organization: {
+    if (storedState.platformAdminId) {
+      const [platformAdmin, orgRecord] = await Promise.all([
+        this.prisma.platformAdmin.findUnique({
+          where: { id: storedState.platformAdminId },
           select: { id: true, status: true },
-        },
-      },
-    });
-
-    if (
-      !membership ||
-      membership.status !== MembershipStatus.ACTIVE ||
-      membership.organization.status !== OrganizationStatus.ACTIVE
-    ) {
-      throw new ForbiddenException(
-        'User no longer has active membership in this organization',
-      );
-    }
-
-    const isOrgAdmin =
-      membership.role === OrganizationRole.OWNER ||
-      membership.role === OrganizationRole.ADMIN;
-
-    if (!isOrgAdmin) {
-      const clientPerm = storedState.agencyClientId
-        ? await this.prisma.clientMembership.findUnique({
-            where: {
-              agencyClientId_userId: {
-                agencyClientId: storedState.agencyClientId,
-                userId: storedState.userId,
-              },
-            },
-            select: {
-              organizationId: true,
-              status: true,
-              canManageConnections: true,
-              agencyClient: {
-                select: { status: true },
-              },
-            },
-          })
-        : null;
-
+        }),
+        this.prisma.organization.findUnique({
+          where: { id: storedState.organizationId },
+          select: { id: true, status: true },
+        }),
+      ]);
       if (
-        !clientPerm ||
-        clientPerm.organizationId !== storedState.organizationId ||
-        clientPerm.status !== MembershipStatus.ACTIVE ||
-        !clientPerm.canManageConnections ||
-        clientPerm.agencyClient.status === AgencyClientStatus.DISCONNECTED
+        !platformAdmin ||
+        platformAdmin.status !== PlatformAdminStatus.ACTIVE ||
+        !orgRecord ||
+        orgRecord.status !== OrganizationStatus.ACTIVE
       ) {
         throw new ForbiddenException(
-          'User no longer has active OWNER, ADMIN, or CLIENT_OWNER connection permission',
+          'Platform operator or target business is no longer active',
         );
+      }
+    } else {
+      // Re-verify active OWNER/ADMIN or authorized client membership before persisting anything
+      const membership = await this.prisma.organizationMembership.findUnique({
+        where: {
+          organizationId_userId: {
+            organizationId: storedState.organizationId,
+            userId: storedState.userId,
+          },
+        },
+        include: {
+          organization: {
+            select: { id: true, status: true },
+          },
+        },
+      });
+
+      if (
+        !membership ||
+        membership.status !== MembershipStatus.ACTIVE ||
+        membership.organization.status !== OrganizationStatus.ACTIVE
+      ) {
+        throw new ForbiddenException(
+          'User no longer has active membership in this organization',
+        );
+      }
+
+      const isOrgAdmin =
+        membership.role === OrganizationRole.OWNER ||
+        membership.role === OrganizationRole.ADMIN;
+
+      if (!isOrgAdmin) {
+        const clientPerm = storedState.agencyClientId
+          ? await this.prisma.clientMembership.findUnique({
+              where: {
+                agencyClientId_userId: {
+                  agencyClientId: storedState.agencyClientId,
+                  userId: storedState.userId,
+                },
+              },
+              select: {
+                organizationId: true,
+                status: true,
+                canManageConnections: true,
+                agencyClient: {
+                  select: { status: true },
+                },
+              },
+            })
+          : null;
+
+        if (
+          !clientPerm ||
+          clientPerm.organizationId !== storedState.organizationId ||
+          clientPerm.status !== MembershipStatus.ACTIVE ||
+          !clientPerm.canManageConnections ||
+          clientPerm.agencyClient.status === AgencyClientStatus.DISCONNECTED
+        ) {
+          throw new ForbiddenException(
+            'User no longer has active OWNER, ADMIN, or CLIENT_OWNER connection permission',
+          );
+        }
       }
     }
 
@@ -468,12 +495,13 @@ export class GoogleOAuthService {
         ? this.tokenEncryption.encrypt(tokens.refresh_token)
         : (target.refreshTokenEncrypted ?? null);
 
+      const actorUserId = storedState.platformAdminId ? null : storedState.userId;
       const [reconnected] = await this.prisma.$transaction([
         this.prisma.googleConnection.update({
           where: { id: target.id },
           data: {
-            connectedByUserId: storedState.userId,
-            consentConfirmedByUserId: storedState.userId,
+            connectedByUserId: actorUserId,
+            consentConfirmedByUserId: actorUserId,
             userConsentAt: now,
             googleEmail: identity.email ?? undefined,
             accessTokenEncrypted: encryptedAccessToken,
@@ -500,8 +528,11 @@ export class GoogleOAuthService {
       ]);
 
       await this.auditService.record({
-        actorType: AuditActorType.USER,
-        userId: storedState.userId,
+        actorType: storedState.platformAdminId
+          ? AuditActorType.PLATFORM_ADMIN
+          : AuditActorType.USER,
+        userId: storedState.platformAdminId ? undefined : storedState.userId,
+        platformAdminId: storedState.platformAdminId,
         organizationId: storedState.organizationId,
         action: 'GOOGLE_CONNECTION_RECONNECTED',
         resourceType: 'GoogleConnection',
@@ -523,7 +554,7 @@ export class GoogleOAuthService {
           lastSyncedAt: null,
         },
         organizationId: storedState.organizationId,
-        userId: storedState.userId,
+        userId: storedState.platformAdminId ? undefined : storedState.userId,
         returnPath: storedState.returnPath,
         reconnected: true,
       };
@@ -584,6 +615,7 @@ export class GoogleOAuthService {
       ? this.tokenEncryption.encrypt(tokens.refresh_token)
       : (existingConnection?.refreshTokenEncrypted ?? null);
 
+    const actorUserId = storedState.platformAdminId ? null : storedState.userId;
     const connection = await this.prisma.googleConnection.upsert({
       where: {
         organizationId_googleSubjectId: {
@@ -593,10 +625,10 @@ export class GoogleOAuthService {
       },
       create: {
         organizationId: storedState.organizationId,
-        connectedByUserId: storedState.userId,
+        connectedByUserId: actorUserId,
         agencyClientId: targetClientId,
         authModel: storedState.authModel ?? GoogleAuthModel.OWNER_OAUTH,
-        consentConfirmedByUserId: storedState.userId,
+        consentConfirmedByUserId: actorUserId,
         userConsentAt: now,
         projectOwnershipNote:
           'Single SaaS Google Cloud OAuth project; multi-project ownership model awaits Google third-party policy confirmation.',
@@ -611,10 +643,10 @@ export class GoogleOAuthService {
         lastRefreshedAt: now,
       },
       update: {
-        connectedByUserId: storedState.userId,
+        connectedByUserId: actorUserId,
         agencyClientId: targetClientId,
         authModel: storedState.authModel ?? GoogleAuthModel.OWNER_OAUTH,
-        consentConfirmedByUserId: storedState.userId,
+        consentConfirmedByUserId: actorUserId,
         userConsentAt: now,
         googleEmail: identity.email ?? undefined,
         accessTokenEncrypted: encryptedAccessToken,
@@ -649,8 +681,11 @@ export class GoogleOAuthService {
     }
 
     await this.auditService.record({
-      actorType: AuditActorType.USER,
-      userId: storedState.userId,
+      actorType: storedState.platformAdminId
+        ? AuditActorType.PLATFORM_ADMIN
+        : AuditActorType.USER,
+      userId: storedState.platformAdminId ? undefined : storedState.userId,
+      platformAdminId: storedState.platformAdminId,
       organizationId: storedState.organizationId,
       action: 'GOOGLE_CONNECTION_ESTABLISHED',
       resourceType: 'GoogleConnection',
@@ -672,7 +707,7 @@ export class GoogleOAuthService {
         lastSyncedAt: null,
       },
       organizationId: storedState.organizationId,
-      userId: storedState.userId,
+      userId: storedState.platformAdminId ? undefined : storedState.userId,
       returnPath: storedState.returnPath,
       reconnected: false,
     };
@@ -1245,6 +1280,115 @@ export class GoogleOAuthService {
     return {
       subjectId,
       email: userinfoData.email ?? null,
+    };
+  }
+
+  async persistPlatformLoginGbpConnection(params: {
+    organizationId: string;
+    platformAdminId: string;
+    googleSubjectId: string;
+    googleEmail: string;
+    accessToken: string;
+    refreshToken?: string | null;
+    expiryDate?: number | null;
+    scopes: string[];
+    ipAddress?: string;
+    userAgent?: string;
+  }) {
+    const now = new Date();
+    const existing = await this.prisma.googleConnection.findUnique({
+      where: {
+        organizationId_googleSubjectId: {
+          organizationId: params.organizationId,
+          googleSubjectId: params.googleSubjectId,
+        },
+      },
+      select: {
+        id: true,
+        status: true,
+        refreshTokenEncrypted: true,
+      },
+    });
+
+    const encryptedAccessToken = this.tokenEncryption.encrypt(params.accessToken);
+    const encryptedRefreshToken = params.refreshToken
+      ? this.tokenEncryption.encrypt(params.refreshToken)
+      : (existing?.refreshTokenEncrypted ?? null);
+    const expiresAt = params.expiryDate ? new Date(params.expiryDate) : null;
+
+    const connection = await this.prisma.googleConnection.upsert({
+      where: {
+        organizationId_googleSubjectId: {
+          organizationId: params.organizationId,
+          googleSubjectId: params.googleSubjectId,
+        },
+      },
+      create: {
+        organizationId: params.organizationId,
+        agencyClientId: null,
+        authModel: GoogleAuthModel.OWNER_OAUTH,
+        userConsentAt: now,
+        projectOwnershipNote:
+          'Internal Super Admin Google OAuth + GBP authorization.',
+        googleSubjectId: params.googleSubjectId,
+        googleEmail: params.googleEmail,
+        accessTokenEncrypted: encryptedAccessToken,
+        refreshTokenEncrypted: encryptedRefreshToken,
+        accessTokenExpiresAt: expiresAt,
+        scopes: params.scopes,
+        status: GoogleConnectionStatus.ACTIVE,
+        connectedAt: now,
+        lastRefreshedAt: now,
+      },
+      update: {
+        userConsentAt: now,
+        googleEmail: params.googleEmail,
+        accessTokenEncrypted: encryptedAccessToken,
+        refreshTokenEncrypted: encryptedRefreshToken,
+        accessTokenExpiresAt: expiresAt,
+        scopes: params.scopes,
+        status: GoogleConnectionStatus.ACTIVE,
+        lastError: null,
+        disconnectedAt: null,
+        lastRefreshedAt: now,
+      },
+      select: SAFE_GOOGLE_CONNECTION_SUMMARY_SELECT,
+    });
+
+    if (existing?.status === GoogleConnectionStatus.DISCONNECTED) {
+      await this.prisma.googleAccount.updateMany({
+        where: {
+          googleConnectionId: connection.id,
+          organizationId: params.organizationId,
+        },
+        data: {
+          status: GoogleConnectionStatus.ACTIVE,
+          lastSyncError: null,
+        },
+      });
+    }
+
+    await this.auditService.record({
+      actorType: AuditActorType.PLATFORM_ADMIN,
+      platformAdminId: params.platformAdminId,
+      organizationId: params.organizationId,
+      action: existing
+        ? 'GOOGLE_CONNECTION_REFRESHED_ON_LOGIN'
+        : 'GOOGLE_CONNECTION_ESTABLISHED',
+      resourceType: 'GoogleConnection',
+      resourceId: connection.id,
+      ipAddress: params.ipAddress,
+      userAgent: params.userAgent,
+      metadata: {
+        googleEmail: connection.googleEmail,
+        scopesCount: params.scopes.length,
+        hasRefreshToken: Boolean(encryptedRefreshToken),
+      },
+    });
+
+    return {
+      connection,
+      isNewConnection: !existing,
     };
   }
 }

@@ -1,48 +1,144 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import {
-  ProtectedPlatformRoute,
   ProtectedTenantRoute,
-  PublicOnlyPlatformRoute,
-  PublicOnlyTenantRoute,
+  ProtectedUnifiedRoute,
+  PublicOnlyTeamRoute,
+  RequirePlatformPermission,
+  RequireUnifiedPermission,
 } from './components/auth/RouteGuards';
-import { PlatformAdminShell } from './components/layout/PlatformAdminShell';
-import { TenantShell } from './components/layout/TenantShell';
+import { UnifiedShell } from './components/layout/UnifiedShell';
 import { Button } from './components/ui/Button';
+import { LoadingState } from './components/ui/LoadingState';
+import { ToastProvider } from './components/ui/Toast';
+import { PERMISSION_KEYS } from './constants/permissions';
 import { AuthProvider } from './contexts/AuthProvider';
 import { PlatformAuthProvider } from './contexts/PlatformAuthProvider';
+import { usePlatformAuth } from './contexts/platform-auth-context';
+import { ForceChangePasswordPage } from './pages/ForceChangePasswordPage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
-import { LoginPage } from './pages/auth/LoginPage';
-import { RegisterPage } from './pages/auth/RegisterPage';
-import { PlatformDashboardPage } from './pages/platform/PlatformDashboardPage';
-import { PlatformLoginPage } from './pages/platform/PlatformLoginPage';
-import { PlatformOrganizationsPage } from './pages/platform/PlatformOrganizationsPage';
-import { PlatformPlansPage } from './pages/platform/PlatformPlansPage';
-import { PlatformSubscriptionsPage } from './pages/platform/PlatformSubscriptionsPage';
+import { GoogleAuthCallbackPage } from './pages/auth/GoogleAuthCallbackPage';
+import { TeamLoginPage } from './pages/auth/TeamLoginPage';
 import { HomePage } from './pages/public/HomePage';
-import { AiAssistantPage } from './pages/tenant/AiAssistantPage';
-import { AnalyticsPage } from './pages/tenant/AnalyticsPage';
-import { ClientsPage } from './pages/tenant/ClientsPage';
-import { DashboardPage } from './pages/tenant/DashboardPage';
-import { LocationsPage } from './pages/tenant/LocationsPage';
-import { ReviewsPage } from './pages/tenant/ReviewsPage';
-import { SettingsPage } from './pages/tenant/SettingsPage';
-import { SubscriptionPage } from './pages/tenant/SubscriptionPage';
-import { TeamPage } from './pages/tenant/TeamPage';
+
+const GoogleAccountsPage = lazy(() =>
+  import('./pages/platform/GoogleAccountsPage').then((m) => ({
+    default: m.GoogleAccountsPage,
+  })),
+);
+const PlatformActivityPage = lazy(() =>
+  import('./pages/platform/PlatformActivityPage').then((m) => ({
+    default: m.PlatformActivityPage,
+  })),
+);
+const PlatformBusinessDetailPage = lazy(() =>
+  import('./pages/platform/PlatformBusinessDetailPage').then((m) => ({
+    default: m.PlatformBusinessDetailPage,
+  })),
+);
+const PlatformBusinessTabPage = lazy(() =>
+  import('./pages/platform/PlatformBusinessTabPage').then((m) => ({
+    default: m.PlatformBusinessTabPage,
+  })),
+);
+const PlatformDashboardPage = lazy(() =>
+  import('./pages/platform/PlatformDashboardPage').then((m) => ({
+    default: m.PlatformDashboardPage,
+  })),
+);
+const PlatformOrganizationsPage = lazy(() =>
+  import('./pages/platform/PlatformOrganizationsPage').then((m) => ({
+    default: m.PlatformOrganizationsPage,
+  })),
+);
+const PlatformUserManagementPage = lazy(() =>
+  import('./pages/platform/PlatformUserManagementPage').then((m) => ({
+    default: m.PlatformUserManagementPage,
+  })),
+);
+const AiAssistantPage = lazy(() =>
+  import('./pages/tenant/AiAssistantPage').then((m) => ({
+    default: m.AiAssistantPage,
+  })),
+);
+const AnalyticsPage = lazy(() =>
+  import('./pages/tenant/AnalyticsPage').then((m) => ({
+    default: m.AnalyticsPage,
+  })),
+);
+const DashboardPage = lazy(() =>
+  import('./pages/tenant/DashboardPage').then((m) => ({
+    default: m.DashboardPage,
+  })),
+);
+const LocationsPage = lazy(() =>
+  import('./pages/tenant/LocationsPage').then((m) => ({
+    default: m.LocationsPage,
+  })),
+);
+const ReviewsPage = lazy(() =>
+  import('./pages/tenant/ReviewsPage').then((m) => ({
+    default: m.ReviewsPage,
+  })),
+);
+const SettingsPage = lazy(() =>
+  import('./pages/tenant/SettingsPage').then((m) => ({
+    default: m.SettingsPage,
+  })),
+);
+
+function UnifiedDashboardSwitch() {
+  const { admin } = usePlatformAuth();
+  return admin ? <PlatformDashboardPage /> : <DashboardPage />;
+}
+
+function UnifiedLocationsSwitch() {
+  const { admin } = usePlatformAuth();
+  return admin ? (
+    <PlatformBusinessTabPage tab="locations" />
+  ) : (
+    <LocationsPage />
+  );
+}
+
+function UnifiedReviewsSwitch() {
+  const { admin } = usePlatformAuth();
+  return admin ? <PlatformBusinessTabPage tab="reviews" /> : <ReviewsPage />;
+}
+
+function UnifiedAiAssistantSwitch() {
+  const { admin } = usePlatformAuth();
+  return admin ? <PlatformBusinessTabPage tab="reviews" /> : <AiAssistantPage />;
+}
+
+function UnifiedAnalyticsSwitch() {
+  const { admin } = usePlatformAuth();
+  return admin ? (
+    <PlatformBusinessTabPage tab="analytics" />
+  ) : (
+    <AnalyticsPage />
+  );
+}
+
+function UnifiedSettingsSwitch() {
+  const { admin } = usePlatformAuth();
+  return admin ? <PlatformBusinessTabPage tab="settings" /> : <SettingsPage />;
+}
 
 function NotFoundPage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F6F2] px-4 text-center">
-      <p className="text-xs font-semibold uppercase tracking-wider text-[#646973]">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F8FA] px-4 text-center">
+      <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
         404
       </p>
-      <h1 className="mt-2 text-2xl font-semibold text-[#17191E]">
+      <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-[#17181C]">
         Page not found
       </h1>
-      <p className="mt-1 text-sm text-[#646973]">
+      <p className="mt-1 text-sm text-[#6B7280]">
         The route you requested does not exist.
       </p>
-      <Link to="/dashboard" className="mt-5">
-        <Button>Go to Dashboard</Button>
+      <Link to="/" className="mt-5">
+        <Button>Return Home</Button>
       </Link>
     </div>
   );
@@ -51,70 +147,204 @@ function NotFoundPage() {
 export function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <PlatformAuthProvider>
-          <Routes>
-            {/* Public Tenant Auth Routes */}
-            <Route element={<PublicOnlyTenantRoute />}>
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            </Route>
+      <ToastProvider>
+        <AuthProvider>
+          <PlatformAuthProvider>
+            <Suspense fallback={<LoadingState fullScreen label="Loading workspace..." />}>
+              <Routes>
+                {/* Public Homepage & Google OAuth Callback */}
+                <Route path="/" element={<HomePage />} />
+                <Route path="/auth/google-callback" element={<GoogleAuthCallbackPage />} />
 
-            {/* Protected Tenant Application Routes */}
-            <Route element={<ProtectedTenantRoute />}>
-              <Route element={<TenantShell />}>
-                <Route path="/dashboard" element={<DashboardPage />} />
-                <Route path="/clients" element={<ClientsPage />} />
-                <Route path="/locations" element={<LocationsPage />} />
-                <Route path="/reviews" element={<ReviewsPage />} />
-                <Route path="/ai-assistant" element={<AiAssistantPage />} />
-                <Route path="/analytics" element={<AnalyticsPage />} />
-                <Route path="/subscription" element={<SubscriptionPage />} />
-                <Route path="/settings" element={<SettingsPage />} />
-                <Route path="/settings/team" element={<TeamPage />} />
-              </Route>
-            </Route>
+                {/* Minimal Internal Employee Login */}
+                <Route element={<PublicOnlyTeamRoute />}>
+                  <Route path="/team-login" element={<TeamLoginPage />} />
+                  <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                </Route>
 
-            {/* Public Platform Admin Auth */}
-            <Route element={<PublicOnlyPlatformRoute />}>
-              <Route
-                path="/platform-admin/login"
-                element={<PlatformLoginPage />}
-              />
-            </Route>
+                {/* Disabled Customer SaaS / Separate Portal Auth Redirects */}
+                <Route path="/register" element={<Navigate to="/" replace />} />
+                <Route path="/login" element={<Navigate to="/team-login" replace />} />
+                <Route path="/platform-admin/login" element={<Navigate to="/team-login" replace />} />
 
-            {/* Protected Platform Admin Routes */}
-            <Route element={<ProtectedPlatformRoute />}>
-              <Route element={<PlatformAdminShell />}>
+                {/* Forced First-Login Password Change */}
+                <Route element={<ProtectedTenantRoute />}>
+                  <Route
+                    path="/force-change-password"
+                    element={<ForceChangePasswordPage mode="tenant" />}
+                  />
+                </Route>
+
+                {/* Unified Internal Platform Shell (Super Admin & Internal Employees) */}
+                <Route element={<ProtectedUnifiedRoute />}>
+                  <Route
+                    path="/platform-admin/change-password"
+                    element={<ForceChangePasswordPage mode="platform" />}
+                  />
+
+                  <Route element={<UnifiedShell />}>
+                    <Route
+                      element={
+                        <RequireUnifiedPermission
+                          permission={PERMISSION_KEYS.DASHBOARD_VIEW}
+                        />
+                      }
+                    >
+                      <Route path="/dashboard" element={<UnifiedDashboardSwitch />} />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequirePlatformPermission
+                          permission={PERMISSION_KEYS.BUSINESSES_VIEW}
+                        />
+                      }
+                    >
+                      <Route path="/businesses" element={<PlatformOrganizationsPage />} />
+                      <Route
+                        path="/businesses/:businessId"
+                        element={<PlatformBusinessDetailPage />}
+                      />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequirePlatformPermission
+                          permission={PERMISSION_KEYS.LOCATIONS_MANAGE_CONNECTIONS}
+                        />
+                      }
+                    >
+                      <Route path="/google-accounts" element={<GoogleAccountsPage />} />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequireUnifiedPermission
+                          permission={PERMISSION_KEYS.LOCATIONS_VIEW}
+                        />
+                      }
+                    >
+                      <Route path="/locations" element={<UnifiedLocationsSwitch />} />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequireUnifiedPermission
+                          permission={PERMISSION_KEYS.REVIEWS_VIEW}
+                        />
+                      }
+                    >
+                      <Route path="/reviews" element={<UnifiedReviewsSwitch />} />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequireUnifiedPermission permission={PERMISSION_KEYS.AI_VIEW} />
+                      }
+                    >
+                      <Route path="/ai-assistant" element={<UnifiedAiAssistantSwitch />} />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequirePlatformPermission
+                          permission={PERMISSION_KEYS.POSTS_VIEW}
+                        />
+                      }
+                    >
+                      <Route
+                        path="/posts"
+                        element={<PlatformBusinessTabPage tab="posts" />}
+                      />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequirePlatformPermission
+                          permission={PERMISSION_KEYS.MEDIA_VIEW}
+                        />
+                      }
+                    >
+                      <Route
+                        path="/media"
+                        element={<PlatformBusinessTabPage tab="media" />}
+                      />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequireUnifiedPermission
+                          permission={PERMISSION_KEYS.ANALYTICS_VIEW}
+                        />
+                      }
+                    >
+                      <Route path="/analytics" element={<UnifiedAnalyticsSwitch />} />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequirePlatformPermission
+                          permission={PERMISSION_KEYS.TEAM_VIEW}
+                        />
+                      }
+                    >
+                      <Route path="/users" element={<PlatformUserManagementPage />} />
+                      <Route path="/roles" element={<PlatformUserManagementPage />} />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequirePlatformPermission
+                          permission={PERMISSION_KEYS.DASHBOARD_VIEW}
+                        />
+                      }
+                    >
+                      <Route path="/activity" element={<PlatformActivityPage />} />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequireUnifiedPermission
+                          permission={PERMISSION_KEYS.SETTINGS_VIEW}
+                        />
+                      }
+                    >
+                      <Route path="/settings" element={<UnifiedSettingsSwitch />} />
+                    </Route>
+                  </Route>
+                </Route>
+
+                {/* Legacy Platform Admin Path Redirects */}
+                <Route
+                  path="/platform-admin"
+                  element={<Navigate to="/dashboard" replace />}
+                />
                 <Route
                   path="/platform-admin/dashboard"
-                  element={<PlatformDashboardPage />}
+                  element={<Navigate to="/dashboard" replace />}
                 />
                 <Route
                   path="/platform-admin/organizations"
-                  element={<PlatformOrganizationsPage />}
+                  element={<Navigate to="/businesses" replace />}
                 />
                 <Route
-                  path="/platform-admin/plans"
-                  element={<PlatformPlansPage />}
+                  path="/platform-admin/settings/users"
+                  element={<Navigate to="/users" replace />}
                 />
                 <Route
-                  path="/platform-admin/subscriptions"
-                  element={<PlatformSubscriptionsPage />}
+                  path="/platform-admin/activity"
+                  element={<Navigate to="/activity" replace />}
                 />
-              </Route>
-            </Route>
+                <Route path="/subscription" element={<Navigate to="/dashboard" replace />} />
+                <Route path="/clients" element={<Navigate to="/businesses" replace />} />
+                <Route path="/team" element={<Navigate to="/users" replace />} />
 
-            <Route path="/" element={<HomePage />} />
-            <Route
-              path="/platform-admin"
-              element={<Navigate to="/platform-admin/dashboard" replace />}
-            />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </PlatformAuthProvider>
-      </AuthProvider>
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
+          </PlatformAuthProvider>
+        </AuthProvider>
+      </ToastProvider>
     </BrowserRouter>
   );
 }

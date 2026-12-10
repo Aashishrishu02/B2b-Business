@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { ArrowUpRight, ChevronDown, CreditCard, ShieldCheck } from 'lucide-react';
+import { ChevronDown, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { platformApiService } from '../../api/platform.api';
+import { GoogleMark } from '../google/ContinueWithGoogleButton';
 
 const faqs = [
   {
@@ -32,68 +34,35 @@ const faqs = [
 
 export function PricingFaqFooterSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [startingGoogle, setStartingGoogle] = useState(false);
+
+  const handleGoogleLogin = async () => {
+    setStartingGoogle(true);
+    try {
+      const res = await platformApiService.startSuperAdminGoogleLogin('/dashboard');
+      window.location.assign(res.authorizationUrl);
+    } catch {
+      setStartingGoogle(false);
+    }
+  };
 
   return (
     <>
-      {/* Pricing Coming Soon */}
-      <section
-        id="pricing"
-        className="border-t border-[#E6E4DE] bg-white py-20 sm:py-24"
-      >
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFBEB] px-3 py-1 text-xs font-semibold text-[#B45309] ring-1 ring-[#FDE68A]">
-            <CreditCard className="h-3.5 w-3.5" />
-            Coming Soon
-          </span>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#16181D] sm:text-4xl">
-            Pricing Coming Soon
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-[#4B5563]">
-            Self-serve checkout and public pricing tiers are not yet available.
-            Workspace plan entitlements and metered quotas are currently
-            provisioned via Platform Administration while payment integration is
-            pending.
-          </p>
-
-          <div className="mt-8 rounded-2xl border border-[#E6E4DE] bg-[#FAF9F6] p-6 sm:p-8">
-            <p className="text-sm font-medium text-[#16181D]">
-              Create a workspace today to configure your organization, test
-              OAuth readiness, and manage team or client roles.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                to="/register"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#115E59]"
-              >
-                <span>Get Started</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/login"
-                className="inline-flex items-center rounded-lg border border-[#D8D5CD] bg-white px-5 py-2.5 text-sm font-medium text-[#16181D] transition-colors hover:bg-[#F7F6F2]"
-              >
-                Sign In to Workspace
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Two-Column Split FAQ */}
       <section
         id="faq"
-        className="border-t border-[#E6E4DE] bg-[#F7F6F2] py-20 sm:py-24"
+        className="border-t border-[#E5E7EB] bg-[#F7F8FA] py-20 sm:py-24"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-4">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#0F766E] ring-1 ring-[#E6E4DE]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#5E6AD2] ring-1 ring-[#E5E7EB]">
                 FAQ
               </span>
-              <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#16181D]">
+              <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#17181C]">
                 Clear answers, zero guesswork
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#646973]">
+              <p className="mt-3 text-sm leading-relaxed text-[#6B7280]">
                 Verified details on OAuth security, Google API approval
                 behavior, workspace types, and data retention policies.
               </p>
@@ -105,23 +74,23 @@ export function PricingFaqFooterSection() {
                 return (
                   <div
                     key={item.question}
-                    className="overflow-hidden rounded-xl border border-[#E6E4DE] bg-white shadow-2xs"
+                    className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-2xs"
                   >
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenIndex(isOpen ? null : idx)}
-                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-[#16181D] transition-colors hover:bg-[#FAF9F6]"
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-[#17181C] transition-colors hover:bg-[#FAFBFC]"
                     >
                       <span>{item.question}</span>
                       <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-[#0F766E] transition-transform ${
+                        className={`h-4 w-4 shrink-0 text-[#5E6AD2] transition-transform ${
                           isOpen ? 'rotate-180' : ''
                         }`}
                       />
                     </button>
                     {isOpen && (
-                      <div className="border-t border-[#EFECE6] px-5 py-4 text-sm leading-relaxed text-[#4B5563]">
+                      <div className="border-t border-[#ECEEF1] px-5 py-4 text-sm leading-relaxed text-[#4B5563]">
                         {item.answer}
                       </div>
                     )}
@@ -136,10 +105,10 @@ export function PricingFaqFooterSection() {
       {/* Final Contrast Conversion Banner */}
       <section
         id="about"
-        className="border-t border-[#E6E4DE] bg-white py-20 sm:py-24"
+        className="border-t border-[#E5E7EB] bg-white py-20 sm:py-24"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-[#16181D] p-8 text-white shadow-xl sm:p-12">
+          <div className="rounded-3xl bg-[#17181C] p-8 text-white shadow-xl sm:p-12">
             <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-8">
                 <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#34D399]">
@@ -157,18 +126,20 @@ export function PricingFaqFooterSection() {
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:flex-col">
-                <Link
-                  to="/register"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F766E] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0D9488]"
+                <button
+                  type="button"
+                  disabled={startingGoogle}
+                  onClick={() => void handleGoogleLogin()}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#5E6AD2] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#505BC0] cursor-pointer"
                 >
-                  <span>Get Started</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
+                  <GoogleMark className="h-4 w-4" />
+                  <span>{startingGoogle ? 'Connecting...' : 'Continue with Google'}</span>
+                </button>
                 <Link
-                  to="/login"
+                  to="/team-login"
                   className="inline-flex items-center justify-center rounded-lg border border-[#323642] bg-[#21242C] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#2A2E38]"
                 >
-                  Login to Existing Account
+                  Team Sign In
                 </Link>
               </div>
             </div>
@@ -177,18 +148,18 @@ export function PricingFaqFooterSection() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#E6E4DE] bg-[#F7F6F2] py-10">
+      <footer className="border-t border-[#E5E7EB] bg-[#F7F8FA] py-10">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F766E] text-xs font-bold text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#5E6AD2] text-xs font-bold text-white">
               M
             </span>
             <div>
-              <p className="text-sm font-bold text-[#16181D]">
-                Meridian <span className="text-[#0F766E]">GBP</span>
+              <p className="text-sm font-bold text-[#17181C]">
+                Meridian <span className="text-[#5E6AD2]">GBP</span>
               </p>
-              <p className="text-xs text-[#646973]">
-                Multi-Tenant Google Business Profile SaaS
+              <p className="text-xs text-[#6B7280]">
+                Internal Google Business Profile Management Platform
               </p>
             </div>
           </div>
@@ -197,32 +168,20 @@ export function PricingFaqFooterSection() {
             aria-label="Footer navigation"
             className="flex flex-wrap items-center gap-5 text-xs font-medium text-[#4B5563]"
           >
-            <a href="#home" className="hover:text-[#16181D]">
+            <a href="#home" className="hover:text-[#17181C]">
               Home
             </a>
-            <a href="#features" className="hover:text-[#16181D]">
+            <a href="#features" className="hover:text-[#17181C]">
               Features
             </a>
-            <a href="#solutions" className="hover:text-[#16181D]">
+            <a href="#solutions" className="hover:text-[#17181C]">
               Solutions
             </a>
-            <a href="#pricing" className="hover:text-[#16181D]">
-              Pricing (Coming Soon)
-            </a>
-            <a href="#faq" className="hover:text-[#16181D]">
+            <a href="#faq" className="hover:text-[#17181C]">
               FAQ
             </a>
-            <Link to="/login" className="hover:text-[#0F766E]">
-              Login
-            </Link>
-            <Link
-              to="/register"
-              className="font-semibold text-[#0F766E] hover:underline"
-            >
-              Get Started
-            </Link>
-            <Link to="/platform-admin/login" className="hover:text-[#16181D]">
-              Platform Admin
+            <Link to="/team-login" className="font-semibold text-[#5E6AD2] hover:underline">
+              Team Sign In
             </Link>
           </nav>
         </div>

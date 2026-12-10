@@ -31,14 +31,14 @@ export function WorkflowAndPreviewSection() {
       {/* How It Works Horizontal Timeline */}
       <section
         id="how-it-works"
-        className="border-t border-[#E6E4DE] bg-white py-20 sm:py-24"
+        className="border-t border-[#E5E7EB] bg-white py-20 sm:py-24"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F6F2] px-3 py-1 text-xs font-semibold text-[#0F766E] ring-1 ring-[#E6E4DE]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8FA] px-3 py-1 text-xs font-semibold text-[#5E6AD2] ring-1 ring-[#E5E7EB]">
               Workflow
             </span>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#16181D] sm:text-4xl">
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#17181C] sm:text-4xl">
               How Meridian GBP works
             </h2>
             <p className="mt-3 text-base text-[#4B5563]">
@@ -53,17 +53,17 @@ export function WorkflowAndPreviewSection() {
               return (
                 <div
                   key={item.step}
-                  className="relative flex flex-col rounded-2xl border border-[#E6E4DE] bg-[#FAF9F6] p-6"
+                  className="relative flex flex-col rounded-2xl border border-[#E5E7EB] bg-[#FAFBFC] p-6"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#16181D] font-mono text-xs font-bold text-white">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#17181C] font-mono text-xs font-bold text-white">
                       {item.step}
                     </span>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#0F766E] ring-1 ring-[#E6E4DE]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#5E6AD2] ring-1 ring-[#E5E7EB]">
                       <Icon className="h-5 w-5" />
                     </div>
                   </div>
-                  <h3 className="mt-5 text-lg font-semibold text-[#16181D]">
+                  <h3 className="mt-5 text-lg font-semibold text-[#17181C]">
                     {item.title}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
@@ -74,10 +74,10 @@ export function WorkflowAndPreviewSection() {
             })}
           </div>
 
-          <div className="mt-8 flex items-start gap-3 rounded-xl border border-[#E6E4DE] bg-[#FAF9F6] px-5 py-4 text-xs text-[#4B5563]">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" />
+          <div className="mt-8 flex items-start gap-3 rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] px-5 py-4 text-xs text-[#4B5563]">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#5E6AD2]" />
             <p className="leading-relaxed">
-              <strong className="text-[#16181D]">
+              <strong className="text-[#17181C]">
                 Permissions &amp; Quota Note:
               </strong>{' '}
               Which profiles and reviews can be retrieved depends on your Google
@@ -91,19 +91,19 @@ export function WorkflowAndPreviewSection() {
       {/* Interactive Product Preview */}
       <section
         id="preview"
-        className="border-t border-[#E6E4DE] bg-[#F7F6F2] py-20 sm:py-24"
+        className="border-t border-[#E5E7EB] bg-[#F7F8FA] py-20 sm:py-24"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#0F766E] ring-1 ring-[#E6E4DE]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#5E6AD2] ring-1 ring-[#E5E7EB]">
                 Interactive Product Preview
               </span>
-              <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#16181D] sm:text-4xl">
+              <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#17181C] sm:text-4xl">
                 Explore the actual application architecture
               </h2>
             </div>
-            <p className="max-w-md text-xs leading-relaxed text-[#646973]">
+            <p className="max-w-md text-xs leading-relaxed text-[#6B7280]">
               Preview live route modules matching the authenticated dashboard
               shell—built strictly without fake metrics or placeholder reviews.
             </p>

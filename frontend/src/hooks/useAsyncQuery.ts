@@ -14,13 +14,21 @@ export function useAsyncQuery<T>(
   options?: { enabled?: boolean },
 ): AsyncQueryState<T> {
   const enabled = options?.enabled ?? true;
-  const [data, setData] = useState<T | null>(null);
+  // Never expose a result from a different workspace/filter key, including during render.
+  const [result, setResult] = useState<{ value: T; key: readonly unknown[] } | null>(null);
+  const key = [enabled, ...deps];
+  const keyRef = useRef(key);
+  const matchesKey = (candidate: readonly unknown[]) => candidate.length === key.length && candidate.every((value, index) => Object.is(value, key[index]));
+  const data = enabled && result && matchesKey(result.key) ? result.value : null;
+  // The latest reload/effect owns the result; late responses cannot restore stale data.
+  const generation = useRef(0);
   const [loading, setLoading] = useState<boolean>(enabled);
   const [error, setError] = useState<string | null>(null);
   const fetcherRef = useRef(fetcher);
 
   useEffect(() => {
     fetcherRef.current = fetcher;
+    keyRef.current = key;
   });
 
   const execute = useCallback(
@@ -29,14 +37,16 @@ export function useAsyncQuery<T>(
       if (!isInitial) {
         setLoading(true);
       }
+      const request = ++generation.current;
+      const requestKey = keyRef.current;
       setError(null);
       try {
         const result = await fetcherRef.current();
-        setData(result);
+        if (request === generation.current) setResult({ value: result, key: requestKey });
       } catch (err) {
-        setError(extractApiError(err).message);
+        if (request === generation.current) { setResult(null); setError(extractApiError(err).message); }
       } finally {
-        setLoading(false);
+        if (request === generation.current) setLoading(false);
       }
     },
     [enabled],
@@ -44,6 +54,8 @@ export function useAsyncQuery<T>(
 
   useEffect(() => {
     let active = true;
+    const request = ++generation.current;
+    const requestKey = keyRef.current;
     if (!enabled) {
       return;
     }
@@ -56,17 +68,18 @@ export function useAsyncQuery<T>(
         return fetcherRef.current();
       })
       .then((result) => {
-        if (active && result !== null) {
-          setData(result);
+        if (active && request === generation.current && result !== null) {
+          setResult({ value: result, key: requestKey });
         }
       })
       .catch((err: unknown) => {
-        if (active) {
+        if (active && request === generation.current) {
+          setResult(null);
           setError(extractApiError(err).message);
         }
       })
       .finally(() => {
-        if (active) {
+        if (active && request === generation.current) {
           setLoading(false);
         }
       });

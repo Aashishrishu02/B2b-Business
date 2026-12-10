@@ -20,8 +20,18 @@ export type UserModel = runtime.Types.Result.DefaultSelection<Prisma.$UserPayloa
 
 export type AggregateUser = {
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
+}
+
+export type UserAvgAggregateOutputType = {
+  sessionVersion: number | null
+}
+
+export type UserSumAggregateOutputType = {
+  sessionVersion: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -32,6 +42,9 @@ export type UserMinAggregateOutputType = {
   isEmailVerified: boolean | null
   emailVerifiedAt: Date | null
   status: $Enums.UserStatus | null
+  mustChangePassword: boolean | null
+  passwordResetAt: Date | null
+  sessionVersion: number | null
   lastLoginAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -45,6 +58,9 @@ export type UserMaxAggregateOutputType = {
   isEmailVerified: boolean | null
   emailVerifiedAt: Date | null
   status: $Enums.UserStatus | null
+  mustChangePassword: boolean | null
+  passwordResetAt: Date | null
+  sessionVersion: number | null
   lastLoginAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -58,12 +74,23 @@ export type UserCountAggregateOutputType = {
   isEmailVerified: number
   emailVerifiedAt: number
   status: number
+  mustChangePassword: number
+  passwordResetAt: number
+  sessionVersion: number
   lastLoginAt: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type UserAvgAggregateInputType = {
+  sessionVersion?: true
+}
+
+export type UserSumAggregateInputType = {
+  sessionVersion?: true
+}
 
 export type UserMinAggregateInputType = {
   id?: true
@@ -73,6 +100,9 @@ export type UserMinAggregateInputType = {
   isEmailVerified?: true
   emailVerifiedAt?: true
   status?: true
+  mustChangePassword?: true
+  passwordResetAt?: true
+  sessionVersion?: true
   lastLoginAt?: true
   createdAt?: true
   updatedAt?: true
@@ -86,6 +116,9 @@ export type UserMaxAggregateInputType = {
   isEmailVerified?: true
   emailVerifiedAt?: true
   status?: true
+  mustChangePassword?: true
+  passwordResetAt?: true
+  sessionVersion?: true
   lastLoginAt?: true
   createdAt?: true
   updatedAt?: true
@@ -99,6 +132,9 @@ export type UserCountAggregateInputType = {
   isEmailVerified?: true
   emailVerifiedAt?: true
   status?: true
+  mustChangePassword?: true
+  passwordResetAt?: true
+  sessionVersion?: true
   lastLoginAt?: true
   createdAt?: true
   updatedAt?: true
@@ -143,6 +179,18 @@ export type UserAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: UserAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: UserSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: UserMinAggregateInputType
@@ -173,6 +221,8 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: UserCountAggregateInputType | true
+  _avg?: UserAvgAggregateInputType
+  _sum?: UserSumAggregateInputType
   _min?: UserMinAggregateInputType
   _max?: UserMaxAggregateInputType
 }
@@ -185,10 +235,15 @@ export type UserGroupByOutputType = {
   isEmailVerified: boolean
   emailVerifiedAt: Date | null
   status: $Enums.UserStatus
+  mustChangePassword: boolean
+  passwordResetAt: Date | null
+  sessionVersion: number
   lastLoginAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
 }
@@ -219,6 +274,9 @@ export type UserWhereInput = {
   isEmailVerified?: Prisma.BoolFilter<"User"> | boolean
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
+  passwordResetAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  sessionVersion?: Prisma.IntFilter<"User"> | number
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -239,6 +297,9 @@ export type UserWhereInput = {
   clientMemberships?: Prisma.ClientMembershipListRelationFilter
   assignedLocations?: Prisma.LocationAssignmentListRelationFilter
   retentionAudits?: Prisma.GoogleRetentionAuditListRelationFilter
+  initiatedPayments?: Prisma.PaymentTransactionListRelationFilter
+  permissionGrants?: Prisma.UserPermissionGrantListRelationFilter
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -249,6 +310,9 @@ export type UserOrderByWithRelationInput = {
   isEmailVerified?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  mustChangePassword?: Prisma.SortOrder
+  passwordResetAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -269,6 +333,9 @@ export type UserOrderByWithRelationInput = {
   clientMemberships?: Prisma.ClientMembershipOrderByRelationAggregateInput
   assignedLocations?: Prisma.LocationAssignmentOrderByRelationAggregateInput
   retentionAudits?: Prisma.GoogleRetentionAuditOrderByRelationAggregateInput
+  initiatedPayments?: Prisma.PaymentTransactionOrderByRelationAggregateInput
+  permissionGrants?: Prisma.UserPermissionGrantOrderByRelationAggregateInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -282,6 +349,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   isEmailVerified?: Prisma.BoolFilter<"User"> | boolean
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
+  passwordResetAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  sessionVersion?: Prisma.IntFilter<"User"> | number
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -302,6 +372,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   clientMemberships?: Prisma.ClientMembershipListRelationFilter
   assignedLocations?: Prisma.LocationAssignmentListRelationFilter
   retentionAudits?: Prisma.GoogleRetentionAuditListRelationFilter
+  initiatedPayments?: Prisma.PaymentTransactionListRelationFilter
+  permissionGrants?: Prisma.UserPermissionGrantListRelationFilter
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -312,12 +385,17 @@ export type UserOrderByWithAggregationInput = {
   isEmailVerified?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  mustChangePassword?: Prisma.SortOrder
+  passwordResetAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
+  _avg?: Prisma.UserAvgOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
+  _sum?: Prisma.UserSumOrderByAggregateInput
 }
 
 export type UserScalarWhereWithAggregatesInput = {
@@ -331,6 +409,9 @@ export type UserScalarWhereWithAggregatesInput = {
   isEmailVerified?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   emailVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   status?: Prisma.EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  passwordResetAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  sessionVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
   lastLoginAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -344,6 +425,9 @@ export type UserCreateInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -364,6 +448,9 @@ export type UserCreateInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -374,6 +461,9 @@ export type UserUncheckedCreateInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -394,6 +484,9 @@ export type UserUncheckedCreateInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUpdateInput = {
@@ -404,6 +497,9 @@ export type UserUpdateInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -424,6 +520,9 @@ export type UserUpdateInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -434,6 +533,9 @@ export type UserUncheckedUpdateInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -454,6 +556,9 @@ export type UserUncheckedUpdateInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -464,6 +569,9 @@ export type UserCreateManyInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -477,6 +585,9 @@ export type UserUpdateManyMutationInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -490,6 +601,9 @@ export type UserUncheckedUpdateManyInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -503,9 +617,16 @@ export type UserCountOrderByAggregateInput = {
   isEmailVerified?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mustChangePassword?: Prisma.SortOrder
+  passwordResetAt?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type UserAvgOrderByAggregateInput = {
+  sessionVersion?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -516,6 +637,9 @@ export type UserMaxOrderByAggregateInput = {
   isEmailVerified?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mustChangePassword?: Prisma.SortOrder
+  passwordResetAt?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -529,9 +653,16 @@ export type UserMinOrderByAggregateInput = {
   isEmailVerified?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mustChangePassword?: Prisma.SortOrder
+  passwordResetAt?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type UserSumOrderByAggregateInput = {
+  sessionVersion?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -618,6 +749,22 @@ export type UserUpdateOneWithoutInvitedMembershipsNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutInvitedMembershipsInput, Prisma.UserUpdateWithoutInvitedMembershipsInput>, Prisma.UserUncheckedUpdateWithoutInvitedMembershipsInput>
+}
+
+export type UserCreateNestedOneWithoutInitiatedPaymentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutInitiatedPaymentsInput, Prisma.UserUncheckedCreateWithoutInitiatedPaymentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutInitiatedPaymentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutInitiatedPaymentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutInitiatedPaymentsInput, Prisma.UserUncheckedCreateWithoutInitiatedPaymentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutInitiatedPaymentsInput
+  upsert?: Prisma.UserUpsertWithoutInitiatedPaymentsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutInitiatedPaymentsInput, Prisma.UserUpdateWithoutInitiatedPaymentsInput>, Prisma.UserUncheckedUpdateWithoutInitiatedPaymentsInput>
 }
 
 export type UserCreateNestedOneWithoutAuditLogsInput = {
@@ -808,6 +955,36 @@ export type UserUpdateOneWithoutRetentionAuditsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRetentionAuditsInput, Prisma.UserUpdateWithoutRetentionAuditsInput>, Prisma.UserUncheckedUpdateWithoutRetentionAuditsInput>
 }
 
+export type UserCreateNestedOneWithoutPermissionGrantsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPermissionGrantsInput, Prisma.UserUncheckedCreateWithoutPermissionGrantsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPermissionGrantsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPermissionGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPermissionGrantsInput, Prisma.UserUncheckedCreateWithoutPermissionGrantsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPermissionGrantsInput
+  upsert?: Prisma.UserUpsertWithoutPermissionGrantsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPermissionGrantsInput, Prisma.UserUpdateWithoutPermissionGrantsInput>, Prisma.UserUncheckedUpdateWithoutPermissionGrantsInput>
+}
+
+export type UserCreateNestedOneWithoutPermissionChangesAsTargetInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPermissionChangesAsTargetInput, Prisma.UserUncheckedCreateWithoutPermissionChangesAsTargetInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPermissionChangesAsTargetInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutPermissionChangesAsTargetNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPermissionChangesAsTargetInput, Prisma.UserUncheckedCreateWithoutPermissionChangesAsTargetInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPermissionChangesAsTargetInput
+  upsert?: Prisma.UserUpsertWithoutPermissionChangesAsTargetInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPermissionChangesAsTargetInput, Prisma.UserUpdateWithoutPermissionChangesAsTargetInput>, Prisma.UserUncheckedUpdateWithoutPermissionChangesAsTargetInput>
+}
+
 export type UserCreateWithoutRefreshSessionsInput = {
   id?: string
   email: string
@@ -816,6 +993,9 @@ export type UserCreateWithoutRefreshSessionsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -835,6 +1015,9 @@ export type UserCreateWithoutRefreshSessionsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutRefreshSessionsInput = {
@@ -845,6 +1028,9 @@ export type UserUncheckedCreateWithoutRefreshSessionsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -864,6 +1050,9 @@ export type UserUncheckedCreateWithoutRefreshSessionsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutRefreshSessionsInput = {
@@ -890,6 +1079,9 @@ export type UserUpdateWithoutRefreshSessionsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -909,6 +1101,9 @@ export type UserUpdateWithoutRefreshSessionsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRefreshSessionsInput = {
@@ -919,6 +1114,9 @@ export type UserUncheckedUpdateWithoutRefreshSessionsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -938,6 +1136,9 @@ export type UserUncheckedUpdateWithoutRefreshSessionsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserCreateWithoutPasswordResetTokensInput = {
@@ -948,6 +1149,9 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -967,6 +1171,9 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
@@ -977,6 +1184,9 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -996,6 +1206,9 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -1022,6 +1235,9 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1041,6 +1257,9 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
@@ -1051,6 +1270,9 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1070,6 +1292,9 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserCreateWithoutEmailVerificationTokensInput = {
@@ -1080,6 +1305,9 @@ export type UserCreateWithoutEmailVerificationTokensInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1099,6 +1327,9 @@ export type UserCreateWithoutEmailVerificationTokensInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
@@ -1109,6 +1340,9 @@ export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1128,6 +1362,9 @@ export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutEmailVerificationTokensInput = {
@@ -1154,6 +1391,9 @@ export type UserUpdateWithoutEmailVerificationTokensInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1173,6 +1413,9 @@ export type UserUpdateWithoutEmailVerificationTokensInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
@@ -1183,6 +1426,9 @@ export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1202,6 +1448,9 @@ export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserCreateWithoutMembershipsInput = {
@@ -1212,6 +1461,9 @@ export type UserCreateWithoutMembershipsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1231,6 +1483,9 @@ export type UserCreateWithoutMembershipsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -1241,6 +1496,9 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1260,6 +1518,9 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -1275,6 +1536,9 @@ export type UserCreateWithoutInvitedMembershipsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1294,6 +1558,9 @@ export type UserCreateWithoutInvitedMembershipsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutInvitedMembershipsInput = {
@@ -1304,6 +1571,9 @@ export type UserUncheckedCreateWithoutInvitedMembershipsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1323,6 +1593,9 @@ export type UserUncheckedCreateWithoutInvitedMembershipsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutInvitedMembershipsInput = {
@@ -1349,6 +1622,9 @@ export type UserUpdateWithoutMembershipsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1368,6 +1644,9 @@ export type UserUpdateWithoutMembershipsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -1378,6 +1657,9 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1397,6 +1679,9 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUpsertWithoutInvitedMembershipsInput = {
@@ -1418,6 +1703,9 @@ export type UserUpdateWithoutInvitedMembershipsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1437,6 +1725,9 @@ export type UserUpdateWithoutInvitedMembershipsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvitedMembershipsInput = {
@@ -1447,6 +1738,9 @@ export type UserUncheckedUpdateWithoutInvitedMembershipsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1466,6 +1760,165 @@ export type UserUncheckedUpdateWithoutInvitedMembershipsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+}
+
+export type UserCreateWithoutInitiatedPaymentsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+}
+
+export type UserUncheckedCreateWithoutInitiatedPaymentsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+}
+
+export type UserCreateOrConnectWithoutInitiatedPaymentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutInitiatedPaymentsInput, Prisma.UserUncheckedCreateWithoutInitiatedPaymentsInput>
+}
+
+export type UserUpsertWithoutInitiatedPaymentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutInitiatedPaymentsInput, Prisma.UserUncheckedUpdateWithoutInitiatedPaymentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutInitiatedPaymentsInput, Prisma.UserUncheckedCreateWithoutInitiatedPaymentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutInitiatedPaymentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutInitiatedPaymentsInput, Prisma.UserUncheckedUpdateWithoutInitiatedPaymentsInput>
+}
+
+export type UserUpdateWithoutInitiatedPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutInitiatedPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -1476,6 +1929,9 @@ export type UserCreateWithoutAuditLogsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1495,6 +1951,9 @@ export type UserCreateWithoutAuditLogsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -1505,6 +1964,9 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1524,6 +1986,9 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -1550,6 +2015,9 @@ export type UserUpdateWithoutAuditLogsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1569,6 +2037,9 @@ export type UserUpdateWithoutAuditLogsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -1579,6 +2050,9 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1598,6 +2072,9 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -1608,6 +2085,9 @@ export type UserCreateWithoutNotificationsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1627,6 +2107,9 @@ export type UserCreateWithoutNotificationsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -1637,6 +2120,9 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1656,6 +2142,9 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -1682,6 +2171,9 @@ export type UserUpdateWithoutNotificationsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1701,6 +2193,9 @@ export type UserUpdateWithoutNotificationsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -1711,6 +2206,9 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1730,6 +2228,9 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserCreateWithoutGoogleConnectionsInput = {
@@ -1740,6 +2241,9 @@ export type UserCreateWithoutGoogleConnectionsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1759,6 +2263,9 @@ export type UserCreateWithoutGoogleConnectionsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutGoogleConnectionsInput = {
@@ -1769,6 +2276,9 @@ export type UserUncheckedCreateWithoutGoogleConnectionsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1788,6 +2298,9 @@ export type UserUncheckedCreateWithoutGoogleConnectionsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutGoogleConnectionsInput = {
@@ -1803,6 +2316,9 @@ export type UserCreateWithoutGoogleConsentsConfirmedInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1822,6 +2338,9 @@ export type UserCreateWithoutGoogleConsentsConfirmedInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutGoogleConsentsConfirmedInput = {
@@ -1832,6 +2351,9 @@ export type UserUncheckedCreateWithoutGoogleConsentsConfirmedInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1851,6 +2373,9 @@ export type UserUncheckedCreateWithoutGoogleConsentsConfirmedInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutGoogleConsentsConfirmedInput = {
@@ -1877,6 +2402,9 @@ export type UserUpdateWithoutGoogleConnectionsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1896,6 +2424,9 @@ export type UserUpdateWithoutGoogleConnectionsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGoogleConnectionsInput = {
@@ -1906,6 +2437,9 @@ export type UserUncheckedUpdateWithoutGoogleConnectionsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1925,6 +2459,9 @@ export type UserUncheckedUpdateWithoutGoogleConnectionsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUpsertWithoutGoogleConsentsConfirmedInput = {
@@ -1946,6 +2483,9 @@ export type UserUpdateWithoutGoogleConsentsConfirmedInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1965,6 +2505,9 @@ export type UserUpdateWithoutGoogleConsentsConfirmedInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGoogleConsentsConfirmedInput = {
@@ -1975,6 +2518,9 @@ export type UserUncheckedUpdateWithoutGoogleConsentsConfirmedInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1994,6 +2540,9 @@ export type UserUncheckedUpdateWithoutGoogleConsentsConfirmedInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserCreateWithoutReviewRepliesInput = {
@@ -2004,6 +2553,9 @@ export type UserCreateWithoutReviewRepliesInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2023,6 +2575,9 @@ export type UserCreateWithoutReviewRepliesInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewRepliesInput = {
@@ -2033,6 +2588,9 @@ export type UserUncheckedCreateWithoutReviewRepliesInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2052,6 +2610,9 @@ export type UserUncheckedCreateWithoutReviewRepliesInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewRepliesInput = {
@@ -2078,6 +2639,9 @@ export type UserUpdateWithoutReviewRepliesInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2097,6 +2661,9 @@ export type UserUpdateWithoutReviewRepliesInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewRepliesInput = {
@@ -2107,6 +2674,9 @@ export type UserUncheckedUpdateWithoutReviewRepliesInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2126,6 +2696,9 @@ export type UserUncheckedUpdateWithoutReviewRepliesInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserCreateWithoutTriggeredSyncJobsInput = {
@@ -2136,6 +2709,9 @@ export type UserCreateWithoutTriggeredSyncJobsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2155,6 +2731,9 @@ export type UserCreateWithoutTriggeredSyncJobsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutTriggeredSyncJobsInput = {
@@ -2165,6 +2744,9 @@ export type UserUncheckedCreateWithoutTriggeredSyncJobsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2184,6 +2766,9 @@ export type UserUncheckedCreateWithoutTriggeredSyncJobsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutTriggeredSyncJobsInput = {
@@ -2210,6 +2795,9 @@ export type UserUpdateWithoutTriggeredSyncJobsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2229,6 +2817,9 @@ export type UserUpdateWithoutTriggeredSyncJobsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTriggeredSyncJobsInput = {
@@ -2239,6 +2830,9 @@ export type UserUncheckedUpdateWithoutTriggeredSyncJobsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2258,6 +2852,9 @@ export type UserUncheckedUpdateWithoutTriggeredSyncJobsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserCreateWithoutReviewAuditsInput = {
@@ -2268,6 +2865,9 @@ export type UserCreateWithoutReviewAuditsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2287,6 +2887,9 @@ export type UserCreateWithoutReviewAuditsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewAuditsInput = {
@@ -2297,6 +2900,9 @@ export type UserUncheckedCreateWithoutReviewAuditsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2316,6 +2922,9 @@ export type UserUncheckedCreateWithoutReviewAuditsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewAuditsInput = {
@@ -2342,6 +2951,9 @@ export type UserUpdateWithoutReviewAuditsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2361,6 +2973,9 @@ export type UserUpdateWithoutReviewAuditsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewAuditsInput = {
@@ -2371,6 +2986,9 @@ export type UserUncheckedUpdateWithoutReviewAuditsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2390,6 +3008,9 @@ export type UserUncheckedUpdateWithoutReviewAuditsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserCreateWithoutSentClientInvitationsInput = {
@@ -2400,6 +3021,9 @@ export type UserCreateWithoutSentClientInvitationsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2419,6 +3043,9 @@ export type UserCreateWithoutSentClientInvitationsInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutSentClientInvitationsInput = {
@@ -2429,6 +3056,9 @@ export type UserUncheckedCreateWithoutSentClientInvitationsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2448,6 +3078,9 @@ export type UserUncheckedCreateWithoutSentClientInvitationsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutSentClientInvitationsInput = {
@@ -2463,6 +3096,9 @@ export type UserCreateWithoutAcceptedClientInvitesInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2482,6 +3118,9 @@ export type UserCreateWithoutAcceptedClientInvitesInput = {
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutAcceptedClientInvitesInput = {
@@ -2492,6 +3131,9 @@ export type UserUncheckedCreateWithoutAcceptedClientInvitesInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2511,6 +3153,9 @@ export type UserUncheckedCreateWithoutAcceptedClientInvitesInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutAcceptedClientInvitesInput = {
@@ -2537,6 +3182,9 @@ export type UserUpdateWithoutSentClientInvitationsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2556,6 +3204,9 @@ export type UserUpdateWithoutSentClientInvitationsInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentClientInvitationsInput = {
@@ -2566,6 +3217,9 @@ export type UserUncheckedUpdateWithoutSentClientInvitationsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2585,6 +3239,9 @@ export type UserUncheckedUpdateWithoutSentClientInvitationsInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUpsertWithoutAcceptedClientInvitesInput = {
@@ -2606,6 +3263,9 @@ export type UserUpdateWithoutAcceptedClientInvitesInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2625,6 +3285,9 @@ export type UserUpdateWithoutAcceptedClientInvitesInput = {
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAcceptedClientInvitesInput = {
@@ -2635,6 +3298,9 @@ export type UserUncheckedUpdateWithoutAcceptedClientInvitesInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2654,6 +3320,9 @@ export type UserUncheckedUpdateWithoutAcceptedClientInvitesInput = {
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserCreateWithoutClientMembershipsInput = {
@@ -2664,6 +3333,9 @@ export type UserCreateWithoutClientMembershipsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2683,6 +3355,9 @@ export type UserCreateWithoutClientMembershipsInput = {
   acceptedClientInvites?: Prisma.AgencyClientInvitationCreateNestedManyWithoutAcceptedByInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutClientMembershipsInput = {
@@ -2693,6 +3368,9 @@ export type UserUncheckedCreateWithoutClientMembershipsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2712,6 +3390,9 @@ export type UserUncheckedCreateWithoutClientMembershipsInput = {
   acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutClientMembershipsInput = {
@@ -2738,6 +3419,9 @@ export type UserUpdateWithoutClientMembershipsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2757,6 +3441,9 @@ export type UserUpdateWithoutClientMembershipsInput = {
   acceptedClientInvites?: Prisma.AgencyClientInvitationUpdateManyWithoutAcceptedByNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClientMembershipsInput = {
@@ -2767,6 +3454,9 @@ export type UserUncheckedUpdateWithoutClientMembershipsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2786,6 +3476,9 @@ export type UserUncheckedUpdateWithoutClientMembershipsInput = {
   acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserCreateWithoutAssignedLocationsInput = {
@@ -2796,6 +3489,9 @@ export type UserCreateWithoutAssignedLocationsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2815,6 +3511,9 @@ export type UserCreateWithoutAssignedLocationsInput = {
   acceptedClientInvites?: Prisma.AgencyClientInvitationCreateNestedManyWithoutAcceptedByInput
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedLocationsInput = {
@@ -2825,6 +3524,9 @@ export type UserUncheckedCreateWithoutAssignedLocationsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2844,6 +3546,9 @@ export type UserUncheckedCreateWithoutAssignedLocationsInput = {
   acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedLocationsInput = {
@@ -2870,6 +3575,9 @@ export type UserUpdateWithoutAssignedLocationsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2889,6 +3597,9 @@ export type UserUpdateWithoutAssignedLocationsInput = {
   acceptedClientInvites?: Prisma.AgencyClientInvitationUpdateManyWithoutAcceptedByNestedInput
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedLocationsInput = {
@@ -2899,6 +3610,9 @@ export type UserUncheckedUpdateWithoutAssignedLocationsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2918,6 +3632,9 @@ export type UserUncheckedUpdateWithoutAssignedLocationsInput = {
   acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserCreateWithoutRetentionAuditsInput = {
@@ -2928,6 +3645,9 @@ export type UserCreateWithoutRetentionAuditsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2947,6 +3667,9 @@ export type UserCreateWithoutRetentionAuditsInput = {
   acceptedClientInvites?: Prisma.AgencyClientInvitationCreateNestedManyWithoutAcceptedByInput
   clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserUncheckedCreateWithoutRetentionAuditsInput = {
@@ -2957,6 +3680,9 @@ export type UserUncheckedCreateWithoutRetentionAuditsInput = {
   isEmailVerified?: boolean
   emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2976,6 +3702,9 @@ export type UserUncheckedCreateWithoutRetentionAuditsInput = {
   acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
   clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
 }
 
 export type UserCreateOrConnectWithoutRetentionAuditsInput = {
@@ -3002,6 +3731,9 @@ export type UserUpdateWithoutRetentionAuditsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3021,6 +3753,9 @@ export type UserUpdateWithoutRetentionAuditsInput = {
   acceptedClientInvites?: Prisma.AgencyClientInvitationUpdateManyWithoutAcceptedByNestedInput
   clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRetentionAuditsInput = {
@@ -3031,6 +3766,9 @@ export type UserUncheckedUpdateWithoutRetentionAuditsInput = {
   isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3050,6 +3788,321 @@ export type UserUncheckedUpdateWithoutRetentionAuditsInput = {
   acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
   clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+}
+
+export type UserCreateWithoutPermissionGrantsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+}
+
+export type UserUncheckedCreateWithoutPermissionGrantsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+}
+
+export type UserCreateOrConnectWithoutPermissionGrantsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPermissionGrantsInput, Prisma.UserUncheckedCreateWithoutPermissionGrantsInput>
+}
+
+export type UserUpsertWithoutPermissionGrantsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPermissionGrantsInput, Prisma.UserUncheckedUpdateWithoutPermissionGrantsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPermissionGrantsInput, Prisma.UserUncheckedCreateWithoutPermissionGrantsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPermissionGrantsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPermissionGrantsInput, Prisma.UserUncheckedUpdateWithoutPermissionGrantsInput>
+}
+
+export type UserUpdateWithoutPermissionGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPermissionGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+}
+
+export type UserCreateWithoutPermissionChangesAsTargetInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutPermissionChangesAsTargetInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutPermissionChangesAsTargetInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPermissionChangesAsTargetInput, Prisma.UserUncheckedCreateWithoutPermissionChangesAsTargetInput>
+}
+
+export type UserUpsertWithoutPermissionChangesAsTargetInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPermissionChangesAsTargetInput, Prisma.UserUncheckedUpdateWithoutPermissionChangesAsTargetInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPermissionChangesAsTargetInput, Prisma.UserUncheckedCreateWithoutPermissionChangesAsTargetInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPermissionChangesAsTargetInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPermissionChangesAsTargetInput, Prisma.UserUncheckedUpdateWithoutPermissionChangesAsTargetInput>
+}
+
+export type UserUpdateWithoutPermissionChangesAsTargetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPermissionChangesAsTargetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -3075,6 +4128,9 @@ export type UserCountOutputType = {
   clientMemberships: number
   assignedLocations: number
   retentionAudits: number
+  initiatedPayments: number
+  permissionGrants: number
+  permissionChangesAsTarget: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3095,6 +4151,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   clientMemberships?: boolean | UserCountOutputTypeCountClientMembershipsArgs
   assignedLocations?: boolean | UserCountOutputTypeCountAssignedLocationsArgs
   retentionAudits?: boolean | UserCountOutputTypeCountRetentionAuditsArgs
+  initiatedPayments?: boolean | UserCountOutputTypeCountInitiatedPaymentsArgs
+  permissionGrants?: boolean | UserCountOutputTypeCountPermissionGrantsArgs
+  permissionChangesAsTarget?: boolean | UserCountOutputTypeCountPermissionChangesAsTargetArgs
 }
 
 /**
@@ -3226,6 +4285,27 @@ export type UserCountOutputTypeCountRetentionAuditsArgs<ExtArgs extends runtime.
   where?: Prisma.GoogleRetentionAuditWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountInitiatedPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentTransactionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPermissionGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserPermissionGrantWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPermissionChangesAsTargetArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PermissionChangeLogWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3235,6 +4315,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   isEmailVerified?: boolean
   emailVerifiedAt?: boolean
   status?: boolean
+  mustChangePassword?: boolean
+  passwordResetAt?: boolean
+  sessionVersion?: boolean
   lastLoginAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3255,6 +4338,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   clientMemberships?: boolean | Prisma.User$clientMembershipsArgs<ExtArgs>
   assignedLocations?: boolean | Prisma.User$assignedLocationsArgs<ExtArgs>
   retentionAudits?: boolean | Prisma.User$retentionAuditsArgs<ExtArgs>
+  initiatedPayments?: boolean | Prisma.User$initiatedPaymentsArgs<ExtArgs>
+  permissionGrants?: boolean | Prisma.User$permissionGrantsArgs<ExtArgs>
+  permissionChangesAsTarget?: boolean | Prisma.User$permissionChangesAsTargetArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3266,6 +4352,9 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isEmailVerified?: boolean
   emailVerifiedAt?: boolean
   status?: boolean
+  mustChangePassword?: boolean
+  passwordResetAt?: boolean
+  sessionVersion?: boolean
   lastLoginAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3279,6 +4368,9 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isEmailVerified?: boolean
   emailVerifiedAt?: boolean
   status?: boolean
+  mustChangePassword?: boolean
+  passwordResetAt?: boolean
+  sessionVersion?: boolean
   lastLoginAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3292,12 +4384,15 @@ export type UserSelectScalar = {
   isEmailVerified?: boolean
   emailVerifiedAt?: boolean
   status?: boolean
+  mustChangePassword?: boolean
+  passwordResetAt?: boolean
+  sessionVersion?: boolean
   lastLoginAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "isEmailVerified" | "emailVerifiedAt" | "status" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "isEmailVerified" | "emailVerifiedAt" | "status" | "mustChangePassword" | "passwordResetAt" | "sessionVersion" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   memberships?: boolean | Prisma.User$membershipsArgs<ExtArgs>
   invitedMemberships?: boolean | Prisma.User$invitedMembershipsArgs<ExtArgs>
@@ -3316,6 +4411,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   clientMemberships?: boolean | Prisma.User$clientMembershipsArgs<ExtArgs>
   assignedLocations?: boolean | Prisma.User$assignedLocationsArgs<ExtArgs>
   retentionAudits?: boolean | Prisma.User$retentionAuditsArgs<ExtArgs>
+  initiatedPayments?: boolean | Prisma.User$initiatedPaymentsArgs<ExtArgs>
+  permissionGrants?: boolean | Prisma.User$permissionGrantsArgs<ExtArgs>
+  permissionChangesAsTarget?: boolean | Prisma.User$permissionChangesAsTargetArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -3341,6 +4439,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     clientMemberships: Prisma.$ClientMembershipPayload<ExtArgs>[]
     assignedLocations: Prisma.$LocationAssignmentPayload<ExtArgs>[]
     retentionAudits: Prisma.$GoogleRetentionAuditPayload<ExtArgs>[]
+    initiatedPayments: Prisma.$PaymentTransactionPayload<ExtArgs>[]
+    permissionGrants: Prisma.$UserPermissionGrantPayload<ExtArgs>[]
+    permissionChangesAsTarget: Prisma.$PermissionChangeLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3350,6 +4451,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     isEmailVerified: boolean
     emailVerifiedAt: Date | null
     status: $Enums.UserStatus
+    mustChangePassword: boolean
+    passwordResetAt: Date | null
+    sessionVersion: number
     lastLoginAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -3764,6 +4868,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   clientMemberships<T extends Prisma.User$clientMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$clientMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClientMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignedLocations<T extends Prisma.User$assignedLocationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedLocationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   retentionAudits<T extends Prisma.User$retentionAuditsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$retentionAuditsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoogleRetentionAuditPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  initiatedPayments<T extends Prisma.User$initiatedPaymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$initiatedPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  permissionGrants<T extends Prisma.User$permissionGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$permissionGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPermissionGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  permissionChangesAsTarget<T extends Prisma.User$permissionChangesAsTargetArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$permissionChangesAsTargetArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PermissionChangeLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3800,6 +4907,9 @@ export interface UserFieldRefs {
   readonly isEmailVerified: Prisma.FieldRef<"User", 'Boolean'>
   readonly emailVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly status: Prisma.FieldRef<"User", 'UserStatus'>
+  readonly mustChangePassword: Prisma.FieldRef<"User", 'Boolean'>
+  readonly passwordResetAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly sessionVersion: Prisma.FieldRef<"User", 'Int'>
   readonly lastLoginAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
@@ -4601,6 +5711,78 @@ export type User$retentionAuditsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.GoogleRetentionAuditScalarFieldEnum | Prisma.GoogleRetentionAuditScalarFieldEnum[]
+}
+
+/**
+ * User.initiatedPayments
+ */
+export type User$initiatedPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentTransaction
+   */
+  select?: Prisma.PaymentTransactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentTransaction
+   */
+  omit?: Prisma.PaymentTransactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentTransactionInclude<ExtArgs> | null
+  where?: Prisma.PaymentTransactionWhereInput
+  orderBy?: Prisma.PaymentTransactionOrderByWithRelationInput | Prisma.PaymentTransactionOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentTransactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PaymentTransactionScalarFieldEnum | Prisma.PaymentTransactionScalarFieldEnum[]
+}
+
+/**
+ * User.permissionGrants
+ */
+export type User$permissionGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserPermissionGrant
+   */
+  select?: Prisma.UserPermissionGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserPermissionGrant
+   */
+  omit?: Prisma.UserPermissionGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserPermissionGrantInclude<ExtArgs> | null
+  where?: Prisma.UserPermissionGrantWhereInput
+  orderBy?: Prisma.UserPermissionGrantOrderByWithRelationInput | Prisma.UserPermissionGrantOrderByWithRelationInput[]
+  cursor?: Prisma.UserPermissionGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserPermissionGrantScalarFieldEnum | Prisma.UserPermissionGrantScalarFieldEnum[]
+}
+
+/**
+ * User.permissionChangesAsTarget
+ */
+export type User$permissionChangesAsTargetArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PermissionChangeLog
+   */
+  select?: Prisma.PermissionChangeLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PermissionChangeLog
+   */
+  omit?: Prisma.PermissionChangeLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PermissionChangeLogInclude<ExtArgs> | null
+  where?: Prisma.PermissionChangeLogWhereInput
+  orderBy?: Prisma.PermissionChangeLogOrderByWithRelationInput | Prisma.PermissionChangeLogOrderByWithRelationInput[]
+  cursor?: Prisma.PermissionChangeLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PermissionChangeLogScalarFieldEnum | Prisma.PermissionChangeLogScalarFieldEnum[]
 }
 
 /**

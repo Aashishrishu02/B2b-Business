@@ -6,7 +6,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CurrentOrganization } from '../common/decorators/current-organization.decorator.js';
+import { PERMISSION_KEYS } from '../common/constants/permissions.constants.js';
+import { RequirePermissions } from '../common/decorators/require-permissions.decorator.js';
 import { OrganizationMemberGuard } from '../common/guards/organization-member.guard.js';
+import { TenantPermissionsGuard } from '../permissions/permissions.guard.js';
 import type { OrganizationContext } from '../common/types/auth.types.js';
 import { SubscriptionsService } from './subscriptions.service.js';
 
@@ -26,11 +29,12 @@ export class PlansController {
 @ApiTags('Plans & Subscriptions')
 @ApiBearerAuth()
 @Controller('organizations/:organizationId/subscription')
-@UseGuards(OrganizationMemberGuard)
+@UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
 export class OrganizationSubscriptionController {
   constructor(private readonly subscriptionsService: SubscriptionsService) {}
 
   @Get()
+  @RequirePermissions(PERMISSION_KEYS.BILLING_VIEW_SUBSCRIPTION)
   @ApiParam({ name: 'organizationId', format: 'uuid' })
   @ApiOperation({
     summary: 'Get active or trialing subscription for the organization',

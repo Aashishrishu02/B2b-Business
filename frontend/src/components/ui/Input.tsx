@@ -19,7 +19,7 @@ function FieldWrapper({ id, label, error, hint, children }: FieldWrapperProps) {
     <div className="space-y-1.5">
       <label
         htmlFor={id}
-        className="block text-xs font-medium text-[#2C313A]"
+        className="block text-xs font-medium text-[#17181C]"
       >
         {label}
       </label>
@@ -29,14 +29,14 @@ function FieldWrapper({ id, label, error, hint, children }: FieldWrapperProps) {
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-[#646973]">{hint}</p>
+        <p className="text-xs text-[#6B7280]">{hint}</p>
       ) : null}
     </div>
   );
 }
 
 const controlBaseClass =
-  'w-full rounded-lg border border-[#DCD8CF] bg-white px-3 py-2 text-sm text-[#17191E] placeholder:text-[#9CA3AF] transition-colors focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 disabled:bg-[#F7F6F2] disabled:text-[#646973]';
+  'w-full rounded-[8px] border border-[#D1D5DB] bg-white px-3 py-2 text-[13px] text-[#17181C] placeholder:text-[#9CA3AF] transition-colors duration-150 focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15 disabled:bg-[#F5F6F8] disabled:text-[#6B7280]';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   id: string;
@@ -121,7 +121,12 @@ export function Textarea({
       <textarea
         id={id}
         aria-invalid={Boolean(error)}
-        className={cn(controlBaseClass, 'min-h-24 resize-y', className)}
+        className={cn(
+          controlBaseClass,
+          'min-h-[88px] resize-y',
+          error && 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15',
+          className,
+        )}
         {...props}
       />
     </FieldWrapper>

@@ -63,6 +63,9 @@ export const ModelName = {
   Plan: 'Plan',
   PlanLimit: 'PlanLimit',
   Subscription: 'Subscription',
+  PaymentTransaction: 'PaymentTransaction',
+  PaymentAttempt: 'PaymentAttempt',
+  PaymentWebhookEvent: 'PaymentWebhookEvent',
   UsageRecord: 'UsageRecord',
   AuditLog: 'AuditLog',
   Notification: 'Notification',
@@ -82,7 +85,11 @@ export const ModelName = {
   AgencyClientInvitation: 'AgencyClientInvitation',
   ClientMembership: 'ClientMembership',
   LocationAssignment: 'LocationAssignment',
-  GoogleRetentionAudit: 'GoogleRetentionAudit'
+  GoogleRetentionAudit: 'GoogleRetentionAudit',
+  UserPermissionGrant: 'UserPermissionGrant',
+  PlatformPermissionGrant: 'PlatformPermissionGrant',
+  PlatformManagerBusinessAssignment: 'PlatformManagerBusinessAssignment',
+  PermissionChangeLog: 'PermissionChangeLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -108,6 +115,9 @@ export const PlatformAdminScalarFieldEnum = {
   passwordHash: 'passwordHash',
   role: 'role',
   status: 'status',
+  mustChangePassword: 'mustChangePassword',
+  passwordResetAt: 'passwordResetAt',
+  sessionVersion: 'sessionVersion',
   lastLoginAt: 'lastLoginAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -155,6 +165,9 @@ export const UserScalarFieldEnum = {
   isEmailVerified: 'isEmailVerified',
   emailVerifiedAt: 'emailVerifiedAt',
   status: 'status',
+  mustChangePassword: 'mustChangePassword',
+  passwordResetAt: 'passwordResetAt',
+  sessionVersion: 'sessionVersion',
   lastLoginAt: 'lastLoginAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -211,6 +224,14 @@ export const OrganizationScalarFieldEnum = {
   slug: 'slug',
   type: 'type',
   status: 'status',
+  category: 'category',
+  contactName: 'contactName',
+  contactEmail: 'contactEmail',
+  contactPhone: 'contactPhone',
+  websiteUrl: 'websiteUrl',
+  city: 'city',
+  country: 'country',
+  notes: 'notes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -224,6 +245,7 @@ export const OrganizationMembershipScalarFieldEnum = {
   userId: 'userId',
   role: 'role',
   status: 'status',
+  locationAccessMode: 'locationAccessMode',
   invitedByUserId: 'invitedByUserId',
   invitedAt: 'invitedAt',
   joinedAt: 'joinedAt',
@@ -240,6 +262,8 @@ export const PlanScalarFieldEnum = {
   name: 'name',
   description: 'description',
   interval: 'interval',
+  amountPaise: 'amountPaise',
+  currency: 'currency',
   trialDays: 'trialDays',
   isActive: 'isActive',
   isDefault: 'isDefault',
@@ -275,11 +299,89 @@ export const SubscriptionScalarFieldEnum = {
   currentPeriodStart: 'currentPeriodStart',
   currentPeriodEnd: 'currentPeriodEnd',
   canceledAt: 'canceledAt',
+  cancelAtPeriodEnd: 'cancelAtPeriodEnd',
+  cancellationReason: 'cancellationReason',
+  pastDueAt: 'pastDueAt',
+  gracePeriodEndsAt: 'gracePeriodEndsAt',
+  lastRenewedAt: 'lastRenewedAt',
+  renewalCount: 'renewalCount',
+  expiredAt: 'expiredAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type SubscriptionScalarFieldEnum = (typeof SubscriptionScalarFieldEnum)[keyof typeof SubscriptionScalarFieldEnum]
+
+
+export const PaymentTransactionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  subscriptionId: 'subscriptionId',
+  planId: 'planId',
+  initiatedByUserId: 'initiatedByUserId',
+  provider: 'provider',
+  purpose: 'purpose',
+  status: 'status',
+  receipt: 'receipt',
+  razorpayOrderId: 'razorpayOrderId',
+  razorpayPaymentId: 'razorpayPaymentId',
+  amountPaise: 'amountPaise',
+  currency: 'currency',
+  periodDays: 'periodDays',
+  failureCode: 'failureCode',
+  failureReason: 'failureReason',
+  capturedAt: 'capturedAt',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentTransactionScalarFieldEnum = (typeof PaymentTransactionScalarFieldEnum)[keyof typeof PaymentTransactionScalarFieldEnum]
+
+
+export const PaymentAttemptScalarFieldEnum = {
+  id: 'id',
+  paymentTransactionId: 'paymentTransactionId',
+  organizationId: 'organizationId',
+  provider: 'provider',
+  razorpayPaymentId: 'razorpayPaymentId',
+  status: 'status',
+  method: 'method',
+  amountPaise: 'amountPaise',
+  currency: 'currency',
+  failureCode: 'failureCode',
+  failureReason: 'failureReason',
+  failureSource: 'failureSource',
+  failureStep: 'failureStep',
+  authorizedAt: 'authorizedAt',
+  capturedAt: 'capturedAt',
+  failedAt: 'failedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentAttemptScalarFieldEnum = (typeof PaymentAttemptScalarFieldEnum)[keyof typeof PaymentAttemptScalarFieldEnum]
+
+
+export const PaymentWebhookEventScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  externalEventId: 'externalEventId',
+  eventType: 'eventType',
+  razorpayOrderId: 'razorpayOrderId',
+  razorpayPaymentId: 'razorpayPaymentId',
+  signatureVerified: 'signatureVerified',
+  payloadHash: 'payloadHash',
+  sanitizedPayload: 'sanitizedPayload',
+  status: 'status',
+  processingAttempts: 'processingAttempts',
+  lastError: 'lastError',
+  receivedAt: 'receivedAt',
+  processedAt: 'processedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentWebhookEventScalarFieldEnum = (typeof PaymentWebhookEventScalarFieldEnum)[keyof typeof PaymentWebhookEventScalarFieldEnum]
 
 
 export const UsageRecordScalarFieldEnum = {
@@ -713,6 +815,65 @@ export const GoogleRetentionAuditScalarFieldEnum = {
 } as const
 
 export type GoogleRetentionAuditScalarFieldEnum = (typeof GoogleRetentionAuditScalarFieldEnum)[keyof typeof GoogleRetentionAuditScalarFieldEnum]
+
+
+export const UserPermissionGrantScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  permissionKey: 'permissionKey',
+  granted: 'granted',
+  updatedByAdminId: 'updatedByAdminId',
+  updatedByUserId: 'updatedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserPermissionGrantScalarFieldEnum = (typeof UserPermissionGrantScalarFieldEnum)[keyof typeof UserPermissionGrantScalarFieldEnum]
+
+
+export const PlatformPermissionGrantScalarFieldEnum = {
+  id: 'id',
+  platformAdminId: 'platformAdminId',
+  permissionKey: 'permissionKey',
+  granted: 'granted',
+  updatedByAdminId: 'updatedByAdminId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlatformPermissionGrantScalarFieldEnum = (typeof PlatformPermissionGrantScalarFieldEnum)[keyof typeof PlatformPermissionGrantScalarFieldEnum]
+
+
+export const PlatformManagerBusinessAssignmentScalarFieldEnum = {
+  id: 'id',
+  platformAdminId: 'platformAdminId',
+  organizationId: 'organizationId',
+  assignedByAdminId: 'assignedByAdminId',
+  createdAt: 'createdAt'
+} as const
+
+export type PlatformManagerBusinessAssignmentScalarFieldEnum = (typeof PlatformManagerBusinessAssignmentScalarFieldEnum)[keyof typeof PlatformManagerBusinessAssignmentScalarFieldEnum]
+
+
+export const PermissionChangeLogScalarFieldEnum = {
+  id: 'id',
+  targetType: 'targetType',
+  targetUserId: 'targetUserId',
+  targetPlatformAdminId: 'targetPlatformAdminId',
+  organizationId: 'organizationId',
+  actorType: 'actorType',
+  actorPlatformAdminId: 'actorPlatformAdminId',
+  actorUserId: 'actorUserId',
+  previousRole: 'previousRole',
+  newRole: 'newRole',
+  addedPermissions: 'addedPermissions',
+  removedPermissions: 'removedPermissions',
+  summary: 'summary',
+  createdAt: 'createdAt'
+} as const
+
+export type PermissionChangeLogScalarFieldEnum = (typeof PermissionChangeLogScalarFieldEnum)[keyof typeof PermissionChangeLogScalarFieldEnum]
 
 
 export const SortOrder = {

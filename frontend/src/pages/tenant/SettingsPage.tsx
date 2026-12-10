@@ -162,10 +162,10 @@ export function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-[#17191E]">
+        <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
           Account &amp; Workspace Settings
         </h1>
-        <p className="mt-0.5 text-xs text-[#646973]">
+        <p className="mt-0.5 text-xs text-[#6B7280]">
           Manage your user profile, password, organization identity, and audit
           trail.
         </p>
@@ -186,12 +186,12 @@ export function SettingsPage() {
               <Alert tone={verifyStatus.tone}>{verifyStatus.message}</Alert>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E6E4DE] bg-[#FAF9F6] px-3.5 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] px-3.5 py-2.5">
               <div>
-                <p className="text-xs font-medium text-[#17191E]">
+                <p className="text-xs font-medium text-[#17181C]">
                   {user?.email}
                 </p>
-                <p className="text-[11px] text-[#646973]">
+                <p className="text-[11px] text-[#6B7280]">
                   Email verification status
                 </p>
               </div>
@@ -202,7 +202,7 @@ export function SettingsPage() {
                   <Badge tone="warning">Unverified</Badge>
                   <Button
                     size="sm"
-                    variant="outline"
+                    variant="secondary"
                     isLoading={verifyLoading}
                     onClick={() => void handleRequestVerification()}
                   >
@@ -264,7 +264,7 @@ export function SettingsPage() {
               />
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={() => void logoutAll()}
                 >
@@ -286,7 +286,7 @@ export function SettingsPage() {
               <CardTitle>Organization Workspace</CardTitle>
               <CardDescription>
                 Active role:{' '}
-                <strong className="font-semibold text-[#17191E]">
+                <strong className="font-semibold text-[#17181C]">
                   {activeOrg.membership.role}
                 </strong>{' '}
                 · ID: {activeOrg.organization.id}
@@ -352,7 +352,7 @@ export function SettingsPage() {
               <div>
                 <label
                   htmlFor="org-settings-type"
-                  className="mb-1.5 block text-xs font-medium text-[#17191E]"
+                  className="mb-1.5 block text-xs font-medium text-[#17181C]"
                 >
                   Workspace type
                 </label>
@@ -368,7 +368,7 @@ export function SettingsPage() {
                     })
                   }
                   disabled={!canManageOrg}
-                  className="w-full rounded-lg border border-[#D9D6CE] bg-white px-3 py-2 text-sm text-[#17191E] disabled:bg-[#F7F6F2]"
+                  className="w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-sm text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15 disabled:bg-[#F7F8FA] disabled:text-[#6B7280]"
                 >
                   <option value={OrganizationType.BUSINESS}>
                     BUSINESS (Self-Service Owner)
@@ -409,7 +409,7 @@ export function SettingsPage() {
             ) : auditErr ? (
               <Alert tone="error">{auditErr}</Alert>
             ) : auditLoading ? (
-              <p className="text-xs text-[#646973]">Loading audit logs...</p>
+              <p className="text-xs text-[#6B7280]">Loading audit logs...</p>
             ) : auditLogs.length === 0 ? (
               <EmptyState
                 icon={History}
@@ -420,26 +420,26 @@ export function SettingsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#EFECE6] text-[11px] uppercase tracking-wider text-[#646973]">
+                    <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
                       <th className="py-2 pr-4 font-semibold">Action</th>
                       <th className="py-2 pr-4 font-semibold">Resource</th>
                       <th className="py-2 pr-4 font-semibold">Actor</th>
                       <th className="py-2 font-semibold">Timestamp</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFECE6]">
+                  <tbody className="divide-y divide-[#ECEEF1]">
                     {auditLogs.map((log) => (
                       <tr key={log.id}>
-                        <td className="py-2.5 pr-4 font-medium text-[#17191E]">
+                        <td className="py-2.5 pr-4 font-medium text-[#17181C]">
                           {log.action}
                         </td>
                         <td className="py-2.5 pr-4 text-[#4B5563]">
                           {log.resourceType}
                         </td>
-                        <td className="py-2.5 pr-4 text-[#646973]">
+                        <td className="py-2.5 pr-4 text-[#6B7280]">
                           {log.actorType}
                         </td>
-                        <td className="py-2.5 text-[#646973]">
+                        <td className="py-2.5 text-[#6B7280]">
                           {new Date(log.createdAt).toLocaleString()}
                         </td>
                       </tr>

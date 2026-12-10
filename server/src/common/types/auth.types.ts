@@ -1,5 +1,6 @@
 import type { Request } from 'express';
 import type {
+  LocationAccessMode,
   OrganizationRole,
   OrganizationStatus,
   OrganizationType,
@@ -7,6 +8,7 @@ import type {
   PlatformRole,
   UserStatus,
 } from '../../generated/prisma/enums.js';
+import type { PermissionKey } from '../constants/permissions.constants.js';
 
 export interface UserAccessTokenPayload {
   sub: string;
@@ -14,6 +16,7 @@ export interface UserAccessTokenPayload {
   tokenType: 'access';
   scope: 'user';
   jti: string;
+  sv?: number;
 }
 
 export interface UserRefreshTokenPayload {
@@ -32,6 +35,7 @@ export interface PlatformAccessTokenPayload {
   tokenType: 'access';
   scope: 'platform';
   jti: string;
+  sv?: number;
 }
 
 export interface PlatformRefreshTokenPayload {
@@ -49,6 +53,7 @@ export interface AuthenticatedUser {
   name: string;
   isEmailVerified: boolean;
   status: UserStatus;
+  mustChangePassword?: boolean;
 }
 
 export interface AuthenticatedPlatformAdmin {
@@ -57,6 +62,7 @@ export interface AuthenticatedPlatformAdmin {
   name: string;
   role: PlatformRole;
   status: PlatformAdminStatus;
+  mustChangePassword?: boolean;
 }
 
 export interface OrganizationContext {
@@ -67,6 +73,8 @@ export interface OrganizationContext {
   organizationType?: OrganizationType;
   membershipId: string;
   role: OrganizationRole;
+  locationAccessMode?: LocationAccessMode;
+  effectivePermissions?: PermissionKey[];
 }
 
 export interface RequestWithContext extends Request {

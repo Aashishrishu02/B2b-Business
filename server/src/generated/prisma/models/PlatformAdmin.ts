@@ -20,8 +20,18 @@ export type PlatformAdminModel = runtime.Types.Result.DefaultSelection<Prisma.$P
 
 export type AggregatePlatformAdmin = {
   _count: PlatformAdminCountAggregateOutputType | null
+  _avg: PlatformAdminAvgAggregateOutputType | null
+  _sum: PlatformAdminSumAggregateOutputType | null
   _min: PlatformAdminMinAggregateOutputType | null
   _max: PlatformAdminMaxAggregateOutputType | null
+}
+
+export type PlatformAdminAvgAggregateOutputType = {
+  sessionVersion: number | null
+}
+
+export type PlatformAdminSumAggregateOutputType = {
+  sessionVersion: number | null
 }
 
 export type PlatformAdminMinAggregateOutputType = {
@@ -31,6 +41,9 @@ export type PlatformAdminMinAggregateOutputType = {
   passwordHash: string | null
   role: $Enums.PlatformRole | null
   status: $Enums.PlatformAdminStatus | null
+  mustChangePassword: boolean | null
+  passwordResetAt: Date | null
+  sessionVersion: number | null
   lastLoginAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -43,6 +56,9 @@ export type PlatformAdminMaxAggregateOutputType = {
   passwordHash: string | null
   role: $Enums.PlatformRole | null
   status: $Enums.PlatformAdminStatus | null
+  mustChangePassword: boolean | null
+  passwordResetAt: Date | null
+  sessionVersion: number | null
   lastLoginAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -55,12 +71,23 @@ export type PlatformAdminCountAggregateOutputType = {
   passwordHash: number
   role: number
   status: number
+  mustChangePassword: number
+  passwordResetAt: number
+  sessionVersion: number
   lastLoginAt: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type PlatformAdminAvgAggregateInputType = {
+  sessionVersion?: true
+}
+
+export type PlatformAdminSumAggregateInputType = {
+  sessionVersion?: true
+}
 
 export type PlatformAdminMinAggregateInputType = {
   id?: true
@@ -69,6 +96,9 @@ export type PlatformAdminMinAggregateInputType = {
   passwordHash?: true
   role?: true
   status?: true
+  mustChangePassword?: true
+  passwordResetAt?: true
+  sessionVersion?: true
   lastLoginAt?: true
   createdAt?: true
   updatedAt?: true
@@ -81,6 +111,9 @@ export type PlatformAdminMaxAggregateInputType = {
   passwordHash?: true
   role?: true
   status?: true
+  mustChangePassword?: true
+  passwordResetAt?: true
+  sessionVersion?: true
   lastLoginAt?: true
   createdAt?: true
   updatedAt?: true
@@ -93,6 +126,9 @@ export type PlatformAdminCountAggregateInputType = {
   passwordHash?: true
   role?: true
   status?: true
+  mustChangePassword?: true
+  passwordResetAt?: true
+  sessionVersion?: true
   lastLoginAt?: true
   createdAt?: true
   updatedAt?: true
@@ -137,6 +173,18 @@ export type PlatformAdminAggregateArgs<ExtArgs extends runtime.Types.Extensions.
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: PlatformAdminAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: PlatformAdminSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: PlatformAdminMinAggregateInputType
@@ -167,6 +215,8 @@ export type PlatformAdminGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   _count?: PlatformAdminCountAggregateInputType | true
+  _avg?: PlatformAdminAvgAggregateInputType
+  _sum?: PlatformAdminSumAggregateInputType
   _min?: PlatformAdminMinAggregateInputType
   _max?: PlatformAdminMaxAggregateInputType
 }
@@ -178,10 +228,15 @@ export type PlatformAdminGroupByOutputType = {
   passwordHash: string
   role: $Enums.PlatformRole
   status: $Enums.PlatformAdminStatus
+  mustChangePassword: boolean
+  passwordResetAt: Date | null
+  sessionVersion: number
   lastLoginAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: PlatformAdminCountAggregateOutputType | null
+  _avg: PlatformAdminAvgAggregateOutputType | null
+  _sum: PlatformAdminSumAggregateOutputType | null
   _min: PlatformAdminMinAggregateOutputType | null
   _max: PlatformAdminMaxAggregateOutputType | null
 }
@@ -211,12 +266,18 @@ export type PlatformAdminWhereInput = {
   passwordHash?: Prisma.StringFilter<"PlatformAdmin"> | string
   role?: Prisma.EnumPlatformRoleFilter<"PlatformAdmin"> | $Enums.PlatformRole
   status?: Prisma.EnumPlatformAdminStatusFilter<"PlatformAdmin"> | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFilter<"PlatformAdmin"> | boolean
+  passwordResetAt?: Prisma.DateTimeNullableFilter<"PlatformAdmin"> | Date | string | null
+  sessionVersion?: Prisma.IntFilter<"PlatformAdmin"> | number
   lastLoginAt?: Prisma.DateTimeNullableFilter<"PlatformAdmin"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"PlatformAdmin"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PlatformAdmin"> | Date | string
   refreshSessions?: Prisma.PlatformRefreshSessionListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   updatedConfigs?: Prisma.PlatformConfigListRelationFilter
+  permissionGrants?: Prisma.PlatformPermissionGrantListRelationFilter
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentListRelationFilter
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogListRelationFilter
 }
 
 export type PlatformAdminOrderByWithRelationInput = {
@@ -226,12 +287,18 @@ export type PlatformAdminOrderByWithRelationInput = {
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mustChangePassword?: Prisma.SortOrder
+  passwordResetAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   refreshSessions?: Prisma.PlatformRefreshSessionOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   updatedConfigs?: Prisma.PlatformConfigOrderByRelationAggregateInput
+  permissionGrants?: Prisma.PlatformPermissionGrantOrderByRelationAggregateInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentOrderByRelationAggregateInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogOrderByRelationAggregateInput
 }
 
 export type PlatformAdminWhereUniqueInput = Prisma.AtLeast<{
@@ -244,12 +311,18 @@ export type PlatformAdminWhereUniqueInput = Prisma.AtLeast<{
   passwordHash?: Prisma.StringFilter<"PlatformAdmin"> | string
   role?: Prisma.EnumPlatformRoleFilter<"PlatformAdmin"> | $Enums.PlatformRole
   status?: Prisma.EnumPlatformAdminStatusFilter<"PlatformAdmin"> | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFilter<"PlatformAdmin"> | boolean
+  passwordResetAt?: Prisma.DateTimeNullableFilter<"PlatformAdmin"> | Date | string | null
+  sessionVersion?: Prisma.IntFilter<"PlatformAdmin"> | number
   lastLoginAt?: Prisma.DateTimeNullableFilter<"PlatformAdmin"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"PlatformAdmin"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PlatformAdmin"> | Date | string
   refreshSessions?: Prisma.PlatformRefreshSessionListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   updatedConfigs?: Prisma.PlatformConfigListRelationFilter
+  permissionGrants?: Prisma.PlatformPermissionGrantListRelationFilter
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentListRelationFilter
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogListRelationFilter
 }, "id" | "email">
 
 export type PlatformAdminOrderByWithAggregationInput = {
@@ -259,12 +332,17 @@ export type PlatformAdminOrderByWithAggregationInput = {
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mustChangePassword?: Prisma.SortOrder
+  passwordResetAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PlatformAdminCountOrderByAggregateInput
+  _avg?: Prisma.PlatformAdminAvgOrderByAggregateInput
   _max?: Prisma.PlatformAdminMaxOrderByAggregateInput
   _min?: Prisma.PlatformAdminMinOrderByAggregateInput
+  _sum?: Prisma.PlatformAdminSumOrderByAggregateInput
 }
 
 export type PlatformAdminScalarWhereWithAggregatesInput = {
@@ -277,6 +355,9 @@ export type PlatformAdminScalarWhereWithAggregatesInput = {
   passwordHash?: Prisma.StringWithAggregatesFilter<"PlatformAdmin"> | string
   role?: Prisma.EnumPlatformRoleWithAggregatesFilter<"PlatformAdmin"> | $Enums.PlatformRole
   status?: Prisma.EnumPlatformAdminStatusWithAggregatesFilter<"PlatformAdmin"> | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolWithAggregatesFilter<"PlatformAdmin"> | boolean
+  passwordResetAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PlatformAdmin"> | Date | string | null
+  sessionVersion?: Prisma.IntWithAggregatesFilter<"PlatformAdmin"> | number
   lastLoginAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PlatformAdmin"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PlatformAdmin"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PlatformAdmin"> | Date | string
@@ -289,12 +370,18 @@ export type PlatformAdminCreateInput = {
   passwordHash: string
   role?: $Enums.PlatformRole
   status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
 }
 
 export type PlatformAdminUncheckedCreateInput = {
@@ -304,12 +391,18 @@ export type PlatformAdminUncheckedCreateInput = {
   passwordHash: string
   role?: $Enums.PlatformRole
   status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
 }
 
 export type PlatformAdminUpdateInput = {
@@ -319,12 +412,18 @@ export type PlatformAdminUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
 }
 
 export type PlatformAdminUncheckedUpdateInput = {
@@ -334,12 +433,18 @@ export type PlatformAdminUncheckedUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
 }
 
 export type PlatformAdminCreateManyInput = {
@@ -349,6 +454,9 @@ export type PlatformAdminCreateManyInput = {
   passwordHash: string
   role?: $Enums.PlatformRole
   status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -361,6 +469,9 @@ export type PlatformAdminUpdateManyMutationInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -373,6 +484,9 @@ export type PlatformAdminUncheckedUpdateManyInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -385,9 +499,16 @@ export type PlatformAdminCountOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mustChangePassword?: Prisma.SortOrder
+  passwordResetAt?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type PlatformAdminAvgOrderByAggregateInput = {
+  sessionVersion?: Prisma.SortOrder
 }
 
 export type PlatformAdminMaxOrderByAggregateInput = {
@@ -397,6 +518,9 @@ export type PlatformAdminMaxOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mustChangePassword?: Prisma.SortOrder
+  passwordResetAt?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -409,9 +533,16 @@ export type PlatformAdminMinOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mustChangePassword?: Prisma.SortOrder
+  passwordResetAt?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type PlatformAdminSumOrderByAggregateInput = {
+  sessionVersion?: Prisma.SortOrder
 }
 
 export type PlatformAdminScalarRelationFilter = {
@@ -436,8 +567,20 @@ export type EnumPlatformAdminStatusFieldUpdateOperationsInput = {
   set?: $Enums.PlatformAdminStatus
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -490,6 +633,50 @@ export type PlatformAdminUpdateOneWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.PlatformAdminUpdateWithoutAuditLogsInput>, Prisma.PlatformAdminUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type PlatformAdminCreateNestedOneWithoutPermissionGrantsInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutPermissionGrantsInput, Prisma.PlatformAdminUncheckedCreateWithoutPermissionGrantsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutPermissionGrantsInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+}
+
+export type PlatformAdminUpdateOneRequiredWithoutPermissionGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutPermissionGrantsInput, Prisma.PlatformAdminUncheckedCreateWithoutPermissionGrantsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutPermissionGrantsInput
+  upsert?: Prisma.PlatformAdminUpsertWithoutPermissionGrantsInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutPermissionGrantsInput, Prisma.PlatformAdminUpdateWithoutPermissionGrantsInput>, Prisma.PlatformAdminUncheckedUpdateWithoutPermissionGrantsInput>
+}
+
+export type PlatformAdminCreateNestedOneWithoutBusinessAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutBusinessAssignmentsInput, Prisma.PlatformAdminUncheckedCreateWithoutBusinessAssignmentsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutBusinessAssignmentsInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+}
+
+export type PlatformAdminUpdateOneRequiredWithoutBusinessAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutBusinessAssignmentsInput, Prisma.PlatformAdminUncheckedCreateWithoutBusinessAssignmentsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutBusinessAssignmentsInput
+  upsert?: Prisma.PlatformAdminUpsertWithoutBusinessAssignmentsInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutBusinessAssignmentsInput, Prisma.PlatformAdminUpdateWithoutBusinessAssignmentsInput>, Prisma.PlatformAdminUncheckedUpdateWithoutBusinessAssignmentsInput>
+}
+
+export type PlatformAdminCreateNestedOneWithoutPermissionChangesAsTargetInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutPermissionChangesAsTargetInput, Prisma.PlatformAdminUncheckedCreateWithoutPermissionChangesAsTargetInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutPermissionChangesAsTargetInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+}
+
+export type PlatformAdminUpdateOneWithoutPermissionChangesAsTargetNestedInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutPermissionChangesAsTargetInput, Prisma.PlatformAdminUncheckedCreateWithoutPermissionChangesAsTargetInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutPermissionChangesAsTargetInput
+  upsert?: Prisma.PlatformAdminUpsertWithoutPermissionChangesAsTargetInput
+  disconnect?: Prisma.PlatformAdminWhereInput | boolean
+  delete?: Prisma.PlatformAdminWhereInput | boolean
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutPermissionChangesAsTargetInput, Prisma.PlatformAdminUpdateWithoutPermissionChangesAsTargetInput>, Prisma.PlatformAdminUncheckedUpdateWithoutPermissionChangesAsTargetInput>
+}
+
 export type PlatformAdminCreateWithoutRefreshSessionsInput = {
   id?: string
   email: string
@@ -497,11 +684,17 @@ export type PlatformAdminCreateWithoutRefreshSessionsInput = {
   passwordHash: string
   role?: $Enums.PlatformRole
   status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
 }
 
 export type PlatformAdminUncheckedCreateWithoutRefreshSessionsInput = {
@@ -511,11 +704,17 @@ export type PlatformAdminUncheckedCreateWithoutRefreshSessionsInput = {
   passwordHash: string
   role?: $Enums.PlatformRole
   status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
 }
 
 export type PlatformAdminCreateOrConnectWithoutRefreshSessionsInput = {
@@ -541,11 +740,17 @@ export type PlatformAdminUpdateWithoutRefreshSessionsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
 }
 
 export type PlatformAdminUncheckedUpdateWithoutRefreshSessionsInput = {
@@ -555,11 +760,17 @@ export type PlatformAdminUncheckedUpdateWithoutRefreshSessionsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
 }
 
 export type PlatformAdminCreateWithoutUpdatedConfigsInput = {
@@ -569,11 +780,17 @@ export type PlatformAdminCreateWithoutUpdatedConfigsInput = {
   passwordHash: string
   role?: $Enums.PlatformRole
   status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
 }
 
 export type PlatformAdminUncheckedCreateWithoutUpdatedConfigsInput = {
@@ -583,11 +800,17 @@ export type PlatformAdminUncheckedCreateWithoutUpdatedConfigsInput = {
   passwordHash: string
   role?: $Enums.PlatformRole
   status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
 }
 
 export type PlatformAdminCreateOrConnectWithoutUpdatedConfigsInput = {
@@ -613,11 +836,17 @@ export type PlatformAdminUpdateWithoutUpdatedConfigsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
 }
 
 export type PlatformAdminUncheckedUpdateWithoutUpdatedConfigsInput = {
@@ -627,11 +856,17 @@ export type PlatformAdminUncheckedUpdateWithoutUpdatedConfigsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
 }
 
 export type PlatformAdminCreateWithoutAuditLogsInput = {
@@ -641,11 +876,17 @@ export type PlatformAdminCreateWithoutAuditLogsInput = {
   passwordHash: string
   role?: $Enums.PlatformRole
   status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
 }
 
 export type PlatformAdminUncheckedCreateWithoutAuditLogsInput = {
@@ -655,11 +896,17 @@ export type PlatformAdminUncheckedCreateWithoutAuditLogsInput = {
   passwordHash: string
   role?: $Enums.PlatformRole
   status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
 }
 
 export type PlatformAdminCreateOrConnectWithoutAuditLogsInput = {
@@ -685,11 +932,17 @@ export type PlatformAdminUpdateWithoutAuditLogsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
 }
 
 export type PlatformAdminUncheckedUpdateWithoutAuditLogsInput = {
@@ -699,11 +952,305 @@ export type PlatformAdminUncheckedUpdateWithoutAuditLogsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
   status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+}
+
+export type PlatformAdminCreateWithoutPermissionGrantsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+}
+
+export type PlatformAdminUncheckedCreateWithoutPermissionGrantsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+}
+
+export type PlatformAdminCreateOrConnectWithoutPermissionGrantsInput = {
+  where: Prisma.PlatformAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutPermissionGrantsInput, Prisma.PlatformAdminUncheckedCreateWithoutPermissionGrantsInput>
+}
+
+export type PlatformAdminUpsertWithoutPermissionGrantsInput = {
+  update: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutPermissionGrantsInput, Prisma.PlatformAdminUncheckedUpdateWithoutPermissionGrantsInput>
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutPermissionGrantsInput, Prisma.PlatformAdminUncheckedCreateWithoutPermissionGrantsInput>
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+export type PlatformAdminUpdateToOneWithWhereWithoutPermissionGrantsInput = {
+  where?: Prisma.PlatformAdminWhereInput
+  data: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutPermissionGrantsInput, Prisma.PlatformAdminUncheckedUpdateWithoutPermissionGrantsInput>
+}
+
+export type PlatformAdminUpdateWithoutPermissionGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+}
+
+export type PlatformAdminUncheckedUpdateWithoutPermissionGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+}
+
+export type PlatformAdminCreateWithoutBusinessAssignmentsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+}
+
+export type PlatformAdminUncheckedCreateWithoutBusinessAssignmentsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+}
+
+export type PlatformAdminCreateOrConnectWithoutBusinessAssignmentsInput = {
+  where: Prisma.PlatformAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutBusinessAssignmentsInput, Prisma.PlatformAdminUncheckedCreateWithoutBusinessAssignmentsInput>
+}
+
+export type PlatformAdminUpsertWithoutBusinessAssignmentsInput = {
+  update: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutBusinessAssignmentsInput, Prisma.PlatformAdminUncheckedUpdateWithoutBusinessAssignmentsInput>
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutBusinessAssignmentsInput, Prisma.PlatformAdminUncheckedCreateWithoutBusinessAssignmentsInput>
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+export type PlatformAdminUpdateToOneWithWhereWithoutBusinessAssignmentsInput = {
+  where?: Prisma.PlatformAdminWhereInput
+  data: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutBusinessAssignmentsInput, Prisma.PlatformAdminUncheckedUpdateWithoutBusinessAssignmentsInput>
+}
+
+export type PlatformAdminUpdateWithoutBusinessAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+}
+
+export type PlatformAdminUncheckedUpdateWithoutBusinessAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+}
+
+export type PlatformAdminCreateWithoutPermissionChangesAsTargetInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+}
+
+export type PlatformAdminUncheckedCreateWithoutPermissionChangesAsTargetInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+}
+
+export type PlatformAdminCreateOrConnectWithoutPermissionChangesAsTargetInput = {
+  where: Prisma.PlatformAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutPermissionChangesAsTargetInput, Prisma.PlatformAdminUncheckedCreateWithoutPermissionChangesAsTargetInput>
+}
+
+export type PlatformAdminUpsertWithoutPermissionChangesAsTargetInput = {
+  update: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutPermissionChangesAsTargetInput, Prisma.PlatformAdminUncheckedUpdateWithoutPermissionChangesAsTargetInput>
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutPermissionChangesAsTargetInput, Prisma.PlatformAdminUncheckedCreateWithoutPermissionChangesAsTargetInput>
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+export type PlatformAdminUpdateToOneWithWhereWithoutPermissionChangesAsTargetInput = {
+  where?: Prisma.PlatformAdminWhereInput
+  data: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutPermissionChangesAsTargetInput, Prisma.PlatformAdminUncheckedUpdateWithoutPermissionChangesAsTargetInput>
+}
+
+export type PlatformAdminUpdateWithoutPermissionChangesAsTargetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+}
+
+export type PlatformAdminUncheckedUpdateWithoutPermissionChangesAsTargetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
 }
 
 
@@ -715,12 +1262,18 @@ export type PlatformAdminCountOutputType = {
   refreshSessions: number
   auditLogs: number
   updatedConfigs: number
+  permissionGrants: number
+  businessAssignments: number
+  permissionChangesAsTarget: number
 }
 
 export type PlatformAdminCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   refreshSessions?: boolean | PlatformAdminCountOutputTypeCountRefreshSessionsArgs
   auditLogs?: boolean | PlatformAdminCountOutputTypeCountAuditLogsArgs
   updatedConfigs?: boolean | PlatformAdminCountOutputTypeCountUpdatedConfigsArgs
+  permissionGrants?: boolean | PlatformAdminCountOutputTypeCountPermissionGrantsArgs
+  businessAssignments?: boolean | PlatformAdminCountOutputTypeCountBusinessAssignmentsArgs
+  permissionChangesAsTarget?: boolean | PlatformAdminCountOutputTypeCountPermissionChangesAsTargetArgs
 }
 
 /**
@@ -754,6 +1307,27 @@ export type PlatformAdminCountOutputTypeCountUpdatedConfigsArgs<ExtArgs extends 
   where?: Prisma.PlatformConfigWhereInput
 }
 
+/**
+ * PlatformAdminCountOutputType without action
+ */
+export type PlatformAdminCountOutputTypeCountPermissionGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlatformPermissionGrantWhereInput
+}
+
+/**
+ * PlatformAdminCountOutputType without action
+ */
+export type PlatformAdminCountOutputTypeCountBusinessAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlatformManagerBusinessAssignmentWhereInput
+}
+
+/**
+ * PlatformAdminCountOutputType without action
+ */
+export type PlatformAdminCountOutputTypeCountPermissionChangesAsTargetArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PermissionChangeLogWhereInput
+}
+
 
 export type PlatformAdminSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -762,12 +1336,18 @@ export type PlatformAdminSelect<ExtArgs extends runtime.Types.Extensions.Interna
   passwordHash?: boolean
   role?: boolean
   status?: boolean
+  mustChangePassword?: boolean
+  passwordResetAt?: boolean
+  sessionVersion?: boolean
   lastLoginAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   refreshSessions?: boolean | Prisma.PlatformAdmin$refreshSessionsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.PlatformAdmin$auditLogsArgs<ExtArgs>
   updatedConfigs?: boolean | Prisma.PlatformAdmin$updatedConfigsArgs<ExtArgs>
+  permissionGrants?: boolean | Prisma.PlatformAdmin$permissionGrantsArgs<ExtArgs>
+  businessAssignments?: boolean | Prisma.PlatformAdmin$businessAssignmentsArgs<ExtArgs>
+  permissionChangesAsTarget?: boolean | Prisma.PlatformAdmin$permissionChangesAsTargetArgs<ExtArgs>
   _count?: boolean | Prisma.PlatformAdminCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["platformAdmin"]>
 
@@ -778,6 +1358,9 @@ export type PlatformAdminSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   passwordHash?: boolean
   role?: boolean
   status?: boolean
+  mustChangePassword?: boolean
+  passwordResetAt?: boolean
+  sessionVersion?: boolean
   lastLoginAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -790,6 +1373,9 @@ export type PlatformAdminSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   passwordHash?: boolean
   role?: boolean
   status?: boolean
+  mustChangePassword?: boolean
+  passwordResetAt?: boolean
+  sessionVersion?: boolean
   lastLoginAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -802,16 +1388,22 @@ export type PlatformAdminSelectScalar = {
   passwordHash?: boolean
   role?: boolean
   status?: boolean
+  mustChangePassword?: boolean
+  passwordResetAt?: boolean
+  sessionVersion?: boolean
   lastLoginAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PlatformAdminOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "role" | "status" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["platformAdmin"]>
+export type PlatformAdminOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "role" | "status" | "mustChangePassword" | "passwordResetAt" | "sessionVersion" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["platformAdmin"]>
 export type PlatformAdminInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   refreshSessions?: boolean | Prisma.PlatformAdmin$refreshSessionsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.PlatformAdmin$auditLogsArgs<ExtArgs>
   updatedConfigs?: boolean | Prisma.PlatformAdmin$updatedConfigsArgs<ExtArgs>
+  permissionGrants?: boolean | Prisma.PlatformAdmin$permissionGrantsArgs<ExtArgs>
+  businessAssignments?: boolean | Prisma.PlatformAdmin$businessAssignmentsArgs<ExtArgs>
+  permissionChangesAsTarget?: boolean | Prisma.PlatformAdmin$permissionChangesAsTargetArgs<ExtArgs>
   _count?: boolean | Prisma.PlatformAdminCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PlatformAdminIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -823,6 +1415,9 @@ export type $PlatformAdminPayload<ExtArgs extends runtime.Types.Extensions.Inter
     refreshSessions: Prisma.$PlatformRefreshSessionPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     updatedConfigs: Prisma.$PlatformConfigPayload<ExtArgs>[]
+    permissionGrants: Prisma.$PlatformPermissionGrantPayload<ExtArgs>[]
+    businessAssignments: Prisma.$PlatformManagerBusinessAssignmentPayload<ExtArgs>[]
+    permissionChangesAsTarget: Prisma.$PermissionChangeLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -831,6 +1426,9 @@ export type $PlatformAdminPayload<ExtArgs extends runtime.Types.Extensions.Inter
     passwordHash: string
     role: $Enums.PlatformRole
     status: $Enums.PlatformAdminStatus
+    mustChangePassword: boolean
+    passwordResetAt: Date | null
+    sessionVersion: number
     lastLoginAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -1231,6 +1829,9 @@ export interface Prisma__PlatformAdminClient<T, Null = never, ExtArgs extends ru
   refreshSessions<T extends Prisma.PlatformAdmin$refreshSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$refreshSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformRefreshSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.PlatformAdmin$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   updatedConfigs<T extends Prisma.PlatformAdmin$updatedConfigsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$updatedConfigsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformConfigPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  permissionGrants<T extends Prisma.PlatformAdmin$permissionGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$permissionGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformPermissionGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  businessAssignments<T extends Prisma.PlatformAdmin$businessAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$businessAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformManagerBusinessAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  permissionChangesAsTarget<T extends Prisma.PlatformAdmin$permissionChangesAsTargetArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$permissionChangesAsTargetArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PermissionChangeLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1266,6 +1867,9 @@ export interface PlatformAdminFieldRefs {
   readonly passwordHash: Prisma.FieldRef<"PlatformAdmin", 'String'>
   readonly role: Prisma.FieldRef<"PlatformAdmin", 'PlatformRole'>
   readonly status: Prisma.FieldRef<"PlatformAdmin", 'PlatformAdminStatus'>
+  readonly mustChangePassword: Prisma.FieldRef<"PlatformAdmin", 'Boolean'>
+  readonly passwordResetAt: Prisma.FieldRef<"PlatformAdmin", 'DateTime'>
+  readonly sessionVersion: Prisma.FieldRef<"PlatformAdmin", 'Int'>
   readonly lastLoginAt: Prisma.FieldRef<"PlatformAdmin", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"PlatformAdmin", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"PlatformAdmin", 'DateTime'>
@@ -1731,6 +2335,78 @@ export type PlatformAdmin$updatedConfigsArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.PlatformConfigScalarFieldEnum | Prisma.PlatformConfigScalarFieldEnum[]
+}
+
+/**
+ * PlatformAdmin.permissionGrants
+ */
+export type PlatformAdmin$permissionGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlatformPermissionGrant
+   */
+  select?: Prisma.PlatformPermissionGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlatformPermissionGrant
+   */
+  omit?: Prisma.PlatformPermissionGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformPermissionGrantInclude<ExtArgs> | null
+  where?: Prisma.PlatformPermissionGrantWhereInput
+  orderBy?: Prisma.PlatformPermissionGrantOrderByWithRelationInput | Prisma.PlatformPermissionGrantOrderByWithRelationInput[]
+  cursor?: Prisma.PlatformPermissionGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlatformPermissionGrantScalarFieldEnum | Prisma.PlatformPermissionGrantScalarFieldEnum[]
+}
+
+/**
+ * PlatformAdmin.businessAssignments
+ */
+export type PlatformAdmin$businessAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlatformManagerBusinessAssignment
+   */
+  select?: Prisma.PlatformManagerBusinessAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlatformManagerBusinessAssignment
+   */
+  omit?: Prisma.PlatformManagerBusinessAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformManagerBusinessAssignmentInclude<ExtArgs> | null
+  where?: Prisma.PlatformManagerBusinessAssignmentWhereInput
+  orderBy?: Prisma.PlatformManagerBusinessAssignmentOrderByWithRelationInput | Prisma.PlatformManagerBusinessAssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.PlatformManagerBusinessAssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlatformManagerBusinessAssignmentScalarFieldEnum | Prisma.PlatformManagerBusinessAssignmentScalarFieldEnum[]
+}
+
+/**
+ * PlatformAdmin.permissionChangesAsTarget
+ */
+export type PlatformAdmin$permissionChangesAsTargetArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PermissionChangeLog
+   */
+  select?: Prisma.PermissionChangeLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PermissionChangeLog
+   */
+  omit?: Prisma.PermissionChangeLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PermissionChangeLogInclude<ExtArgs> | null
+  where?: Prisma.PermissionChangeLogWhereInput
+  orderBy?: Prisma.PermissionChangeLogOrderByWithRelationInput | Prisma.PermissionChangeLogOrderByWithRelationInput[]
+  cursor?: Prisma.PermissionChangeLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PermissionChangeLogScalarFieldEnum | Prisma.PermissionChangeLogScalarFieldEnum[]
 }
 
 /**

@@ -4,6 +4,9 @@ export const OrganizationRole = {
   MANAGER: 'MANAGER',
   STAFF: 'STAFF',
   VIEWER: 'VIEWER',
+  BUSINESS_MANAGER: 'BUSINESS_MANAGER',
+  BUSINESS_STAFF: 'BUSINESS_STAFF',
+  BUSINESS_VIEWER: 'BUSINESS_VIEWER',
 } as const;
 export type OrganizationRole =
   (typeof OrganizationRole)[keyof typeof OrganizationRole];
@@ -59,6 +62,7 @@ export type GoogleAuthModel =
 export const PlatformRole = {
   SUPER_ADMIN: 'SUPER_ADMIN',
   PLATFORM_ADMIN: 'PLATFORM_ADMIN',
+  PLATFORM_MANAGER: 'PLATFORM_MANAGER',
   SUPPORT: 'SUPPORT',
 } as const;
 export type PlatformRole = (typeof PlatformRole)[keyof typeof PlatformRole];
@@ -112,6 +116,7 @@ export interface ApiErrorResponse {
   success: false;
   statusCode: number;
   error: string;
+  code?: string;
   message: string | string[];
   path: string;
   timestamp: string;
@@ -131,6 +136,7 @@ export interface UserProfile {
   name: string;
   isEmailVerified: boolean;
   emailVerifiedAt: string | null;
+  mustChangePassword?: boolean;
   status: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
   lastLoginAt: string | null;
   createdAt: string;
@@ -148,6 +154,14 @@ export interface Organization {
   slug: string;
   type: OrganizationType;
   status: OrganizationStatus;
+  category?: string | null;
+  contactName?: string | null;
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+  websiteUrl?: string | null;
+  city?: string | null;
+  country?: string | null;
+  notes?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -165,6 +179,7 @@ export interface OrganizationMembershipSummary {
   role: OrganizationRole;
   status: MembershipStatus;
   joinedAt: string | null;
+  effectivePermissions?: string[];
 }
 
 export interface UserOrganizationItem {
@@ -292,6 +307,10 @@ export interface PlatformAdminProfile {
   name: string;
   role: PlatformRole;
   status: 'ACTIVE' | 'SUSPENDED';
+  mustChangePassword?: boolean;
+  effectivePermissions?: string[];
+  assignedBusinessIds?: string[] | null;
+  unrestrictedBusinesses?: boolean;
   lastLoginAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -302,13 +321,351 @@ export interface PlatformAuthResponse {
   tokens: AuthTokens;
 }
 
+export type PlatformDatePreset = '7d' | '30d' | '90d' | 'custom';
+
+export interface PlatformPortfolioSummary {
+  locationsCount: number;
+  activeLocationsCount: number;
+  verifiedLocationsCount: number;
+  totalReviews: number;
+  pendingReplies: number;
+  repliedCount: number;
+  averageRating: number | null;
+  googleConnectionSummary: {
+    total: number;
+    active: number;
+    reauthRequired: number;
+    disconnected: number;
+    latestStatus: GoogleConnectionStatus | null;
+    latestEmail: string | null;
+  };
+  lastSyncedAt: string | null;
+  syncError: string | null;
+}
+
 export interface PlatformOrganizationItem extends Organization {
+  activeSubscription?: {
+    id: string;
+    status: SubscriptionStatus;
+    currentPeriodEnd: string;
+    plan: {
+      id: string;
+      code: string;
+      name: string;
+      interval: PlanInterval;
+      amountPaise: number;
+      currency: string;
+    } | null;
+  } | null;
+  portfolioSummary?: PlatformPortfolioSummary;
   _count: {
     memberships: number;
+    googleConnections?: number;
     googleAccounts: number;
     locations: number;
+    reviews?: number;
     subscriptions: number;
   };
+}
+
+export interface PlatformLocationPortfolioItem {
+  id: string;
+  organizationId: string;
+  organization: {
+    id: string;
+    name: string;
+    slug: string;
+    status: OrganizationStatus;
+  } | null;
+  googleLocationId: string;
+  googleResourceName: string;
+  name: string;
+  address: string | null;
+  primaryCategory: string | null;
+  phoneNumber: string | null;
+  websiteUri: string | null;
+  isActive: boolean;
+  verificationStatus: 'VERIFIED' | 'UNVERIFIED' | 'UNKNOWN';
+  averageRating: number | null;
+  reviewCount: number;
+  pendingReplies: number;
+  connectionStatus: GoogleConnectionStatus | null;
+  googleEmail: string | null;
+  lastSyncedAt: string | null;
+  syncError: string | null;
+}
+
+export interface PlatformOverview {
+  filters: {
+    organizationId: string | null;
+    locationId: string | null;
+    businessStatus: OrganizationStatus | null;
+    googleConnectionStatus: GoogleConnectionStatus | null;
+    locationSearch: string | null;
+    dateRange: {
+      preset: PlatformDatePreset;
+      startDate: string;
+      endDate: string;
+    };
+  };
+  businesses: {
+    total: number;
+    active: number;
+    inactive: number;
+    suspended: number;
+    archived: number;
+  };
+  locations: {
+    total: number;
+    active: number;
+    inactive: number;
+    verified: number;
+    unverified: number;
+    verificationUnknown: number;
+  };
+  googleAccounts: {
+    total: number;
+    active: number;
+    connectionsTotal: number;
+    connectionsActive: number;
+    connectionsReauthRequired: number;
+    connectionsDisconnected: number;
+    connectionsWithSyncError: number;
+  };
+  reviews: {
+    total: number;
+    pendingReplies: number;
+    repliedCount: number;
+    averageRating: number | null;
+  };
+  dateFilteredReviews: {
+    total: number;
+    pendingReplies: number;
+    repliedCount: number;
+    averageRating: number | null;
+  };
+  performance: {
+    dateRange: {
+      preset: PlatformDatePreset;
+      startDate: string;
+      endDate: string;
+    };
+    metricsAvailable: boolean;
+    websiteClicks: number | null;
+    phoneCalls: number | null;
+    directionRequests: number | null;
+    bookings: number | null;
+    bookingsAvailable: boolean;
+    totalImpressions: number | null;
+    rowCount: number;
+  };
+  subscriptions: {
+    active: number;
+    trialing: number;
+    pastDue: number;
+    expired: number;
+    canceled: number;
+  };
+  recentActivity: Array<
+    AuditLogEntry & {
+      organization?: { id: string; name: string; slug: string } | null;
+    }
+  >;
+}
+
+export interface PlatformBusinessOverview {
+  organization: Organization & {
+    _count: {
+      memberships: number;
+      googleConnections: number;
+      googleAccounts: number;
+      locations: number;
+      reviews: number;
+      businessPosts: number;
+      businessMedia: number;
+      agencyClients: number;
+      subscriptions: number;
+    };
+  };
+  selectedLocationId?: string | null;
+  kpis: {
+    connectedGoogleConnections: number;
+    connectedGoogleAccounts: number;
+    totalLocations: number;
+    totalReviews: number;
+    pendingReplies: number;
+    averageRating: number | null;
+    postsCount: number;
+    mediaCount: number;
+    membersCount: number;
+  };
+  googleConnections: Array<{
+    id: string;
+    googleSubjectId: string;
+    googleEmail: string | null;
+    authModel: GoogleAuthModel;
+    status: GoogleConnectionStatus;
+    scopes: string[];
+    lastError: string | null;
+    connectedAt: string;
+    lastRefreshedAt: string | null;
+    lastSyncedAt: string | null;
+    disconnectedAt: string | null;
+    agencyClientId: string | null;
+    _count: { googleAccounts: number };
+  }>;
+  googleAccounts: Array<{
+    id: string;
+    googleConnectionId: string | null;
+    accountResourceName: string;
+    accountName: string | null;
+    accountType: string | null;
+    googleEmail: string | null;
+    verificationState: string | null;
+    status: GoogleConnectionStatus;
+    lastSyncedAt: string | null;
+    lastSyncError: string | null;
+    _count: { locations: number };
+  }>;
+  subscription: Subscription | null;
+  usageSummary: UsageSummary;
+  recentReviews: BusinessReviewItem[];
+  recentActivity: AuditLogEntry[];
+}
+
+export interface PlatformBusinessLocationItem {
+  id: string;
+  name: string;
+  googleLocationId: string;
+  googleResourceName: string;
+  storeCode: string | null;
+  address: string | null;
+  phoneNumber: string | null;
+  websiteUri: string | null;
+  primaryCategory: string | null;
+  averageRating: number | null;
+  totalReviewCount: number;
+  isActive: boolean;
+  replyMode: string;
+  autoPilotEnabled: boolean;
+  lastProfileSyncAt: string | null;
+  lastReviewSyncAt: string | null;
+  lastSyncError: string | null;
+  googleAccount: {
+    id: string;
+    accountName: string | null;
+    accountResourceName: string;
+    googleEmail: string | null;
+    status: GoogleConnectionStatus;
+  } | null;
+  agencyClient: {
+    id: string;
+    name: string;
+    slug: string;
+    status: AgencyClientStatus;
+  } | null;
+  _count: {
+    reviews: number;
+    mediaItems: number;
+    posts: number;
+  };
+}
+
+export interface PlatformBusinessPostItem extends BusinessPostItem {
+  locationId: string;
+  googlePostName: string;
+  languageCode: string | null;
+  media?: unknown;
+  googleUpdatedAt: string | null;
+  location?: {
+    id: string;
+    name: string;
+    googleLocationId: string;
+  } | null;
+}
+
+export interface PlatformBusinessMediaItem extends BusinessMediaItem {
+  locationId: string;
+  googleMediaName: string;
+  location?: {
+    id: string;
+    name: string;
+    googleLocationId: string;
+  } | null;
+}
+
+export interface PlatformBusinessAnalytics {
+  dashboard: GbpDashboardOverview;
+  usageSummary: UsageSummary;
+  recentMetrics: Array<{
+    id: string;
+    locationId: string;
+    metricType: string;
+    metricDate: string;
+    value: number;
+  }>;
+  dateRange?: {
+    preset: PlatformDatePreset;
+    startDate: string;
+    endDate: string;
+  };
+}
+
+export interface PlatformBusinessMembersPayload {
+  memberships: Array<
+    OrganizationMember & {
+      user: OrganizationMember['user'] & {
+        lastLoginAt?: string | null;
+      };
+    }
+  >;
+  agencyClients: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    status: AgencyClientStatus;
+    contactEmail: string | null;
+    _count: {
+      locations: number;
+      googleConnections: number;
+      memberships: number;
+    };
+  }>;
+  activeLocationAssignmentCount: number;
+}
+
+export interface PlatformPaymentTransactionItem {
+  id: string;
+  organizationId: string;
+  subscriptionId: string | null;
+  planId: string;
+  provider: string;
+  purpose: string;
+  status: string;
+  receipt: string;
+  razorpayOrderId: string;
+  razorpayPaymentId: string | null;
+  amountPaise: number;
+  currency: string;
+  periodDays: number;
+  failureCode: string | null;
+  failureReason: string | null;
+  capturedAt: string | null;
+  expiresAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  plan: {
+    id: string;
+    code: string;
+    name: string;
+  } | null;
+}
+
+export interface PlatformBusinessSubscriptionPayload {
+  currentSubscription: Subscription | null;
+  subscriptionHistory: Subscription[];
+  usageSummary: UsageSummary;
+  paymentTransactions: PlatformPaymentTransactionItem[];
 }
 
 export interface PlatformConfigItem {
@@ -824,4 +1181,126 @@ export interface GoogleRetentionSummary {
     notes: string | null;
     executedAt: string;
   }>;
+}
+
+export type ManagedAccountKind = 'BUSINESS_USER' | 'PLATFORM_MANAGER';
+
+export interface PermissionCatalogModule {
+  module: string;
+  label: string;
+  description: string;
+  implemented: boolean;
+  actions: Array<{
+    key: string;
+    action: string;
+    label: string;
+  }>;
+}
+
+export type LocationAccessMode = 'ALL_LOCATIONS' | 'SELECTED_LOCATIONS';
+
+export interface BusinessLocationAssignmentInput {
+  organizationId: string;
+  locationAccessMode: LocationAccessMode;
+  locationIds: string[];
+}
+
+export interface AssignableLocationItem {
+  id: string;
+  organizationId: string;
+  name: string;
+  address: string | null;
+  primaryCategory: string | null;
+  isActive: boolean;
+}
+
+export interface PermissionTemplateDefinition {
+  id: string;
+  label: string;
+  description: string;
+  accountKind: ManagedAccountKind;
+  defaultRole: OrganizationRole | PlatformRole;
+  isCustom?: boolean;
+  permissions: string[];
+}
+
+export interface PermissionCatalogResponse {
+  modules: PermissionCatalogModule[];
+  businessAssignableKeys: string[];
+  platformOnlyKeys: string[];
+  presets: {
+    platform: Record<string, string[]>;
+    business: Record<string, string[]>;
+  };
+  templates?: PermissionTemplateDefinition[];
+}
+
+export interface ManagedBusinessAssignmentSummary {
+  id: string;
+  name: string;
+  slug: string;
+  role?: OrganizationRole;
+  status?: string;
+  membershipStatus?: string;
+  locationAccessMode?: LocationAccessMode;
+  assignedLocationsCount?: number;
+  assignedLocations?: Array<{
+    id: string;
+    name: string;
+    address: string | null;
+  }>;
+}
+
+export interface ManagedUserSummary {
+  id: string;
+  accountKind: ManagedAccountKind;
+  name: string;
+  email: string;
+  role: OrganizationRole | PlatformRole | 'UNASSIGNED';
+  status: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
+  mustChangePassword: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+  updatedAt?: string;
+  assignedBusinessesCount: number;
+  assignedBusinesses: ManagedBusinessAssignmentSummary[];
+  effectivePermissionsCount: number;
+}
+
+export interface PermissionChangeLogItem {
+  id: string;
+  targetType: 'USER' | 'PLATFORM_ADMIN';
+  targetUserId: string | null;
+  targetPlatformAdminId: string | null;
+  organizationId: string | null;
+  actorType: string;
+  actorPlatformAdminId: string | null;
+  previousRole: string | null;
+  newRole: string | null;
+  addedPermissions: string[];
+  removedPermissions: string[];
+  summary: string | null;
+  createdAt: string;
+}
+
+export interface ManagedUserDetail {
+  accountKind: ManagedAccountKind;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    role: OrganizationRole | PlatformRole | 'UNASSIGNED';
+    status: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
+    mustChangePassword: boolean;
+    passwordResetAt: string | null;
+    lastLoginAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+  assignedBusinesses: ManagedBusinessAssignmentSummary[];
+  basePermissions: string[];
+  overrides: Array<{ permissionKey: string; granted: boolean }>;
+  effectivePermissions: string[];
+  permissionHistory: PermissionChangeLogItem[];
+  recentActivity: AuditLogEntry[];
 }

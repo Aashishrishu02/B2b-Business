@@ -1,6 +1,7 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -15,6 +16,7 @@ import {
   JWT_USER_AUDIENCE,
 } from '../constants/api.constants.js';
 import {
+  ALLOW_PASSWORD_CHANGE_KEY,
   IS_PLATFORM_ROUTE_KEY,
   IS_PUBLIC_KEY,
 } from '../constants/roles.constants.js';
@@ -90,6 +92,8 @@ export class JwtAuthGuard implements CanActivate {
         name: true,
         isEmailVerified: true,
         status: true,
+        mustChangePassword: true,
+        sessionVersion: true,
       },
     });
 
@@ -97,7 +101,40 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('User account is inactive or not found');
     }
 
-    request.user = user;
+    if (
+      (payload.sv ?? 1) !== (user.sessionVersion ?? 1)
+    ) {
+      throw new UnauthorizedException(
+        'Session has been invalidated due to access or security changes',
+      );
+    }
+
+    request.user = {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      isEmailVerified: user.isEmailVerified,
+      status: user.status,
+      mustChangePassword: user.mustChangePassword,
+    };
+
+    if (user.mustChangePassword) {
+      const allowPasswordChange =
+        this.reflector.getAllAndOverride<boolean>(
+          ALLOW_PASSWORD_CHANGE_KEY,
+          [context.getHandler(), context.getClass()],
+        ) ?? false;
+
+      if (!allowPasswordChange) {
+        throw new ForbiddenException({
+          message:
+            'Temporary password change is required before accessing workspace resources',
+          error: 'Password Change Required',
+          code: 'PASSWORD_CHANGE_REQUIRED',
+        });
+      }
+    }
+
     return true;
   }
 

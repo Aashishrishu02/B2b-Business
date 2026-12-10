@@ -18,6 +18,7 @@ export const USER_SAFE_SELECT = {
   isEmailVerified: true,
   emailVerifiedAt: true,
   status: true,
+  mustChangePassword: true,
   lastLoginAt: true,
   createdAt: true,
   updatedAt: true,
@@ -72,7 +73,7 @@ export class UsersService {
     userId: string,
     dto: ChangePasswordDto,
     meta?: { ipAddress?: string; userAgent?: string },
-  ): Promise<{ revokedSessionsCount: number }> {
+  ): Promise<{ revokedSessionsCount: number; mustChangePassword: boolean }> {
     if (dto.currentPassword === dto.newPassword) {
       throw new BadRequestException(
         'New password must be different from current password',
@@ -99,7 +100,11 @@ export class UsersService {
     const [, revokedResult] = await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: userId },
-        data: { passwordHash: newHash },
+        data: {
+          passwordHash: newHash,
+          mustChangePassword: false,
+          sessionVersion: { increment: 1 },
+        },
       }),
       this.prisma.refreshSession.updateMany({
         where: { userId, revokedAt: null },
@@ -118,6 +123,9 @@ export class UsersService {
       metadata: { revokedSessionsCount: revokedResult.count },
     });
 
-    return { revokedSessionsCount: revokedResult.count };
+    return {
+      revokedSessionsCount: revokedResult.count,
+      mustChangePassword: false,
+    };
   }
 }

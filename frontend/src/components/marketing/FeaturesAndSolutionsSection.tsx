@@ -74,7 +74,7 @@ export function FeaturesAndSolutionsSection() {
       {/* Features Bento Grid */}
       <section
         id="features"
-        className="border-t border-[#E6E4DE] bg-white py-20 sm:py-24"
+        className="border-t border-[#E5E7EB] bg-white py-20 sm:py-24"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -82,11 +82,11 @@ export function FeaturesAndSolutionsSection() {
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] px-3 py-1 text-xs font-semibold text-[#047857] ring-1 ring-[#A7F3D0]">
                 Core Platform Features
               </span>
-              <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#16181D] sm:text-4xl">
+              <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#17181C] sm:text-4xl">
                 Every verified capability in one workspace
               </h2>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-[#646973]">
+            <p className="max-w-md text-sm leading-relaxed text-[#6B7280]">
               Live Google API retrieval depends on authorized account
               permissions and Google Cloud GBP API quota approval.
             </p>
@@ -98,13 +98,13 @@ export function FeaturesAndSolutionsSection() {
               return (
                 <article
                   key={feature.title}
-                  className={`flex flex-col justify-between rounded-2xl border border-[#E6E4DE] bg-[#FAF9F6] p-6 transition-all hover:-translate-y-0.5 hover:border-[#CFCAC0] hover:bg-white hover:shadow-md ${
+                  className={`flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-[#FAFBFC] p-6 transition-all hover:-translate-y-0.5 hover:border-[#CFCAC0] hover:bg-white hover:shadow-md ${
                     feature.featured ? 'lg:col-span-6' : 'lg:col-span-3'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F766E]/10 text-[#0F766E]">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#5E6AD2]/10 text-[#5E6AD2]">
                         <Icon className="h-5 w-5" />
                       </div>
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-semibold text-[#047857] ring-1 ring-[#A7F3D0]">
@@ -113,7 +113,7 @@ export function FeaturesAndSolutionsSection() {
                       </span>
                     </div>
 
-                    <h3 className="mt-4 text-lg font-semibold text-[#16181D]">
+                    <h3 className="mt-4 text-lg font-semibold text-[#17181C]">
                       {feature.title}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
@@ -121,7 +121,7 @@ export function FeaturesAndSolutionsSection() {
                     </p>
                   </div>
 
-                  <p className="mt-5 border-t border-[#E6E4DE] pt-3 text-xs font-medium text-[#646973]">
+                  <p className="mt-5 border-t border-[#E5E7EB] pt-3 text-xs font-medium text-[#6B7280]">
                     {feature.detail}
                   </p>
                 </article>
@@ -144,7 +144,7 @@ export function FeaturesAndSolutionsSection() {
                   AI-Powered Review Assistant
                 </span>
               </div>
-              <h3 className="mt-3 text-xl font-bold text-[#16181D] sm:text-2xl">
+              <h3 className="mt-3 text-xl font-bold text-[#17181C] sm:text-2xl">
                 AI Reply Drafting &amp; Approval Automation
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
@@ -161,7 +161,7 @@ export function FeaturesAndSolutionsSection() {
                 <p className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
                   Coming Soon
                 </p>
-                <p className="text-xs text-[#646973]">
+                <p className="text-xs text-[#6B7280]">
                   Human replies active · AI disabled
                 </p>
               </div>
@@ -173,14 +173,14 @@ export function FeaturesAndSolutionsSection() {
       {/* Solutions Comparison Matrix */}
       <section
         id="solutions"
-        className="border-t border-[#E6E4DE] bg-[#F7F6F2] py-20 sm:py-24"
+        className="border-t border-[#E5E7EB] bg-[#F7F8FA] py-20 sm:py-24"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#0F766E] ring-1 ring-[#E6E4DE]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#5E6AD2] ring-1 ring-[#E5E7EB]">
               Multi-Tenant Workspace Solutions
             </span>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#16181D] sm:text-4xl">
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#17181C] sm:text-4xl">
               Built for business owners and agencies
             </h2>
             <p className="mt-3 text-base text-[#4B5563]">
@@ -191,18 +191,18 @@ export function FeaturesAndSolutionsSection() {
 
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
             {/* Business Owners Card */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#E6E4DE] bg-white p-7 shadow-xs">
+            <div className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-7 shadow-xs">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#16181D] text-white">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#17181C] text-white">
                       <Building2 className="h-5 w-5" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-[#16181D]">
+                      <h3 className="text-lg font-bold text-[#17181C]">
                         Self-Service Business
                       </h3>
-                      <p className="text-xs font-medium text-[#646973]">
+                      <p className="text-xs font-medium text-[#6B7280]">
                         Workspace Type: BUSINESS
                       </p>
                     </div>
@@ -221,7 +221,7 @@ export function FeaturesAndSolutionsSection() {
                     'Monitor metered workspace quotas and 30-day cache retention',
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" />
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#5E6AD2]" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -230,18 +230,18 @@ export function FeaturesAndSolutionsSection() {
             </div>
 
             {/* Agency Management Card */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#0F766E]/35 bg-white p-7 shadow-xs">
+            <div className="flex flex-col justify-between rounded-2xl border border-[#5E6AD2]/35 bg-white p-7 shadow-xs">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F766E] text-white">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#5E6AD2] text-white">
                       <Briefcase className="h-5 w-5" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-[#16181D]">
+                      <h3 className="text-lg font-bold text-[#17181C]">
                         Agency Workspace
                       </h3>
-                      <p className="text-xs font-medium text-[#646973]">
+                      <p className="text-xs font-medium text-[#6B7280]">
                         Workspace Type: AGENCY
                       </p>
                     </div>
@@ -260,7 +260,7 @@ export function FeaturesAndSolutionsSection() {
                     '7-business-day offboarding SLA with token revocation & content purge',
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" />
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#5E6AD2]" />
                       <span>{item}</span>
                     </li>
                   ))}

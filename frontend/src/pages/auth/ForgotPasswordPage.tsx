@@ -76,7 +76,7 @@ export function ForgotPasswordPage() {
       title="Password recovery"
       subtitle="Request a password reset link or confirm a reset with an existing token."
     >
-      <div className="mb-5 grid grid-cols-2 rounded-lg border border-[#E6E4DE] bg-[#F7F6F2] p-1 text-xs font-medium">
+      <div className="mb-5 grid grid-cols-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-1 text-xs font-medium">
         <button
           type="button"
           onClick={() => {
@@ -87,8 +87,8 @@ export function ForgotPasswordPage() {
           }}
           className={
             mode === 'request'
-              ? 'rounded-md bg-white py-1.5 text-[#17191E] shadow-2xs'
-              : 'py-1.5 text-[#646973]'
+              ? 'rounded-md bg-white py-1.5 text-[#17181C] shadow-2xs'
+              : 'py-1.5 text-[#6B7280]'
           }
         >
           Request reset
@@ -103,8 +103,8 @@ export function ForgotPasswordPage() {
           }}
           className={
             mode === 'confirm'
-              ? 'rounded-md bg-white py-1.5 text-[#17191E] shadow-2xs'
-              : 'py-1.5 text-[#646973]'
+              ? 'rounded-md bg-white py-1.5 text-[#17181C] shadow-2xs'
+              : 'py-1.5 text-[#6B7280]'
           }
         >
           Confirm token
@@ -174,9 +174,12 @@ export function ForgotPasswordPage() {
         </form>
       )}
 
-      <p className="mt-5 text-center text-xs text-[#646973]">
+      <p className="mt-5 text-center text-xs text-[#6B7280]">
         Remembered your password?{' '}
-        <Link to="/login" className="font-medium text-[#1D4ED8] hover:underline">
+        <Link
+          to="/login"
+          className="font-medium text-[#5E6AD2] hover:text-[#505BC0] hover:underline"
+        >
           Back to sign in
         </Link>
       </p>

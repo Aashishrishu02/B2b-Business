@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   Optional,
@@ -93,6 +94,12 @@ export class AuthService {
   }
 
   async register(dto: RegisterDto, meta: RequestMeta) {
+    if (!this.configService.get<boolean>('allowPublicRegistration')) {
+      throw new ForbiddenException(
+        'Public registration is disabled. Internal accounts are provisioned by the Super Admin.',
+      );
+    }
+
     const email = dto.email.trim().toLowerCase();
 
     const existing = await this.prisma.user.findUnique({
@@ -487,7 +494,11 @@ export class AuthService {
 
       await tx.user.update({
         where: { id: resetToken.userId },
-        data: { passwordHash: newHash },
+        data: {
+          passwordHash: newHash,
+          mustChangePassword: false,
+          sessionVersion: { increment: 1 },
+        },
       });
 
       await tx.refreshSession.updateMany({
@@ -827,6 +838,11 @@ export class AuthService {
         select: USER_SAFE_SELECT,
       });
     } else {
+      if (!this.configService.get<boolean>('allowPublicRegistration')) {
+        throw new ForbiddenException(
+          'Public self-registration is disabled. Contact your Super Admin for access.',
+        );
+      }
       const randomPasswordHash = await hashPassword(generateOpaqueToken(48));
       user = await this.prisma.user.create({
         data: {
@@ -957,16 +973,26 @@ export class AuthService {
   }
 
   private async signUserTokens(
-    user: { id: string; email: string },
+    user: { id: string; email: string; sessionVersion?: number },
     sessionId: string,
     familyId: string,
   ): Promise<{ accessToken: string; refreshToken: string }> {
+    let sessionVersion = user.sessionVersion;
+    if (typeof sessionVersion !== 'number') {
+      const row = await this.prisma.user.findUnique({
+        where: { id: user.id },
+        select: { sessionVersion: true },
+      });
+      sessionVersion = row?.sessionVersion ?? 1;
+    }
+
     const accessPayload: UserAccessTokenPayload = {
       sub: user.id,
       email: user.email,
       tokenType: 'access',
       scope: 'user',
       jti: generateUuid(),
+      sv: sessionVersion,
     };
 
     const refreshPayload: UserRefreshTokenPayload = {

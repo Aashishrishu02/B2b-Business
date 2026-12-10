@@ -45,4 +45,34 @@ describe('AuditService', () => {
       },
     });
   });
+
+  it('uses the provided transaction client instead of root prisma when recording transactional audits', async () => {
+    const rootCreate = vi.spyOn(prisma.auditLog, 'create');
+    const txAuditLogs: Array<Record<string, unknown>> = [];
+    const txDb = {
+      auditLog: {
+        create: vi.fn(async (args: { data: Record<string, unknown> }) => {
+          txAuditLogs.push(args.data);
+          return args.data;
+        }),
+      },
+    };
+
+    await auditService.record(
+      {
+        actorType: AuditActorType.USER,
+        userId: 'user-tx',
+        organizationId: 'org-tx',
+        action: 'TX_SCOPED_AUDIT',
+        resourceType: 'PaymentTransaction',
+        resourceId: 'tx-1',
+      },
+      txDb as never,
+    );
+
+    expect(txDb.auditLog.create).toHaveBeenCalledTimes(1);
+    expect(rootCreate).not.toHaveBeenCalled();
+    expect(txAuditLogs).toHaveLength(1);
+    expect(prisma.auditLogs).toHaveLength(0);
+  });
 });

@@ -27,6 +27,10 @@ import {
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Textarea } from '../../components/ui/Input';
 import { LoadingState } from '../../components/ui/LoadingState';
+import {
+  PERMISSION_KEYS,
+  hasTenantPermission,
+} from '../../constants/permissions';
 import { useAuth } from '../../contexts/auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
 import {
@@ -96,17 +100,25 @@ function riskTone(
 export function ReviewsPage() {
   const { activeOrg, hasRole } = useAuth();
   const orgId = activeOrg?.organization.id ?? null;
-  const canPublishReply = hasRole([
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-  ]);
-  const canDraftAi = hasRole([
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-    OrganizationRole.STAFF,
-  ]);
+  const effectivePerms = activeOrg?.membership.effectivePermissions;
+  const canPublishReply = effectivePerms
+    ? hasTenantPermission(effectivePerms, PERMISSION_KEYS.REVIEWS_REPLY)
+    : hasRole([
+        OrganizationRole.OWNER,
+        OrganizationRole.ADMIN,
+        OrganizationRole.MANAGER,
+        OrganizationRole.BUSINESS_MANAGER,
+      ]);
+  const canDraftAi = effectivePerms
+    ? hasTenantPermission(effectivePerms, PERMISSION_KEYS.AI_GENERATE)
+    : hasRole([
+        OrganizationRole.OWNER,
+        OrganizationRole.ADMIN,
+        OrganizationRole.MANAGER,
+        OrganizationRole.BUSINESS_MANAGER,
+        OrganizationRole.STAFF,
+        OrganizationRole.BUSINESS_STAFF,
+      ]);
 
   const [locationId, setLocationId] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -136,7 +148,7 @@ export function ReviewsPage() {
     async () => {
       if (!orgId) return null;
       const [locations, reviewsRes, aiStatus, usage] = await Promise.all([
-        googleApi.listLocations(orgId),
+        hasTenantPermission(effectivePerms, PERMISSION_KEYS.LOCATIONS_VIEW) ? googleApi.listLocations(orgId) : Promise.resolve([]),
         googleApi.listReviews(orgId, {
           page,
           limit: 20,
@@ -146,11 +158,11 @@ export function ReviewsPage() {
           ...(searchQuery.trim() ? { search: searchQuery.trim() } : {}),
         }),
         googleApi.getAiStatus(orgId),
-        billingApi.getOrganizationUsage(orgId),
+        hasTenantPermission(effectivePerms, PERMISSION_KEYS.DASHBOARD_VIEW) ? billingApi.getOrganizationUsage(orgId) : Promise.resolve(null),
       ]);
       return { locations, reviewsRes, aiStatus, usage };
     },
-    [orgId, locationId, ratingFilter, unansweredOnly, searchQuery, page],
+    [orgId, locationId, ratingFilter, unansweredOnly, searchQuery, page, effectivePerms],
     { enabled: Boolean(orgId) },
   );
 
@@ -381,10 +393,10 @@ export function ReviewsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#17191E]">
+          <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
             Reviews &amp; Reputation
           </h1>
-          <p className="mt-0.5 text-xs text-[#646973]">
+          <p className="mt-0.5 text-xs text-[#6B7280]">
             Synced customer reviews, Gemini AI sentiment analysis &amp; reply
             drafts, and authorized owner responses.
           </p>
@@ -398,7 +410,7 @@ export function ReviewsPage() {
               ? ` / ${aiMetric.limitValue}`
               : ''}
           </Badge>
-          <Button variant="outline" size="sm" onClick={() => void reload()}>
+          <Button variant="secondary" size="sm" onClick={() => void reload()}>
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
           </Button>
@@ -444,7 +456,7 @@ export function ReviewsPage() {
                 }}
                 placeholder="Search reviewer or comment..."
                 aria-label="Search reviews"
-                className="h-9 w-full rounded-lg border border-[#DCD8CF] bg-white pr-3 pl-9 text-xs text-[#17191E] placeholder:text-[#9CA3AF] focus:border-[#1D4ED8] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-[#D1D5DB] bg-white pr-3 pl-9 text-xs text-[#17181C] placeholder:text-[#9CA3AF] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
               />
             </div>
 
@@ -455,7 +467,7 @@ export function ReviewsPage() {
                 setPage(1);
               }}
               aria-label="Filter by location"
-              className="h-9 rounded-lg border border-[#DCD8CF] bg-white px-3 text-xs text-[#17191E]"
+              className="h-9 rounded-lg border border-[#D1D5DB] bg-white px-3 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
             >
               <option value="">All locations</option>
               {locations.map((loc) => (
@@ -472,7 +484,7 @@ export function ReviewsPage() {
                 setPage(1);
               }}
               aria-label="Filter by rating"
-              className="h-9 rounded-lg border border-[#DCD8CF] bg-white px-3 text-xs text-[#17191E]"
+              className="h-9 rounded-lg border border-[#D1D5DB] bg-white px-3 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
             >
               {ratingOptions.map((opt) => (
                 <option key={opt.label} value={opt.value}>
@@ -481,7 +493,7 @@ export function ReviewsPage() {
               ))}
             </select>
 
-            <label className="flex h-9 items-center gap-2 rounded-lg border border-[#DCD8CF] bg-[#FAF9F6] px-3 text-xs text-[#17191E]">
+            <label className="flex h-9 items-center gap-2 rounded-lg border border-[#D1D5DB] bg-[#FAFBFC] px-3 text-xs text-[#17181C]">
               <input
                 type="checkbox"
                 checked={unansweredOnly}
@@ -511,18 +523,18 @@ export function ReviewsPage() {
             </div>
             <div className="flex items-center gap-1.5">
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </Button>
-              <span className="px-2 text-xs text-[#646973]">
+              <span className="px-2 text-xs text-[#6B7280]">
                 Page {page} {meta ? `of ${Math.max(1, meta.totalPages)}` : ''}
               </span>
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 disabled={!meta || page >= meta.totalPages}
                 onClick={() => setPage((p) => p + 1)}
@@ -539,7 +551,7 @@ export function ReviewsPage() {
                 description="Select a synced location and click Sync Selected Location, or adjust your search/rating filters."
               />
             ) : (
-              <div className="divide-y divide-[#EFECE6]">
+              <div className="divide-y divide-[#ECEEF1]">
                 {reviews.map((rev) => {
                   const isSelected = selectedReview?.id === rev.id;
                   const isAnswered = Boolean(rev.publishedReply);
@@ -548,18 +560,20 @@ export function ReviewsPage() {
                       key={rev.id}
                       onClick={() => void selectReview(rev)}
                       className={`cursor-pointer rounded-lg p-3.5 transition-colors ${
-                        isSelected ? 'bg-[#EFF6FF]' : 'hover:bg-[#FAF9F6]'
+                        isSelected
+                          ? 'bg-[#EEF0FF] ring-1 ring-inset ring-[#D4D8FA]'
+                          : 'hover:bg-[#FAFBFC]'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <p className="text-sm font-semibold text-[#17191E]">
+                          <p className="text-sm font-semibold text-[#17181C]">
                             {rev.reviewerName ??
                               (rev.isAnonymous
                                 ? 'Anonymous Reviewer'
                                 : 'Google User')}
                           </p>
-                          <p className="text-[11px] text-[#646973]">
+                          <p className="text-[11px] text-[#6B7280]">
                             {rev.location?.name ?? 'Location'} ·{' '}
                             {rev.googleCreatedAt
                               ? new Date(
@@ -597,15 +611,15 @@ export function ReviewsPage() {
                       )}
 
                       {rev.aiDraft && !rev.publishedReply && (
-                        <div className="mt-2 rounded-md border border-[#DBEAFE] bg-[#EFF6FF]/60 px-3 py-2 text-xs text-[#1E3A8A]">
+                        <div className="mt-2 rounded-md border border-[#D4D8FA] bg-[#EEF0FF] px-3 py-2 text-xs text-[#3E48A8]">
                           <span className="font-semibold">AI draft: </span>
                           {rev.aiDraft}
                         </div>
                       )}
 
                       {rev.publishedReply && (
-                        <div className="mt-2 rounded-md border border-[#E6E4DE] bg-white px-3 py-2 text-xs text-[#4B5563]">
-                          <span className="font-semibold text-[#17191E]">
+                        <div className="mt-2 rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#4B5563]">
+                          <span className="font-semibold text-[#17181C]">
                             Owner reply:{' '}
                           </span>
                           {rev.publishedReply}
@@ -639,7 +653,7 @@ export function ReviewsPage() {
               <div className="space-y-4 text-xs">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-[#17191E]">
+                    <p className="text-sm font-semibold text-[#17181C]">
                       {selectedReview.reviewerName ?? 'Google User'}
                     </p>
                     <div className="flex items-center gap-1.5">
@@ -651,7 +665,7 @@ export function ReviewsPage() {
                       </Badge>
                     </div>
                   </div>
-                  <p className="text-[11px] text-[#646973]">
+                  <p className="text-[11px] text-[#6B7280]">
                     {selectedReview.location?.name} ·{' '}
                     {selectedReview.googleCreatedAt
                       ? new Date(
@@ -659,20 +673,20 @@ export function ReviewsPage() {
                         ).toLocaleString()
                       : ''}
                   </p>
-                  <p className="mt-2 whitespace-pre-wrap leading-relaxed text-[#17191E]">
+                  <p className="mt-2 whitespace-pre-wrap leading-relaxed text-[#17181C]">
                     {selectedReview.comment ?? '(Rating only, no comment)'}
                   </p>
                 </div>
 
                 {/* Gemini AI Controls */}
                 {canDraftAi && (
-                  <div className="space-y-2.5 rounded-xl border border-[#E6E4DE] bg-[#FAF9F6] p-3">
+                  <div className="space-y-2.5 rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-3">
                     <div className="grid gap-2 sm:grid-cols-2">
                       <select
                         aria-label="Reply tone"
                         value={tone}
                         onChange={(e) => setTone(e.target.value as BrandTone)}
-                        className="h-8 rounded-lg border border-[#D9D6CE] bg-white px-2.5 text-xs text-[#17191E]"
+                        className="h-8 rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
                       >
                         {toneOptions.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -688,7 +702,7 @@ export function ReviewsPage() {
                         value={brandVoice}
                         onChange={(e) => setBrandVoice(e.target.value)}
                         maxLength={400}
-                        className="h-8 rounded-lg border border-[#D9D6CE] bg-white px-2.5 text-xs text-[#17191E] placeholder:text-[#9CA3AF] focus:border-[#1D4ED8] focus:outline-none"
+                        className="h-8 rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] placeholder:text-[#9CA3AF] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
                       />
                     </div>
 
@@ -696,7 +710,7 @@ export function ReviewsPage() {
                       <Button
                         type="button"
                         size="sm"
-                        variant="outline"
+                        variant="secondary"
                         disabled={!aiStatus?.configured || aiBusy || aiJobIsRunning}
                         isLoading={aiBusy && activeAiJob?.mode === 'ANALYZE'}
                         onClick={() => void handleTriggerAi('ANALYZE')}
@@ -736,9 +750,9 @@ export function ReviewsPage() {
                     </div>
 
                     {activeAiJob && (
-                      <p className="text-[11px] text-[#646973]">
+                      <p className="text-[11px] text-[#6B7280]">
                         AI Job ({activeAiJob.mode}):{' '}
-                        <strong className="text-[#17191E]">
+                        <strong className="text-[#17181C]">
                           {activeAiJob.status}
                         </strong>
                         {activeAiJob.errorMessage
@@ -751,9 +765,9 @@ export function ReviewsPage() {
 
                 {/* Structured AI Analysis Panel */}
                 {selectedAnalysis && (
-                  <div className="space-y-2 rounded-xl border border-[#E6E4DE] bg-white p-3">
+                  <div className="space-y-2 rounded-xl border border-[#E5E7EB] bg-white p-3">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <span className="font-semibold text-[#17191E]">
+                      <span className="font-semibold text-[#17181C]">
                         Gemini Analysis
                       </span>
                       <div className="flex flex-wrap gap-1.5">
@@ -769,7 +783,7 @@ export function ReviewsPage() {
                       </div>
                     </div>
                     <p className="text-[11px] text-[#4B5563]">
-                      <strong className="text-[#17191E]">Intent:</strong>{' '}
+                      <strong className="text-[#17181C]">Intent:</strong>{' '}
                       {selectedAnalysis.customerIntent}
                     </p>
                     {selectedAnalysis.topics.length > 0 && (

@@ -24,6 +24,10 @@ import {
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Textarea } from '../../components/ui/Input';
 import { LoadingState } from '../../components/ui/LoadingState';
+import {
+  PERMISSION_KEYS,
+  hasTenantPermission,
+} from '../../constants/permissions';
 import { useAuth } from '../../contexts/auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
 import {
@@ -89,12 +93,17 @@ function riskTone(
 export function AiAssistantPage() {
   const { activeOrg, hasRole } = useAuth();
   const orgId = activeOrg?.organization.id ?? null;
-  const canDraftAi = hasRole([
-    OrganizationRole.OWNER,
-    OrganizationRole.ADMIN,
-    OrganizationRole.MANAGER,
-    OrganizationRole.STAFF,
-  ]);
+  const effectivePerms = activeOrg?.membership.effectivePermissions;
+  const canDraftAi = effectivePerms
+    ? hasTenantPermission(effectivePerms, PERMISSION_KEYS.AI_GENERATE)
+    : hasRole([
+        OrganizationRole.OWNER,
+        OrganizationRole.ADMIN,
+        OrganizationRole.MANAGER,
+        OrganizationRole.BUSINESS_MANAGER,
+        OrganizationRole.STAFF,
+        OrganizationRole.BUSINESS_STAFF,
+      ]);
 
   const [tab, setTab] = useState<AiWorkspaceTab>('NEEDS_DRAFT');
   const [locationId, setLocationId] = useState('');
@@ -129,13 +138,13 @@ export function AiAssistantPage() {
       if (!orgId) return null;
       const [aiStatus, usage, locations, reviewsRes] = await Promise.all([
         googleApi.getAiStatus(orgId),
-        billingApi.getOrganizationUsage(orgId),
-        googleApi.listLocations(orgId),
-        googleApi.listReviews(orgId, {
+        hasTenantPermission(effectivePerms, PERMISSION_KEYS.DASHBOARD_VIEW) ? billingApi.getOrganizationUsage(orgId) : Promise.resolve(null),
+        hasTenantPermission(effectivePerms, PERMISSION_KEYS.LOCATIONS_VIEW) ? googleApi.listLocations(orgId) : Promise.resolve([]),
+        hasTenantPermission(effectivePerms, PERMISSION_KEYS.REVIEWS_VIEW) ? googleApi.listReviews(orgId, {
           page: 1,
           limit: 100,
           ...(locationId ? { locationId } : {}),
-        }),
+        }) : Promise.resolve({ items: [] }),
       ]);
       return {
         aiStatus,
@@ -144,7 +153,7 @@ export function AiAssistantPage() {
         reviews: reviewsRes.items,
       };
     },
-    [orgId, locationId],
+    [orgId, locationId, effectivePerms],
     { enabled: Boolean(orgId) },
   );
 
@@ -533,10 +542,10 @@ export function AiAssistantPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#17191E]">
+          <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
             AI Reply Assistant
           </h1>
-          <p className="mt-0.5 text-xs text-[#646973]">
+          <p className="mt-0.5 text-xs text-[#6B7280]">
             Gemini review sentiment, risk &amp; topic analysis, contextual
             language-matched draft generation, and editable preview.
           </p>
@@ -554,7 +563,7 @@ export function AiAssistantPage() {
               ? ` / ${aiMetric.limitValue}`
               : ''}
           </Badge>
-          <Button variant="outline" size="sm" onClick={() => void reload()}>
+          <Button variant="secondary" size="sm" onClick={() => void reload()}>
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
           </Button>
@@ -580,7 +589,7 @@ export function AiAssistantPage() {
             aria-label="Filter AI assistant by location"
             value={locationId}
             onChange={(e) => setLocationId(e.target.value)}
-            className="h-9 rounded-lg border border-[#DCD8CF] bg-white px-3 text-xs text-[#17191E]"
+            className="h-9 rounded-lg border border-[#D1D5DB] bg-white px-3 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
           >
             <option value="">All locations</option>
             {locations.map((loc) => (
@@ -594,7 +603,7 @@ export function AiAssistantPage() {
             aria-label="Default AI reply tone"
             value={tone}
             onChange={(e) => setTone(e.target.value as BrandTone)}
-            className="h-9 rounded-lg border border-[#DCD8CF] bg-white px-3 text-xs text-[#17191E]"
+            className="h-9 rounded-lg border border-[#D1D5DB] bg-white px-3 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
           >
             {toneOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -611,7 +620,7 @@ export function AiAssistantPage() {
             value={brandVoice}
             onChange={(e) => setBrandVoice(e.target.value)}
             maxLength={400}
-            className="h-9 rounded-lg border border-[#DCD8CF] bg-white px-3 text-xs text-[#17191E] placeholder:text-[#9CA3AF] focus:border-[#1D4ED8] focus:outline-none"
+            className="h-9 rounded-lg border border-[#D1D5DB] bg-white px-3 text-xs text-[#17181C] placeholder:text-[#9CA3AF] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
           />
 
           <Button
@@ -636,15 +645,15 @@ export function AiAssistantPage() {
       </Card>
 
       {/* Workflow Stage Tabs */}
-      <div className="inline-flex flex-wrap rounded-lg border border-[#E6E4DE] bg-white p-1">
+      <div className="inline-flex flex-wrap rounded-lg border border-[#E5E7EB] bg-white p-1">
         <button
           type="button"
           onClick={() => setTab('NEEDS_DRAFT')}
           className={cn(
             'inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
             tab === 'NEEDS_DRAFT'
-              ? 'bg-[#16181D] text-white'
-              : 'text-[#646973] hover:text-[#17191E]',
+              ? 'bg-[#17181C] text-white'
+              : 'text-[#6B7280] hover:text-[#17181C]',
           )}
         >
           <Clock className="h-3.5 w-3.5" />
@@ -656,8 +665,8 @@ export function AiAssistantPage() {
           className={cn(
             'inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
             tab === 'DRAFTS_READY'
-              ? 'bg-[#16181D] text-white'
-              : 'text-[#646973] hover:text-[#17191E]',
+              ? 'bg-[#17181C] text-white'
+              : 'text-[#6B7280] hover:text-[#17181C]',
           )}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
@@ -669,8 +678,8 @@ export function AiAssistantPage() {
           className={cn(
             'inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
             tab === 'ALL'
-              ? 'bg-[#16181D] text-white'
-              : 'text-[#646973] hover:text-[#17191E]',
+              ? 'bg-[#17181C] text-white'
+              : 'text-[#6B7280] hover:text-[#17181C]',
           )}
         >
           <Layers className="h-3.5 w-3.5" />
@@ -709,7 +718,7 @@ export function AiAssistantPage() {
                 }
               />
             ) : (
-              <div className="divide-y divide-[#EFECE6]">
+              <div className="divide-y divide-[#ECEEF1]">
                 {visibleReviews.map((rev) => {
                   const isSelected = selectedReview?.id === rev.id;
                   return (
@@ -717,15 +726,17 @@ export function AiAssistantPage() {
                       key={rev.id}
                       onClick={() => void handleSelectReview(rev)}
                       className={`cursor-pointer rounded-lg p-3 transition-colors ${
-                        isSelected ? 'bg-[#EFF6FF]' : 'hover:bg-[#FAF9F6]'
+                        isSelected
+                          ? 'bg-[#EEF0FF] ring-1 ring-inset ring-[#D4D8FA]'
+                          : 'hover:bg-[#FAFBFC]'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <p className="text-xs font-semibold text-[#17191E]">
+                          <p className="text-xs font-semibold text-[#17181C]">
                             {rev.reviewerName ?? 'Google User'}
                           </p>
-                          <p className="text-[11px] text-[#646973]">
+                          <p className="text-[11px] text-[#6B7280]">
                             {rev.location?.name ?? 'Location'}
                           </p>
                         </div>
@@ -772,9 +783,9 @@ export function AiAssistantPage() {
               />
             ) : (
               <>
-                <div className="rounded-lg border border-[#EFECE6] bg-[#FAF9F6] p-3">
+                <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#17191E]">
+                    <span className="font-semibold text-[#17181C]">
                       {selectedReview.reviewerName ?? 'Google User'}
                     </span>
                     <Badge tone="warning">{selectedReview.starRating}★</Badge>
@@ -785,7 +796,7 @@ export function AiAssistantPage() {
                 </div>
 
                 {selectedAnalysis && (
-                  <div className="space-y-2 rounded-lg border border-[#E6E4DE] bg-white p-3">
+                  <div className="space-y-2 rounded-lg border border-[#E5E7EB] bg-white p-3">
                     <div className="flex flex-wrap gap-1.5">
                       <Badge tone={sentimentTone(selectedAnalysis.sentiment)}>
                         {selectedAnalysis.sentiment}
@@ -799,7 +810,7 @@ export function AiAssistantPage() {
                       </Badge>
                     </div>
                     <p className="text-[11px] text-[#4B5563]">
-                      <strong className="text-[#17191E]">Intent:</strong>{' '}
+                      <strong className="text-[#17181C]">Intent:</strong>{' '}
                       {selectedAnalysis.customerIntent}
                     </p>
                     {selectedAnalysis.topics.length > 0 && (
@@ -826,9 +837,9 @@ export function AiAssistantPage() {
                 )}
 
                 {activeJob && (
-                  <p className="text-[11px] text-[#646973]">
+                  <p className="text-[11px] text-[#6B7280]">
                     Job ({activeJob.mode}):{' '}
-                    <strong className="text-[#17191E]">
+                    <strong className="text-[#17181C]">
                       {activeJob.status}
                     </strong>
                     {activeJob.errorMessage
@@ -852,7 +863,7 @@ export function AiAssistantPage() {
                 {canDraftAi && (
                   <div className="flex flex-wrap items-center justify-end gap-2">
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
                       disabled={
                         !aiStatus?.configured || busyAction || aiJobIsRunning

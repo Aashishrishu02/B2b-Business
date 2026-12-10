@@ -3,6 +3,7 @@ import type { ApiErrorResponse } from '../types/api';
 
 export class ApiClientError extends Error {
   readonly statusCode: number;
+  readonly code?: string;
   readonly messages: string[];
   readonly isUnauthorized: boolean;
   readonly isForbidden: boolean;
@@ -11,6 +12,7 @@ export class ApiClientError extends Error {
 
   constructor(params: {
     message: string;
+    code?: string;
     messages?: string[];
     statusCode: number;
     isNetworkError?: boolean;
@@ -18,6 +20,7 @@ export class ApiClientError extends Error {
     super(params.message);
     this.name = 'ApiClientError';
     this.statusCode = params.statusCode;
+    this.code = params.code;
     this.messages = params.messages ?? [params.message];
     this.isUnauthorized = params.statusCode === 401;
     this.isForbidden = params.statusCode === 403;
@@ -50,6 +53,7 @@ export function extractApiError(error: unknown): ApiClientError {
         : [String(data.message)];
       return new ApiClientError({
         message: messages.join('. '),
+        code: typeof data.code === 'string' ? data.code : undefined,
         messages,
         statusCode: status,
       });
