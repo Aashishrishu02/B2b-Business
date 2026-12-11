@@ -7,6 +7,7 @@ import { validateEnv } from './env.validation.js';
 @Module({
   imports: [
     ConfigModule.forRoot({
+      ignoreEnvFile: process.env.QA_ISOLATED_MODE === 'true',
       isGlobal: true,
       cache: true,
       load: [configuration],

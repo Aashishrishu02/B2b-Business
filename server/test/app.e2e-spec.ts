@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
@@ -60,12 +61,24 @@ describe('B2B SaaS Foundation (e2e)', () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
+    // Legacy registration-enabled coverage is confined to this in-memory app.
+    app.get(ConfigService).set('allowPublicRegistration', true);
     configureApp(app);
     await app.init();
   });
 
   afterEach(async () => {
     await app.close();
+  });
+
+  it('rejects public registration for the internal platform', async () => {
+    app.get(ConfigService).set('allowPublicRegistration', false);
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({ name: 'Blocked Account', email: 'blocked@example.test', password: 'StrongPassword#2026' })
+      .expect(403);
+    expect(res.body.success).toBe(false);
+    expect(JSON.stringify(res.body)).toContain('Public registration is disabled');
   });
 
   it('GET /api/v1 returns standard response envelope', async () => {

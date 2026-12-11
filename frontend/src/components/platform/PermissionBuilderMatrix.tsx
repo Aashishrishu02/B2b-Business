@@ -72,6 +72,9 @@ export function PermissionBuilderMatrix({
   );
 
   const isActionAllowedForActorAndKind = (key: string): boolean => {
+    if (key === 'automation.emergency_stop') {
+      return false;
+    }
     if (accountKind === 'BUSINESS_USER' && platformOnlySet.has(key)) {
       return false;
     }
@@ -249,8 +252,65 @@ export function PermissionBuilderMatrix({
     );
   };
 
+  const capabilitySections = useMemo(
+    () => [
+      {
+        title: 'Review Management',
+        keys: [
+          'reviews.view',
+          'reviews.reply',
+          'reviews.edit_reply',
+          'reviews.delete_reply',
+        ],
+      },
+      {
+        title: 'AI Reply Assistant',
+        keys: ['ai.view', 'ai.generate', 'ai.edit_draft', 'ai.use'],
+      },
+      { title: 'Approval Queue', keys: ['reviews.approve'] },
+      { title: 'Reply Publishing', keys: ['reviews.publish'] },
+      {
+        title: 'Automation Settings',
+        keys: ['automation.view', 'automation.manage', 'automation.emergency_stop'],
+      },
+      { title: 'Publishing History', keys: ['automation.view_logs'] },
+      {
+        title: 'Activity and Audit Logs',
+        keys: ['reports.view', 'reports.generate', 'reports.export'],
+      },
+    ],
+    [],
+  );
+
   return (
     <div className="space-y-4">
+      <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-3">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-xs font-semibold text-[#17181C]">
+            Module 7 &amp; Operations Capability Summary
+          </span>
+          <span className="text-[11px] text-[#6B7280]">
+            Super Admin-only controls cannot be delegated
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {capabilitySections.map((sec) => {
+            const activeCount = sec.keys.filter((k) => selectedSet.has(k)).length;
+            return (
+              <div
+                key={sec.title}
+                className="flex items-center justify-between rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs"
+              >
+                <span className="font-medium text-[#374151]">{sec.title}</span>
+                <Badge tone={activeCount > 0 ? 'primary' : 'neutral'}>
+                  {activeCount}/{sec.keys.length}
+                </Badge>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Reusable Permission Templates */}
       {visibleTemplates.length > 0 && onSelectTemplate && (
         <div className="space-y-2 rounded-xl border border-[#E5E7EB] bg-white p-3">

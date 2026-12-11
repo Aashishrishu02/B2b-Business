@@ -1,3 +1,4 @@
+import {beforeEach,afterEach,vi} from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import {
   buildRedisConnectionOptions,
@@ -6,6 +7,15 @@ import {
 } from './redis-config.util.js';
 
 describe('Redis Connection Configuration', () => {
+  // Pure option-parser tests never construct a client or open a connection.
+  beforeEach(() => vi.stubEnv('QA_ISOLATED_MODE', 'false'));
+  afterEach(() => vi.unstubAllEnvs());
+  it('rejects a resolved QA target that differs from the explicit isolated URL', () => {
+    vi.stubEnv('QA_ISOLATED_MODE', 'true');
+    vi.stubEnv('REDIS_URL', 'redis://127.0.0.1:16379/15');
+    expect(() => buildRedisConnectionOptions(new ConfigService({}), 'client')).toThrow('QA Redis resolved');
+    expect(buildRedisConnectionOptions(new ConfigService({redis:{url:process.env.REDIS_URL}}), 'client')).toMatchObject({port:16379,db:15});
+  });
   it('preserves REDIS_HOST, REDIS_PORT, and REDIS_PASSWORD for client and bullmq modes', () => {
     const config = new ConfigService({
       redis: {

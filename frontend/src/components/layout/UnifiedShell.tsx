@@ -5,6 +5,7 @@ import {
   BotMessageSquare,
   Building2,
   Check,
+  CheckSquare,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -20,9 +21,11 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Search,
+  Send,
   Settings,
   Shield,
   ShieldCheck,
+  SlidersHorizontal,
   Users,
   X,
 } from 'lucide-react';
@@ -98,6 +101,30 @@ const reputationNav: UnifiedNavItem[] = [
     label: 'AI Assistant',
     icon: BotMessageSquare,
     permission: PERMISSION_KEYS.AI_VIEW,
+  },
+  {
+    to: '/approval-queue',
+    label: 'Approval Queue',
+    icon: CheckSquare,
+    permission: PERMISSION_KEYS.REVIEWS_VIEW,
+  },
+  {
+    to: '/publishing-history',
+    label: 'Publishing History',
+    icon: Send,
+    permission: PERMISSION_KEYS.AUTOMATION_VIEW_LOGS,
+  },
+  {
+    to: '/automation-overview',
+    label: 'Automation Overview',
+    icon: Activity,
+    permission: PERMISSION_KEYS.AUTOMATION_VIEW,
+  },
+  {
+    to: '/automation',
+    label: 'Automation',
+    icon: SlidersHorizontal,
+    permission: PERMISSION_KEYS.AUTOMATION_VIEW,
   },
 ];
 

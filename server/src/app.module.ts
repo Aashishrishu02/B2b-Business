@@ -8,6 +8,7 @@ import { AppService } from './app.service.js';
 import { AgencyModule } from './agency/agency.module.js';
 import { AiModule } from './ai/ai.module.js';
 import { AuditModule } from './audit/audit.module.js';
+import { AutomationModule } from './automation/automation.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { BillingModule } from './billing/billing.module.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
@@ -64,6 +65,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AgencyModule,
     GoogleModule,
     AiModule,
+    AutomationModule,
     HealthModule,
   ],
   controllers: [AppController],

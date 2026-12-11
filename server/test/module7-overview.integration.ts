@@ -1,0 +1,85 @@
+import 'reflect-metadata';
+import {it,expect,vi} from 'vitest';
+import {randomUUID} from 'node:crypto';
+import {Test} from '@nestjs/testing';
+import {ConfigService} from '@nestjs/config';
+import {Reflector} from '@nestjs/core';
+import {JwtService} from '@nestjs/jwt';
+import {ValidationPipe} from '@nestjs/common';
+import request from 'supertest';
+import {PrismaService} from '../src/prisma/prisma.service.js';
+import {PermissionsService} from '../src/permissions/permissions.service.js';
+import {TenantAccessPolicyService} from '../src/agency/tenant-access-policy.service.js';
+import {AutomationOverviewService} from '../src/automation/automation-overview.service.js';
+import {PlatformAutomationController,TenantAutomationController} from '../src/automation/automation.controller.js';
+import {AutomationSettingsService} from '../src/automation/automation-settings.service.js';
+import {EmergencyStopService} from '../src/automation/emergency-stop.service.js';
+import {ReplyPublishingService} from '../src/automation/reply-publishing.service.js';
+import {JwtAuthGuard} from '../src/common/guards/jwt-auth.guard.js';
+import {JWT_ISSUER,JWT_PLATFORM_AUDIENCE,JWT_USER_AUDIENCE} from '../src/common/constants/api.constants.js';
+import {assertIsolatedQaEnvironment} from '../src/common/utils/qa-isolation.guard.js';
+
+it('overview and timeline HTTP regression with real PostgreSQL, both JWT audiences and scoped independent fixtures',async()=>{
+ assertIsolatedQaEnvironment(process.env);
+ const prisma=new PrismaService(new ConfigService(process.env));
+ const orgIds:string[]=[];const adminIds:string[]=[];const userIds:string[]=[];
+ let app:any;
+ const tag=randomUUID();
+ const jwt=new JwtService();const config=new ConfigService({jwt:{accessSecret:randomUUID()+randomUUID()}});
+ const permissions=new PermissionsService(prisma);const access=new TenantAccessPolicyService(prisma,permissions);
+ const emergency={getStatus:vi.fn(async()=>({active:true,verified:true,reason:'QA stop'}))};
+ const publishing={getLivePublishingStatus:vi.fn(async()=>({envEnabled:false,configEnabled:false,effectiveEnabled:false}))};
+ const queue={getJobCounts:vi.fn(async()=>({waiting:777,active:9}))};
+ const overview=new AutomationOverviewService(prisma,permissions,access,{} as any,emergency as any,publishing as any,config,queue as any,queue as any);
+ const when=new Date('2026-12-05T12:00:00Z');
+ const range={from:'2026-12-01T00:00:00Z',to:'2026-12-10T23:59:59Z'};
+ try{
+ await prisma.$connect();
+ for(let i=0;i<2;i++)orgIds.push((await prisma.organization.create({data:{name:'Overview '+i,slug:'overview-'+tag+'-'+i}})).id);
+ const conn=await prisma.googleConnection.create({data:{organizationId:orgIds[0],googleSubjectId:tag,scopes:[],status:'ACTIVE'}});
+ const account=await prisma.googleAccount.create({data:{organizationId:orgIds[0],googleConnectionId:conn.id,accountResourceName:'accounts/qa',scopes:[]}});
+ const locs=[];
+ for(let i=0;i<2;i++)locs.push(await prisma.location.create({data:{organizationId:orgIds[0],googleAccountId:account.id,googleLocationId:tag+i,googleResourceName:'accounts/qa/locations/'+tag+i,name:'QA '+i,additionalPhones:[]}}));
+ // Independent expected fixture: 4 reviews in date range; 1 published, 1 approved,
+ // 1 pending, 1 new. A fifth review lies outside the requested date range.
+ const specs=[['PUBLISHED',5,'POSITIVE',0],['APPROVED',4,'POSITIVE',0],['PENDING_APPROVAL',2,'NEGATIVE',1],['NEW',3,'NEUTRAL',1]] as const;
+ const reviews=[];
+ for(const [status,stars,sentiment,loc] of specs)reviews.push(await prisma.review.create({data:{organizationId:orgIds[0],locationId:locs[loc].id,googleReviewId:randomUUID(),starRating:stars,sentiment,status,createdAt:when,publishedReply:status==='PUBLISHED'?'Published text':null,approvalSource:status==='APPROVED'?'HUMAN':null}}));
+ await prisma.review.create({data:{organizationId:orgIds[0],locationId:locs[0].id,googleReviewId:randomUUID(),starRating:1,createdAt:new Date('2026-11-01')}});
+ await prisma.reviewAudit.createMany({data:reviews.map(r=>({reviewId:r.id,action:'REVIEW_INGESTED',createdAt:when}))});
+ await prisma.usageRecord.createMany({data:[{organizationId:orgIds[0],metricType:'AI_RESPONSES_GENERATED',quantity:7,periodStart:when,periodEnd:new Date('2026-12-06')},{organizationId:orgIds[0],metricType:'AI_RESPONSES_GENERATED',quantity:99,periodStart:new Date('2026-12-20'),periodEnd:new Date('2026-12-21')}]});
+ await prisma.syncJob.create({data:{organizationId:orgIds[0],locationId:locs[0].id,jobType:'REVIEWS_SYNC',status:'FAILED',errorMessage:'quota limit is 0'}});
+ for(const role of ['SUPER_ADMIN','PLATFORM_MANAGER'] as const){const admin=await prisma.platformAdmin.create({data:{name:role,email:role+tag+'@example.test',passwordHash:'not-a-login-credential',role}});adminIds.push(admin.id);}
+ await prisma.platformManagerBusinessAssignment.create({data:{platformAdminId:adminIds[1],organizationId:orgIds[0]}});
+ for(const key of ['automation.view','automation.view_logs'])await prisma.platformPermissionGrant.create({data:{platformAdminId:adminIds[1],permissionKey:key,granted:true}});
+ const user=await prisma.user.create({data:{email:tag+'@example.test',name:'Restricted',passwordHash:'not-a-login-credential',status:'ACTIVE'}});userIds.push(user.id);
+ const membership=await prisma.organizationMembership.create({data:{organizationId:orgIds[0],userId:user.id,role:'BUSINESS_VIEWER',status:'ACTIVE',locationAccessMode:'SELECTED_LOCATIONS'}});
+ await prisma.locationAssignment.create({data:{organizationId:orgIds[0],membershipId:membership.id,locationId:locs[0].id,canView:true}});
+ for(const key of ['automation.view','automation.view_logs'])await prisma.userPermissionGrant.create({data:{organizationId:orgIds[0],userId:user.id,permissionKey:key,granted:true}});
+ const module=await Test.createTestingModule({controllers:[PlatformAutomationController,TenantAutomationController],providers:[Reflector,JwtService,{provide:ConfigService,useValue:config},{provide:PrismaService,useValue:prisma},{provide:PermissionsService,useValue:permissions},{provide:AutomationOverviewService,useValue:overview},{provide:AutomationSettingsService,useValue:{}},{provide:EmergencyStopService,useValue:emergency},{provide:ReplyPublishingService,useValue:publishing}]}).compile();
+ app=module.createNestApplication();app.useGlobalPipes(new ValidationPipe({transform:true,whitelist:true}));app.useGlobalGuards(new JwtAuthGuard(app.get(Reflector),jwt,config,prisma));await app.init();
+ const sign=(sub:string,platform:boolean)=>jwt.signAsync({sub,email:'qa@example.test',tokenType:'access',scope:platform?'platform':'user',jti:randomUUID(),sv:1},{secret:config.getOrThrow('jwt.accessSecret'),issuer:JWT_ISSUER,audience:platform?JWT_PLATFORM_AUDIENCE:JWT_USER_AUDIENCE});
+ const superToken=await sign(adminIds[0],true),teamToken=await sign(adminIds[1],true),tenantToken=await sign(user.id,false);
+ const get=(path:string,token:string,query:any={})=>request(app.getHttpServer()).get(path).auth(token,{type:'bearer'}).set('x-organization-id',orgIds[0]).query(query);
+ const full=await get('/platform/automation/overview',superToken,{...range,organizationId:orgIds[0]}).expect(200);
+ expect(full.body.metrics).toMatchObject({totalReviews:4,newReviews:1,pendingApprovals:1,approvedUnpublished:1,publishedReplies:1,aiResponsesGenerated:7,responseRate:25});
+ expect(full.body.analytics.ratingDistribution).toEqual([{stars:5,count:1},{stars:4,count:1},{stars:3,count:1},{stars:2,count:1},{stars:1,count:0}]);
+ expect(full.body.analytics.sentimentBreakdown).toEqual({POSITIVE:2,NEUTRAL:1,NEGATIVE:1,UNKNOWN:0});
+ expect(full.body.systemHealth.googleOAuth.status).toBe('CONNECTED');expect(full.body.systemHealth.gbpSync.state).toBe('QUOTA_EXHAUSTED');
+ expect(full.body.systemHealth.emergencyStop.active).toBe(true);expect(full.body.systemHealth.livePublishing.effectiveEnabled).toBe(false);
+ expect(full.body.systemHealth.queues.reviewProcessing).toEqual({available:false});
+ const restricted=await get('/automation/overview',tenantToken,range).expect(200);
+ expect(restricted.body.metrics).toMatchObject({totalReviews:2,publishedReplies:1,approvedUnpublished:1,responseRate:50,aiResponsesGenerated:null,aiUsageScope:'UNAVAILABLE'});
+ expect(restricted.body.systemHealth.queues.replyPublishing).toEqual({available:false});expect(queue.getJobCounts).not.toHaveBeenCalled();
+ await get('/automation/overview',tenantToken,{locationId:locs[1].id}).expect(403);
+ await get('/automation/overview',tenantToken,{organizationId:orgIds[1]}).expect(403);
+ await get('/platform/automation/overview',teamToken,{organizationId:orgIds[1]}).expect(403);
+ const timeline=await get('/automation/timeline',tenantToken,range).expect(200);expect(timeline.body.items).toHaveLength(2);expect(timeline.body.items.every((i:any)=>i.locationId===locs[0].id)).toBe(true);
+ expect((await get('/platform/automation/timeline',superToken,{...range,organizationId:orgIds[0]}).expect(200)).body.items).toHaveLength(4);
+ expect((await get('/automation/timeline',tenantToken,{from:'2027-01-01',to:'2027-01-02'}).expect(200)).body.items).toEqual([]);
+ const empty=await get('/platform/automation/overview',superToken,{organizationId:orgIds[1],dateRange:'all'}).expect(200);expect(empty.body.metrics.totalReviews).toBe(0);expect(empty.body.metrics.responseRate).toBeNull();
+ await get('/platform/automation/overview',tenantToken).expect(401);await get('/automation/overview',superToken).expect(401);
+ await prisma.user.update({where:{id:user.id},data:{sessionVersion:{increment:1}}});await get('/automation/overview',tenantToken).expect(401);
+ console.log('HTTP overview/timeline: real JWT guards, persisted metrics, date bounds, location restrictions, audience/session rejection verified');
+ }finally{if(app)await app.close();await prisma.organization.deleteMany({where:{id:{in:orgIds}}});await prisma.platformAdmin.deleteMany({where:{id:{in:adminIds}}});await prisma.user.deleteMany({where:{id:{in:userIds}}});await prisma.$disconnect();}
+},45000);

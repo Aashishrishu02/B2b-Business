@@ -33,6 +33,7 @@ export type LocationAvgAggregateOutputType = {
   totalReviewCount: number | null
   minAutoPublishRating: number | null
   maxAutoPublishRating: number | null
+  automationPolicyVersion: number | null
 }
 
 export type LocationSumAggregateOutputType = {
@@ -42,6 +43,7 @@ export type LocationSumAggregateOutputType = {
   totalReviewCount: number | null
   minAutoPublishRating: number | null
   maxAutoPublishRating: number | null
+  automationPolicyVersion: number | null
 }
 
 export type LocationMinAggregateOutputType = {
@@ -64,10 +66,20 @@ export type LocationMinAggregateOutputType = {
   averageRating: number | null
   totalReviewCount: number | null
   isActive: boolean | null
+  useOrganizationDefaults: boolean | null
   replyMode: $Enums.ReplyMode | null
   autoPilotEnabled: boolean | null
   minAutoPublishRating: number | null
   maxAutoPublishRating: number | null
+  defaultTone: string | null
+  matchReviewerLanguage: boolean | null
+  customInstructions: string | null
+  autoPublishConsent: boolean | null
+  autoPublishConsentAt: Date | null
+  autoPublishConsentByUserId: string | null
+  autoPublishConsentByAdminId: string | null
+  automationPolicyVersion: number | null
+  automationPolicyUpdatedAt: Date | null
   lastProfileSyncAt: Date | null
   lastReviewSyncAt: Date | null
   contentCachedAt: Date | null
@@ -97,10 +109,20 @@ export type LocationMaxAggregateOutputType = {
   averageRating: number | null
   totalReviewCount: number | null
   isActive: boolean | null
+  useOrganizationDefaults: boolean | null
   replyMode: $Enums.ReplyMode | null
   autoPilotEnabled: boolean | null
   minAutoPublishRating: number | null
   maxAutoPublishRating: number | null
+  defaultTone: string | null
+  matchReviewerLanguage: boolean | null
+  customInstructions: string | null
+  autoPublishConsent: boolean | null
+  autoPublishConsentAt: Date | null
+  autoPublishConsentByUserId: string | null
+  autoPublishConsentByAdminId: string | null
+  automationPolicyVersion: number | null
+  automationPolicyUpdatedAt: Date | null
   lastProfileSyncAt: Date | null
   lastReviewSyncAt: Date | null
   contentCachedAt: Date | null
@@ -139,10 +161,20 @@ export type LocationCountAggregateOutputType = {
   averageRating: number
   totalReviewCount: number
   isActive: number
+  useOrganizationDefaults: number
   replyMode: number
   autoPilotEnabled: number
   minAutoPublishRating: number
   maxAutoPublishRating: number
+  defaultTone: number
+  matchReviewerLanguage: number
+  customInstructions: number
+  autoPublishConsent: number
+  autoPublishConsentAt: number
+  autoPublishConsentByUserId: number
+  autoPublishConsentByAdminId: number
+  automationPolicyVersion: number
+  automationPolicyUpdatedAt: number
   lastProfileSyncAt: number
   lastReviewSyncAt: number
   contentCachedAt: number
@@ -161,6 +193,7 @@ export type LocationAvgAggregateInputType = {
   totalReviewCount?: true
   minAutoPublishRating?: true
   maxAutoPublishRating?: true
+  automationPolicyVersion?: true
 }
 
 export type LocationSumAggregateInputType = {
@@ -170,6 +203,7 @@ export type LocationSumAggregateInputType = {
   totalReviewCount?: true
   minAutoPublishRating?: true
   maxAutoPublishRating?: true
+  automationPolicyVersion?: true
 }
 
 export type LocationMinAggregateInputType = {
@@ -192,10 +226,20 @@ export type LocationMinAggregateInputType = {
   averageRating?: true
   totalReviewCount?: true
   isActive?: true
+  useOrganizationDefaults?: true
   replyMode?: true
   autoPilotEnabled?: true
   minAutoPublishRating?: true
   maxAutoPublishRating?: true
+  defaultTone?: true
+  matchReviewerLanguage?: true
+  customInstructions?: true
+  autoPublishConsent?: true
+  autoPublishConsentAt?: true
+  autoPublishConsentByUserId?: true
+  autoPublishConsentByAdminId?: true
+  automationPolicyVersion?: true
+  automationPolicyUpdatedAt?: true
   lastProfileSyncAt?: true
   lastReviewSyncAt?: true
   contentCachedAt?: true
@@ -225,10 +269,20 @@ export type LocationMaxAggregateInputType = {
   averageRating?: true
   totalReviewCount?: true
   isActive?: true
+  useOrganizationDefaults?: true
   replyMode?: true
   autoPilotEnabled?: true
   minAutoPublishRating?: true
   maxAutoPublishRating?: true
+  defaultTone?: true
+  matchReviewerLanguage?: true
+  customInstructions?: true
+  autoPublishConsent?: true
+  autoPublishConsentAt?: true
+  autoPublishConsentByUserId?: true
+  autoPublishConsentByAdminId?: true
+  automationPolicyVersion?: true
+  automationPolicyUpdatedAt?: true
   lastProfileSyncAt?: true
   lastReviewSyncAt?: true
   contentCachedAt?: true
@@ -267,10 +321,20 @@ export type LocationCountAggregateInputType = {
   averageRating?: true
   totalReviewCount?: true
   isActive?: true
+  useOrganizationDefaults?: true
   replyMode?: true
   autoPilotEnabled?: true
   minAutoPublishRating?: true
   maxAutoPublishRating?: true
+  defaultTone?: true
+  matchReviewerLanguage?: true
+  customInstructions?: true
+  autoPublishConsent?: true
+  autoPublishConsentAt?: true
+  autoPublishConsentByUserId?: true
+  autoPublishConsentByAdminId?: true
+  automationPolicyVersion?: true
+  automationPolicyUpdatedAt?: true
   lastProfileSyncAt?: true
   lastReviewSyncAt?: true
   contentCachedAt?: true
@@ -396,10 +460,20 @@ export type LocationGroupByOutputType = {
   averageRating: number | null
   totalReviewCount: number
   isActive: boolean
+  useOrganizationDefaults: boolean
   replyMode: $Enums.ReplyMode
   autoPilotEnabled: boolean
   minAutoPublishRating: number
   maxAutoPublishRating: number
+  defaultTone: string
+  matchReviewerLanguage: boolean
+  customInstructions: string | null
+  autoPublishConsent: boolean
+  autoPublishConsentAt: Date | null
+  autoPublishConsentByUserId: string | null
+  autoPublishConsentByAdminId: string | null
+  automationPolicyVersion: number
+  automationPolicyUpdatedAt: Date | null
   lastProfileSyncAt: Date | null
   lastReviewSyncAt: Date | null
   contentCachedAt: Date | null
@@ -461,10 +535,20 @@ export type LocationWhereInput = {
   averageRating?: Prisma.FloatNullableFilter<"Location"> | number | null
   totalReviewCount?: Prisma.IntFilter<"Location"> | number
   isActive?: Prisma.BoolFilter<"Location"> | boolean
+  useOrganizationDefaults?: Prisma.BoolFilter<"Location"> | boolean
   replyMode?: Prisma.EnumReplyModeFilter<"Location"> | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFilter<"Location"> | boolean
   minAutoPublishRating?: Prisma.IntFilter<"Location"> | number
   maxAutoPublishRating?: Prisma.IntFilter<"Location"> | number
+  defaultTone?: Prisma.StringFilter<"Location"> | string
+  matchReviewerLanguage?: Prisma.BoolFilter<"Location"> | boolean
+  customInstructions?: Prisma.StringNullableFilter<"Location"> | string | null
+  autoPublishConsent?: Prisma.BoolFilter<"Location"> | boolean
+  autoPublishConsentAt?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
+  autoPublishConsentByUserId?: Prisma.UuidNullableFilter<"Location"> | string | null
+  autoPublishConsentByAdminId?: Prisma.UuidNullableFilter<"Location"> | string | null
+  automationPolicyVersion?: Prisma.IntFilter<"Location"> | number
+  automationPolicyUpdatedAt?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
   lastProfileSyncAt?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
   lastReviewSyncAt?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
   contentCachedAt?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
@@ -475,6 +559,8 @@ export type LocationWhereInput = {
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   googleAccount?: Prisma.XOR<Prisma.GoogleAccountScalarRelationFilter, Prisma.GoogleAccountWhereInput>
   agencyClient?: Prisma.XOR<Prisma.AgencyClientNullableScalarRelationFilter, Prisma.AgencyClientWhereInput> | null
+  autoPublishConsentByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  autoPublishConsentByAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
   reviews?: Prisma.ReviewListRelationFilter
   mediaItems?: Prisma.BusinessMediaListRelationFilter
   posts?: Prisma.BusinessPostListRelationFilter
@@ -482,6 +568,8 @@ export type LocationWhereInput = {
   syncCheckpoints?: Prisma.SyncCheckpointListRelationFilter
   syncJobs?: Prisma.SyncJobListRelationFilter
   assignments?: Prisma.LocationAssignmentListRelationFilter
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryListRelationFilter
+  publishAttempts?: Prisma.ReplyPublishAttemptListRelationFilter
 }
 
 export type LocationOrderByWithRelationInput = {
@@ -513,10 +601,20 @@ export type LocationOrderByWithRelationInput = {
   averageRating?: Prisma.SortOrderInput | Prisma.SortOrder
   totalReviewCount?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  useOrganizationDefaults?: Prisma.SortOrder
   replyMode?: Prisma.SortOrder
   autoPilotEnabled?: Prisma.SortOrder
   minAutoPublishRating?: Prisma.SortOrder
   maxAutoPublishRating?: Prisma.SortOrder
+  defaultTone?: Prisma.SortOrder
+  matchReviewerLanguage?: Prisma.SortOrder
+  customInstructions?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoPublishConsent?: Prisma.SortOrder
+  autoPublishConsentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoPublishConsentByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoPublishConsentByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
+  automationPolicyUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastProfileSyncAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastReviewSyncAt?: Prisma.SortOrderInput | Prisma.SortOrder
   contentCachedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -527,6 +625,8 @@ export type LocationOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   googleAccount?: Prisma.GoogleAccountOrderByWithRelationInput
   agencyClient?: Prisma.AgencyClientOrderByWithRelationInput
+  autoPublishConsentByUser?: Prisma.UserOrderByWithRelationInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminOrderByWithRelationInput
   reviews?: Prisma.ReviewOrderByRelationAggregateInput
   mediaItems?: Prisma.BusinessMediaOrderByRelationAggregateInput
   posts?: Prisma.BusinessPostOrderByRelationAggregateInput
@@ -534,6 +634,8 @@ export type LocationOrderByWithRelationInput = {
   syncCheckpoints?: Prisma.SyncCheckpointOrderByRelationAggregateInput
   syncJobs?: Prisma.SyncJobOrderByRelationAggregateInput
   assignments?: Prisma.LocationAssignmentOrderByRelationAggregateInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryOrderByRelationAggregateInput
+  publishAttempts?: Prisma.ReplyPublishAttemptOrderByRelationAggregateInput
 }
 
 export type LocationWhereUniqueInput = Prisma.AtLeast<{
@@ -570,10 +672,20 @@ export type LocationWhereUniqueInput = Prisma.AtLeast<{
   averageRating?: Prisma.FloatNullableFilter<"Location"> | number | null
   totalReviewCount?: Prisma.IntFilter<"Location"> | number
   isActive?: Prisma.BoolFilter<"Location"> | boolean
+  useOrganizationDefaults?: Prisma.BoolFilter<"Location"> | boolean
   replyMode?: Prisma.EnumReplyModeFilter<"Location"> | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFilter<"Location"> | boolean
   minAutoPublishRating?: Prisma.IntFilter<"Location"> | number
   maxAutoPublishRating?: Prisma.IntFilter<"Location"> | number
+  defaultTone?: Prisma.StringFilter<"Location"> | string
+  matchReviewerLanguage?: Prisma.BoolFilter<"Location"> | boolean
+  customInstructions?: Prisma.StringNullableFilter<"Location"> | string | null
+  autoPublishConsent?: Prisma.BoolFilter<"Location"> | boolean
+  autoPublishConsentAt?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
+  autoPublishConsentByUserId?: Prisma.UuidNullableFilter<"Location"> | string | null
+  autoPublishConsentByAdminId?: Prisma.UuidNullableFilter<"Location"> | string | null
+  automationPolicyVersion?: Prisma.IntFilter<"Location"> | number
+  automationPolicyUpdatedAt?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
   lastProfileSyncAt?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
   lastReviewSyncAt?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
   contentCachedAt?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
@@ -584,6 +696,8 @@ export type LocationWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   googleAccount?: Prisma.XOR<Prisma.GoogleAccountScalarRelationFilter, Prisma.GoogleAccountWhereInput>
   agencyClient?: Prisma.XOR<Prisma.AgencyClientNullableScalarRelationFilter, Prisma.AgencyClientWhereInput> | null
+  autoPublishConsentByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  autoPublishConsentByAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
   reviews?: Prisma.ReviewListRelationFilter
   mediaItems?: Prisma.BusinessMediaListRelationFilter
   posts?: Prisma.BusinessPostListRelationFilter
@@ -591,6 +705,8 @@ export type LocationWhereUniqueInput = Prisma.AtLeast<{
   syncCheckpoints?: Prisma.SyncCheckpointListRelationFilter
   syncJobs?: Prisma.SyncJobListRelationFilter
   assignments?: Prisma.LocationAssignmentListRelationFilter
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryListRelationFilter
+  publishAttempts?: Prisma.ReplyPublishAttemptListRelationFilter
 }, "id" | "organizationId_googleResourceName" | "googleAccountId_googleLocationId">
 
 export type LocationOrderByWithAggregationInput = {
@@ -622,10 +738,20 @@ export type LocationOrderByWithAggregationInput = {
   averageRating?: Prisma.SortOrderInput | Prisma.SortOrder
   totalReviewCount?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  useOrganizationDefaults?: Prisma.SortOrder
   replyMode?: Prisma.SortOrder
   autoPilotEnabled?: Prisma.SortOrder
   minAutoPublishRating?: Prisma.SortOrder
   maxAutoPublishRating?: Prisma.SortOrder
+  defaultTone?: Prisma.SortOrder
+  matchReviewerLanguage?: Prisma.SortOrder
+  customInstructions?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoPublishConsent?: Prisma.SortOrder
+  autoPublishConsentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoPublishConsentByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoPublishConsentByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
+  automationPolicyUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastProfileSyncAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastReviewSyncAt?: Prisma.SortOrderInput | Prisma.SortOrder
   contentCachedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -672,10 +798,20 @@ export type LocationScalarWhereWithAggregatesInput = {
   averageRating?: Prisma.FloatNullableWithAggregatesFilter<"Location"> | number | null
   totalReviewCount?: Prisma.IntWithAggregatesFilter<"Location"> | number
   isActive?: Prisma.BoolWithAggregatesFilter<"Location"> | boolean
+  useOrganizationDefaults?: Prisma.BoolWithAggregatesFilter<"Location"> | boolean
   replyMode?: Prisma.EnumReplyModeWithAggregatesFilter<"Location"> | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolWithAggregatesFilter<"Location"> | boolean
   minAutoPublishRating?: Prisma.IntWithAggregatesFilter<"Location"> | number
   maxAutoPublishRating?: Prisma.IntWithAggregatesFilter<"Location"> | number
+  defaultTone?: Prisma.StringWithAggregatesFilter<"Location"> | string
+  matchReviewerLanguage?: Prisma.BoolWithAggregatesFilter<"Location"> | boolean
+  customInstructions?: Prisma.StringNullableWithAggregatesFilter<"Location"> | string | null
+  autoPublishConsent?: Prisma.BoolWithAggregatesFilter<"Location"> | boolean
+  autoPublishConsentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Location"> | Date | string | null
+  autoPublishConsentByUserId?: Prisma.UuidNullableWithAggregatesFilter<"Location"> | string | null
+  autoPublishConsentByAdminId?: Prisma.UuidNullableWithAggregatesFilter<"Location"> | string | null
+  automationPolicyVersion?: Prisma.IntWithAggregatesFilter<"Location"> | number
+  automationPolicyUpdatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Location"> | Date | string | null
   lastProfileSyncAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Location"> | Date | string | null
   lastReviewSyncAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Location"> | Date | string | null
   contentCachedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Location"> | Date | string | null
@@ -711,10 +847,18 @@ export type LocationCreateInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -725,6 +869,8 @@ export type LocationCreateInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   googleAccount: Prisma.GoogleAccountCreateNestedOneWithoutLocationsInput
   agencyClient?: Prisma.AgencyClientCreateNestedOneWithoutLocationsInput
+  autoPublishConsentByUser?: Prisma.UserCreateNestedOneWithoutLocAutomationConsentsInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutLocationInput
   mediaItems?: Prisma.BusinessMediaCreateNestedManyWithoutLocationInput
   posts?: Prisma.BusinessPostCreateNestedManyWithoutLocationInput
@@ -732,6 +878,8 @@ export type LocationCreateInput = {
   syncCheckpoints?: Prisma.SyncCheckpointCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutLocationInput
 }
 
 export type LocationUncheckedCreateInput = {
@@ -763,10 +911,20 @@ export type LocationUncheckedCreateInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -781,6 +939,8 @@ export type LocationUncheckedCreateInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutLocationInput
 }
 
 export type LocationUpdateInput = {
@@ -809,10 +969,18 @@ export type LocationUpdateInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -823,6 +991,8 @@ export type LocationUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   googleAccount?: Prisma.GoogleAccountUpdateOneRequiredWithoutLocationsNestedInput
   agencyClient?: Prisma.AgencyClientUpdateOneWithoutLocationsNestedInput
+  autoPublishConsentByUser?: Prisma.UserUpdateOneWithoutLocAutomationConsentsNestedInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutLocAutomationConsentsNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutLocationNestedInput
   mediaItems?: Prisma.BusinessMediaUpdateManyWithoutLocationNestedInput
   posts?: Prisma.BusinessPostUpdateManyWithoutLocationNestedInput
@@ -830,6 +1000,8 @@ export type LocationUpdateInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationUncheckedUpdateInput = {
@@ -861,10 +1033,20 @@ export type LocationUncheckedUpdateInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -879,6 +1061,8 @@ export type LocationUncheckedUpdateInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationCreateManyInput = {
@@ -910,10 +1094,20 @@ export type LocationCreateManyInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -949,10 +1143,18 @@ export type LocationUpdateManyMutationInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -991,10 +1193,20 @@ export type LocationUncheckedUpdateManyInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1053,10 +1265,20 @@ export type LocationCountOrderByAggregateInput = {
   averageRating?: Prisma.SortOrder
   totalReviewCount?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  useOrganizationDefaults?: Prisma.SortOrder
   replyMode?: Prisma.SortOrder
   autoPilotEnabled?: Prisma.SortOrder
   minAutoPublishRating?: Prisma.SortOrder
   maxAutoPublishRating?: Prisma.SortOrder
+  defaultTone?: Prisma.SortOrder
+  matchReviewerLanguage?: Prisma.SortOrder
+  customInstructions?: Prisma.SortOrder
+  autoPublishConsent?: Prisma.SortOrder
+  autoPublishConsentAt?: Prisma.SortOrder
+  autoPublishConsentByUserId?: Prisma.SortOrder
+  autoPublishConsentByAdminId?: Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
+  automationPolicyUpdatedAt?: Prisma.SortOrder
   lastProfileSyncAt?: Prisma.SortOrder
   lastReviewSyncAt?: Prisma.SortOrder
   contentCachedAt?: Prisma.SortOrder
@@ -1073,6 +1295,7 @@ export type LocationAvgOrderByAggregateInput = {
   totalReviewCount?: Prisma.SortOrder
   minAutoPublishRating?: Prisma.SortOrder
   maxAutoPublishRating?: Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
 }
 
 export type LocationMaxOrderByAggregateInput = {
@@ -1095,10 +1318,20 @@ export type LocationMaxOrderByAggregateInput = {
   averageRating?: Prisma.SortOrder
   totalReviewCount?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  useOrganizationDefaults?: Prisma.SortOrder
   replyMode?: Prisma.SortOrder
   autoPilotEnabled?: Prisma.SortOrder
   minAutoPublishRating?: Prisma.SortOrder
   maxAutoPublishRating?: Prisma.SortOrder
+  defaultTone?: Prisma.SortOrder
+  matchReviewerLanguage?: Prisma.SortOrder
+  customInstructions?: Prisma.SortOrder
+  autoPublishConsent?: Prisma.SortOrder
+  autoPublishConsentAt?: Prisma.SortOrder
+  autoPublishConsentByUserId?: Prisma.SortOrder
+  autoPublishConsentByAdminId?: Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
+  automationPolicyUpdatedAt?: Prisma.SortOrder
   lastProfileSyncAt?: Prisma.SortOrder
   lastReviewSyncAt?: Prisma.SortOrder
   contentCachedAt?: Prisma.SortOrder
@@ -1128,10 +1361,20 @@ export type LocationMinOrderByAggregateInput = {
   averageRating?: Prisma.SortOrder
   totalReviewCount?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  useOrganizationDefaults?: Prisma.SortOrder
   replyMode?: Prisma.SortOrder
   autoPilotEnabled?: Prisma.SortOrder
   minAutoPublishRating?: Prisma.SortOrder
   maxAutoPublishRating?: Prisma.SortOrder
+  defaultTone?: Prisma.SortOrder
+  matchReviewerLanguage?: Prisma.SortOrder
+  customInstructions?: Prisma.SortOrder
+  autoPublishConsent?: Prisma.SortOrder
+  autoPublishConsentAt?: Prisma.SortOrder
+  autoPublishConsentByUserId?: Prisma.SortOrder
+  autoPublishConsentByAdminId?: Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
+  automationPolicyUpdatedAt?: Prisma.SortOrder
   lastProfileSyncAt?: Prisma.SortOrder
   lastReviewSyncAt?: Prisma.SortOrder
   contentCachedAt?: Prisma.SortOrder
@@ -1148,6 +1391,7 @@ export type LocationSumOrderByAggregateInput = {
   totalReviewCount?: Prisma.SortOrder
   minAutoPublishRating?: Prisma.SortOrder
   maxAutoPublishRating?: Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
 }
 
 export type LocationScalarRelationFilter = {
@@ -1158,6 +1402,90 @@ export type LocationScalarRelationFilter = {
 export type LocationNullableScalarRelationFilter = {
   is?: Prisma.LocationWhereInput | null
   isNot?: Prisma.LocationWhereInput | null
+}
+
+export type LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutAutoPublishConsentByAdminInput, Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByAdminInput> | Prisma.LocationCreateWithoutAutoPublishConsentByAdminInput[] | Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByAdminInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByAdminInput | Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByAdminInput[]
+  createMany?: Prisma.LocationCreateManyAutoPublishConsentByAdminInputEnvelope
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+}
+
+export type LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutAutoPublishConsentByAdminInput, Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByAdminInput> | Prisma.LocationCreateWithoutAutoPublishConsentByAdminInput[] | Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByAdminInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByAdminInput | Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByAdminInput[]
+  createMany?: Prisma.LocationCreateManyAutoPublishConsentByAdminInputEnvelope
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+}
+
+export type LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutAutoPublishConsentByAdminInput, Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByAdminInput> | Prisma.LocationCreateWithoutAutoPublishConsentByAdminInput[] | Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByAdminInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByAdminInput | Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByAdminInput[]
+  upsert?: Prisma.LocationUpsertWithWhereUniqueWithoutAutoPublishConsentByAdminInput | Prisma.LocationUpsertWithWhereUniqueWithoutAutoPublishConsentByAdminInput[]
+  createMany?: Prisma.LocationCreateManyAutoPublishConsentByAdminInputEnvelope
+  set?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  disconnect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  delete?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  update?: Prisma.LocationUpdateWithWhereUniqueWithoutAutoPublishConsentByAdminInput | Prisma.LocationUpdateWithWhereUniqueWithoutAutoPublishConsentByAdminInput[]
+  updateMany?: Prisma.LocationUpdateManyWithWhereWithoutAutoPublishConsentByAdminInput | Prisma.LocationUpdateManyWithWhereWithoutAutoPublishConsentByAdminInput[]
+  deleteMany?: Prisma.LocationScalarWhereInput | Prisma.LocationScalarWhereInput[]
+}
+
+export type LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutAutoPublishConsentByAdminInput, Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByAdminInput> | Prisma.LocationCreateWithoutAutoPublishConsentByAdminInput[] | Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByAdminInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByAdminInput | Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByAdminInput[]
+  upsert?: Prisma.LocationUpsertWithWhereUniqueWithoutAutoPublishConsentByAdminInput | Prisma.LocationUpsertWithWhereUniqueWithoutAutoPublishConsentByAdminInput[]
+  createMany?: Prisma.LocationCreateManyAutoPublishConsentByAdminInputEnvelope
+  set?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  disconnect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  delete?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  update?: Prisma.LocationUpdateWithWhereUniqueWithoutAutoPublishConsentByAdminInput | Prisma.LocationUpdateWithWhereUniqueWithoutAutoPublishConsentByAdminInput[]
+  updateMany?: Prisma.LocationUpdateManyWithWhereWithoutAutoPublishConsentByAdminInput | Prisma.LocationUpdateManyWithWhereWithoutAutoPublishConsentByAdminInput[]
+  deleteMany?: Prisma.LocationScalarWhereInput | Prisma.LocationScalarWhereInput[]
+}
+
+export type LocationCreateNestedManyWithoutAutoPublishConsentByUserInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutAutoPublishConsentByUserInput, Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByUserInput> | Prisma.LocationCreateWithoutAutoPublishConsentByUserInput[] | Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByUserInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByUserInput | Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByUserInput[]
+  createMany?: Prisma.LocationCreateManyAutoPublishConsentByUserInputEnvelope
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+}
+
+export type LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutAutoPublishConsentByUserInput, Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByUserInput> | Prisma.LocationCreateWithoutAutoPublishConsentByUserInput[] | Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByUserInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByUserInput | Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByUserInput[]
+  createMany?: Prisma.LocationCreateManyAutoPublishConsentByUserInputEnvelope
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+}
+
+export type LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutAutoPublishConsentByUserInput, Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByUserInput> | Prisma.LocationCreateWithoutAutoPublishConsentByUserInput[] | Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByUserInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByUserInput | Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByUserInput[]
+  upsert?: Prisma.LocationUpsertWithWhereUniqueWithoutAutoPublishConsentByUserInput | Prisma.LocationUpsertWithWhereUniqueWithoutAutoPublishConsentByUserInput[]
+  createMany?: Prisma.LocationCreateManyAutoPublishConsentByUserInputEnvelope
+  set?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  disconnect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  delete?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  update?: Prisma.LocationUpdateWithWhereUniqueWithoutAutoPublishConsentByUserInput | Prisma.LocationUpdateWithWhereUniqueWithoutAutoPublishConsentByUserInput[]
+  updateMany?: Prisma.LocationUpdateManyWithWhereWithoutAutoPublishConsentByUserInput | Prisma.LocationUpdateManyWithWhereWithoutAutoPublishConsentByUserInput[]
+  deleteMany?: Prisma.LocationScalarWhereInput | Prisma.LocationScalarWhereInput[]
+}
+
+export type LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutAutoPublishConsentByUserInput, Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByUserInput> | Prisma.LocationCreateWithoutAutoPublishConsentByUserInput[] | Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByUserInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByUserInput | Prisma.LocationCreateOrConnectWithoutAutoPublishConsentByUserInput[]
+  upsert?: Prisma.LocationUpsertWithWhereUniqueWithoutAutoPublishConsentByUserInput | Prisma.LocationUpsertWithWhereUniqueWithoutAutoPublishConsentByUserInput[]
+  createMany?: Prisma.LocationCreateManyAutoPublishConsentByUserInputEnvelope
+  set?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  disconnect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  delete?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  update?: Prisma.LocationUpdateWithWhereUniqueWithoutAutoPublishConsentByUserInput | Prisma.LocationUpdateWithWhereUniqueWithoutAutoPublishConsentByUserInput[]
+  updateMany?: Prisma.LocationUpdateManyWithWhereWithoutAutoPublishConsentByUserInput | Prisma.LocationUpdateManyWithWhereWithoutAutoPublishConsentByUserInput[]
+  deleteMany?: Prisma.LocationScalarWhereInput | Prisma.LocationScalarWhereInput[]
 }
 
 export type LocationCreateNestedManyWithoutOrganizationInput = {
@@ -1259,10 +1587,6 @@ export type NullableFloatFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
-}
-
-export type EnumReplyModeFieldUpdateOperationsInput = {
-  set?: $Enums.ReplyMode
 }
 
 export type LocationCreateNestedOneWithoutReviewsInput = {
@@ -1407,7 +1731,37 @@ export type LocationUpdateOneRequiredWithoutAssignmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LocationUpdateToOneWithWhereWithoutAssignmentsInput, Prisma.LocationUpdateWithoutAssignmentsInput>, Prisma.LocationUncheckedUpdateWithoutAssignmentsInput>
 }
 
-export type LocationCreateWithoutOrganizationInput = {
+export type LocationCreateNestedOneWithoutAutomationPolicyHistoryInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutAutomationPolicyHistoryInput, Prisma.LocationUncheckedCreateWithoutAutomationPolicyHistoryInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAutomationPolicyHistoryInput
+  connect?: Prisma.LocationWhereUniqueInput
+}
+
+export type LocationUpdateOneWithoutAutomationPolicyHistoryNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutAutomationPolicyHistoryInput, Prisma.LocationUncheckedCreateWithoutAutomationPolicyHistoryInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAutomationPolicyHistoryInput
+  upsert?: Prisma.LocationUpsertWithoutAutomationPolicyHistoryInput
+  disconnect?: Prisma.LocationWhereInput | boolean
+  delete?: Prisma.LocationWhereInput | boolean
+  connect?: Prisma.LocationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LocationUpdateToOneWithWhereWithoutAutomationPolicyHistoryInput, Prisma.LocationUpdateWithoutAutomationPolicyHistoryInput>, Prisma.LocationUncheckedUpdateWithoutAutomationPolicyHistoryInput>
+}
+
+export type LocationCreateNestedOneWithoutPublishAttemptsInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutPublishAttemptsInput, Prisma.LocationUncheckedCreateWithoutPublishAttemptsInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutPublishAttemptsInput
+  connect?: Prisma.LocationWhereUniqueInput
+}
+
+export type LocationUpdateOneRequiredWithoutPublishAttemptsNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutPublishAttemptsInput, Prisma.LocationUncheckedCreateWithoutPublishAttemptsInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutPublishAttemptsInput
+  upsert?: Prisma.LocationUpsertWithoutPublishAttemptsInput
+  connect?: Prisma.LocationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LocationUpdateToOneWithWhereWithoutPublishAttemptsInput, Prisma.LocationUpdateWithoutPublishAttemptsInput>, Prisma.LocationUncheckedUpdateWithoutPublishAttemptsInput>
+}
+
+export type LocationCreateWithoutAutoPublishConsentByAdminInput = {
   id?: string
   googleLocationId: string
   googleResourceName: string
@@ -1433,10 +1787,18 @@ export type LocationCreateWithoutOrganizationInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -1444,8 +1806,10 @@ export type LocationCreateWithoutOrganizationInput = {
   lastSyncError?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   googleAccount: Prisma.GoogleAccountCreateNestedOneWithoutLocationsInput
   agencyClient?: Prisma.AgencyClientCreateNestedOneWithoutLocationsInput
+  autoPublishConsentByUser?: Prisma.UserCreateNestedOneWithoutLocAutomationConsentsInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutLocationInput
   mediaItems?: Prisma.BusinessMediaCreateNestedManyWithoutLocationInput
   posts?: Prisma.BusinessPostCreateNestedManyWithoutLocationInput
@@ -1453,10 +1817,13 @@ export type LocationCreateWithoutOrganizationInput = {
   syncCheckpoints?: Prisma.SyncCheckpointCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutLocationInput
 }
 
-export type LocationUncheckedCreateWithoutOrganizationInput = {
+export type LocationUncheckedCreateWithoutAutoPublishConsentByAdminInput = {
   id?: string
+  organizationId: string
   googleAccountId: string
   agencyClientId?: string | null
   googleLocationId: string
@@ -1483,10 +1850,19 @@ export type LocationUncheckedCreateWithoutOrganizationInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -1501,32 +1877,34 @@ export type LocationUncheckedCreateWithoutOrganizationInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutLocationInput
 }
 
-export type LocationCreateOrConnectWithoutOrganizationInput = {
+export type LocationCreateOrConnectWithoutAutoPublishConsentByAdminInput = {
   where: Prisma.LocationWhereUniqueInput
-  create: Prisma.XOR<Prisma.LocationCreateWithoutOrganizationInput, Prisma.LocationUncheckedCreateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.LocationCreateWithoutAutoPublishConsentByAdminInput, Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByAdminInput>
 }
 
-export type LocationCreateManyOrganizationInputEnvelope = {
-  data: Prisma.LocationCreateManyOrganizationInput | Prisma.LocationCreateManyOrganizationInput[]
+export type LocationCreateManyAutoPublishConsentByAdminInputEnvelope = {
+  data: Prisma.LocationCreateManyAutoPublishConsentByAdminInput | Prisma.LocationCreateManyAutoPublishConsentByAdminInput[]
   skipDuplicates?: boolean
 }
 
-export type LocationUpsertWithWhereUniqueWithoutOrganizationInput = {
+export type LocationUpsertWithWhereUniqueWithoutAutoPublishConsentByAdminInput = {
   where: Prisma.LocationWhereUniqueInput
-  update: Prisma.XOR<Prisma.LocationUpdateWithoutOrganizationInput, Prisma.LocationUncheckedUpdateWithoutOrganizationInput>
-  create: Prisma.XOR<Prisma.LocationCreateWithoutOrganizationInput, Prisma.LocationUncheckedCreateWithoutOrganizationInput>
+  update: Prisma.XOR<Prisma.LocationUpdateWithoutAutoPublishConsentByAdminInput, Prisma.LocationUncheckedUpdateWithoutAutoPublishConsentByAdminInput>
+  create: Prisma.XOR<Prisma.LocationCreateWithoutAutoPublishConsentByAdminInput, Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByAdminInput>
 }
 
-export type LocationUpdateWithWhereUniqueWithoutOrganizationInput = {
+export type LocationUpdateWithWhereUniqueWithoutAutoPublishConsentByAdminInput = {
   where: Prisma.LocationWhereUniqueInput
-  data: Prisma.XOR<Prisma.LocationUpdateWithoutOrganizationInput, Prisma.LocationUncheckedUpdateWithoutOrganizationInput>
+  data: Prisma.XOR<Prisma.LocationUpdateWithoutAutoPublishConsentByAdminInput, Prisma.LocationUncheckedUpdateWithoutAutoPublishConsentByAdminInput>
 }
 
-export type LocationUpdateManyWithWhereWithoutOrganizationInput = {
+export type LocationUpdateManyWithWhereWithoutAutoPublishConsentByAdminInput = {
   where: Prisma.LocationScalarWhereInput
-  data: Prisma.XOR<Prisma.LocationUpdateManyMutationInput, Prisma.LocationUncheckedUpdateManyWithoutOrganizationInput>
+  data: Prisma.XOR<Prisma.LocationUpdateManyMutationInput, Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminInput>
 }
 
 export type LocationScalarWhereInput = {
@@ -1561,10 +1939,20 @@ export type LocationScalarWhereInput = {
   averageRating?: Prisma.FloatNullableFilter<"Location"> | number | null
   totalReviewCount?: Prisma.IntFilter<"Location"> | number
   isActive?: Prisma.BoolFilter<"Location"> | boolean
+  useOrganizationDefaults?: Prisma.BoolFilter<"Location"> | boolean
   replyMode?: Prisma.EnumReplyModeFilter<"Location"> | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFilter<"Location"> | boolean
   minAutoPublishRating?: Prisma.IntFilter<"Location"> | number
   maxAutoPublishRating?: Prisma.IntFilter<"Location"> | number
+  defaultTone?: Prisma.StringFilter<"Location"> | string
+  matchReviewerLanguage?: Prisma.BoolFilter<"Location"> | boolean
+  customInstructions?: Prisma.StringNullableFilter<"Location"> | string | null
+  autoPublishConsent?: Prisma.BoolFilter<"Location"> | boolean
+  autoPublishConsentAt?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
+  autoPublishConsentByUserId?: Prisma.UuidNullableFilter<"Location"> | string | null
+  autoPublishConsentByAdminId?: Prisma.UuidNullableFilter<"Location"> | string | null
+  automationPolicyVersion?: Prisma.IntFilter<"Location"> | number
+  automationPolicyUpdatedAt?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
   lastProfileSyncAt?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
   lastReviewSyncAt?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
   contentCachedAt?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
@@ -1572,6 +1960,298 @@ export type LocationScalarWhereInput = {
   lastSyncError?: Prisma.StringNullableFilter<"Location"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Location"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Location"> | Date | string
+}
+
+export type LocationCreateWithoutAutoPublishConsentByUserInput = {
+  id?: string
+  googleLocationId: string
+  googleResourceName: string
+  name: string
+  storeCode?: string | null
+  languageCode?: string | null
+  description?: string | null
+  address?: string | null
+  phoneNumber?: string | null
+  additionalPhones?: Prisma.LocationCreateadditionalPhonesInput | string[]
+  websiteUri?: string | null
+  primaryCategory?: string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: number | null
+  longitude?: number | null
+  averageRating?: number | null
+  totalReviewCount?: number
+  isActive?: boolean
+  useOrganizationDefaults?: boolean
+  replyMode?: $Enums.ReplyMode
+  autoPilotEnabled?: boolean
+  minAutoPublishRating?: number
+  maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  lastProfileSyncAt?: Date | string | null
+  lastReviewSyncAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastSyncError?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
+  googleAccount: Prisma.GoogleAccountCreateNestedOneWithoutLocationsInput
+  agencyClient?: Prisma.AgencyClientCreateNestedOneWithoutLocationsInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutLocationInput
+  mediaItems?: Prisma.BusinessMediaCreateNestedManyWithoutLocationInput
+  posts?: Prisma.BusinessPostCreateNestedManyWithoutLocationInput
+  performanceRows?: Prisma.LocationPerformanceCreateNestedManyWithoutLocationInput
+  syncCheckpoints?: Prisma.SyncCheckpointCreateNestedManyWithoutLocationInput
+  syncJobs?: Prisma.SyncJobCreateNestedManyWithoutLocationInput
+  assignments?: Prisma.LocationAssignmentCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutLocationInput
+}
+
+export type LocationUncheckedCreateWithoutAutoPublishConsentByUserInput = {
+  id?: string
+  organizationId: string
+  googleAccountId: string
+  agencyClientId?: string | null
+  googleLocationId: string
+  googleResourceName: string
+  name: string
+  storeCode?: string | null
+  languageCode?: string | null
+  description?: string | null
+  address?: string | null
+  phoneNumber?: string | null
+  additionalPhones?: Prisma.LocationCreateadditionalPhonesInput | string[]
+  websiteUri?: string | null
+  primaryCategory?: string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: number | null
+  longitude?: number | null
+  averageRating?: number | null
+  totalReviewCount?: number
+  isActive?: boolean
+  useOrganizationDefaults?: boolean
+  replyMode?: $Enums.ReplyMode
+  autoPilotEnabled?: boolean
+  minAutoPublishRating?: number
+  maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  lastProfileSyncAt?: Date | string | null
+  lastReviewSyncAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastSyncError?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutLocationInput
+  mediaItems?: Prisma.BusinessMediaUncheckedCreateNestedManyWithoutLocationInput
+  posts?: Prisma.BusinessPostUncheckedCreateNestedManyWithoutLocationInput
+  performanceRows?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutLocationInput
+  syncCheckpoints?: Prisma.SyncCheckpointUncheckedCreateNestedManyWithoutLocationInput
+  syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutLocationInput
+  assignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutLocationInput
+}
+
+export type LocationCreateOrConnectWithoutAutoPublishConsentByUserInput = {
+  where: Prisma.LocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.LocationCreateWithoutAutoPublishConsentByUserInput, Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByUserInput>
+}
+
+export type LocationCreateManyAutoPublishConsentByUserInputEnvelope = {
+  data: Prisma.LocationCreateManyAutoPublishConsentByUserInput | Prisma.LocationCreateManyAutoPublishConsentByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type LocationUpsertWithWhereUniqueWithoutAutoPublishConsentByUserInput = {
+  where: Prisma.LocationWhereUniqueInput
+  update: Prisma.XOR<Prisma.LocationUpdateWithoutAutoPublishConsentByUserInput, Prisma.LocationUncheckedUpdateWithoutAutoPublishConsentByUserInput>
+  create: Prisma.XOR<Prisma.LocationCreateWithoutAutoPublishConsentByUserInput, Prisma.LocationUncheckedCreateWithoutAutoPublishConsentByUserInput>
+}
+
+export type LocationUpdateWithWhereUniqueWithoutAutoPublishConsentByUserInput = {
+  where: Prisma.LocationWhereUniqueInput
+  data: Prisma.XOR<Prisma.LocationUpdateWithoutAutoPublishConsentByUserInput, Prisma.LocationUncheckedUpdateWithoutAutoPublishConsentByUserInput>
+}
+
+export type LocationUpdateManyWithWhereWithoutAutoPublishConsentByUserInput = {
+  where: Prisma.LocationScalarWhereInput
+  data: Prisma.XOR<Prisma.LocationUpdateManyMutationInput, Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserInput>
+}
+
+export type LocationCreateWithoutOrganizationInput = {
+  id?: string
+  googleLocationId: string
+  googleResourceName: string
+  name: string
+  storeCode?: string | null
+  languageCode?: string | null
+  description?: string | null
+  address?: string | null
+  phoneNumber?: string | null
+  additionalPhones?: Prisma.LocationCreateadditionalPhonesInput | string[]
+  websiteUri?: string | null
+  primaryCategory?: string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: number | null
+  longitude?: number | null
+  averageRating?: number | null
+  totalReviewCount?: number
+  isActive?: boolean
+  useOrganizationDefaults?: boolean
+  replyMode?: $Enums.ReplyMode
+  autoPilotEnabled?: boolean
+  minAutoPublishRating?: number
+  maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  lastProfileSyncAt?: Date | string | null
+  lastReviewSyncAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastSyncError?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  googleAccount: Prisma.GoogleAccountCreateNestedOneWithoutLocationsInput
+  agencyClient?: Prisma.AgencyClientCreateNestedOneWithoutLocationsInput
+  autoPublishConsentByUser?: Prisma.UserCreateNestedOneWithoutLocAutomationConsentsInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutLocationInput
+  mediaItems?: Prisma.BusinessMediaCreateNestedManyWithoutLocationInput
+  posts?: Prisma.BusinessPostCreateNestedManyWithoutLocationInput
+  performanceRows?: Prisma.LocationPerformanceCreateNestedManyWithoutLocationInput
+  syncCheckpoints?: Prisma.SyncCheckpointCreateNestedManyWithoutLocationInput
+  syncJobs?: Prisma.SyncJobCreateNestedManyWithoutLocationInput
+  assignments?: Prisma.LocationAssignmentCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutLocationInput
+}
+
+export type LocationUncheckedCreateWithoutOrganizationInput = {
+  id?: string
+  googleAccountId: string
+  agencyClientId?: string | null
+  googleLocationId: string
+  googleResourceName: string
+  name: string
+  storeCode?: string | null
+  languageCode?: string | null
+  description?: string | null
+  address?: string | null
+  phoneNumber?: string | null
+  additionalPhones?: Prisma.LocationCreateadditionalPhonesInput | string[]
+  websiteUri?: string | null
+  primaryCategory?: string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: number | null
+  longitude?: number | null
+  averageRating?: number | null
+  totalReviewCount?: number
+  isActive?: boolean
+  useOrganizationDefaults?: boolean
+  replyMode?: $Enums.ReplyMode
+  autoPilotEnabled?: boolean
+  minAutoPublishRating?: number
+  maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  lastProfileSyncAt?: Date | string | null
+  lastReviewSyncAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastSyncError?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutLocationInput
+  mediaItems?: Prisma.BusinessMediaUncheckedCreateNestedManyWithoutLocationInput
+  posts?: Prisma.BusinessPostUncheckedCreateNestedManyWithoutLocationInput
+  performanceRows?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutLocationInput
+  syncCheckpoints?: Prisma.SyncCheckpointUncheckedCreateNestedManyWithoutLocationInput
+  syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutLocationInput
+  assignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutLocationInput
+}
+
+export type LocationCreateOrConnectWithoutOrganizationInput = {
+  where: Prisma.LocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.LocationCreateWithoutOrganizationInput, Prisma.LocationUncheckedCreateWithoutOrganizationInput>
+}
+
+export type LocationCreateManyOrganizationInputEnvelope = {
+  data: Prisma.LocationCreateManyOrganizationInput | Prisma.LocationCreateManyOrganizationInput[]
+  skipDuplicates?: boolean
+}
+
+export type LocationUpsertWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.LocationWhereUniqueInput
+  update: Prisma.XOR<Prisma.LocationUpdateWithoutOrganizationInput, Prisma.LocationUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.LocationCreateWithoutOrganizationInput, Prisma.LocationUncheckedCreateWithoutOrganizationInput>
+}
+
+export type LocationUpdateWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.LocationWhereUniqueInput
+  data: Prisma.XOR<Prisma.LocationUpdateWithoutOrganizationInput, Prisma.LocationUncheckedUpdateWithoutOrganizationInput>
+}
+
+export type LocationUpdateManyWithWhereWithoutOrganizationInput = {
+  where: Prisma.LocationScalarWhereInput
+  data: Prisma.XOR<Prisma.LocationUpdateManyMutationInput, Prisma.LocationUncheckedUpdateManyWithoutOrganizationInput>
 }
 
 export type LocationCreateWithoutGoogleAccountInput = {
@@ -1600,10 +2280,18 @@ export type LocationCreateWithoutGoogleAccountInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -1613,6 +2301,8 @@ export type LocationCreateWithoutGoogleAccountInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   agencyClient?: Prisma.AgencyClientCreateNestedOneWithoutLocationsInput
+  autoPublishConsentByUser?: Prisma.UserCreateNestedOneWithoutLocAutomationConsentsInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutLocationInput
   mediaItems?: Prisma.BusinessMediaCreateNestedManyWithoutLocationInput
   posts?: Prisma.BusinessPostCreateNestedManyWithoutLocationInput
@@ -1620,6 +2310,8 @@ export type LocationCreateWithoutGoogleAccountInput = {
   syncCheckpoints?: Prisma.SyncCheckpointCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutLocationInput
 }
 
 export type LocationUncheckedCreateWithoutGoogleAccountInput = {
@@ -1650,10 +2342,20 @@ export type LocationUncheckedCreateWithoutGoogleAccountInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -1668,6 +2370,8 @@ export type LocationUncheckedCreateWithoutGoogleAccountInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutLocationInput
 }
 
 export type LocationCreateOrConnectWithoutGoogleAccountInput = {
@@ -1722,10 +2426,18 @@ export type LocationCreateWithoutReviewsInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -1736,12 +2448,16 @@ export type LocationCreateWithoutReviewsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   googleAccount: Prisma.GoogleAccountCreateNestedOneWithoutLocationsInput
   agencyClient?: Prisma.AgencyClientCreateNestedOneWithoutLocationsInput
+  autoPublishConsentByUser?: Prisma.UserCreateNestedOneWithoutLocAutomationConsentsInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput
   mediaItems?: Prisma.BusinessMediaCreateNestedManyWithoutLocationInput
   posts?: Prisma.BusinessPostCreateNestedManyWithoutLocationInput
   performanceRows?: Prisma.LocationPerformanceCreateNestedManyWithoutLocationInput
   syncCheckpoints?: Prisma.SyncCheckpointCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutLocationInput
 }
 
 export type LocationUncheckedCreateWithoutReviewsInput = {
@@ -1773,10 +2489,20 @@ export type LocationUncheckedCreateWithoutReviewsInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -1790,6 +2516,8 @@ export type LocationUncheckedCreateWithoutReviewsInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutLocationInput
 }
 
 export type LocationCreateOrConnectWithoutReviewsInput = {
@@ -1834,10 +2562,18 @@ export type LocationUpdateWithoutReviewsInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1848,12 +2584,16 @@ export type LocationUpdateWithoutReviewsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   googleAccount?: Prisma.GoogleAccountUpdateOneRequiredWithoutLocationsNestedInput
   agencyClient?: Prisma.AgencyClientUpdateOneWithoutLocationsNestedInput
+  autoPublishConsentByUser?: Prisma.UserUpdateOneWithoutLocAutomationConsentsNestedInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutLocAutomationConsentsNestedInput
   mediaItems?: Prisma.BusinessMediaUpdateManyWithoutLocationNestedInput
   posts?: Prisma.BusinessPostUpdateManyWithoutLocationNestedInput
   performanceRows?: Prisma.LocationPerformanceUpdateManyWithoutLocationNestedInput
   syncCheckpoints?: Prisma.SyncCheckpointUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationUncheckedUpdateWithoutReviewsInput = {
@@ -1885,10 +2625,20 @@ export type LocationUncheckedUpdateWithoutReviewsInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1902,6 +2652,8 @@ export type LocationUncheckedUpdateWithoutReviewsInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationCreateWithoutMediaItemsInput = {
@@ -1930,10 +2682,18 @@ export type LocationCreateWithoutMediaItemsInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -1944,12 +2704,16 @@ export type LocationCreateWithoutMediaItemsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   googleAccount: Prisma.GoogleAccountCreateNestedOneWithoutLocationsInput
   agencyClient?: Prisma.AgencyClientCreateNestedOneWithoutLocationsInput
+  autoPublishConsentByUser?: Prisma.UserCreateNestedOneWithoutLocAutomationConsentsInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutLocationInput
   posts?: Prisma.BusinessPostCreateNestedManyWithoutLocationInput
   performanceRows?: Prisma.LocationPerformanceCreateNestedManyWithoutLocationInput
   syncCheckpoints?: Prisma.SyncCheckpointCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutLocationInput
 }
 
 export type LocationUncheckedCreateWithoutMediaItemsInput = {
@@ -1981,10 +2745,20 @@ export type LocationUncheckedCreateWithoutMediaItemsInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -1998,6 +2772,8 @@ export type LocationUncheckedCreateWithoutMediaItemsInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutLocationInput
 }
 
 export type LocationCreateOrConnectWithoutMediaItemsInput = {
@@ -2042,10 +2818,18 @@ export type LocationUpdateWithoutMediaItemsInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2056,12 +2840,16 @@ export type LocationUpdateWithoutMediaItemsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   googleAccount?: Prisma.GoogleAccountUpdateOneRequiredWithoutLocationsNestedInput
   agencyClient?: Prisma.AgencyClientUpdateOneWithoutLocationsNestedInput
+  autoPublishConsentByUser?: Prisma.UserUpdateOneWithoutLocAutomationConsentsNestedInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutLocAutomationConsentsNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutLocationNestedInput
   posts?: Prisma.BusinessPostUpdateManyWithoutLocationNestedInput
   performanceRows?: Prisma.LocationPerformanceUpdateManyWithoutLocationNestedInput
   syncCheckpoints?: Prisma.SyncCheckpointUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationUncheckedUpdateWithoutMediaItemsInput = {
@@ -2093,10 +2881,20 @@ export type LocationUncheckedUpdateWithoutMediaItemsInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2110,6 +2908,8 @@ export type LocationUncheckedUpdateWithoutMediaItemsInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationCreateWithoutPostsInput = {
@@ -2138,10 +2938,18 @@ export type LocationCreateWithoutPostsInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -2152,12 +2960,16 @@ export type LocationCreateWithoutPostsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   googleAccount: Prisma.GoogleAccountCreateNestedOneWithoutLocationsInput
   agencyClient?: Prisma.AgencyClientCreateNestedOneWithoutLocationsInput
+  autoPublishConsentByUser?: Prisma.UserCreateNestedOneWithoutLocAutomationConsentsInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutLocationInput
   mediaItems?: Prisma.BusinessMediaCreateNestedManyWithoutLocationInput
   performanceRows?: Prisma.LocationPerformanceCreateNestedManyWithoutLocationInput
   syncCheckpoints?: Prisma.SyncCheckpointCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutLocationInput
 }
 
 export type LocationUncheckedCreateWithoutPostsInput = {
@@ -2189,10 +3001,20 @@ export type LocationUncheckedCreateWithoutPostsInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -2206,6 +3028,8 @@ export type LocationUncheckedCreateWithoutPostsInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutLocationInput
 }
 
 export type LocationCreateOrConnectWithoutPostsInput = {
@@ -2250,10 +3074,18 @@ export type LocationUpdateWithoutPostsInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2264,12 +3096,16 @@ export type LocationUpdateWithoutPostsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   googleAccount?: Prisma.GoogleAccountUpdateOneRequiredWithoutLocationsNestedInput
   agencyClient?: Prisma.AgencyClientUpdateOneWithoutLocationsNestedInput
+  autoPublishConsentByUser?: Prisma.UserUpdateOneWithoutLocAutomationConsentsNestedInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutLocAutomationConsentsNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutLocationNestedInput
   mediaItems?: Prisma.BusinessMediaUpdateManyWithoutLocationNestedInput
   performanceRows?: Prisma.LocationPerformanceUpdateManyWithoutLocationNestedInput
   syncCheckpoints?: Prisma.SyncCheckpointUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationUncheckedUpdateWithoutPostsInput = {
@@ -2301,10 +3137,20 @@ export type LocationUncheckedUpdateWithoutPostsInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2318,6 +3164,8 @@ export type LocationUncheckedUpdateWithoutPostsInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationCreateWithoutPerformanceRowsInput = {
@@ -2346,10 +3194,18 @@ export type LocationCreateWithoutPerformanceRowsInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -2360,12 +3216,16 @@ export type LocationCreateWithoutPerformanceRowsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   googleAccount: Prisma.GoogleAccountCreateNestedOneWithoutLocationsInput
   agencyClient?: Prisma.AgencyClientCreateNestedOneWithoutLocationsInput
+  autoPublishConsentByUser?: Prisma.UserCreateNestedOneWithoutLocAutomationConsentsInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutLocationInput
   mediaItems?: Prisma.BusinessMediaCreateNestedManyWithoutLocationInput
   posts?: Prisma.BusinessPostCreateNestedManyWithoutLocationInput
   syncCheckpoints?: Prisma.SyncCheckpointCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutLocationInput
 }
 
 export type LocationUncheckedCreateWithoutPerformanceRowsInput = {
@@ -2397,10 +3257,20 @@ export type LocationUncheckedCreateWithoutPerformanceRowsInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -2414,6 +3284,8 @@ export type LocationUncheckedCreateWithoutPerformanceRowsInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutLocationInput
 }
 
 export type LocationCreateOrConnectWithoutPerformanceRowsInput = {
@@ -2458,10 +3330,18 @@ export type LocationUpdateWithoutPerformanceRowsInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2472,12 +3352,16 @@ export type LocationUpdateWithoutPerformanceRowsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   googleAccount?: Prisma.GoogleAccountUpdateOneRequiredWithoutLocationsNestedInput
   agencyClient?: Prisma.AgencyClientUpdateOneWithoutLocationsNestedInput
+  autoPublishConsentByUser?: Prisma.UserUpdateOneWithoutLocAutomationConsentsNestedInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutLocAutomationConsentsNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutLocationNestedInput
   mediaItems?: Prisma.BusinessMediaUpdateManyWithoutLocationNestedInput
   posts?: Prisma.BusinessPostUpdateManyWithoutLocationNestedInput
   syncCheckpoints?: Prisma.SyncCheckpointUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationUncheckedUpdateWithoutPerformanceRowsInput = {
@@ -2509,10 +3393,20 @@ export type LocationUncheckedUpdateWithoutPerformanceRowsInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2526,6 +3420,8 @@ export type LocationUncheckedUpdateWithoutPerformanceRowsInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationCreateWithoutSyncJobsInput = {
@@ -2554,10 +3450,18 @@ export type LocationCreateWithoutSyncJobsInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -2568,12 +3472,16 @@ export type LocationCreateWithoutSyncJobsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   googleAccount: Prisma.GoogleAccountCreateNestedOneWithoutLocationsInput
   agencyClient?: Prisma.AgencyClientCreateNestedOneWithoutLocationsInput
+  autoPublishConsentByUser?: Prisma.UserCreateNestedOneWithoutLocAutomationConsentsInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutLocationInput
   mediaItems?: Prisma.BusinessMediaCreateNestedManyWithoutLocationInput
   posts?: Prisma.BusinessPostCreateNestedManyWithoutLocationInput
   performanceRows?: Prisma.LocationPerformanceCreateNestedManyWithoutLocationInput
   syncCheckpoints?: Prisma.SyncCheckpointCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutLocationInput
 }
 
 export type LocationUncheckedCreateWithoutSyncJobsInput = {
@@ -2605,10 +3513,20 @@ export type LocationUncheckedCreateWithoutSyncJobsInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -2622,6 +3540,8 @@ export type LocationUncheckedCreateWithoutSyncJobsInput = {
   performanceRows?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutLocationInput
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutLocationInput
 }
 
 export type LocationCreateOrConnectWithoutSyncJobsInput = {
@@ -2666,10 +3586,18 @@ export type LocationUpdateWithoutSyncJobsInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2680,12 +3608,16 @@ export type LocationUpdateWithoutSyncJobsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   googleAccount?: Prisma.GoogleAccountUpdateOneRequiredWithoutLocationsNestedInput
   agencyClient?: Prisma.AgencyClientUpdateOneWithoutLocationsNestedInput
+  autoPublishConsentByUser?: Prisma.UserUpdateOneWithoutLocAutomationConsentsNestedInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutLocAutomationConsentsNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutLocationNestedInput
   mediaItems?: Prisma.BusinessMediaUpdateManyWithoutLocationNestedInput
   posts?: Prisma.BusinessPostUpdateManyWithoutLocationNestedInput
   performanceRows?: Prisma.LocationPerformanceUpdateManyWithoutLocationNestedInput
   syncCheckpoints?: Prisma.SyncCheckpointUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationUncheckedUpdateWithoutSyncJobsInput = {
@@ -2717,10 +3649,20 @@ export type LocationUncheckedUpdateWithoutSyncJobsInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2734,6 +3676,8 @@ export type LocationUncheckedUpdateWithoutSyncJobsInput = {
   performanceRows?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutLocationNestedInput
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationCreateWithoutSyncCheckpointsInput = {
@@ -2762,10 +3706,18 @@ export type LocationCreateWithoutSyncCheckpointsInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -2776,12 +3728,16 @@ export type LocationCreateWithoutSyncCheckpointsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   googleAccount: Prisma.GoogleAccountCreateNestedOneWithoutLocationsInput
   agencyClient?: Prisma.AgencyClientCreateNestedOneWithoutLocationsInput
+  autoPublishConsentByUser?: Prisma.UserCreateNestedOneWithoutLocAutomationConsentsInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutLocationInput
   mediaItems?: Prisma.BusinessMediaCreateNestedManyWithoutLocationInput
   posts?: Prisma.BusinessPostCreateNestedManyWithoutLocationInput
   performanceRows?: Prisma.LocationPerformanceCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutLocationInput
 }
 
 export type LocationUncheckedCreateWithoutSyncCheckpointsInput = {
@@ -2813,10 +3769,20 @@ export type LocationUncheckedCreateWithoutSyncCheckpointsInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -2830,6 +3796,8 @@ export type LocationUncheckedCreateWithoutSyncCheckpointsInput = {
   performanceRows?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutLocationInput
 }
 
 export type LocationCreateOrConnectWithoutSyncCheckpointsInput = {
@@ -2874,10 +3842,18 @@ export type LocationUpdateWithoutSyncCheckpointsInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2888,12 +3864,16 @@ export type LocationUpdateWithoutSyncCheckpointsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   googleAccount?: Prisma.GoogleAccountUpdateOneRequiredWithoutLocationsNestedInput
   agencyClient?: Prisma.AgencyClientUpdateOneWithoutLocationsNestedInput
+  autoPublishConsentByUser?: Prisma.UserUpdateOneWithoutLocAutomationConsentsNestedInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutLocAutomationConsentsNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutLocationNestedInput
   mediaItems?: Prisma.BusinessMediaUpdateManyWithoutLocationNestedInput
   posts?: Prisma.BusinessPostUpdateManyWithoutLocationNestedInput
   performanceRows?: Prisma.LocationPerformanceUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationUncheckedUpdateWithoutSyncCheckpointsInput = {
@@ -2925,10 +3905,20 @@ export type LocationUncheckedUpdateWithoutSyncCheckpointsInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2942,6 +3932,8 @@ export type LocationUncheckedUpdateWithoutSyncCheckpointsInput = {
   performanceRows?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationCreateWithoutAgencyClientInput = {
@@ -2970,10 +3962,18 @@ export type LocationCreateWithoutAgencyClientInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -2983,6 +3983,8 @@ export type LocationCreateWithoutAgencyClientInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   googleAccount: Prisma.GoogleAccountCreateNestedOneWithoutLocationsInput
+  autoPublishConsentByUser?: Prisma.UserCreateNestedOneWithoutLocAutomationConsentsInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutLocationInput
   mediaItems?: Prisma.BusinessMediaCreateNestedManyWithoutLocationInput
   posts?: Prisma.BusinessPostCreateNestedManyWithoutLocationInput
@@ -2990,6 +3992,8 @@ export type LocationCreateWithoutAgencyClientInput = {
   syncCheckpoints?: Prisma.SyncCheckpointCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutLocationInput
 }
 
 export type LocationUncheckedCreateWithoutAgencyClientInput = {
@@ -3020,10 +4024,20 @@ export type LocationUncheckedCreateWithoutAgencyClientInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -3038,6 +4052,8 @@ export type LocationUncheckedCreateWithoutAgencyClientInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutLocationInput
   assignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutLocationInput
 }
 
 export type LocationCreateOrConnectWithoutAgencyClientInput = {
@@ -3092,10 +4108,18 @@ export type LocationCreateWithoutAssignmentsInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -3106,12 +4130,16 @@ export type LocationCreateWithoutAssignmentsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   googleAccount: Prisma.GoogleAccountCreateNestedOneWithoutLocationsInput
   agencyClient?: Prisma.AgencyClientCreateNestedOneWithoutLocationsInput
+  autoPublishConsentByUser?: Prisma.UserCreateNestedOneWithoutLocAutomationConsentsInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutLocationInput
   mediaItems?: Prisma.BusinessMediaCreateNestedManyWithoutLocationInput
   posts?: Prisma.BusinessPostCreateNestedManyWithoutLocationInput
   performanceRows?: Prisma.LocationPerformanceCreateNestedManyWithoutLocationInput
   syncCheckpoints?: Prisma.SyncCheckpointCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutLocationInput
 }
 
 export type LocationUncheckedCreateWithoutAssignmentsInput = {
@@ -3143,10 +4171,20 @@ export type LocationUncheckedCreateWithoutAssignmentsInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -3160,6 +4198,8 @@ export type LocationUncheckedCreateWithoutAssignmentsInput = {
   performanceRows?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutLocationInput
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedCreateNestedManyWithoutLocationInput
   syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutLocationInput
 }
 
 export type LocationCreateOrConnectWithoutAssignmentsInput = {
@@ -3204,10 +4244,18 @@ export type LocationUpdateWithoutAssignmentsInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3218,12 +4266,16 @@ export type LocationUpdateWithoutAssignmentsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   googleAccount?: Prisma.GoogleAccountUpdateOneRequiredWithoutLocationsNestedInput
   agencyClient?: Prisma.AgencyClientUpdateOneWithoutLocationsNestedInput
+  autoPublishConsentByUser?: Prisma.UserUpdateOneWithoutLocAutomationConsentsNestedInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutLocAutomationConsentsNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutLocationNestedInput
   mediaItems?: Prisma.BusinessMediaUpdateManyWithoutLocationNestedInput
   posts?: Prisma.BusinessPostUpdateManyWithoutLocationNestedInput
   performanceRows?: Prisma.LocationPerformanceUpdateManyWithoutLocationNestedInput
   syncCheckpoints?: Prisma.SyncCheckpointUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationUncheckedUpdateWithoutAssignmentsInput = {
@@ -3255,10 +4307,20 @@ export type LocationUncheckedUpdateWithoutAssignmentsInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3272,6 +4334,964 @@ export type LocationUncheckedUpdateWithoutAssignmentsInput = {
   performanceRows?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutLocationNestedInput
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutLocationNestedInput
+}
+
+export type LocationCreateWithoutAutomationPolicyHistoryInput = {
+  id?: string
+  googleLocationId: string
+  googleResourceName: string
+  name: string
+  storeCode?: string | null
+  languageCode?: string | null
+  description?: string | null
+  address?: string | null
+  phoneNumber?: string | null
+  additionalPhones?: Prisma.LocationCreateadditionalPhonesInput | string[]
+  websiteUri?: string | null
+  primaryCategory?: string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: number | null
+  longitude?: number | null
+  averageRating?: number | null
+  totalReviewCount?: number
+  isActive?: boolean
+  useOrganizationDefaults?: boolean
+  replyMode?: $Enums.ReplyMode
+  autoPilotEnabled?: boolean
+  minAutoPublishRating?: number
+  maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  lastProfileSyncAt?: Date | string | null
+  lastReviewSyncAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastSyncError?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
+  googleAccount: Prisma.GoogleAccountCreateNestedOneWithoutLocationsInput
+  agencyClient?: Prisma.AgencyClientCreateNestedOneWithoutLocationsInput
+  autoPublishConsentByUser?: Prisma.UserCreateNestedOneWithoutLocAutomationConsentsInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutLocationInput
+  mediaItems?: Prisma.BusinessMediaCreateNestedManyWithoutLocationInput
+  posts?: Prisma.BusinessPostCreateNestedManyWithoutLocationInput
+  performanceRows?: Prisma.LocationPerformanceCreateNestedManyWithoutLocationInput
+  syncCheckpoints?: Prisma.SyncCheckpointCreateNestedManyWithoutLocationInput
+  syncJobs?: Prisma.SyncJobCreateNestedManyWithoutLocationInput
+  assignments?: Prisma.LocationAssignmentCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutLocationInput
+}
+
+export type LocationUncheckedCreateWithoutAutomationPolicyHistoryInput = {
+  id?: string
+  organizationId: string
+  googleAccountId: string
+  agencyClientId?: string | null
+  googleLocationId: string
+  googleResourceName: string
+  name: string
+  storeCode?: string | null
+  languageCode?: string | null
+  description?: string | null
+  address?: string | null
+  phoneNumber?: string | null
+  additionalPhones?: Prisma.LocationCreateadditionalPhonesInput | string[]
+  websiteUri?: string | null
+  primaryCategory?: string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: number | null
+  longitude?: number | null
+  averageRating?: number | null
+  totalReviewCount?: number
+  isActive?: boolean
+  useOrganizationDefaults?: boolean
+  replyMode?: $Enums.ReplyMode
+  autoPilotEnabled?: boolean
+  minAutoPublishRating?: number
+  maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  lastProfileSyncAt?: Date | string | null
+  lastReviewSyncAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastSyncError?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutLocationInput
+  mediaItems?: Prisma.BusinessMediaUncheckedCreateNestedManyWithoutLocationInput
+  posts?: Prisma.BusinessPostUncheckedCreateNestedManyWithoutLocationInput
+  performanceRows?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutLocationInput
+  syncCheckpoints?: Prisma.SyncCheckpointUncheckedCreateNestedManyWithoutLocationInput
+  syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutLocationInput
+  assignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutLocationInput
+}
+
+export type LocationCreateOrConnectWithoutAutomationPolicyHistoryInput = {
+  where: Prisma.LocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.LocationCreateWithoutAutomationPolicyHistoryInput, Prisma.LocationUncheckedCreateWithoutAutomationPolicyHistoryInput>
+}
+
+export type LocationUpsertWithoutAutomationPolicyHistoryInput = {
+  update: Prisma.XOR<Prisma.LocationUpdateWithoutAutomationPolicyHistoryInput, Prisma.LocationUncheckedUpdateWithoutAutomationPolicyHistoryInput>
+  create: Prisma.XOR<Prisma.LocationCreateWithoutAutomationPolicyHistoryInput, Prisma.LocationUncheckedCreateWithoutAutomationPolicyHistoryInput>
+  where?: Prisma.LocationWhereInput
+}
+
+export type LocationUpdateToOneWithWhereWithoutAutomationPolicyHistoryInput = {
+  where?: Prisma.LocationWhereInput
+  data: Prisma.XOR<Prisma.LocationUpdateWithoutAutomationPolicyHistoryInput, Prisma.LocationUncheckedUpdateWithoutAutomationPolicyHistoryInput>
+}
+
+export type LocationUpdateWithoutAutomationPolicyHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  googleLocationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleResourceName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  storeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languageCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalPhones?: Prisma.LocationUpdateadditionalPhonesInput | string[]
+  websiteUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
+  googleAccount?: Prisma.GoogleAccountUpdateOneRequiredWithoutLocationsNestedInput
+  agencyClient?: Prisma.AgencyClientUpdateOneWithoutLocationsNestedInput
+  autoPublishConsentByUser?: Prisma.UserUpdateOneWithoutLocAutomationConsentsNestedInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutLocAutomationConsentsNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutLocationNestedInput
+  mediaItems?: Prisma.BusinessMediaUpdateManyWithoutLocationNestedInput
+  posts?: Prisma.BusinessPostUpdateManyWithoutLocationNestedInput
+  performanceRows?: Prisma.LocationPerformanceUpdateManyWithoutLocationNestedInput
+  syncCheckpoints?: Prisma.SyncCheckpointUpdateManyWithoutLocationNestedInput
+  syncJobs?: Prisma.SyncJobUpdateManyWithoutLocationNestedInput
+  assignments?: Prisma.LocationAssignmentUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutLocationNestedInput
+}
+
+export type LocationUncheckedUpdateWithoutAutomationPolicyHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleAccountId?: Prisma.StringFieldUpdateOperationsInput | string
+  agencyClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleLocationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleResourceName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  storeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languageCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalPhones?: Prisma.LocationUpdateadditionalPhonesInput | string[]
+  websiteUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutLocationNestedInput
+  mediaItems?: Prisma.BusinessMediaUncheckedUpdateManyWithoutLocationNestedInput
+  posts?: Prisma.BusinessPostUncheckedUpdateManyWithoutLocationNestedInput
+  performanceRows?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutLocationNestedInput
+  syncCheckpoints?: Prisma.SyncCheckpointUncheckedUpdateManyWithoutLocationNestedInput
+  syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutLocationNestedInput
+  assignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutLocationNestedInput
+}
+
+export type LocationCreateWithoutPublishAttemptsInput = {
+  id?: string
+  googleLocationId: string
+  googleResourceName: string
+  name: string
+  storeCode?: string | null
+  languageCode?: string | null
+  description?: string | null
+  address?: string | null
+  phoneNumber?: string | null
+  additionalPhones?: Prisma.LocationCreateadditionalPhonesInput | string[]
+  websiteUri?: string | null
+  primaryCategory?: string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: number | null
+  longitude?: number | null
+  averageRating?: number | null
+  totalReviewCount?: number
+  isActive?: boolean
+  useOrganizationDefaults?: boolean
+  replyMode?: $Enums.ReplyMode
+  autoPilotEnabled?: boolean
+  minAutoPublishRating?: number
+  maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  lastProfileSyncAt?: Date | string | null
+  lastReviewSyncAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastSyncError?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
+  googleAccount: Prisma.GoogleAccountCreateNestedOneWithoutLocationsInput
+  agencyClient?: Prisma.AgencyClientCreateNestedOneWithoutLocationsInput
+  autoPublishConsentByUser?: Prisma.UserCreateNestedOneWithoutLocAutomationConsentsInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutLocationInput
+  mediaItems?: Prisma.BusinessMediaCreateNestedManyWithoutLocationInput
+  posts?: Prisma.BusinessPostCreateNestedManyWithoutLocationInput
+  performanceRows?: Prisma.LocationPerformanceCreateNestedManyWithoutLocationInput
+  syncCheckpoints?: Prisma.SyncCheckpointCreateNestedManyWithoutLocationInput
+  syncJobs?: Prisma.SyncJobCreateNestedManyWithoutLocationInput
+  assignments?: Prisma.LocationAssignmentCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutLocationInput
+}
+
+export type LocationUncheckedCreateWithoutPublishAttemptsInput = {
+  id?: string
+  organizationId: string
+  googleAccountId: string
+  agencyClientId?: string | null
+  googleLocationId: string
+  googleResourceName: string
+  name: string
+  storeCode?: string | null
+  languageCode?: string | null
+  description?: string | null
+  address?: string | null
+  phoneNumber?: string | null
+  additionalPhones?: Prisma.LocationCreateadditionalPhonesInput | string[]
+  websiteUri?: string | null
+  primaryCategory?: string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: number | null
+  longitude?: number | null
+  averageRating?: number | null
+  totalReviewCount?: number
+  isActive?: boolean
+  useOrganizationDefaults?: boolean
+  replyMode?: $Enums.ReplyMode
+  autoPilotEnabled?: boolean
+  minAutoPublishRating?: number
+  maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  lastProfileSyncAt?: Date | string | null
+  lastReviewSyncAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastSyncError?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutLocationInput
+  mediaItems?: Prisma.BusinessMediaUncheckedCreateNestedManyWithoutLocationInput
+  posts?: Prisma.BusinessPostUncheckedCreateNestedManyWithoutLocationInput
+  performanceRows?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutLocationInput
+  syncCheckpoints?: Prisma.SyncCheckpointUncheckedCreateNestedManyWithoutLocationInput
+  syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutLocationInput
+  assignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutLocationInput
+}
+
+export type LocationCreateOrConnectWithoutPublishAttemptsInput = {
+  where: Prisma.LocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.LocationCreateWithoutPublishAttemptsInput, Prisma.LocationUncheckedCreateWithoutPublishAttemptsInput>
+}
+
+export type LocationUpsertWithoutPublishAttemptsInput = {
+  update: Prisma.XOR<Prisma.LocationUpdateWithoutPublishAttemptsInput, Prisma.LocationUncheckedUpdateWithoutPublishAttemptsInput>
+  create: Prisma.XOR<Prisma.LocationCreateWithoutPublishAttemptsInput, Prisma.LocationUncheckedCreateWithoutPublishAttemptsInput>
+  where?: Prisma.LocationWhereInput
+}
+
+export type LocationUpdateToOneWithWhereWithoutPublishAttemptsInput = {
+  where?: Prisma.LocationWhereInput
+  data: Prisma.XOR<Prisma.LocationUpdateWithoutPublishAttemptsInput, Prisma.LocationUncheckedUpdateWithoutPublishAttemptsInput>
+}
+
+export type LocationUpdateWithoutPublishAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  googleLocationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleResourceName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  storeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languageCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalPhones?: Prisma.LocationUpdateadditionalPhonesInput | string[]
+  websiteUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
+  googleAccount?: Prisma.GoogleAccountUpdateOneRequiredWithoutLocationsNestedInput
+  agencyClient?: Prisma.AgencyClientUpdateOneWithoutLocationsNestedInput
+  autoPublishConsentByUser?: Prisma.UserUpdateOneWithoutLocAutomationConsentsNestedInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutLocAutomationConsentsNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutLocationNestedInput
+  mediaItems?: Prisma.BusinessMediaUpdateManyWithoutLocationNestedInput
+  posts?: Prisma.BusinessPostUpdateManyWithoutLocationNestedInput
+  performanceRows?: Prisma.LocationPerformanceUpdateManyWithoutLocationNestedInput
+  syncCheckpoints?: Prisma.SyncCheckpointUpdateManyWithoutLocationNestedInput
+  syncJobs?: Prisma.SyncJobUpdateManyWithoutLocationNestedInput
+  assignments?: Prisma.LocationAssignmentUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutLocationNestedInput
+}
+
+export type LocationUncheckedUpdateWithoutPublishAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleAccountId?: Prisma.StringFieldUpdateOperationsInput | string
+  agencyClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleLocationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleResourceName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  storeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languageCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalPhones?: Prisma.LocationUpdateadditionalPhonesInput | string[]
+  websiteUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutLocationNestedInput
+  mediaItems?: Prisma.BusinessMediaUncheckedUpdateManyWithoutLocationNestedInput
+  posts?: Prisma.BusinessPostUncheckedUpdateManyWithoutLocationNestedInput
+  performanceRows?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutLocationNestedInput
+  syncCheckpoints?: Prisma.SyncCheckpointUncheckedUpdateManyWithoutLocationNestedInput
+  syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutLocationNestedInput
+  assignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutLocationNestedInput
+}
+
+export type LocationCreateManyAutoPublishConsentByAdminInput = {
+  id?: string
+  organizationId: string
+  googleAccountId: string
+  agencyClientId?: string | null
+  googleLocationId: string
+  googleResourceName: string
+  name: string
+  storeCode?: string | null
+  languageCode?: string | null
+  description?: string | null
+  address?: string | null
+  phoneNumber?: string | null
+  additionalPhones?: Prisma.LocationCreateadditionalPhonesInput | string[]
+  websiteUri?: string | null
+  primaryCategory?: string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: number | null
+  longitude?: number | null
+  averageRating?: number | null
+  totalReviewCount?: number
+  isActive?: boolean
+  useOrganizationDefaults?: boolean
+  replyMode?: $Enums.ReplyMode
+  autoPilotEnabled?: boolean
+  minAutoPublishRating?: number
+  maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  lastProfileSyncAt?: Date | string | null
+  lastReviewSyncAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastSyncError?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type LocationUpdateWithoutAutoPublishConsentByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  googleLocationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleResourceName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  storeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languageCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalPhones?: Prisma.LocationUpdateadditionalPhonesInput | string[]
+  websiteUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
+  googleAccount?: Prisma.GoogleAccountUpdateOneRequiredWithoutLocationsNestedInput
+  agencyClient?: Prisma.AgencyClientUpdateOneWithoutLocationsNestedInput
+  autoPublishConsentByUser?: Prisma.UserUpdateOneWithoutLocAutomationConsentsNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutLocationNestedInput
+  mediaItems?: Prisma.BusinessMediaUpdateManyWithoutLocationNestedInput
+  posts?: Prisma.BusinessPostUpdateManyWithoutLocationNestedInput
+  performanceRows?: Prisma.LocationPerformanceUpdateManyWithoutLocationNestedInput
+  syncCheckpoints?: Prisma.SyncCheckpointUpdateManyWithoutLocationNestedInput
+  syncJobs?: Prisma.SyncJobUpdateManyWithoutLocationNestedInput
+  assignments?: Prisma.LocationAssignmentUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutLocationNestedInput
+}
+
+export type LocationUncheckedUpdateWithoutAutoPublishConsentByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleAccountId?: Prisma.StringFieldUpdateOperationsInput | string
+  agencyClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleLocationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleResourceName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  storeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languageCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalPhones?: Prisma.LocationUpdateadditionalPhonesInput | string[]
+  websiteUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutLocationNestedInput
+  mediaItems?: Prisma.BusinessMediaUncheckedUpdateManyWithoutLocationNestedInput
+  posts?: Prisma.BusinessPostUncheckedUpdateManyWithoutLocationNestedInput
+  performanceRows?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutLocationNestedInput
+  syncCheckpoints?: Prisma.SyncCheckpointUncheckedUpdateManyWithoutLocationNestedInput
+  syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutLocationNestedInput
+  assignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutLocationNestedInput
+}
+
+export type LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleAccountId?: Prisma.StringFieldUpdateOperationsInput | string
+  agencyClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleLocationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleResourceName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  storeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languageCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalPhones?: Prisma.LocationUpdateadditionalPhonesInput | string[]
+  websiteUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type LocationCreateManyAutoPublishConsentByUserInput = {
+  id?: string
+  organizationId: string
+  googleAccountId: string
+  agencyClientId?: string | null
+  googleLocationId: string
+  googleResourceName: string
+  name: string
+  storeCode?: string | null
+  languageCode?: string | null
+  description?: string | null
+  address?: string | null
+  phoneNumber?: string | null
+  additionalPhones?: Prisma.LocationCreateadditionalPhonesInput | string[]
+  websiteUri?: string | null
+  primaryCategory?: string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: number | null
+  longitude?: number | null
+  averageRating?: number | null
+  totalReviewCount?: number
+  isActive?: boolean
+  useOrganizationDefaults?: boolean
+  replyMode?: $Enums.ReplyMode
+  autoPilotEnabled?: boolean
+  minAutoPublishRating?: number
+  maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  lastProfileSyncAt?: Date | string | null
+  lastReviewSyncAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastSyncError?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type LocationUpdateWithoutAutoPublishConsentByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  googleLocationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleResourceName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  storeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languageCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalPhones?: Prisma.LocationUpdateadditionalPhonesInput | string[]
+  websiteUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
+  googleAccount?: Prisma.GoogleAccountUpdateOneRequiredWithoutLocationsNestedInput
+  agencyClient?: Prisma.AgencyClientUpdateOneWithoutLocationsNestedInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutLocAutomationConsentsNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutLocationNestedInput
+  mediaItems?: Prisma.BusinessMediaUpdateManyWithoutLocationNestedInput
+  posts?: Prisma.BusinessPostUpdateManyWithoutLocationNestedInput
+  performanceRows?: Prisma.LocationPerformanceUpdateManyWithoutLocationNestedInput
+  syncCheckpoints?: Prisma.SyncCheckpointUpdateManyWithoutLocationNestedInput
+  syncJobs?: Prisma.SyncJobUpdateManyWithoutLocationNestedInput
+  assignments?: Prisma.LocationAssignmentUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutLocationNestedInput
+}
+
+export type LocationUncheckedUpdateWithoutAutoPublishConsentByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleAccountId?: Prisma.StringFieldUpdateOperationsInput | string
+  agencyClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleLocationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleResourceName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  storeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languageCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalPhones?: Prisma.LocationUpdateadditionalPhonesInput | string[]
+  websiteUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutLocationNestedInput
+  mediaItems?: Prisma.BusinessMediaUncheckedUpdateManyWithoutLocationNestedInput
+  posts?: Prisma.BusinessPostUncheckedUpdateManyWithoutLocationNestedInput
+  performanceRows?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutLocationNestedInput
+  syncCheckpoints?: Prisma.SyncCheckpointUncheckedUpdateManyWithoutLocationNestedInput
+  syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutLocationNestedInput
+  assignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutLocationNestedInput
+}
+
+export type LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleAccountId?: Prisma.StringFieldUpdateOperationsInput | string
+  agencyClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleLocationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleResourceName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  storeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languageCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalPhones?: Prisma.LocationUpdateadditionalPhonesInput | string[]
+  websiteUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalCategories?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  storefrontAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regularHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specialHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  openInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  serviceArea?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSyncError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type LocationCreateManyOrganizationInput = {
@@ -3302,10 +5322,20 @@ export type LocationCreateManyOrganizationInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -3341,10 +5371,18 @@ export type LocationUpdateWithoutOrganizationInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3354,6 +5392,8 @@ export type LocationUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   googleAccount?: Prisma.GoogleAccountUpdateOneRequiredWithoutLocationsNestedInput
   agencyClient?: Prisma.AgencyClientUpdateOneWithoutLocationsNestedInput
+  autoPublishConsentByUser?: Prisma.UserUpdateOneWithoutLocAutomationConsentsNestedInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutLocAutomationConsentsNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutLocationNestedInput
   mediaItems?: Prisma.BusinessMediaUpdateManyWithoutLocationNestedInput
   posts?: Prisma.BusinessPostUpdateManyWithoutLocationNestedInput
@@ -3361,6 +5401,8 @@ export type LocationUpdateWithoutOrganizationInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationUncheckedUpdateWithoutOrganizationInput = {
@@ -3391,10 +5433,20 @@ export type LocationUncheckedUpdateWithoutOrganizationInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3409,6 +5461,8 @@ export type LocationUncheckedUpdateWithoutOrganizationInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationUncheckedUpdateManyWithoutOrganizationInput = {
@@ -3439,10 +5493,20 @@ export type LocationUncheckedUpdateManyWithoutOrganizationInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3480,10 +5544,20 @@ export type LocationCreateManyGoogleAccountInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -3519,10 +5593,18 @@ export type LocationUpdateWithoutGoogleAccountInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3532,6 +5614,8 @@ export type LocationUpdateWithoutGoogleAccountInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   agencyClient?: Prisma.AgencyClientUpdateOneWithoutLocationsNestedInput
+  autoPublishConsentByUser?: Prisma.UserUpdateOneWithoutLocAutomationConsentsNestedInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutLocAutomationConsentsNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutLocationNestedInput
   mediaItems?: Prisma.BusinessMediaUpdateManyWithoutLocationNestedInput
   posts?: Prisma.BusinessPostUpdateManyWithoutLocationNestedInput
@@ -3539,6 +5623,8 @@ export type LocationUpdateWithoutGoogleAccountInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationUncheckedUpdateWithoutGoogleAccountInput = {
@@ -3569,10 +5655,20 @@ export type LocationUncheckedUpdateWithoutGoogleAccountInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3587,6 +5683,8 @@ export type LocationUncheckedUpdateWithoutGoogleAccountInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationUncheckedUpdateManyWithoutGoogleAccountInput = {
@@ -3617,10 +5715,20 @@ export type LocationUncheckedUpdateManyWithoutGoogleAccountInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3658,10 +5766,20 @@ export type LocationCreateManyAgencyClientInput = {
   averageRating?: number | null
   totalReviewCount?: number
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: $Enums.ReplyMode
   autoPilotEnabled?: boolean
   minAutoPublishRating?: number
   maxAutoPublishRating?: number
+  defaultTone?: string
+  matchReviewerLanguage?: boolean
+  customInstructions?: string | null
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: Date | string | null
+  autoPublishConsentByUserId?: string | null
+  autoPublishConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   lastProfileSyncAt?: Date | string | null
   lastReviewSyncAt?: Date | string | null
   contentCachedAt?: Date | string | null
@@ -3697,10 +5815,18 @@ export type LocationUpdateWithoutAgencyClientInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3710,6 +5836,8 @@ export type LocationUpdateWithoutAgencyClientInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   googleAccount?: Prisma.GoogleAccountUpdateOneRequiredWithoutLocationsNestedInput
+  autoPublishConsentByUser?: Prisma.UserUpdateOneWithoutLocAutomationConsentsNestedInput
+  autoPublishConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutLocAutomationConsentsNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutLocationNestedInput
   mediaItems?: Prisma.BusinessMediaUpdateManyWithoutLocationNestedInput
   posts?: Prisma.BusinessPostUpdateManyWithoutLocationNestedInput
@@ -3717,6 +5845,8 @@ export type LocationUpdateWithoutAgencyClientInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationUncheckedUpdateWithoutAgencyClientInput = {
@@ -3747,10 +5877,20 @@ export type LocationUncheckedUpdateWithoutAgencyClientInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3765,6 +5905,8 @@ export type LocationUncheckedUpdateWithoutAgencyClientInput = {
   syncCheckpoints?: Prisma.SyncCheckpointUncheckedUpdateManyWithoutLocationNestedInput
   syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutLocationNestedInput
   assignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutLocationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutLocationNestedInput
 }
 
 export type LocationUncheckedUpdateManyWithoutAgencyClientInput = {
@@ -3795,10 +5937,20 @@ export type LocationUncheckedUpdateManyWithoutAgencyClientInput = {
   averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   totalReviewCount?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useOrganizationDefaults?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
   autoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   minAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
   maxAutoPublishRating?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  matchReviewerLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoPublishConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoPublishConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProfileSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastReviewSyncAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3821,6 +5973,8 @@ export type LocationCountOutputType = {
   syncCheckpoints: number
   syncJobs: number
   assignments: number
+  automationPolicyHistory: number
+  publishAttempts: number
 }
 
 export type LocationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3831,6 +5985,8 @@ export type LocationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   syncCheckpoints?: boolean | LocationCountOutputTypeCountSyncCheckpointsArgs
   syncJobs?: boolean | LocationCountOutputTypeCountSyncJobsArgs
   assignments?: boolean | LocationCountOutputTypeCountAssignmentsArgs
+  automationPolicyHistory?: boolean | LocationCountOutputTypeCountAutomationPolicyHistoryArgs
+  publishAttempts?: boolean | LocationCountOutputTypeCountPublishAttemptsArgs
 }
 
 /**
@@ -3892,6 +6048,20 @@ export type LocationCountOutputTypeCountAssignmentsArgs<ExtArgs extends runtime.
   where?: Prisma.LocationAssignmentWhereInput
 }
 
+/**
+ * LocationCountOutputType without action
+ */
+export type LocationCountOutputTypeCountAutomationPolicyHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AutomationPolicyHistoryWhereInput
+}
+
+/**
+ * LocationCountOutputType without action
+ */
+export type LocationCountOutputTypeCountPublishAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReplyPublishAttemptWhereInput
+}
+
 
 export type LocationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3922,10 +6092,20 @@ export type LocationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   averageRating?: boolean
   totalReviewCount?: boolean
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: boolean
   autoPilotEnabled?: boolean
   minAutoPublishRating?: boolean
   maxAutoPublishRating?: boolean
+  defaultTone?: boolean
+  matchReviewerLanguage?: boolean
+  customInstructions?: boolean
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: boolean
+  autoPublishConsentByUserId?: boolean
+  autoPublishConsentByAdminId?: boolean
+  automationPolicyVersion?: boolean
+  automationPolicyUpdatedAt?: boolean
   lastProfileSyncAt?: boolean
   lastReviewSyncAt?: boolean
   contentCachedAt?: boolean
@@ -3936,6 +6116,8 @@ export type LocationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   googleAccount?: boolean | Prisma.GoogleAccountDefaultArgs<ExtArgs>
   agencyClient?: boolean | Prisma.Location$agencyClientArgs<ExtArgs>
+  autoPublishConsentByUser?: boolean | Prisma.Location$autoPublishConsentByUserArgs<ExtArgs>
+  autoPublishConsentByAdmin?: boolean | Prisma.Location$autoPublishConsentByAdminArgs<ExtArgs>
   reviews?: boolean | Prisma.Location$reviewsArgs<ExtArgs>
   mediaItems?: boolean | Prisma.Location$mediaItemsArgs<ExtArgs>
   posts?: boolean | Prisma.Location$postsArgs<ExtArgs>
@@ -3943,6 +6125,8 @@ export type LocationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   syncCheckpoints?: boolean | Prisma.Location$syncCheckpointsArgs<ExtArgs>
   syncJobs?: boolean | Prisma.Location$syncJobsArgs<ExtArgs>
   assignments?: boolean | Prisma.Location$assignmentsArgs<ExtArgs>
+  automationPolicyHistory?: boolean | Prisma.Location$automationPolicyHistoryArgs<ExtArgs>
+  publishAttempts?: boolean | Prisma.Location$publishAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.LocationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["location"]>
 
@@ -3975,10 +6159,20 @@ export type LocationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   averageRating?: boolean
   totalReviewCount?: boolean
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: boolean
   autoPilotEnabled?: boolean
   minAutoPublishRating?: boolean
   maxAutoPublishRating?: boolean
+  defaultTone?: boolean
+  matchReviewerLanguage?: boolean
+  customInstructions?: boolean
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: boolean
+  autoPublishConsentByUserId?: boolean
+  autoPublishConsentByAdminId?: boolean
+  automationPolicyVersion?: boolean
+  automationPolicyUpdatedAt?: boolean
   lastProfileSyncAt?: boolean
   lastReviewSyncAt?: boolean
   contentCachedAt?: boolean
@@ -3989,6 +6183,8 @@ export type LocationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   googleAccount?: boolean | Prisma.GoogleAccountDefaultArgs<ExtArgs>
   agencyClient?: boolean | Prisma.Location$agencyClientArgs<ExtArgs>
+  autoPublishConsentByUser?: boolean | Prisma.Location$autoPublishConsentByUserArgs<ExtArgs>
+  autoPublishConsentByAdmin?: boolean | Prisma.Location$autoPublishConsentByAdminArgs<ExtArgs>
 }, ExtArgs["result"]["location"]>
 
 export type LocationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -4020,10 +6216,20 @@ export type LocationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   averageRating?: boolean
   totalReviewCount?: boolean
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: boolean
   autoPilotEnabled?: boolean
   minAutoPublishRating?: boolean
   maxAutoPublishRating?: boolean
+  defaultTone?: boolean
+  matchReviewerLanguage?: boolean
+  customInstructions?: boolean
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: boolean
+  autoPublishConsentByUserId?: boolean
+  autoPublishConsentByAdminId?: boolean
+  automationPolicyVersion?: boolean
+  automationPolicyUpdatedAt?: boolean
   lastProfileSyncAt?: boolean
   lastReviewSyncAt?: boolean
   contentCachedAt?: boolean
@@ -4034,6 +6240,8 @@ export type LocationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   googleAccount?: boolean | Prisma.GoogleAccountDefaultArgs<ExtArgs>
   agencyClient?: boolean | Prisma.Location$agencyClientArgs<ExtArgs>
+  autoPublishConsentByUser?: boolean | Prisma.Location$autoPublishConsentByUserArgs<ExtArgs>
+  autoPublishConsentByAdmin?: boolean | Prisma.Location$autoPublishConsentByAdminArgs<ExtArgs>
 }, ExtArgs["result"]["location"]>
 
 export type LocationSelectScalar = {
@@ -4065,10 +6273,20 @@ export type LocationSelectScalar = {
   averageRating?: boolean
   totalReviewCount?: boolean
   isActive?: boolean
+  useOrganizationDefaults?: boolean
   replyMode?: boolean
   autoPilotEnabled?: boolean
   minAutoPublishRating?: boolean
   maxAutoPublishRating?: boolean
+  defaultTone?: boolean
+  matchReviewerLanguage?: boolean
+  customInstructions?: boolean
+  autoPublishConsent?: boolean
+  autoPublishConsentAt?: boolean
+  autoPublishConsentByUserId?: boolean
+  autoPublishConsentByAdminId?: boolean
+  automationPolicyVersion?: boolean
+  automationPolicyUpdatedAt?: boolean
   lastProfileSyncAt?: boolean
   lastReviewSyncAt?: boolean
   contentCachedAt?: boolean
@@ -4078,11 +6296,13 @@ export type LocationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "googleAccountId" | "agencyClientId" | "googleLocationId" | "googleResourceName" | "name" | "storeCode" | "languageCode" | "description" | "address" | "phoneNumber" | "additionalPhones" | "websiteUri" | "primaryCategory" | "additionalCategories" | "storefrontAddress" | "regularHours" | "specialHours" | "attributes" | "openInfo" | "metadata" | "serviceArea" | "latitude" | "longitude" | "averageRating" | "totalReviewCount" | "isActive" | "replyMode" | "autoPilotEnabled" | "minAutoPublishRating" | "maxAutoPublishRating" | "lastProfileSyncAt" | "lastReviewSyncAt" | "contentCachedAt" | "retentionExpiresAt" | "lastSyncError" | "createdAt" | "updatedAt", ExtArgs["result"]["location"]>
+export type LocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "googleAccountId" | "agencyClientId" | "googleLocationId" | "googleResourceName" | "name" | "storeCode" | "languageCode" | "description" | "address" | "phoneNumber" | "additionalPhones" | "websiteUri" | "primaryCategory" | "additionalCategories" | "storefrontAddress" | "regularHours" | "specialHours" | "attributes" | "openInfo" | "metadata" | "serviceArea" | "latitude" | "longitude" | "averageRating" | "totalReviewCount" | "isActive" | "useOrganizationDefaults" | "replyMode" | "autoPilotEnabled" | "minAutoPublishRating" | "maxAutoPublishRating" | "defaultTone" | "matchReviewerLanguage" | "customInstructions" | "autoPublishConsent" | "autoPublishConsentAt" | "autoPublishConsentByUserId" | "autoPublishConsentByAdminId" | "automationPolicyVersion" | "automationPolicyUpdatedAt" | "lastProfileSyncAt" | "lastReviewSyncAt" | "contentCachedAt" | "retentionExpiresAt" | "lastSyncError" | "createdAt" | "updatedAt", ExtArgs["result"]["location"]>
 export type LocationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   googleAccount?: boolean | Prisma.GoogleAccountDefaultArgs<ExtArgs>
   agencyClient?: boolean | Prisma.Location$agencyClientArgs<ExtArgs>
+  autoPublishConsentByUser?: boolean | Prisma.Location$autoPublishConsentByUserArgs<ExtArgs>
+  autoPublishConsentByAdmin?: boolean | Prisma.Location$autoPublishConsentByAdminArgs<ExtArgs>
   reviews?: boolean | Prisma.Location$reviewsArgs<ExtArgs>
   mediaItems?: boolean | Prisma.Location$mediaItemsArgs<ExtArgs>
   posts?: boolean | Prisma.Location$postsArgs<ExtArgs>
@@ -4090,17 +6310,23 @@ export type LocationInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   syncCheckpoints?: boolean | Prisma.Location$syncCheckpointsArgs<ExtArgs>
   syncJobs?: boolean | Prisma.Location$syncJobsArgs<ExtArgs>
   assignments?: boolean | Prisma.Location$assignmentsArgs<ExtArgs>
+  automationPolicyHistory?: boolean | Prisma.Location$automationPolicyHistoryArgs<ExtArgs>
+  publishAttempts?: boolean | Prisma.Location$publishAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.LocationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LocationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   googleAccount?: boolean | Prisma.GoogleAccountDefaultArgs<ExtArgs>
   agencyClient?: boolean | Prisma.Location$agencyClientArgs<ExtArgs>
+  autoPublishConsentByUser?: boolean | Prisma.Location$autoPublishConsentByUserArgs<ExtArgs>
+  autoPublishConsentByAdmin?: boolean | Prisma.Location$autoPublishConsentByAdminArgs<ExtArgs>
 }
 export type LocationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   googleAccount?: boolean | Prisma.GoogleAccountDefaultArgs<ExtArgs>
   agencyClient?: boolean | Prisma.Location$agencyClientArgs<ExtArgs>
+  autoPublishConsentByUser?: boolean | Prisma.Location$autoPublishConsentByUserArgs<ExtArgs>
+  autoPublishConsentByAdmin?: boolean | Prisma.Location$autoPublishConsentByAdminArgs<ExtArgs>
 }
 
 export type $LocationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4109,6 +6335,8 @@ export type $LocationPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     organization: Prisma.$OrganizationPayload<ExtArgs>
     googleAccount: Prisma.$GoogleAccountPayload<ExtArgs>
     agencyClient: Prisma.$AgencyClientPayload<ExtArgs> | null
+    autoPublishConsentByUser: Prisma.$UserPayload<ExtArgs> | null
+    autoPublishConsentByAdmin: Prisma.$PlatformAdminPayload<ExtArgs> | null
     reviews: Prisma.$ReviewPayload<ExtArgs>[]
     mediaItems: Prisma.$BusinessMediaPayload<ExtArgs>[]
     posts: Prisma.$BusinessPostPayload<ExtArgs>[]
@@ -4116,6 +6344,8 @@ export type $LocationPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     syncCheckpoints: Prisma.$SyncCheckpointPayload<ExtArgs>[]
     syncJobs: Prisma.$SyncJobPayload<ExtArgs>[]
     assignments: Prisma.$LocationAssignmentPayload<ExtArgs>[]
+    automationPolicyHistory: Prisma.$AutomationPolicyHistoryPayload<ExtArgs>[]
+    publishAttempts: Prisma.$ReplyPublishAttemptPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4146,10 +6376,20 @@ export type $LocationPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     averageRating: number | null
     totalReviewCount: number
     isActive: boolean
+    useOrganizationDefaults: boolean
     replyMode: $Enums.ReplyMode
     autoPilotEnabled: boolean
     minAutoPublishRating: number
     maxAutoPublishRating: number
+    defaultTone: string
+    matchReviewerLanguage: boolean
+    customInstructions: string | null
+    autoPublishConsent: boolean
+    autoPublishConsentAt: Date | null
+    autoPublishConsentByUserId: string | null
+    autoPublishConsentByAdminId: string | null
+    automationPolicyVersion: number
+    automationPolicyUpdatedAt: Date | null
     lastProfileSyncAt: Date | null
     lastReviewSyncAt: Date | null
     contentCachedAt: Date | null
@@ -4554,6 +6794,8 @@ export interface Prisma__LocationClient<T, Null = never, ExtArgs extends runtime
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   googleAccount<T extends Prisma.GoogleAccountDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GoogleAccountDefaultArgs<ExtArgs>>): Prisma.Prisma__GoogleAccountClient<runtime.Types.Result.GetResult<Prisma.$GoogleAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   agencyClient<T extends Prisma.Location$agencyClientArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$agencyClientArgs<ExtArgs>>): Prisma.Prisma__AgencyClientClient<runtime.Types.Result.GetResult<Prisma.$AgencyClientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  autoPublishConsentByUser<T extends Prisma.Location$autoPublishConsentByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$autoPublishConsentByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  autoPublishConsentByAdmin<T extends Prisma.Location$autoPublishConsentByAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$autoPublishConsentByAdminArgs<ExtArgs>>): Prisma.Prisma__PlatformAdminClient<runtime.Types.Result.GetResult<Prisma.$PlatformAdminPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   reviews<T extends Prisma.Location$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   mediaItems<T extends Prisma.Location$mediaItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$mediaItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BusinessMediaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   posts<T extends Prisma.Location$postsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$postsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BusinessPostPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4561,6 +6803,8 @@ export interface Prisma__LocationClient<T, Null = never, ExtArgs extends runtime
   syncCheckpoints<T extends Prisma.Location$syncCheckpointsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$syncCheckpointsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SyncCheckpointPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   syncJobs<T extends Prisma.Location$syncJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$syncJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SyncJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignments<T extends Prisma.Location$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  automationPolicyHistory<T extends Prisma.Location$automationPolicyHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$automationPolicyHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AutomationPolicyHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  publishAttempts<T extends Prisma.Location$publishAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$publishAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReplyPublishAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4618,10 +6862,20 @@ export interface LocationFieldRefs {
   readonly averageRating: Prisma.FieldRef<"Location", 'Float'>
   readonly totalReviewCount: Prisma.FieldRef<"Location", 'Int'>
   readonly isActive: Prisma.FieldRef<"Location", 'Boolean'>
+  readonly useOrganizationDefaults: Prisma.FieldRef<"Location", 'Boolean'>
   readonly replyMode: Prisma.FieldRef<"Location", 'ReplyMode'>
   readonly autoPilotEnabled: Prisma.FieldRef<"Location", 'Boolean'>
   readonly minAutoPublishRating: Prisma.FieldRef<"Location", 'Int'>
   readonly maxAutoPublishRating: Prisma.FieldRef<"Location", 'Int'>
+  readonly defaultTone: Prisma.FieldRef<"Location", 'String'>
+  readonly matchReviewerLanguage: Prisma.FieldRef<"Location", 'Boolean'>
+  readonly customInstructions: Prisma.FieldRef<"Location", 'String'>
+  readonly autoPublishConsent: Prisma.FieldRef<"Location", 'Boolean'>
+  readonly autoPublishConsentAt: Prisma.FieldRef<"Location", 'DateTime'>
+  readonly autoPublishConsentByUserId: Prisma.FieldRef<"Location", 'String'>
+  readonly autoPublishConsentByAdminId: Prisma.FieldRef<"Location", 'String'>
+  readonly automationPolicyVersion: Prisma.FieldRef<"Location", 'Int'>
+  readonly automationPolicyUpdatedAt: Prisma.FieldRef<"Location", 'DateTime'>
   readonly lastProfileSyncAt: Prisma.FieldRef<"Location", 'DateTime'>
   readonly lastReviewSyncAt: Prisma.FieldRef<"Location", 'DateTime'>
   readonly contentCachedAt: Prisma.FieldRef<"Location", 'DateTime'>
@@ -5049,6 +7303,44 @@ export type Location$agencyClientArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * Location.autoPublishConsentByUser
+ */
+export type Location$autoPublishConsentByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * Location.autoPublishConsentByAdmin
+ */
+export type Location$autoPublishConsentByAdminArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlatformAdmin
+   */
+  select?: Prisma.PlatformAdminSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlatformAdmin
+   */
+  omit?: Prisma.PlatformAdminOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformAdminInclude<ExtArgs> | null
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+/**
  * Location.reviews
  */
 export type Location$reviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5214,6 +7506,54 @@ export type Location$assignmentsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.LocationAssignmentScalarFieldEnum | Prisma.LocationAssignmentScalarFieldEnum[]
+}
+
+/**
+ * Location.automationPolicyHistory
+ */
+export type Location$automationPolicyHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AutomationPolicyHistory
+   */
+  select?: Prisma.AutomationPolicyHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AutomationPolicyHistory
+   */
+  omit?: Prisma.AutomationPolicyHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AutomationPolicyHistoryInclude<ExtArgs> | null
+  where?: Prisma.AutomationPolicyHistoryWhereInput
+  orderBy?: Prisma.AutomationPolicyHistoryOrderByWithRelationInput | Prisma.AutomationPolicyHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.AutomationPolicyHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AutomationPolicyHistoryScalarFieldEnum | Prisma.AutomationPolicyHistoryScalarFieldEnum[]
+}
+
+/**
+ * Location.publishAttempts
+ */
+export type Location$publishAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReplyPublishAttempt
+   */
+  select?: Prisma.ReplyPublishAttemptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReplyPublishAttempt
+   */
+  omit?: Prisma.ReplyPublishAttemptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReplyPublishAttemptInclude<ExtArgs> | null
+  where?: Prisma.ReplyPublishAttemptWhereInput
+  orderBy?: Prisma.ReplyPublishAttemptOrderByWithRelationInput | Prisma.ReplyPublishAttemptOrderByWithRelationInput[]
+  cursor?: Prisma.ReplyPublishAttemptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReplyPublishAttemptScalarFieldEnum | Prisma.ReplyPublishAttemptScalarFieldEnum[]
 }
 
 /**

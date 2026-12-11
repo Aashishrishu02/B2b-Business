@@ -124,11 +124,7 @@ export class PlatformUsersController {
     );
   }
 
-  @PlatformRoles(
-    PlatformRole.SUPER_ADMIN,
-    PlatformRole.PLATFORM_MANAGER,
-    PlatformRole.PLATFORM_ADMIN,
-  )
+  @PlatformRoles(PlatformRole.SUPER_ADMIN)
   @RequirePermissions(PERMISSION_KEYS.TEAM_CREATE)
   @Post('users')
   @ApiOperation({
@@ -178,11 +174,7 @@ export class PlatformUsersController {
     );
   }
 
-  @PlatformRoles(
-    PlatformRole.SUPER_ADMIN,
-    PlatformRole.PLATFORM_MANAGER,
-    PlatformRole.PLATFORM_ADMIN,
-  )
+  @PlatformRoles(PlatformRole.SUPER_ADMIN)
   @RequirePermissions(PERMISSION_KEYS.TEAM_EDIT_PERMISSIONS)
   @Patch('users/:kind/:userId')
   @ApiParam({ name: 'kind', enum: ['BUSINESS_USER', 'PLATFORM_MANAGER'] })
@@ -211,11 +203,7 @@ export class PlatformUsersController {
     );
   }
 
-  @PlatformRoles(
-    PlatformRole.SUPER_ADMIN,
-    PlatformRole.PLATFORM_MANAGER,
-    PlatformRole.PLATFORM_ADMIN,
-  )
+  @PlatformRoles(PlatformRole.SUPER_ADMIN)
   @RequirePermissions(PERMISSION_KEYS.TEAM_EDIT_PERMISSIONS)
   @Post('users/:kind/:userId/revoke-access')
   @HttpCode(HttpStatus.OK)

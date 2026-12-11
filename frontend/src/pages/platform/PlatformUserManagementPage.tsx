@@ -124,11 +124,11 @@ export function PlatformUserManagementPage() {
     () => admin?.effectivePermissions ?? [],
     [admin?.effectivePermissions],
   );
-  const canCreate = hasPlatformPermission(admin, PERMISSION_KEYS.TEAM_CREATE);
-  const canEdit = hasPlatformPermission(
-    admin,
-    PERMISSION_KEYS.TEAM_EDIT_PERMISSIONS,
-  );
+  const canCreate =
+    isSuperAdmin && hasPlatformPermission(admin, PERMISSION_KEYS.TEAM_CREATE);
+  const canEdit =
+    isSuperAdmin &&
+    hasPlatformPermission(admin, PERMISSION_KEYS.TEAM_EDIT_PERMISSIONS);
 
   const mutationPending = useRef(false);
   const [createBaseline, setCreateBaseline] = useState('');

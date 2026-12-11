@@ -21,6 +21,14 @@ export const PERMISSION_KEYS = {
   REVIEWS_REPLY: 'reviews.reply',
   REVIEWS_EDIT_REPLY: 'reviews.edit_reply',
   REVIEWS_DELETE_REPLY: 'reviews.delete_reply',
+  REVIEWS_APPROVE: 'reviews.approve',
+  REVIEWS_PUBLISH: 'reviews.publish',
+
+  // Automation & Auto-Pilot
+  AUTOMATION_VIEW: 'automation.view',
+  AUTOMATION_MANAGE: 'automation.manage',
+  AUTOMATION_VIEW_LOGS: 'automation.view_logs',
+  AUTOMATION_EMERGENCY_STOP: 'automation.emergency_stop',
 
   // AI
   AI_VIEW: 'ai.view',

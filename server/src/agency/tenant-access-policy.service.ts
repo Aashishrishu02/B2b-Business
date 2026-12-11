@@ -248,7 +248,7 @@ export class TenantAccessPolicyService {
             granted.has(PERMISSION_KEYS.AI_GENERATE) ||
             granted.has(PERMISSION_KEYS.AI_EDIT_DRAFT) ||
             granted.has(PERMISSION_KEYS.REVIEWS_REPLY),
-          canPublishReply: granted.has(PERMISSION_KEYS.REVIEWS_REPLY),
+          canPublishReply: granted.has(PERMISSION_KEYS.REVIEWS_PUBLISH),
           canManageSettings:
             granted.has(PERMISSION_KEYS.LOCATIONS_EDIT) ||
             granted.has(PERMISSION_KEYS.LOCATIONS_MANAGE_CONNECTIONS),

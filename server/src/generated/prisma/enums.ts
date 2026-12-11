@@ -255,7 +255,9 @@ export type GoogleConnectionStatus = (typeof GoogleConnectionStatus)[keyof typeo
 
 
 export const ReplyMode = {
+  DISABLED: 'DISABLED',
   MANUAL: 'MANUAL',
+  APPROVAL_QUEUE: 'APPROVAL_QUEUE',
   AUTO_PILOT: 'AUTO_PILOT'
 } as const
 
@@ -267,6 +269,7 @@ export const ReviewStatus = {
   AI_PROCESSING: 'AI_PROCESSING',
   PENDING_APPROVAL: 'PENDING_APPROVAL',
   APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
   PUBLISH_QUEUED: 'PUBLISH_QUEUED',
   PUBLISHED: 'PUBLISHED',
   FAILED: 'FAILED',
@@ -275,6 +278,28 @@ export const ReviewStatus = {
 } as const
 
 export type ReviewStatus = (typeof ReviewStatus)[keyof typeof ReviewStatus]
+
+
+export const ApprovalSource = {
+  HUMAN: 'HUMAN',
+  AUTOMATION: 'AUTOMATION'
+} as const
+
+export type ApprovalSource = (typeof ApprovalSource)[keyof typeof ApprovalSource]
+
+
+export const PublishAttemptStatus = {
+  QUEUED: 'QUEUED',
+  PUBLISHING: 'PUBLISHING',
+  RETRYING: 'RETRYING',
+  PUBLISHED: 'PUBLISHED',
+  BLOCKED: 'BLOCKED',
+  FAILED: 'FAILED',
+  RECONCILIATION_REQUIRED: 'RECONCILIATION_REQUIRED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type PublishAttemptStatus = (typeof PublishAttemptStatus)[keyof typeof PublishAttemptStatus]
 
 
 export const Sentiment = {

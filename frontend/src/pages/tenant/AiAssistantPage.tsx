@@ -11,6 +11,7 @@ import {
 import { billingApi } from '../../api/billing.api';
 import { extractApiError } from '../../api/errors';
 import { googleApi } from '../../api/google.api';
+import { getReviewProcessingBadge } from '../../lib/review-processing-status';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -750,9 +751,20 @@ export function AiAssistantPage() {
                               Risk: {rev.aiAnalysis.riskLevel}
                             </Badge>
                           )}
-                          {rev.aiDraft && <Badge tone="info">Draft</Badge>}
+                          {rev.aiDraft && (
+                            <Badge tone="info">AI draft ready</Badge>
+                          )}
+                          {(() => {
+                            const proc = getReviewProcessingBadge(rev);
+                            return <Badge tone={proc.tone}>{proc.label}</Badge>;
+                          })()}
                         </div>
                       </div>
+                      {rev.processingReason && !rev.publishedReply && (
+                        <p className="mt-1 text-[11px] text-[#6B7280]">
+                          {rev.processingReason}
+                        </p>
+                      )}
                       {rev.comment && (
                         <p className="mt-1.5 line-clamp-2 text-xs text-[#4B5563]">
                           {rev.comment}
@@ -784,11 +796,20 @@ export function AiAssistantPage() {
             ) : (
               <>
                 <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-semibold text-[#17181C]">
                       {selectedReview.reviewerName ?? 'Google User'}
                     </span>
-                    <Badge tone="warning">{selectedReview.starRating}★</Badge>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge tone="neutral">{selectedReview.status}</Badge>
+                      <Badge tone="info">
+                        Draft v{selectedReview.draftVersion ?? 0}
+                      </Badge>
+                      {selectedReview.autoPublishEligible && (
+                        <Badge tone="primary">Auto-Pilot Eligible</Badge>
+                      )}
+                      <Badge tone="warning">{selectedReview.starRating}★</Badge>
+                    </div>
                   </div>
                   <p className="mt-1.5 whitespace-pre-wrap text-[#374151]">
                     {selectedReview.comment ?? '(Rating only, no comment)'}

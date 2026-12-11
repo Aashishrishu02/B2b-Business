@@ -1,5 +1,5 @@
 import { BullModule } from '@nestjs/bullmq';
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { AgencyModule } from '../agency/agency.module.js';
 import { QUEUE_NAMES } from '../queue/queue.constants.js';
 import { UsageModule } from '../usage/usage.module.js';
@@ -15,7 +15,7 @@ import { GeminiService } from './gemini.service.js';
       name: QUEUE_NAMES.AI_REPLY_GENERATION,
     }),
     UsageModule,
-    AgencyModule,
+    forwardRef(() => AgencyModule),
   ],
   controllers: [AiReviewController],
   providers: [

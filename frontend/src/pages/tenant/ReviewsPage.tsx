@@ -14,6 +14,7 @@ import {
 import { billingApi } from '../../api/billing.api';
 import { extractApiError } from '../../api/errors';
 import { googleApi } from '../../api/google.api';
+import { getReviewProcessingBadge } from '../../lib/review-processing-status';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -31,6 +32,7 @@ import {
   PERMISSION_KEYS,
   hasTenantPermission,
 } from '../../constants/permissions';
+import { replyPublishingApi } from '../../api/reply-publishing.api';
 import { useAuth } from '../../contexts/auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
 import {
@@ -102,7 +104,7 @@ export function ReviewsPage() {
   const orgId = activeOrg?.organization.id ?? null;
   const effectivePerms = activeOrg?.membership.effectivePermissions;
   const canPublishReply = effectivePerms
-    ? hasTenantPermission(effectivePerms, PERMISSION_KEYS.REVIEWS_REPLY)
+    ? hasTenantPermission(effectivePerms, PERMISSION_KEYS.REVIEWS_PUBLISH)
     : hasRole([
         OrganizationRole.OWNER,
         OrganizationRole.ADMIN,
@@ -365,6 +367,27 @@ export function ReviewsPage() {
     }
   };
 
+  const handleQueueApprovedPublish = async () => {
+    if (!selectedReview || !canPublishReply) return;
+    setPublishing(true);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      await replyPublishingApi.requestPublish('tenant', selectedReview.id, {
+        confirmed: true,
+        expectedReviewRevision: selectedReview.reviewRevision ?? 1,
+        expectedDraftVersion: selectedReview.draftVersion ?? 0,
+        expectedAutomationVersion: selectedReview.automationVersion ?? 0,
+      });
+      setActionSuccess('Approved reply queued for Google Business Profile publishing.');
+      await reload();
+    } catch (err) {
+      setActionError(extractApiError(err).message);
+    } finally {
+      setPublishing(false);
+    }
+  };
+
   const handlePublishReply = async (e: FormEvent) => {
     e.preventDefault();
     if (!orgId || !selectedReview || !replyDraft.trim()) return;
@@ -596,13 +619,21 @@ export function ReviewsPage() {
                             </Badge>
                           )}
                           {rev.aiDraft && !isAnswered && (
-                            <Badge tone="info">AI Draft</Badge>
+                            <Badge tone="info">AI draft ready</Badge>
                           )}
-                          <Badge tone={isAnswered ? 'success' : 'neutral'}>
-                            {isAnswered ? 'Replied' : rev.status}
-                          </Badge>
+                          {(() => {
+                            const proc = getReviewProcessingBadge(rev);
+                            return (
+                              <Badge tone={proc.tone}>{proc.label}</Badge>
+                            );
+                          })()}
                         </div>
                       </div>
+                      {rev.processingReason && !isAnswered && (
+                        <p className="mt-1 text-[11px] text-[#6B7280]">
+                          {rev.processingReason}
+                        </p>
+                      )}
 
                       {rev.comment && (
                         <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#374151]">
@@ -817,6 +848,31 @@ export function ReviewsPage() {
                     </p>
                   </div>
                 )}
+
+                {selectedReview.status === ReviewStatus.PUBLISH_QUEUED && (
+                  <Alert tone="info">
+                    This reply is currently queued for publishing to Google Business Profile.
+                  </Alert>
+                )}
+
+                {selectedReview.status === ReviewStatus.APPROVED &&
+                  canPublishReply && (
+                    <div className="space-y-2 rounded-lg border border-[#D4D8FA] bg-[#EEF0FF]/40 p-3">
+                      <p className="text-xs text-[#17181C]">
+                        This reply is <strong>APPROVED</strong> and ready for explicit Google Business Profile publishing.
+                      </p>
+                      <Button
+                        type="button"
+                        size="sm"
+                        className="w-full"
+                        isLoading={publishing}
+                        onClick={() => void handleQueueApprovedPublish()}
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                        Publish Approved Reply
+                      </Button>
+                    </div>
+                  )}
 
                 {selectedReview.status === ReviewStatus.FAILED &&
                   selectedReview.lastPublishError && (

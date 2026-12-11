@@ -584,7 +584,7 @@ describe('Phase 3 User Management, Custom Permissions & Boundaries (e2e)', () =>
       })
       .expect(403);
 
-    // PM CAN create a user within orgA with a subset of PM's own permissions
+    // Phase 5: Non-SUPER_ADMIN (even PLATFORM_MANAGER with team.create) cannot create internal team accounts
     await request(app.getHttpServer())
       .post('/api/v1/platform/users')
       .set('Authorization', `Bearer ${pmToken}`)
@@ -597,6 +597,6 @@ describe('Phase 3 User Management, Custom Permissions & Boundaries (e2e)', () =>
         assignedBusinessIds: [orgAId],
         selectedPermissions: [PERMISSION_KEYS.DASHBOARD_VIEW],
       })
-      .expect(201);
+      .expect(403);
   });
 });

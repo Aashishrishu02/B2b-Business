@@ -784,7 +784,7 @@ export class GoogleController {
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
   @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
-  @RequirePermissions(PERMISSION_KEYS.REVIEWS_REPLY)
+  @RequirePermissions(PERMISSION_KEYS.REVIEWS_PUBLISH)
   @Post('locations/:locationId/reviews/:reviewId/reply')
   @HttpCode(HttpStatus.OK)
   @ApiParam({ name: 'locationId', format: 'uuid' })

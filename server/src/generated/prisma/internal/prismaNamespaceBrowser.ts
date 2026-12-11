@@ -89,7 +89,9 @@ export const ModelName = {
   UserPermissionGrant: 'UserPermissionGrant',
   PlatformPermissionGrant: 'PlatformPermissionGrant',
   PlatformManagerBusinessAssignment: 'PlatformManagerBusinessAssignment',
-  PermissionChangeLog: 'PermissionChangeLog'
+  PermissionChangeLog: 'PermissionChangeLog',
+  AutomationPolicyHistory: 'AutomationPolicyHistory',
+  ReplyPublishAttempt: 'ReplyPublishAttempt'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -232,6 +234,19 @@ export const OrganizationScalarFieldEnum = {
   city: 'city',
   country: 'country',
   notes: 'notes',
+  automationReplyMode: 'automationReplyMode',
+  automationAutoPilotEnabled: 'automationAutoPilotEnabled',
+  automationMinRating: 'automationMinRating',
+  automationMaxRating: 'automationMaxRating',
+  automationDefaultTone: 'automationDefaultTone',
+  automationMatchLanguage: 'automationMatchLanguage',
+  automationInstructions: 'automationInstructions',
+  automationAutoPublishConsent: 'automationAutoPublishConsent',
+  automationConsentGrantedAt: 'automationConsentGrantedAt',
+  automationConsentByUserId: 'automationConsentByUserId',
+  automationConsentByAdminId: 'automationConsentByAdminId',
+  automationPolicyVersion: 'automationPolicyVersion',
+  automationPolicyUpdatedAt: 'automationPolicyUpdatedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -526,10 +541,20 @@ export const LocationScalarFieldEnum = {
   averageRating: 'averageRating',
   totalReviewCount: 'totalReviewCount',
   isActive: 'isActive',
+  useOrganizationDefaults: 'useOrganizationDefaults',
   replyMode: 'replyMode',
   autoPilotEnabled: 'autoPilotEnabled',
   minAutoPublishRating: 'minAutoPublishRating',
   maxAutoPublishRating: 'maxAutoPublishRating',
+  defaultTone: 'defaultTone',
+  matchReviewerLanguage: 'matchReviewerLanguage',
+  customInstructions: 'customInstructions',
+  autoPublishConsent: 'autoPublishConsent',
+  autoPublishConsentAt: 'autoPublishConsentAt',
+  autoPublishConsentByUserId: 'autoPublishConsentByUserId',
+  autoPublishConsentByAdminId: 'autoPublishConsentByAdminId',
+  automationPolicyVersion: 'automationPolicyVersion',
+  automationPolicyUpdatedAt: 'automationPolicyUpdatedAt',
   lastProfileSyncAt: 'lastProfileSyncAt',
   lastReviewSyncAt: 'lastReviewSyncAt',
   contentCachedAt: 'contentCachedAt',
@@ -567,6 +592,28 @@ export const ReviewScalarFieldEnum = {
   contentCachedAt: 'contentCachedAt',
   retentionExpiresAt: 'retentionExpiresAt',
   lastPublishError: 'lastPublishError',
+  reviewRevision: 'reviewRevision',
+  lastProcessedRevision: 'lastProcessedRevision',
+  draftVersion: 'draftVersion',
+  latestRiskLevel: 'latestRiskLevel',
+  autoPublishEligible: 'autoPublishEligible',
+  autoProcessedAt: 'autoProcessedAt',
+  automationPolicyVersion: 'automationPolicyVersion',
+  processingReason: 'processingReason',
+  automationVersion: 'automationVersion',
+  assignedReviewerUserId: 'assignedReviewerUserId',
+  assignedReviewerAdminId: 'assignedReviewerAdminId',
+  approvalNotes: 'approvalNotes',
+  approvedByUserId: 'approvedByUserId',
+  approvedByAdminId: 'approvedByAdminId',
+  approvedAt: 'approvedAt',
+  approvedReviewRevision: 'approvedReviewRevision',
+  approvedDraftVersion: 'approvedDraftVersion',
+  approvalSource: 'approvalSource',
+  rejectedByUserId: 'rejectedByUserId',
+  rejectedByAdminId: 'rejectedByAdminId',
+  rejectedAt: 'rejectedAt',
+  rejectionReason: 'rejectionReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -579,6 +626,7 @@ export const ReviewReplyScalarFieldEnum = {
   organizationId: 'organizationId',
   reviewId: 'reviewId',
   authorUserId: 'authorUserId',
+  authorPlatformAdminId: 'authorPlatformAdminId',
   comment: 'comment',
   status: 'status',
   googleUpdatedAt: 'googleUpdatedAt',
@@ -677,6 +725,7 @@ export const ReviewAuditScalarFieldEnum = {
   id: 'id',
   reviewId: 'reviewId',
   actorUserId: 'actorUserId',
+  actorPlatformAdminId: 'actorPlatformAdminId',
   action: 'action',
   fromStatus: 'fromStatus',
   toStatus: 'toStatus',
@@ -874,6 +923,57 @@ export const PermissionChangeLogScalarFieldEnum = {
 } as const
 
 export type PermissionChangeLogScalarFieldEnum = (typeof PermissionChangeLogScalarFieldEnum)[keyof typeof PermissionChangeLogScalarFieldEnum]
+
+
+export const AutomationPolicyHistoryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  locationId: 'locationId',
+  scopeType: 'scopeType',
+  action: 'action',
+  actorType: 'actorType',
+  actorUserId: 'actorUserId',
+  actorAdminId: 'actorAdminId',
+  policyVersion: 'policyVersion',
+  previousState: 'previousState',
+  nextState: 'nextState',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type AutomationPolicyHistoryScalarFieldEnum = (typeof AutomationPolicyHistoryScalarFieldEnum)[keyof typeof AutomationPolicyHistoryScalarFieldEnum]
+
+
+export const ReplyPublishAttemptScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  locationId: 'locationId',
+  reviewId: 'reviewId',
+  approvalSource: 'approvalSource',
+  status: 'status',
+  idempotencyKey: 'idempotencyKey',
+  replyTextSnapshot: 'replyTextSnapshot',
+  reviewRevision: 'reviewRevision',
+  draftVersion: 'draftVersion',
+  automationVersion: 'automationVersion',
+  requestedByUserId: 'requestedByUserId',
+  requestedByAdminId: 'requestedByAdminId',
+  attemptCount: 'attemptCount',
+  maxAttempts: 'maxAttempts',
+  nextRetryAt: 'nextRetryAt',
+  lastErrorCode: 'lastErrorCode',
+  lastErrorCategory: 'lastErrorCategory',
+  lastErrorMessage: 'lastErrorMessage',
+  remoteVerifiedAt: 'remoteVerifiedAt',
+  publishedAt: 'publishedAt',
+  cancelledAt: 'cancelledAt',
+  cancelledByUserId: 'cancelledByUserId',
+  cancelledByAdminId: 'cancelledByAdminId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReplyPublishAttemptScalarFieldEnum = (typeof ReplyPublishAttemptScalarFieldEnum)[keyof typeof ReplyPublishAttemptScalarFieldEnum]
 
 
 export const SortOrder = {

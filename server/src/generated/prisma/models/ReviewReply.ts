@@ -29,6 +29,7 @@ export type ReviewReplyMinAggregateOutputType = {
   organizationId: string | null
   reviewId: string | null
   authorUserId: string | null
+  authorPlatformAdminId: string | null
   comment: string | null
   status: $Enums.ReviewStatus | null
   googleUpdatedAt: Date | null
@@ -43,6 +44,7 @@ export type ReviewReplyMaxAggregateOutputType = {
   organizationId: string | null
   reviewId: string | null
   authorUserId: string | null
+  authorPlatformAdminId: string | null
   comment: string | null
   status: $Enums.ReviewStatus | null
   googleUpdatedAt: Date | null
@@ -57,6 +59,7 @@ export type ReviewReplyCountAggregateOutputType = {
   organizationId: number
   reviewId: number
   authorUserId: number
+  authorPlatformAdminId: number
   comment: number
   status: number
   googleUpdatedAt: number
@@ -73,6 +76,7 @@ export type ReviewReplyMinAggregateInputType = {
   organizationId?: true
   reviewId?: true
   authorUserId?: true
+  authorPlatformAdminId?: true
   comment?: true
   status?: true
   googleUpdatedAt?: true
@@ -87,6 +91,7 @@ export type ReviewReplyMaxAggregateInputType = {
   organizationId?: true
   reviewId?: true
   authorUserId?: true
+  authorPlatformAdminId?: true
   comment?: true
   status?: true
   googleUpdatedAt?: true
@@ -101,6 +106,7 @@ export type ReviewReplyCountAggregateInputType = {
   organizationId?: true
   reviewId?: true
   authorUserId?: true
+  authorPlatformAdminId?: true
   comment?: true
   status?: true
   googleUpdatedAt?: true
@@ -188,6 +194,7 @@ export type ReviewReplyGroupByOutputType = {
   organizationId: string
   reviewId: string
   authorUserId: string | null
+  authorPlatformAdminId: string | null
   comment: string
   status: $Enums.ReviewStatus
   googleUpdatedAt: Date | null
@@ -223,6 +230,7 @@ export type ReviewReplyWhereInput = {
   organizationId?: Prisma.UuidFilter<"ReviewReply"> | string
   reviewId?: Prisma.UuidFilter<"ReviewReply"> | string
   authorUserId?: Prisma.UuidNullableFilter<"ReviewReply"> | string | null
+  authorPlatformAdminId?: Prisma.UuidNullableFilter<"ReviewReply"> | string | null
   comment?: Prisma.StringFilter<"ReviewReply"> | string
   status?: Prisma.EnumReviewStatusFilter<"ReviewReply"> | $Enums.ReviewStatus
   googleUpdatedAt?: Prisma.DateTimeNullableFilter<"ReviewReply"> | Date | string | null
@@ -233,6 +241,7 @@ export type ReviewReplyWhereInput = {
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   review?: Prisma.XOR<Prisma.ReviewScalarRelationFilter, Prisma.ReviewWhereInput>
   author?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  authorPlatformAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
 }
 
 export type ReviewReplyOrderByWithRelationInput = {
@@ -240,6 +249,7 @@ export type ReviewReplyOrderByWithRelationInput = {
   organizationId?: Prisma.SortOrder
   reviewId?: Prisma.SortOrder
   authorUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  authorPlatformAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   comment?: Prisma.SortOrder
   status?: Prisma.SortOrder
   googleUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -250,6 +260,7 @@ export type ReviewReplyOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   review?: Prisma.ReviewOrderByWithRelationInput
   author?: Prisma.UserOrderByWithRelationInput
+  authorPlatformAdmin?: Prisma.PlatformAdminOrderByWithRelationInput
 }
 
 export type ReviewReplyWhereUniqueInput = Prisma.AtLeast<{
@@ -260,6 +271,7 @@ export type ReviewReplyWhereUniqueInput = Prisma.AtLeast<{
   organizationId?: Prisma.UuidFilter<"ReviewReply"> | string
   reviewId?: Prisma.UuidFilter<"ReviewReply"> | string
   authorUserId?: Prisma.UuidNullableFilter<"ReviewReply"> | string | null
+  authorPlatformAdminId?: Prisma.UuidNullableFilter<"ReviewReply"> | string | null
   comment?: Prisma.StringFilter<"ReviewReply"> | string
   status?: Prisma.EnumReviewStatusFilter<"ReviewReply"> | $Enums.ReviewStatus
   googleUpdatedAt?: Prisma.DateTimeNullableFilter<"ReviewReply"> | Date | string | null
@@ -270,6 +282,7 @@ export type ReviewReplyWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   review?: Prisma.XOR<Prisma.ReviewScalarRelationFilter, Prisma.ReviewWhereInput>
   author?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  authorPlatformAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
 }, "id">
 
 export type ReviewReplyOrderByWithAggregationInput = {
@@ -277,6 +290,7 @@ export type ReviewReplyOrderByWithAggregationInput = {
   organizationId?: Prisma.SortOrder
   reviewId?: Prisma.SortOrder
   authorUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  authorPlatformAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   comment?: Prisma.SortOrder
   status?: Prisma.SortOrder
   googleUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -297,6 +311,7 @@ export type ReviewReplyScalarWhereWithAggregatesInput = {
   organizationId?: Prisma.UuidWithAggregatesFilter<"ReviewReply"> | string
   reviewId?: Prisma.UuidWithAggregatesFilter<"ReviewReply"> | string
   authorUserId?: Prisma.UuidNullableWithAggregatesFilter<"ReviewReply"> | string | null
+  authorPlatformAdminId?: Prisma.UuidNullableWithAggregatesFilter<"ReviewReply"> | string | null
   comment?: Prisma.StringWithAggregatesFilter<"ReviewReply"> | string
   status?: Prisma.EnumReviewStatusWithAggregatesFilter<"ReviewReply"> | $Enums.ReviewStatus
   googleUpdatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ReviewReply"> | Date | string | null
@@ -318,6 +333,7 @@ export type ReviewReplyCreateInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutReviewRepliesInput
   review: Prisma.ReviewCreateNestedOneWithoutRepliesInput
   author?: Prisma.UserCreateNestedOneWithoutReviewRepliesInput
+  authorPlatformAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutReviewRepliesInput
 }
 
 export type ReviewReplyUncheckedCreateInput = {
@@ -325,6 +341,7 @@ export type ReviewReplyUncheckedCreateInput = {
   organizationId: string
   reviewId: string
   authorUserId?: string | null
+  authorPlatformAdminId?: string | null
   comment: string
   status?: $Enums.ReviewStatus
   googleUpdatedAt?: Date | string | null
@@ -346,6 +363,7 @@ export type ReviewReplyUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutReviewRepliesNestedInput
   review?: Prisma.ReviewUpdateOneRequiredWithoutRepliesNestedInput
   author?: Prisma.UserUpdateOneWithoutReviewRepliesNestedInput
+  authorPlatformAdmin?: Prisma.PlatformAdminUpdateOneWithoutReviewRepliesNestedInput
 }
 
 export type ReviewReplyUncheckedUpdateInput = {
@@ -353,6 +371,7 @@ export type ReviewReplyUncheckedUpdateInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   reviewId?: Prisma.StringFieldUpdateOperationsInput | string
   authorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorPlatformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
   googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -367,6 +386,7 @@ export type ReviewReplyCreateManyInput = {
   organizationId: string
   reviewId: string
   authorUserId?: string | null
+  authorPlatformAdminId?: string | null
   comment: string
   status?: $Enums.ReviewStatus
   googleUpdatedAt?: Date | string | null
@@ -392,6 +412,7 @@ export type ReviewReplyUncheckedUpdateManyInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   reviewId?: Prisma.StringFieldUpdateOperationsInput | string
   authorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorPlatformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
   googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -416,6 +437,7 @@ export type ReviewReplyCountOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   reviewId?: Prisma.SortOrder
   authorUserId?: Prisma.SortOrder
+  authorPlatformAdminId?: Prisma.SortOrder
   comment?: Prisma.SortOrder
   status?: Prisma.SortOrder
   googleUpdatedAt?: Prisma.SortOrder
@@ -430,6 +452,7 @@ export type ReviewReplyMaxOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   reviewId?: Prisma.SortOrder
   authorUserId?: Prisma.SortOrder
+  authorPlatformAdminId?: Prisma.SortOrder
   comment?: Prisma.SortOrder
   status?: Prisma.SortOrder
   googleUpdatedAt?: Prisma.SortOrder
@@ -444,6 +467,7 @@ export type ReviewReplyMinOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   reviewId?: Prisma.SortOrder
   authorUserId?: Prisma.SortOrder
+  authorPlatformAdminId?: Prisma.SortOrder
   comment?: Prisma.SortOrder
   status?: Prisma.SortOrder
   googleUpdatedAt?: Prisma.SortOrder
@@ -451,6 +475,48 @@ export type ReviewReplyMinOrderByAggregateInput = {
   errorMessage?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput = {
+  create?: Prisma.XOR<Prisma.ReviewReplyCreateWithoutAuthorPlatformAdminInput, Prisma.ReviewReplyUncheckedCreateWithoutAuthorPlatformAdminInput> | Prisma.ReviewReplyCreateWithoutAuthorPlatformAdminInput[] | Prisma.ReviewReplyUncheckedCreateWithoutAuthorPlatformAdminInput[]
+  connectOrCreate?: Prisma.ReviewReplyCreateOrConnectWithoutAuthorPlatformAdminInput | Prisma.ReviewReplyCreateOrConnectWithoutAuthorPlatformAdminInput[]
+  createMany?: Prisma.ReviewReplyCreateManyAuthorPlatformAdminInputEnvelope
+  connect?: Prisma.ReviewReplyWhereUniqueInput | Prisma.ReviewReplyWhereUniqueInput[]
+}
+
+export type ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput = {
+  create?: Prisma.XOR<Prisma.ReviewReplyCreateWithoutAuthorPlatformAdminInput, Prisma.ReviewReplyUncheckedCreateWithoutAuthorPlatformAdminInput> | Prisma.ReviewReplyCreateWithoutAuthorPlatformAdminInput[] | Prisma.ReviewReplyUncheckedCreateWithoutAuthorPlatformAdminInput[]
+  connectOrCreate?: Prisma.ReviewReplyCreateOrConnectWithoutAuthorPlatformAdminInput | Prisma.ReviewReplyCreateOrConnectWithoutAuthorPlatformAdminInput[]
+  createMany?: Prisma.ReviewReplyCreateManyAuthorPlatformAdminInputEnvelope
+  connect?: Prisma.ReviewReplyWhereUniqueInput | Prisma.ReviewReplyWhereUniqueInput[]
+}
+
+export type ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewReplyCreateWithoutAuthorPlatformAdminInput, Prisma.ReviewReplyUncheckedCreateWithoutAuthorPlatformAdminInput> | Prisma.ReviewReplyCreateWithoutAuthorPlatformAdminInput[] | Prisma.ReviewReplyUncheckedCreateWithoutAuthorPlatformAdminInput[]
+  connectOrCreate?: Prisma.ReviewReplyCreateOrConnectWithoutAuthorPlatformAdminInput | Prisma.ReviewReplyCreateOrConnectWithoutAuthorPlatformAdminInput[]
+  upsert?: Prisma.ReviewReplyUpsertWithWhereUniqueWithoutAuthorPlatformAdminInput | Prisma.ReviewReplyUpsertWithWhereUniqueWithoutAuthorPlatformAdminInput[]
+  createMany?: Prisma.ReviewReplyCreateManyAuthorPlatformAdminInputEnvelope
+  set?: Prisma.ReviewReplyWhereUniqueInput | Prisma.ReviewReplyWhereUniqueInput[]
+  disconnect?: Prisma.ReviewReplyWhereUniqueInput | Prisma.ReviewReplyWhereUniqueInput[]
+  delete?: Prisma.ReviewReplyWhereUniqueInput | Prisma.ReviewReplyWhereUniqueInput[]
+  connect?: Prisma.ReviewReplyWhereUniqueInput | Prisma.ReviewReplyWhereUniqueInput[]
+  update?: Prisma.ReviewReplyUpdateWithWhereUniqueWithoutAuthorPlatformAdminInput | Prisma.ReviewReplyUpdateWithWhereUniqueWithoutAuthorPlatformAdminInput[]
+  updateMany?: Prisma.ReviewReplyUpdateManyWithWhereWithoutAuthorPlatformAdminInput | Prisma.ReviewReplyUpdateManyWithWhereWithoutAuthorPlatformAdminInput[]
+  deleteMany?: Prisma.ReviewReplyScalarWhereInput | Prisma.ReviewReplyScalarWhereInput[]
+}
+
+export type ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewReplyCreateWithoutAuthorPlatformAdminInput, Prisma.ReviewReplyUncheckedCreateWithoutAuthorPlatformAdminInput> | Prisma.ReviewReplyCreateWithoutAuthorPlatformAdminInput[] | Prisma.ReviewReplyUncheckedCreateWithoutAuthorPlatformAdminInput[]
+  connectOrCreate?: Prisma.ReviewReplyCreateOrConnectWithoutAuthorPlatformAdminInput | Prisma.ReviewReplyCreateOrConnectWithoutAuthorPlatformAdminInput[]
+  upsert?: Prisma.ReviewReplyUpsertWithWhereUniqueWithoutAuthorPlatformAdminInput | Prisma.ReviewReplyUpsertWithWhereUniqueWithoutAuthorPlatformAdminInput[]
+  createMany?: Prisma.ReviewReplyCreateManyAuthorPlatformAdminInputEnvelope
+  set?: Prisma.ReviewReplyWhereUniqueInput | Prisma.ReviewReplyWhereUniqueInput[]
+  disconnect?: Prisma.ReviewReplyWhereUniqueInput | Prisma.ReviewReplyWhereUniqueInput[]
+  delete?: Prisma.ReviewReplyWhereUniqueInput | Prisma.ReviewReplyWhereUniqueInput[]
+  connect?: Prisma.ReviewReplyWhereUniqueInput | Prisma.ReviewReplyWhereUniqueInput[]
+  update?: Prisma.ReviewReplyUpdateWithWhereUniqueWithoutAuthorPlatformAdminInput | Prisma.ReviewReplyUpdateWithWhereUniqueWithoutAuthorPlatformAdminInput[]
+  updateMany?: Prisma.ReviewReplyUpdateManyWithWhereWithoutAuthorPlatformAdminInput | Prisma.ReviewReplyUpdateManyWithWhereWithoutAuthorPlatformAdminInput[]
+  deleteMany?: Prisma.ReviewReplyScalarWhereInput | Prisma.ReviewReplyScalarWhereInput[]
 }
 
 export type ReviewReplyCreateNestedManyWithoutAuthorInput = {
@@ -579,6 +645,78 @@ export type ReviewReplyUncheckedUpdateManyWithoutReviewNestedInput = {
   deleteMany?: Prisma.ReviewReplyScalarWhereInput | Prisma.ReviewReplyScalarWhereInput[]
 }
 
+export type ReviewReplyCreateWithoutAuthorPlatformAdminInput = {
+  id?: string
+  comment: string
+  status?: $Enums.ReviewStatus
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutReviewRepliesInput
+  review: Prisma.ReviewCreateNestedOneWithoutRepliesInput
+  author?: Prisma.UserCreateNestedOneWithoutReviewRepliesInput
+}
+
+export type ReviewReplyUncheckedCreateWithoutAuthorPlatformAdminInput = {
+  id?: string
+  organizationId: string
+  reviewId: string
+  authorUserId?: string | null
+  comment: string
+  status?: $Enums.ReviewStatus
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ReviewReplyCreateOrConnectWithoutAuthorPlatformAdminInput = {
+  where: Prisma.ReviewReplyWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReviewReplyCreateWithoutAuthorPlatformAdminInput, Prisma.ReviewReplyUncheckedCreateWithoutAuthorPlatformAdminInput>
+}
+
+export type ReviewReplyCreateManyAuthorPlatformAdminInputEnvelope = {
+  data: Prisma.ReviewReplyCreateManyAuthorPlatformAdminInput | Prisma.ReviewReplyCreateManyAuthorPlatformAdminInput[]
+  skipDuplicates?: boolean
+}
+
+export type ReviewReplyUpsertWithWhereUniqueWithoutAuthorPlatformAdminInput = {
+  where: Prisma.ReviewReplyWhereUniqueInput
+  update: Prisma.XOR<Prisma.ReviewReplyUpdateWithoutAuthorPlatformAdminInput, Prisma.ReviewReplyUncheckedUpdateWithoutAuthorPlatformAdminInput>
+  create: Prisma.XOR<Prisma.ReviewReplyCreateWithoutAuthorPlatformAdminInput, Prisma.ReviewReplyUncheckedCreateWithoutAuthorPlatformAdminInput>
+}
+
+export type ReviewReplyUpdateWithWhereUniqueWithoutAuthorPlatformAdminInput = {
+  where: Prisma.ReviewReplyWhereUniqueInput
+  data: Prisma.XOR<Prisma.ReviewReplyUpdateWithoutAuthorPlatformAdminInput, Prisma.ReviewReplyUncheckedUpdateWithoutAuthorPlatformAdminInput>
+}
+
+export type ReviewReplyUpdateManyWithWhereWithoutAuthorPlatformAdminInput = {
+  where: Prisma.ReviewReplyScalarWhereInput
+  data: Prisma.XOR<Prisma.ReviewReplyUpdateManyMutationInput, Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminInput>
+}
+
+export type ReviewReplyScalarWhereInput = {
+  AND?: Prisma.ReviewReplyScalarWhereInput | Prisma.ReviewReplyScalarWhereInput[]
+  OR?: Prisma.ReviewReplyScalarWhereInput[]
+  NOT?: Prisma.ReviewReplyScalarWhereInput | Prisma.ReviewReplyScalarWhereInput[]
+  id?: Prisma.UuidFilter<"ReviewReply"> | string
+  organizationId?: Prisma.UuidFilter<"ReviewReply"> | string
+  reviewId?: Prisma.UuidFilter<"ReviewReply"> | string
+  authorUserId?: Prisma.UuidNullableFilter<"ReviewReply"> | string | null
+  authorPlatformAdminId?: Prisma.UuidNullableFilter<"ReviewReply"> | string | null
+  comment?: Prisma.StringFilter<"ReviewReply"> | string
+  status?: Prisma.EnumReviewStatusFilter<"ReviewReply"> | $Enums.ReviewStatus
+  googleUpdatedAt?: Prisma.DateTimeNullableFilter<"ReviewReply"> | Date | string | null
+  publishedAt?: Prisma.DateTimeNullableFilter<"ReviewReply"> | Date | string | null
+  errorMessage?: Prisma.StringNullableFilter<"ReviewReply"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"ReviewReply"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"ReviewReply"> | Date | string
+}
+
 export type ReviewReplyCreateWithoutAuthorInput = {
   id?: string
   comment: string
@@ -590,12 +728,14 @@ export type ReviewReplyCreateWithoutAuthorInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutReviewRepliesInput
   review: Prisma.ReviewCreateNestedOneWithoutRepliesInput
+  authorPlatformAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutReviewRepliesInput
 }
 
 export type ReviewReplyUncheckedCreateWithoutAuthorInput = {
   id?: string
   organizationId: string
   reviewId: string
+  authorPlatformAdminId?: string | null
   comment: string
   status?: $Enums.ReviewStatus
   googleUpdatedAt?: Date | string | null
@@ -631,23 +771,6 @@ export type ReviewReplyUpdateManyWithWhereWithoutAuthorInput = {
   data: Prisma.XOR<Prisma.ReviewReplyUpdateManyMutationInput, Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorInput>
 }
 
-export type ReviewReplyScalarWhereInput = {
-  AND?: Prisma.ReviewReplyScalarWhereInput | Prisma.ReviewReplyScalarWhereInput[]
-  OR?: Prisma.ReviewReplyScalarWhereInput[]
-  NOT?: Prisma.ReviewReplyScalarWhereInput | Prisma.ReviewReplyScalarWhereInput[]
-  id?: Prisma.UuidFilter<"ReviewReply"> | string
-  organizationId?: Prisma.UuidFilter<"ReviewReply"> | string
-  reviewId?: Prisma.UuidFilter<"ReviewReply"> | string
-  authorUserId?: Prisma.UuidNullableFilter<"ReviewReply"> | string | null
-  comment?: Prisma.StringFilter<"ReviewReply"> | string
-  status?: Prisma.EnumReviewStatusFilter<"ReviewReply"> | $Enums.ReviewStatus
-  googleUpdatedAt?: Prisma.DateTimeNullableFilter<"ReviewReply"> | Date | string | null
-  publishedAt?: Prisma.DateTimeNullableFilter<"ReviewReply"> | Date | string | null
-  errorMessage?: Prisma.StringNullableFilter<"ReviewReply"> | string | null
-  createdAt?: Prisma.DateTimeFilter<"ReviewReply"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"ReviewReply"> | Date | string
-}
-
 export type ReviewReplyCreateWithoutOrganizationInput = {
   id?: string
   comment: string
@@ -659,12 +782,14 @@ export type ReviewReplyCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   review: Prisma.ReviewCreateNestedOneWithoutRepliesInput
   author?: Prisma.UserCreateNestedOneWithoutReviewRepliesInput
+  authorPlatformAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutReviewRepliesInput
 }
 
 export type ReviewReplyUncheckedCreateWithoutOrganizationInput = {
   id?: string
   reviewId: string
   authorUserId?: string | null
+  authorPlatformAdminId?: string | null
   comment: string
   status?: $Enums.ReviewStatus
   googleUpdatedAt?: Date | string | null
@@ -711,12 +836,14 @@ export type ReviewReplyCreateWithoutReviewInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutReviewRepliesInput
   author?: Prisma.UserCreateNestedOneWithoutReviewRepliesInput
+  authorPlatformAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutReviewRepliesInput
 }
 
 export type ReviewReplyUncheckedCreateWithoutReviewInput = {
   id?: string
   organizationId: string
   authorUserId?: string | null
+  authorPlatformAdminId?: string | null
   comment: string
   status?: $Enums.ReviewStatus
   googleUpdatedAt?: Date | string | null
@@ -752,10 +879,67 @@ export type ReviewReplyUpdateManyWithWhereWithoutReviewInput = {
   data: Prisma.XOR<Prisma.ReviewReplyUpdateManyMutationInput, Prisma.ReviewReplyUncheckedUpdateManyWithoutReviewInput>
 }
 
+export type ReviewReplyCreateManyAuthorPlatformAdminInput = {
+  id?: string
+  organizationId: string
+  reviewId: string
+  authorUserId?: string | null
+  comment: string
+  status?: $Enums.ReviewStatus
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ReviewReplyUpdateWithoutAuthorPlatformAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  comment?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutReviewRepliesNestedInput
+  review?: Prisma.ReviewUpdateOneRequiredWithoutRepliesNestedInput
+  author?: Prisma.UserUpdateOneWithoutReviewRepliesNestedInput
+}
+
+export type ReviewReplyUncheckedUpdateWithoutAuthorPlatformAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  authorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  comment?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  authorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  comment?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type ReviewReplyCreateManyAuthorInput = {
   id?: string
   organizationId: string
   reviewId: string
+  authorPlatformAdminId?: string | null
   comment: string
   status?: $Enums.ReviewStatus
   googleUpdatedAt?: Date | string | null
@@ -776,12 +960,14 @@ export type ReviewReplyUpdateWithoutAuthorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutReviewRepliesNestedInput
   review?: Prisma.ReviewUpdateOneRequiredWithoutRepliesNestedInput
+  authorPlatformAdmin?: Prisma.PlatformAdminUpdateOneWithoutReviewRepliesNestedInput
 }
 
 export type ReviewReplyUncheckedUpdateWithoutAuthorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   reviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  authorPlatformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
   googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -795,6 +981,7 @@ export type ReviewReplyUncheckedUpdateManyWithoutAuthorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   reviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  authorPlatformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
   googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -808,6 +995,7 @@ export type ReviewReplyCreateManyOrganizationInput = {
   id?: string
   reviewId: string
   authorUserId?: string | null
+  authorPlatformAdminId?: string | null
   comment: string
   status?: $Enums.ReviewStatus
   googleUpdatedAt?: Date | string | null
@@ -828,12 +1016,14 @@ export type ReviewReplyUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUpdateOneRequiredWithoutRepliesNestedInput
   author?: Prisma.UserUpdateOneWithoutReviewRepliesNestedInput
+  authorPlatformAdmin?: Prisma.PlatformAdminUpdateOneWithoutReviewRepliesNestedInput
 }
 
 export type ReviewReplyUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reviewId?: Prisma.StringFieldUpdateOperationsInput | string
   authorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorPlatformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
   googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -847,6 +1037,7 @@ export type ReviewReplyUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reviewId?: Prisma.StringFieldUpdateOperationsInput | string
   authorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorPlatformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
   googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -860,6 +1051,7 @@ export type ReviewReplyCreateManyReviewInput = {
   id?: string
   organizationId: string
   authorUserId?: string | null
+  authorPlatformAdminId?: string | null
   comment: string
   status?: $Enums.ReviewStatus
   googleUpdatedAt?: Date | string | null
@@ -880,12 +1072,14 @@ export type ReviewReplyUpdateWithoutReviewInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutReviewRepliesNestedInput
   author?: Prisma.UserUpdateOneWithoutReviewRepliesNestedInput
+  authorPlatformAdmin?: Prisma.PlatformAdminUpdateOneWithoutReviewRepliesNestedInput
 }
 
 export type ReviewReplyUncheckedUpdateWithoutReviewInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   authorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorPlatformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
   googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -899,6 +1093,7 @@ export type ReviewReplyUncheckedUpdateManyWithoutReviewInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   authorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorPlatformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
   googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -915,6 +1110,7 @@ export type ReviewReplySelect<ExtArgs extends runtime.Types.Extensions.InternalA
   organizationId?: boolean
   reviewId?: boolean
   authorUserId?: boolean
+  authorPlatformAdminId?: boolean
   comment?: boolean
   status?: boolean
   googleUpdatedAt?: boolean
@@ -925,6 +1121,7 @@ export type ReviewReplySelect<ExtArgs extends runtime.Types.Extensions.InternalA
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
   author?: boolean | Prisma.ReviewReply$authorArgs<ExtArgs>
+  authorPlatformAdmin?: boolean | Prisma.ReviewReply$authorPlatformAdminArgs<ExtArgs>
 }, ExtArgs["result"]["reviewReply"]>
 
 export type ReviewReplySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -932,6 +1129,7 @@ export type ReviewReplySelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   organizationId?: boolean
   reviewId?: boolean
   authorUserId?: boolean
+  authorPlatformAdminId?: boolean
   comment?: boolean
   status?: boolean
   googleUpdatedAt?: boolean
@@ -942,6 +1140,7 @@ export type ReviewReplySelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
   author?: boolean | Prisma.ReviewReply$authorArgs<ExtArgs>
+  authorPlatformAdmin?: boolean | Prisma.ReviewReply$authorPlatformAdminArgs<ExtArgs>
 }, ExtArgs["result"]["reviewReply"]>
 
 export type ReviewReplySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -949,6 +1148,7 @@ export type ReviewReplySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   organizationId?: boolean
   reviewId?: boolean
   authorUserId?: boolean
+  authorPlatformAdminId?: boolean
   comment?: boolean
   status?: boolean
   googleUpdatedAt?: boolean
@@ -959,6 +1159,7 @@ export type ReviewReplySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
   author?: boolean | Prisma.ReviewReply$authorArgs<ExtArgs>
+  authorPlatformAdmin?: boolean | Prisma.ReviewReply$authorPlatformAdminArgs<ExtArgs>
 }, ExtArgs["result"]["reviewReply"]>
 
 export type ReviewReplySelectScalar = {
@@ -966,6 +1167,7 @@ export type ReviewReplySelectScalar = {
   organizationId?: boolean
   reviewId?: boolean
   authorUserId?: boolean
+  authorPlatformAdminId?: boolean
   comment?: boolean
   status?: boolean
   googleUpdatedAt?: boolean
@@ -975,21 +1177,24 @@ export type ReviewReplySelectScalar = {
   updatedAt?: boolean
 }
 
-export type ReviewReplyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "reviewId" | "authorUserId" | "comment" | "status" | "googleUpdatedAt" | "publishedAt" | "errorMessage" | "createdAt" | "updatedAt", ExtArgs["result"]["reviewReply"]>
+export type ReviewReplyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "reviewId" | "authorUserId" | "authorPlatformAdminId" | "comment" | "status" | "googleUpdatedAt" | "publishedAt" | "errorMessage" | "createdAt" | "updatedAt", ExtArgs["result"]["reviewReply"]>
 export type ReviewReplyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
   author?: boolean | Prisma.ReviewReply$authorArgs<ExtArgs>
+  authorPlatformAdmin?: boolean | Prisma.ReviewReply$authorPlatformAdminArgs<ExtArgs>
 }
 export type ReviewReplyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
   author?: boolean | Prisma.ReviewReply$authorArgs<ExtArgs>
+  authorPlatformAdmin?: boolean | Prisma.ReviewReply$authorPlatformAdminArgs<ExtArgs>
 }
 export type ReviewReplyIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
   author?: boolean | Prisma.ReviewReply$authorArgs<ExtArgs>
+  authorPlatformAdmin?: boolean | Prisma.ReviewReply$authorPlatformAdminArgs<ExtArgs>
 }
 
 export type $ReviewReplyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -998,12 +1203,14 @@ export type $ReviewReplyPayload<ExtArgs extends runtime.Types.Extensions.Interna
     organization: Prisma.$OrganizationPayload<ExtArgs>
     review: Prisma.$ReviewPayload<ExtArgs>
     author: Prisma.$UserPayload<ExtArgs> | null
+    authorPlatformAdmin: Prisma.$PlatformAdminPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     organizationId: string
     reviewId: string
     authorUserId: string | null
+    authorPlatformAdminId: string | null
     comment: string
     status: $Enums.ReviewStatus
     googleUpdatedAt: Date | null
@@ -1408,6 +1615,7 @@ export interface Prisma__ReviewReplyClient<T, Null = never, ExtArgs extends runt
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   review<T extends Prisma.ReviewDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReviewDefaultArgs<ExtArgs>>): Prisma.Prisma__ReviewClient<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   author<T extends Prisma.ReviewReply$authorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReviewReply$authorArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  authorPlatformAdmin<T extends Prisma.ReviewReply$authorPlatformAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReviewReply$authorPlatformAdminArgs<ExtArgs>>): Prisma.Prisma__PlatformAdminClient<runtime.Types.Result.GetResult<Prisma.$PlatformAdminPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1441,6 +1649,7 @@ export interface ReviewReplyFieldRefs {
   readonly organizationId: Prisma.FieldRef<"ReviewReply", 'String'>
   readonly reviewId: Prisma.FieldRef<"ReviewReply", 'String'>
   readonly authorUserId: Prisma.FieldRef<"ReviewReply", 'String'>
+  readonly authorPlatformAdminId: Prisma.FieldRef<"ReviewReply", 'String'>
   readonly comment: Prisma.FieldRef<"ReviewReply", 'String'>
   readonly status: Prisma.FieldRef<"ReviewReply", 'ReviewStatus'>
   readonly googleUpdatedAt: Prisma.FieldRef<"ReviewReply", 'DateTime'>
@@ -1865,6 +2074,25 @@ export type ReviewReply$authorArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * ReviewReply.authorPlatformAdmin
+ */
+export type ReviewReply$authorPlatformAdminArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlatformAdmin
+   */
+  select?: Prisma.PlatformAdminSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlatformAdmin
+   */
+  omit?: Prisma.PlatformAdminOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformAdminInclude<ExtArgs> | null
+  where?: Prisma.PlatformAdminWhereInput
 }
 
 /**

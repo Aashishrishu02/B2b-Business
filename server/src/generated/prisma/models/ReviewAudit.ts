@@ -28,6 +28,7 @@ export type ReviewAuditMinAggregateOutputType = {
   id: string | null
   reviewId: string | null
   actorUserId: string | null
+  actorPlatformAdminId: string | null
   action: $Enums.ReviewAuditAction | null
   fromStatus: $Enums.ReviewStatus | null
   toStatus: $Enums.ReviewStatus | null
@@ -38,6 +39,7 @@ export type ReviewAuditMaxAggregateOutputType = {
   id: string | null
   reviewId: string | null
   actorUserId: string | null
+  actorPlatformAdminId: string | null
   action: $Enums.ReviewAuditAction | null
   fromStatus: $Enums.ReviewStatus | null
   toStatus: $Enums.ReviewStatus | null
@@ -48,6 +50,7 @@ export type ReviewAuditCountAggregateOutputType = {
   id: number
   reviewId: number
   actorUserId: number
+  actorPlatformAdminId: number
   action: number
   fromStatus: number
   toStatus: number
@@ -61,6 +64,7 @@ export type ReviewAuditMinAggregateInputType = {
   id?: true
   reviewId?: true
   actorUserId?: true
+  actorPlatformAdminId?: true
   action?: true
   fromStatus?: true
   toStatus?: true
@@ -71,6 +75,7 @@ export type ReviewAuditMaxAggregateInputType = {
   id?: true
   reviewId?: true
   actorUserId?: true
+  actorPlatformAdminId?: true
   action?: true
   fromStatus?: true
   toStatus?: true
@@ -81,6 +86,7 @@ export type ReviewAuditCountAggregateInputType = {
   id?: true
   reviewId?: true
   actorUserId?: true
+  actorPlatformAdminId?: true
   action?: true
   fromStatus?: true
   toStatus?: true
@@ -165,6 +171,7 @@ export type ReviewAuditGroupByOutputType = {
   id: string
   reviewId: string
   actorUserId: string | null
+  actorPlatformAdminId: string | null
   action: $Enums.ReviewAuditAction
   fromStatus: $Enums.ReviewStatus | null
   toStatus: $Enums.ReviewStatus | null
@@ -197,6 +204,7 @@ export type ReviewAuditWhereInput = {
   id?: Prisma.UuidFilter<"ReviewAudit"> | string
   reviewId?: Prisma.UuidFilter<"ReviewAudit"> | string
   actorUserId?: Prisma.UuidNullableFilter<"ReviewAudit"> | string | null
+  actorPlatformAdminId?: Prisma.UuidNullableFilter<"ReviewAudit"> | string | null
   action?: Prisma.EnumReviewAuditActionFilter<"ReviewAudit"> | $Enums.ReviewAuditAction
   fromStatus?: Prisma.EnumReviewStatusNullableFilter<"ReviewAudit"> | $Enums.ReviewStatus | null
   toStatus?: Prisma.EnumReviewStatusNullableFilter<"ReviewAudit"> | $Enums.ReviewStatus | null
@@ -204,12 +212,14 @@ export type ReviewAuditWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"ReviewAudit"> | Date | string
   review?: Prisma.XOR<Prisma.ReviewScalarRelationFilter, Prisma.ReviewWhereInput>
   actor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  actorPlatformAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
 }
 
 export type ReviewAuditOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   reviewId?: Prisma.SortOrder
   actorUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  actorPlatformAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   action?: Prisma.SortOrder
   fromStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   toStatus?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -217,6 +227,7 @@ export type ReviewAuditOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   review?: Prisma.ReviewOrderByWithRelationInput
   actor?: Prisma.UserOrderByWithRelationInput
+  actorPlatformAdmin?: Prisma.PlatformAdminOrderByWithRelationInput
 }
 
 export type ReviewAuditWhereUniqueInput = Prisma.AtLeast<{
@@ -226,6 +237,7 @@ export type ReviewAuditWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ReviewAuditWhereInput | Prisma.ReviewAuditWhereInput[]
   reviewId?: Prisma.UuidFilter<"ReviewAudit"> | string
   actorUserId?: Prisma.UuidNullableFilter<"ReviewAudit"> | string | null
+  actorPlatformAdminId?: Prisma.UuidNullableFilter<"ReviewAudit"> | string | null
   action?: Prisma.EnumReviewAuditActionFilter<"ReviewAudit"> | $Enums.ReviewAuditAction
   fromStatus?: Prisma.EnumReviewStatusNullableFilter<"ReviewAudit"> | $Enums.ReviewStatus | null
   toStatus?: Prisma.EnumReviewStatusNullableFilter<"ReviewAudit"> | $Enums.ReviewStatus | null
@@ -233,12 +245,14 @@ export type ReviewAuditWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"ReviewAudit"> | Date | string
   review?: Prisma.XOR<Prisma.ReviewScalarRelationFilter, Prisma.ReviewWhereInput>
   actor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  actorPlatformAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
 }, "id">
 
 export type ReviewAuditOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   reviewId?: Prisma.SortOrder
   actorUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  actorPlatformAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   action?: Prisma.SortOrder
   fromStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   toStatus?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -256,6 +270,7 @@ export type ReviewAuditScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"ReviewAudit"> | string
   reviewId?: Prisma.UuidWithAggregatesFilter<"ReviewAudit"> | string
   actorUserId?: Prisma.UuidNullableWithAggregatesFilter<"ReviewAudit"> | string | null
+  actorPlatformAdminId?: Prisma.UuidNullableWithAggregatesFilter<"ReviewAudit"> | string | null
   action?: Prisma.EnumReviewAuditActionWithAggregatesFilter<"ReviewAudit"> | $Enums.ReviewAuditAction
   fromStatus?: Prisma.EnumReviewStatusNullableWithAggregatesFilter<"ReviewAudit"> | $Enums.ReviewStatus | null
   toStatus?: Prisma.EnumReviewStatusNullableWithAggregatesFilter<"ReviewAudit"> | $Enums.ReviewStatus | null
@@ -272,12 +287,14 @@ export type ReviewAuditCreateInput = {
   createdAt?: Date | string
   review: Prisma.ReviewCreateNestedOneWithoutAuditsInput
   actor?: Prisma.UserCreateNestedOneWithoutReviewAuditsInput
+  actorPlatformAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutReviewAuditsInput
 }
 
 export type ReviewAuditUncheckedCreateInput = {
   id?: string
   reviewId: string
   actorUserId?: string | null
+  actorPlatformAdminId?: string | null
   action: $Enums.ReviewAuditAction
   fromStatus?: $Enums.ReviewStatus | null
   toStatus?: $Enums.ReviewStatus | null
@@ -294,12 +311,14 @@ export type ReviewAuditUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUpdateOneRequiredWithoutAuditsNestedInput
   actor?: Prisma.UserUpdateOneWithoutReviewAuditsNestedInput
+  actorPlatformAdmin?: Prisma.PlatformAdminUpdateOneWithoutReviewAuditsNestedInput
 }
 
 export type ReviewAuditUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reviewId?: Prisma.StringFieldUpdateOperationsInput | string
   actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorPlatformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.EnumReviewAuditActionFieldUpdateOperationsInput | $Enums.ReviewAuditAction
   fromStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
   toStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
@@ -311,6 +330,7 @@ export type ReviewAuditCreateManyInput = {
   id?: string
   reviewId: string
   actorUserId?: string | null
+  actorPlatformAdminId?: string | null
   action: $Enums.ReviewAuditAction
   fromStatus?: $Enums.ReviewStatus | null
   toStatus?: $Enums.ReviewStatus | null
@@ -331,6 +351,7 @@ export type ReviewAuditUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reviewId?: Prisma.StringFieldUpdateOperationsInput | string
   actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorPlatformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.EnumReviewAuditActionFieldUpdateOperationsInput | $Enums.ReviewAuditAction
   fromStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
   toStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
@@ -352,6 +373,7 @@ export type ReviewAuditCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   reviewId?: Prisma.SortOrder
   actorUserId?: Prisma.SortOrder
+  actorPlatformAdminId?: Prisma.SortOrder
   action?: Prisma.SortOrder
   fromStatus?: Prisma.SortOrder
   toStatus?: Prisma.SortOrder
@@ -363,6 +385,7 @@ export type ReviewAuditMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   reviewId?: Prisma.SortOrder
   actorUserId?: Prisma.SortOrder
+  actorPlatformAdminId?: Prisma.SortOrder
   action?: Prisma.SortOrder
   fromStatus?: Prisma.SortOrder
   toStatus?: Prisma.SortOrder
@@ -373,10 +396,53 @@ export type ReviewAuditMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   reviewId?: Prisma.SortOrder
   actorUserId?: Prisma.SortOrder
+  actorPlatformAdminId?: Prisma.SortOrder
   action?: Prisma.SortOrder
   fromStatus?: Prisma.SortOrder
   toStatus?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput = {
+  create?: Prisma.XOR<Prisma.ReviewAuditCreateWithoutActorPlatformAdminInput, Prisma.ReviewAuditUncheckedCreateWithoutActorPlatformAdminInput> | Prisma.ReviewAuditCreateWithoutActorPlatformAdminInput[] | Prisma.ReviewAuditUncheckedCreateWithoutActorPlatformAdminInput[]
+  connectOrCreate?: Prisma.ReviewAuditCreateOrConnectWithoutActorPlatformAdminInput | Prisma.ReviewAuditCreateOrConnectWithoutActorPlatformAdminInput[]
+  createMany?: Prisma.ReviewAuditCreateManyActorPlatformAdminInputEnvelope
+  connect?: Prisma.ReviewAuditWhereUniqueInput | Prisma.ReviewAuditWhereUniqueInput[]
+}
+
+export type ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput = {
+  create?: Prisma.XOR<Prisma.ReviewAuditCreateWithoutActorPlatformAdminInput, Prisma.ReviewAuditUncheckedCreateWithoutActorPlatformAdminInput> | Prisma.ReviewAuditCreateWithoutActorPlatformAdminInput[] | Prisma.ReviewAuditUncheckedCreateWithoutActorPlatformAdminInput[]
+  connectOrCreate?: Prisma.ReviewAuditCreateOrConnectWithoutActorPlatformAdminInput | Prisma.ReviewAuditCreateOrConnectWithoutActorPlatformAdminInput[]
+  createMany?: Prisma.ReviewAuditCreateManyActorPlatformAdminInputEnvelope
+  connect?: Prisma.ReviewAuditWhereUniqueInput | Prisma.ReviewAuditWhereUniqueInput[]
+}
+
+export type ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewAuditCreateWithoutActorPlatformAdminInput, Prisma.ReviewAuditUncheckedCreateWithoutActorPlatformAdminInput> | Prisma.ReviewAuditCreateWithoutActorPlatformAdminInput[] | Prisma.ReviewAuditUncheckedCreateWithoutActorPlatformAdminInput[]
+  connectOrCreate?: Prisma.ReviewAuditCreateOrConnectWithoutActorPlatformAdminInput | Prisma.ReviewAuditCreateOrConnectWithoutActorPlatformAdminInput[]
+  upsert?: Prisma.ReviewAuditUpsertWithWhereUniqueWithoutActorPlatformAdminInput | Prisma.ReviewAuditUpsertWithWhereUniqueWithoutActorPlatformAdminInput[]
+  createMany?: Prisma.ReviewAuditCreateManyActorPlatformAdminInputEnvelope
+  set?: Prisma.ReviewAuditWhereUniqueInput | Prisma.ReviewAuditWhereUniqueInput[]
+  disconnect?: Prisma.ReviewAuditWhereUniqueInput | Prisma.ReviewAuditWhereUniqueInput[]
+  delete?: Prisma.ReviewAuditWhereUniqueInput | Prisma.ReviewAuditWhereUniqueInput[]
+  connect?: Prisma.ReviewAuditWhereUniqueInput | Prisma.ReviewAuditWhereUniqueInput[]
+  update?: Prisma.ReviewAuditUpdateWithWhereUniqueWithoutActorPlatformAdminInput | Prisma.ReviewAuditUpdateWithWhereUniqueWithoutActorPlatformAdminInput[]
+  updateMany?: Prisma.ReviewAuditUpdateManyWithWhereWithoutActorPlatformAdminInput | Prisma.ReviewAuditUpdateManyWithWhereWithoutActorPlatformAdminInput[]
+  deleteMany?: Prisma.ReviewAuditScalarWhereInput | Prisma.ReviewAuditScalarWhereInput[]
+}
+
+export type ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewAuditCreateWithoutActorPlatformAdminInput, Prisma.ReviewAuditUncheckedCreateWithoutActorPlatformAdminInput> | Prisma.ReviewAuditCreateWithoutActorPlatformAdminInput[] | Prisma.ReviewAuditUncheckedCreateWithoutActorPlatformAdminInput[]
+  connectOrCreate?: Prisma.ReviewAuditCreateOrConnectWithoutActorPlatformAdminInput | Prisma.ReviewAuditCreateOrConnectWithoutActorPlatformAdminInput[]
+  upsert?: Prisma.ReviewAuditUpsertWithWhereUniqueWithoutActorPlatformAdminInput | Prisma.ReviewAuditUpsertWithWhereUniqueWithoutActorPlatformAdminInput[]
+  createMany?: Prisma.ReviewAuditCreateManyActorPlatformAdminInputEnvelope
+  set?: Prisma.ReviewAuditWhereUniqueInput | Prisma.ReviewAuditWhereUniqueInput[]
+  disconnect?: Prisma.ReviewAuditWhereUniqueInput | Prisma.ReviewAuditWhereUniqueInput[]
+  delete?: Prisma.ReviewAuditWhereUniqueInput | Prisma.ReviewAuditWhereUniqueInput[]
+  connect?: Prisma.ReviewAuditWhereUniqueInput | Prisma.ReviewAuditWhereUniqueInput[]
+  update?: Prisma.ReviewAuditUpdateWithWhereUniqueWithoutActorPlatformAdminInput | Prisma.ReviewAuditUpdateWithWhereUniqueWithoutActorPlatformAdminInput[]
+  updateMany?: Prisma.ReviewAuditUpdateManyWithWhereWithoutActorPlatformAdminInput | Prisma.ReviewAuditUpdateManyWithWhereWithoutActorPlatformAdminInput[]
+  deleteMany?: Prisma.ReviewAuditScalarWhereInput | Prisma.ReviewAuditScalarWhereInput[]
 }
 
 export type ReviewAuditCreateNestedManyWithoutActorInput = {
@@ -471,6 +537,69 @@ export type NullableEnumReviewStatusFieldUpdateOperationsInput = {
   set?: $Enums.ReviewStatus | null
 }
 
+export type ReviewAuditCreateWithoutActorPlatformAdminInput = {
+  id?: string
+  action: $Enums.ReviewAuditAction
+  fromStatus?: $Enums.ReviewStatus | null
+  toStatus?: $Enums.ReviewStatus | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  review: Prisma.ReviewCreateNestedOneWithoutAuditsInput
+  actor?: Prisma.UserCreateNestedOneWithoutReviewAuditsInput
+}
+
+export type ReviewAuditUncheckedCreateWithoutActorPlatformAdminInput = {
+  id?: string
+  reviewId: string
+  actorUserId?: string | null
+  action: $Enums.ReviewAuditAction
+  fromStatus?: $Enums.ReviewStatus | null
+  toStatus?: $Enums.ReviewStatus | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+}
+
+export type ReviewAuditCreateOrConnectWithoutActorPlatformAdminInput = {
+  where: Prisma.ReviewAuditWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReviewAuditCreateWithoutActorPlatformAdminInput, Prisma.ReviewAuditUncheckedCreateWithoutActorPlatformAdminInput>
+}
+
+export type ReviewAuditCreateManyActorPlatformAdminInputEnvelope = {
+  data: Prisma.ReviewAuditCreateManyActorPlatformAdminInput | Prisma.ReviewAuditCreateManyActorPlatformAdminInput[]
+  skipDuplicates?: boolean
+}
+
+export type ReviewAuditUpsertWithWhereUniqueWithoutActorPlatformAdminInput = {
+  where: Prisma.ReviewAuditWhereUniqueInput
+  update: Prisma.XOR<Prisma.ReviewAuditUpdateWithoutActorPlatformAdminInput, Prisma.ReviewAuditUncheckedUpdateWithoutActorPlatformAdminInput>
+  create: Prisma.XOR<Prisma.ReviewAuditCreateWithoutActorPlatformAdminInput, Prisma.ReviewAuditUncheckedCreateWithoutActorPlatformAdminInput>
+}
+
+export type ReviewAuditUpdateWithWhereUniqueWithoutActorPlatformAdminInput = {
+  where: Prisma.ReviewAuditWhereUniqueInput
+  data: Prisma.XOR<Prisma.ReviewAuditUpdateWithoutActorPlatformAdminInput, Prisma.ReviewAuditUncheckedUpdateWithoutActorPlatformAdminInput>
+}
+
+export type ReviewAuditUpdateManyWithWhereWithoutActorPlatformAdminInput = {
+  where: Prisma.ReviewAuditScalarWhereInput
+  data: Prisma.XOR<Prisma.ReviewAuditUpdateManyMutationInput, Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminInput>
+}
+
+export type ReviewAuditScalarWhereInput = {
+  AND?: Prisma.ReviewAuditScalarWhereInput | Prisma.ReviewAuditScalarWhereInput[]
+  OR?: Prisma.ReviewAuditScalarWhereInput[]
+  NOT?: Prisma.ReviewAuditScalarWhereInput | Prisma.ReviewAuditScalarWhereInput[]
+  id?: Prisma.UuidFilter<"ReviewAudit"> | string
+  reviewId?: Prisma.UuidFilter<"ReviewAudit"> | string
+  actorUserId?: Prisma.UuidNullableFilter<"ReviewAudit"> | string | null
+  actorPlatformAdminId?: Prisma.UuidNullableFilter<"ReviewAudit"> | string | null
+  action?: Prisma.EnumReviewAuditActionFilter<"ReviewAudit"> | $Enums.ReviewAuditAction
+  fromStatus?: Prisma.EnumReviewStatusNullableFilter<"ReviewAudit"> | $Enums.ReviewStatus | null
+  toStatus?: Prisma.EnumReviewStatusNullableFilter<"ReviewAudit"> | $Enums.ReviewStatus | null
+  details?: Prisma.JsonNullableFilter<"ReviewAudit">
+  createdAt?: Prisma.DateTimeFilter<"ReviewAudit"> | Date | string
+}
+
 export type ReviewAuditCreateWithoutActorInput = {
   id?: string
   action: $Enums.ReviewAuditAction
@@ -479,11 +608,13 @@ export type ReviewAuditCreateWithoutActorInput = {
   details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   review: Prisma.ReviewCreateNestedOneWithoutAuditsInput
+  actorPlatformAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutReviewAuditsInput
 }
 
 export type ReviewAuditUncheckedCreateWithoutActorInput = {
   id?: string
   reviewId: string
+  actorPlatformAdminId?: string | null
   action: $Enums.ReviewAuditAction
   fromStatus?: $Enums.ReviewStatus | null
   toStatus?: $Enums.ReviewStatus | null
@@ -517,20 +648,6 @@ export type ReviewAuditUpdateManyWithWhereWithoutActorInput = {
   data: Prisma.XOR<Prisma.ReviewAuditUpdateManyMutationInput, Prisma.ReviewAuditUncheckedUpdateManyWithoutActorInput>
 }
 
-export type ReviewAuditScalarWhereInput = {
-  AND?: Prisma.ReviewAuditScalarWhereInput | Prisma.ReviewAuditScalarWhereInput[]
-  OR?: Prisma.ReviewAuditScalarWhereInput[]
-  NOT?: Prisma.ReviewAuditScalarWhereInput | Prisma.ReviewAuditScalarWhereInput[]
-  id?: Prisma.UuidFilter<"ReviewAudit"> | string
-  reviewId?: Prisma.UuidFilter<"ReviewAudit"> | string
-  actorUserId?: Prisma.UuidNullableFilter<"ReviewAudit"> | string | null
-  action?: Prisma.EnumReviewAuditActionFilter<"ReviewAudit"> | $Enums.ReviewAuditAction
-  fromStatus?: Prisma.EnumReviewStatusNullableFilter<"ReviewAudit"> | $Enums.ReviewStatus | null
-  toStatus?: Prisma.EnumReviewStatusNullableFilter<"ReviewAudit"> | $Enums.ReviewStatus | null
-  details?: Prisma.JsonNullableFilter<"ReviewAudit">
-  createdAt?: Prisma.DateTimeFilter<"ReviewAudit"> | Date | string
-}
-
 export type ReviewAuditCreateWithoutReviewInput = {
   id?: string
   action: $Enums.ReviewAuditAction
@@ -539,11 +656,13 @@ export type ReviewAuditCreateWithoutReviewInput = {
   details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   actor?: Prisma.UserCreateNestedOneWithoutReviewAuditsInput
+  actorPlatformAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutReviewAuditsInput
 }
 
 export type ReviewAuditUncheckedCreateWithoutReviewInput = {
   id?: string
   actorUserId?: string | null
+  actorPlatformAdminId?: string | null
   action: $Enums.ReviewAuditAction
   fromStatus?: $Enums.ReviewStatus | null
   toStatus?: $Enums.ReviewStatus | null
@@ -577,9 +696,54 @@ export type ReviewAuditUpdateManyWithWhereWithoutReviewInput = {
   data: Prisma.XOR<Prisma.ReviewAuditUpdateManyMutationInput, Prisma.ReviewAuditUncheckedUpdateManyWithoutReviewInput>
 }
 
+export type ReviewAuditCreateManyActorPlatformAdminInput = {
+  id?: string
+  reviewId: string
+  actorUserId?: string | null
+  action: $Enums.ReviewAuditAction
+  fromStatus?: $Enums.ReviewStatus | null
+  toStatus?: $Enums.ReviewStatus | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+}
+
+export type ReviewAuditUpdateWithoutActorPlatformAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  action?: Prisma.EnumReviewAuditActionFieldUpdateOperationsInput | $Enums.ReviewAuditAction
+  fromStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
+  toStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  review?: Prisma.ReviewUpdateOneRequiredWithoutAuditsNestedInput
+  actor?: Prisma.UserUpdateOneWithoutReviewAuditsNestedInput
+}
+
+export type ReviewAuditUncheckedUpdateWithoutActorPlatformAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  action?: Prisma.EnumReviewAuditActionFieldUpdateOperationsInput | $Enums.ReviewAuditAction
+  fromStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
+  toStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  action?: Prisma.EnumReviewAuditActionFieldUpdateOperationsInput | $Enums.ReviewAuditAction
+  fromStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
+  toStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type ReviewAuditCreateManyActorInput = {
   id?: string
   reviewId: string
+  actorPlatformAdminId?: string | null
   action: $Enums.ReviewAuditAction
   fromStatus?: $Enums.ReviewStatus | null
   toStatus?: $Enums.ReviewStatus | null
@@ -595,11 +759,13 @@ export type ReviewAuditUpdateWithoutActorInput = {
   details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   review?: Prisma.ReviewUpdateOneRequiredWithoutAuditsNestedInput
+  actorPlatformAdmin?: Prisma.PlatformAdminUpdateOneWithoutReviewAuditsNestedInput
 }
 
 export type ReviewAuditUncheckedUpdateWithoutActorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  actorPlatformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.EnumReviewAuditActionFieldUpdateOperationsInput | $Enums.ReviewAuditAction
   fromStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
   toStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
@@ -610,6 +776,7 @@ export type ReviewAuditUncheckedUpdateWithoutActorInput = {
 export type ReviewAuditUncheckedUpdateManyWithoutActorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  actorPlatformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.EnumReviewAuditActionFieldUpdateOperationsInput | $Enums.ReviewAuditAction
   fromStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
   toStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
@@ -620,6 +787,7 @@ export type ReviewAuditUncheckedUpdateManyWithoutActorInput = {
 export type ReviewAuditCreateManyReviewInput = {
   id?: string
   actorUserId?: string | null
+  actorPlatformAdminId?: string | null
   action: $Enums.ReviewAuditAction
   fromStatus?: $Enums.ReviewStatus | null
   toStatus?: $Enums.ReviewStatus | null
@@ -635,11 +803,13 @@ export type ReviewAuditUpdateWithoutReviewInput = {
   details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actor?: Prisma.UserUpdateOneWithoutReviewAuditsNestedInput
+  actorPlatformAdmin?: Prisma.PlatformAdminUpdateOneWithoutReviewAuditsNestedInput
 }
 
 export type ReviewAuditUncheckedUpdateWithoutReviewInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorPlatformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.EnumReviewAuditActionFieldUpdateOperationsInput | $Enums.ReviewAuditAction
   fromStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
   toStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
@@ -650,6 +820,7 @@ export type ReviewAuditUncheckedUpdateWithoutReviewInput = {
 export type ReviewAuditUncheckedUpdateManyWithoutReviewInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorPlatformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.EnumReviewAuditActionFieldUpdateOperationsInput | $Enums.ReviewAuditAction
   fromStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
   toStatus?: Prisma.NullableEnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus | null
@@ -663,6 +834,7 @@ export type ReviewAuditSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   id?: boolean
   reviewId?: boolean
   actorUserId?: boolean
+  actorPlatformAdminId?: boolean
   action?: boolean
   fromStatus?: boolean
   toStatus?: boolean
@@ -670,12 +842,14 @@ export type ReviewAuditSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   createdAt?: boolean
   review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.ReviewAudit$actorArgs<ExtArgs>
+  actorPlatformAdmin?: boolean | Prisma.ReviewAudit$actorPlatformAdminArgs<ExtArgs>
 }, ExtArgs["result"]["reviewAudit"]>
 
 export type ReviewAuditSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   reviewId?: boolean
   actorUserId?: boolean
+  actorPlatformAdminId?: boolean
   action?: boolean
   fromStatus?: boolean
   toStatus?: boolean
@@ -683,12 +857,14 @@ export type ReviewAuditSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   createdAt?: boolean
   review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.ReviewAudit$actorArgs<ExtArgs>
+  actorPlatformAdmin?: boolean | Prisma.ReviewAudit$actorPlatformAdminArgs<ExtArgs>
 }, ExtArgs["result"]["reviewAudit"]>
 
 export type ReviewAuditSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   reviewId?: boolean
   actorUserId?: boolean
+  actorPlatformAdminId?: boolean
   action?: boolean
   fromStatus?: boolean
   toStatus?: boolean
@@ -696,12 +872,14 @@ export type ReviewAuditSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   createdAt?: boolean
   review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.ReviewAudit$actorArgs<ExtArgs>
+  actorPlatformAdmin?: boolean | Prisma.ReviewAudit$actorPlatformAdminArgs<ExtArgs>
 }, ExtArgs["result"]["reviewAudit"]>
 
 export type ReviewAuditSelectScalar = {
   id?: boolean
   reviewId?: boolean
   actorUserId?: boolean
+  actorPlatformAdminId?: boolean
   action?: boolean
   fromStatus?: boolean
   toStatus?: boolean
@@ -709,18 +887,21 @@ export type ReviewAuditSelectScalar = {
   createdAt?: boolean
 }
 
-export type ReviewAuditOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reviewId" | "actorUserId" | "action" | "fromStatus" | "toStatus" | "details" | "createdAt", ExtArgs["result"]["reviewAudit"]>
+export type ReviewAuditOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reviewId" | "actorUserId" | "actorPlatformAdminId" | "action" | "fromStatus" | "toStatus" | "details" | "createdAt", ExtArgs["result"]["reviewAudit"]>
 export type ReviewAuditInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.ReviewAudit$actorArgs<ExtArgs>
+  actorPlatformAdmin?: boolean | Prisma.ReviewAudit$actorPlatformAdminArgs<ExtArgs>
 }
 export type ReviewAuditIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.ReviewAudit$actorArgs<ExtArgs>
+  actorPlatformAdmin?: boolean | Prisma.ReviewAudit$actorPlatformAdminArgs<ExtArgs>
 }
 export type ReviewAuditIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.ReviewAudit$actorArgs<ExtArgs>
+  actorPlatformAdmin?: boolean | Prisma.ReviewAudit$actorPlatformAdminArgs<ExtArgs>
 }
 
 export type $ReviewAuditPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -728,11 +909,13 @@ export type $ReviewAuditPayload<ExtArgs extends runtime.Types.Extensions.Interna
   objects: {
     review: Prisma.$ReviewPayload<ExtArgs>
     actor: Prisma.$UserPayload<ExtArgs> | null
+    actorPlatformAdmin: Prisma.$PlatformAdminPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     reviewId: string
     actorUserId: string | null
+    actorPlatformAdminId: string | null
     action: $Enums.ReviewAuditAction
     fromStatus: $Enums.ReviewStatus | null
     toStatus: $Enums.ReviewStatus | null
@@ -1134,6 +1317,7 @@ export interface Prisma__ReviewAuditClient<T, Null = never, ExtArgs extends runt
   readonly [Symbol.toStringTag]: "PrismaPromise"
   review<T extends Prisma.ReviewDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReviewDefaultArgs<ExtArgs>>): Prisma.Prisma__ReviewClient<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   actor<T extends Prisma.ReviewAudit$actorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReviewAudit$actorArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  actorPlatformAdmin<T extends Prisma.ReviewAudit$actorPlatformAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReviewAudit$actorPlatformAdminArgs<ExtArgs>>): Prisma.Prisma__PlatformAdminClient<runtime.Types.Result.GetResult<Prisma.$PlatformAdminPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1166,6 +1350,7 @@ export interface ReviewAuditFieldRefs {
   readonly id: Prisma.FieldRef<"ReviewAudit", 'String'>
   readonly reviewId: Prisma.FieldRef<"ReviewAudit", 'String'>
   readonly actorUserId: Prisma.FieldRef<"ReviewAudit", 'String'>
+  readonly actorPlatformAdminId: Prisma.FieldRef<"ReviewAudit", 'String'>
   readonly action: Prisma.FieldRef<"ReviewAudit", 'ReviewAuditAction'>
   readonly fromStatus: Prisma.FieldRef<"ReviewAudit", 'ReviewStatus'>
   readonly toStatus: Prisma.FieldRef<"ReviewAudit", 'ReviewStatus'>
@@ -1588,6 +1773,25 @@ export type ReviewAudit$actorArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * ReviewAudit.actorPlatformAdmin
+ */
+export type ReviewAudit$actorPlatformAdminArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlatformAdmin
+   */
+  select?: Prisma.PlatformAdminSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlatformAdmin
+   */
+  omit?: Prisma.PlatformAdminOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformAdminInclude<ExtArgs> | null
+  where?: Prisma.PlatformAdminWhereInput
 }
 
 /**

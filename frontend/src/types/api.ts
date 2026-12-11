@@ -703,6 +703,7 @@ export const ReviewStatus = {
   AI_PROCESSING: 'AI_PROCESSING',
   PENDING_APPROVAL: 'PENDING_APPROVAL',
   APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
   PUBLISH_QUEUED: 'PUBLISH_QUEUED',
   PUBLISHED: 'PUBLISHED',
   FAILED: 'FAILED',
@@ -961,6 +962,14 @@ export interface BusinessReviewItem {
   googleUpdatedAt: string | null;
   publishedAt: string | null;
   lastPublishError: string | null;
+  reviewRevision?: number;
+  draftVersion?: number;
+  automationVersion?: number;
+  lastProcessedRevision?: number | null;
+  autoPublishEligible?: boolean;
+  autoProcessedAt?: string | null;
+  automationPolicyVersion?: number | null;
+  processingReason?: string | null;
   location?: {
     id: string;
     name: string;

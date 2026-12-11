@@ -277,7 +277,10 @@ describe('Google Business Profile Integration Services', () => {
         upsert: async () => ({}),
       },
       auditLog: { create: async () => ({}) },
-      $transaction: async (ops: any[]) => Promise.all(ops),
+      reviewAudit: { create: async () => ({}) },
+      outboxEvent: { create: async () => ({}) },
+      $transaction: async (ops: any) =>
+        typeof ops === 'function' ? ops(mockPrisma) : Promise.all(ops),
     };
 
     const mockOAuth = {

@@ -586,6 +586,8 @@ export class UsageService {
     },
     db: QuotaDbClient,
   ): Promise<{ settled: boolean; alreadySettled: boolean }> {
+    // Serialize settlement with reservation/release before reading status.
+    await this.acquireOrganizationLock(db, params.organizationId);
     const amount = Math.max(1, params.amount ?? 1);
     const existing = await db.outboxEvent.findUnique({
       where: { id: params.reservationId },
@@ -613,7 +615,6 @@ export class UsageService {
 
     // Fallback for direct processor invocations without pre-enqueue reservation:
     // atomically lock, enforce quota, increment UsageRecord once, and record COMPLETED.
-    await this.acquireOrganizationLock(db, params.organizationId);
     const rechecked = await db.outboxEvent.findUnique({
       where: { id: params.reservationId },
     });

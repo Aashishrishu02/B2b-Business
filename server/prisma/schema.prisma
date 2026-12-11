@@ -198,7 +198,9 @@ enum GoogleConnectionStatus {
 }
 
 enum ReplyMode {
+  DISABLED
   MANUAL
+  APPROVAL_QUEUE
   AUTO_PILOT
 }
 
@@ -207,11 +209,28 @@ enum ReviewStatus {
   AI_PROCESSING
   PENDING_APPROVAL
   APPROVED
+  REJECTED
   PUBLISH_QUEUED
   PUBLISHED
   FAILED
   ESCALATED
   IGNORED
+}
+
+enum ApprovalSource {
+  HUMAN
+  AUTOMATION
+}
+
+enum PublishAttemptStatus {
+  QUEUED
+  PUBLISHING
+  RETRYING
+  PUBLISHED
+  BLOCKED
+  FAILED
+  RECONCILIATION_REQUIRED
+  CANCELLED
 }
 
 enum Sentiment {
@@ -298,6 +317,16 @@ model PlatformAdmin {
   permissionGrants          PlatformPermissionGrant[]
   businessAssignments       PlatformManagerBusinessAssignment[]
   permissionChangesAsTarget PermissionChangeLog[]               @relation("PermChangeTargetPlatformAdmin")
+  orgAutomationConsents     Organization[]                      @relation("OrgAutomationConsentAdmin")
+  locAutomationConsents     Location[]                          @relation("LocAutomationConsentAdmin")
+  automationPolicyChanges   AutomationPolicyHistory[]           @relation("AutomationPolicyActorAdmin")
+  assignedReviews           Review[]                            @relation("ReviewAssignedAdmin")
+  approvedReviews           Review[]                            @relation("ReviewApprovedAdmin")
+  rejectedReviews           Review[]                            @relation("ReviewRejectedAdmin")
+  reviewAudits              ReviewAudit[]                       @relation("ReviewAuditPlatformAdmin")
+  reviewReplies             ReviewReply[]                       @relation("ReviewReplyPlatformAdmin")
+  requestedPublishAttempts  ReplyPublishAttempt[]               @relation("PublishAttemptRequestedAdmin")
+  cancelledPublishAttempts  ReplyPublishAttempt[]               @relation("PublishAttemptCancelledAdmin")
 
   @@index([role, status])
 }
@@ -374,6 +403,14 @@ model User {
   initiatedPayments         PaymentTransaction[]     @relation("PaymentInitiatedBy")
   permissionGrants          UserPermissionGrant[]
   permissionChangesAsTarget PermissionChangeLog[]    @relation("PermChangeTargetUser")
+  orgAutomationConsents     Organization[]           @relation("OrgAutomationConsentUser")
+  locAutomationConsents     Location[]               @relation("LocAutomationConsentUser")
+  automationPolicyChanges   AutomationPolicyHistory[] @relation("AutomationPolicyActorUser")
+  assignedReviews           Review[]                 @relation("ReviewAssignedUser")
+  approvedReviews           Review[]                 @relation("ReviewApprovedUser")
+  rejectedReviews           Review[]                 @relation("ReviewRejectedUser")
+  requestedPublishAttempts  ReplyPublishAttempt[]    @relation("PublishAttemptRequestedUser")
+  cancelledPublishAttempts  ReplyPublishAttempt[]    @relation("PublishAttemptCancelledUser")
 
   @@index([status])
 }
@@ -440,11 +477,28 @@ model Organization {
   contactEmail String?
   contactPhone String?
   websiteUrl   String?            @db.Text
-  city         String?
-  country      String?
-  notes        String?            @db.Text
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
+  city                       String?
+  country                    String?
+  notes                      String?            @db.Text
+  automationReplyMode        ReplyMode          @default(DISABLED)
+  automationAutoPilotEnabled Boolean            @default(false)
+  automationMinRating        Int                @default(4)
+  automationMaxRating        Int                @default(5)
+  automationDefaultTone      String             @default("PROFESSIONAL")
+  automationMatchLanguage    Boolean            @default(true)
+  automationInstructions     String?            @db.Text
+  automationAutoPublishConsent Boolean          @default(false)
+  automationConsentGrantedAt DateTime?
+  automationConsentByUserId  String?            @db.Uuid
+  automationConsentByAdminId String?            @db.Uuid
+  automationPolicyVersion    Int                @default(1)
+  automationPolicyUpdatedAt  DateTime?
+  createdAt                  DateTime           @default(now())
+  updatedAt                  DateTime           @updatedAt
+
+  automationConsentByUser  User?                     @relation("OrgAutomationConsentUser", fields: [automationConsentByUserId], references: [id], onDelete: SetNull)
+  automationConsentByAdmin PlatformAdmin?            @relation("OrgAutomationConsentAdmin", fields: [automationConsentByAdminId], references: [id], onDelete: SetNull)
+  automationPolicyHistory  AutomationPolicyHistory[]
 
   memberships         OrganizationMembership[]
   subscriptions       Subscription[]
@@ -470,6 +524,7 @@ model Organization {
   userPermissionGrants       UserPermissionGrant[]
   platformManagerAssignments PlatformManagerBusinessAssignment[]
   permissionChangeLogs       PermissionChangeLog[]
+  publishAttempts            ReplyPublishAttempt[]
 
   @@index([status])
   @@index([type, status])
@@ -835,12 +890,22 @@ model Location {
   longitude            Float?
   averageRating        Float?
   totalReviewCount     Int       @default(0)
-  isActive             Boolean   @default(true)
-  replyMode            ReplyMode @default(MANUAL)
-  autoPilotEnabled     Boolean   @default(false)
-  minAutoPublishRating Int       @default(4)
-  maxAutoPublishRating Int       @default(5)
-  lastProfileSyncAt    DateTime?
+  isActive                    Boolean   @default(true)
+  useOrganizationDefaults     Boolean   @default(true)
+  replyMode                   ReplyMode @default(DISABLED)
+  autoPilotEnabled            Boolean   @default(false)
+  minAutoPublishRating        Int       @default(4)
+  maxAutoPublishRating        Int       @default(5)
+  defaultTone                 String    @default("PROFESSIONAL")
+  matchReviewerLanguage       Boolean   @default(true)
+  customInstructions          String?   @db.Text
+  autoPublishConsent          Boolean   @default(false)
+  autoPublishConsentAt        DateTime?
+  autoPublishConsentByUserId  String?   @db.Uuid
+  autoPublishConsentByAdminId String?   @db.Uuid
+  automationPolicyVersion     Int       @default(1)
+  automationPolicyUpdatedAt   DateTime?
+  lastProfileSyncAt           DateTime?
   lastReviewSyncAt     DateTime?
   contentCachedAt      DateTime?
   retentionExpiresAt   DateTime?
@@ -848,16 +913,20 @@ model Location {
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 
-  organization    Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  googleAccount   GoogleAccount         @relation(fields: [googleAccountId], references: [id], onDelete: Restrict)
-  agencyClient    AgencyClient?         @relation(fields: [agencyClientId], references: [id], onDelete: SetNull)
-  reviews         Review[]
-  mediaItems      BusinessMedia[]
-  posts           BusinessPost[]
-  performanceRows LocationPerformance[]
-  syncCheckpoints SyncCheckpoint[]
-  syncJobs        SyncJob[]
-  assignments     LocationAssignment[]
+  organization              Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  googleAccount             GoogleAccount             @relation(fields: [googleAccountId], references: [id], onDelete: Restrict)
+  agencyClient              AgencyClient?             @relation(fields: [agencyClientId], references: [id], onDelete: SetNull)
+  autoPublishConsentByUser  User?                     @relation("LocAutomationConsentUser", fields: [autoPublishConsentByUserId], references: [id], onDelete: SetNull)
+  autoPublishConsentByAdmin PlatformAdmin?            @relation("LocAutomationConsentAdmin", fields: [autoPublishConsentByAdminId], references: [id], onDelete: SetNull)
+  reviews                   Review[]
+  mediaItems                BusinessMedia[]
+  posts                     BusinessPost[]
+  performanceRows           LocationPerformance[]
+  syncCheckpoints           SyncCheckpoint[]
+  syncJobs                  SyncJob[]
+  assignments               LocationAssignment[]
+  automationPolicyHistory   AutomationPolicyHistory[]
+  publishAttempts           ReplyPublishAttempt[]
 
   @@unique([organizationId, googleResourceName])
   @@unique([googleAccountId, googleLocationId])
@@ -892,38 +961,72 @@ model Review {
   contentCachedAt          DateTime?
   retentionExpiresAt       DateTime?
   lastPublishError         String?      @db.Text
-  createdAt                DateTime     @default(now())
+  reviewRevision           Int             @default(1)
+  lastProcessedRevision    Int?
+  draftVersion             Int             @default(0)
+  latestRiskLevel          String?
+  autoPublishEligible      Boolean         @default(false)
+  autoProcessedAt          DateTime?
+  automationPolicyVersion  Int?
+  processingReason         String?         @db.Text
+  automationVersion        Int             @default(0)
+  assignedReviewerUserId   String?         @db.Uuid
+  assignedReviewerAdminId  String?         @db.Uuid
+  approvalNotes            String?         @db.Text
+  approvedByUserId         String?         @db.Uuid
+  approvedByAdminId        String?         @db.Uuid
+  approvedAt               DateTime?
+  approvedReviewRevision   Int?
+  approvedDraftVersion     Int?
+  approvalSource           ApprovalSource?
+  rejectedByUserId         String?         @db.Uuid
+  rejectedByAdminId        String?         @db.Uuid
+  rejectedAt               DateTime?
+  rejectionReason          String?         @db.Text
+  createdAt                DateTime        @default(now())
   updatedAt                DateTime     @updatedAt
 
-  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  location     Location      @relation(fields: [locationId], references: [id], onDelete: Cascade)
-  replies      ReviewReply[]
-  audits       ReviewAudit[]
-  outboxEvents OutboxEvent[]
+  organization          Organization?  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  location              Location       @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  assignedReviewerUser  User?          @relation("ReviewAssignedUser", fields: [assignedReviewerUserId], references: [id], onDelete: SetNull)
+  assignedReviewerAdmin PlatformAdmin? @relation("ReviewAssignedAdmin", fields: [assignedReviewerAdminId], references: [id], onDelete: SetNull)
+  approvedByUser        User?          @relation("ReviewApprovedUser", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  approvedByAdmin       PlatformAdmin? @relation("ReviewApprovedAdmin", fields: [approvedByAdminId], references: [id], onDelete: SetNull)
+  rejectedByUser        User?          @relation("ReviewRejectedUser", fields: [rejectedByUserId], references: [id], onDelete: SetNull)
+  rejectedByAdmin       PlatformAdmin? @relation("ReviewRejectedAdmin", fields: [rejectedByAdminId], references: [id], onDelete: SetNull)
+  replies               ReviewReply[]
+  audits                ReviewAudit[]
+  outboxEvents          OutboxEvent[]
+  publishAttempts       ReplyPublishAttempt[]
 
   @@unique([locationId, googleReviewId])
   @@index([organizationId, status, googleCreatedAt])
   @@index([locationId, status, googleCreatedAt])
+  @@index([organizationId, assignedReviewerUserId, status])
+  @@index([organizationId, assignedReviewerAdminId, status])
+  @@index([organizationId, latestRiskLevel, status])
   @@index([status, createdAt])
   @@index([retentionExpiresAt])
 }
 
 model ReviewReply {
-  id              String       @id @default(uuid()) @db.Uuid
-  organizationId  String       @db.Uuid
-  reviewId        String       @db.Uuid
-  authorUserId    String?      @db.Uuid
-  comment         String       @db.Text
-  status          ReviewStatus @default(APPROVED)
-  googleUpdatedAt DateTime?
-  publishedAt     DateTime?
-  errorMessage    String?      @db.Text
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
+  id                    String       @id @default(uuid()) @db.Uuid
+  organizationId        String       @db.Uuid
+  reviewId              String       @db.Uuid
+  authorUserId          String?      @db.Uuid
+  authorPlatformAdminId String?      @db.Uuid
+  comment               String       @db.Text
+  status                ReviewStatus @default(APPROVED)
+  googleUpdatedAt       DateTime?
+  publishedAt           DateTime?
+  errorMessage          String?      @db.Text
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  review       Review       @relation(fields: [reviewId], references: [id], onDelete: Cascade)
-  author       User?        @relation("ReviewReplyAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
+  organization        Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  review              Review         @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  author              User?          @relation("ReviewReplyAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
+  authorPlatformAdmin PlatformAdmin? @relation("ReviewReplyPlatformAdmin", fields: [authorPlatformAdminId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, createdAt])
   @@index([reviewId, createdAt])
@@ -1031,17 +1134,19 @@ model SyncJob {
 }
 
 model ReviewAudit {
-  id          String            @id @default(uuid()) @db.Uuid
-  reviewId    String            @db.Uuid
-  actorUserId String?           @db.Uuid
-  action      ReviewAuditAction
-  fromStatus  ReviewStatus?
-  toStatus    ReviewStatus?
-  details     Json?
-  createdAt   DateTime          @default(now())
+  id                   String            @id @default(uuid()) @db.Uuid
+  reviewId             String            @db.Uuid
+  actorUserId          String?           @db.Uuid
+  actorPlatformAdminId String?           @db.Uuid
+  action               ReviewAuditAction
+  fromStatus           ReviewStatus?
+  toStatus             ReviewStatus?
+  details              Json?
+  createdAt            DateTime          @default(now())
 
-  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
-  actor  User?  @relation("ReviewAuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  review             Review         @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  actor              User?          @relation("ReviewAuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorPlatformAdmin PlatformAdmin? @relation("ReviewAuditPlatformAdmin", fields: [actorPlatformAdminId], references: [id], onDelete: SetNull)
 
   @@index([reviewId, createdAt])
   @@index([actorUserId, createdAt])
@@ -1289,4 +1394,69 @@ model PermissionChangeLog {
   @@index([targetUserId, createdAt])
   @@index([targetPlatformAdminId, createdAt])
   @@index([organizationId, createdAt])
+}
+
+model AutomationPolicyHistory {
+  id             String         @id @default(uuid()) @db.Uuid
+  organizationId String         @db.Uuid
+  locationId     String?        @db.Uuid
+  scopeType      String
+  action         String
+  actorType      AuditActorType
+  actorUserId    String?        @db.Uuid
+  actorAdminId   String?        @db.Uuid
+  policyVersion  Int
+  previousState  Json?
+  nextState      Json
+  reason         String?        @db.Text
+  createdAt      DateTime       @default(now())
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  location     Location?      @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  actorUser    User?          @relation("AutomationPolicyActorUser", fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorAdmin   PlatformAdmin? @relation("AutomationPolicyActorAdmin", fields: [actorAdminId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([locationId, createdAt])
+}
+
+model ReplyPublishAttempt {
+  id                  String               @id @default(uuid()) @db.Uuid
+  organizationId      String               @db.Uuid
+  locationId          String               @db.Uuid
+  reviewId            String               @db.Uuid
+  approvalSource      ApprovalSource
+  status              PublishAttemptStatus @default(QUEUED)
+  idempotencyKey      String               @unique
+  replyTextSnapshot   String               @db.Text
+  reviewRevision      Int
+  draftVersion        Int
+  automationVersion   Int
+  requestedByUserId   String?              @db.Uuid
+  requestedByAdminId  String?              @db.Uuid
+  attemptCount        Int                  @default(0)
+  maxAttempts         Int                  @default(5)
+  nextRetryAt         DateTime?
+  lastErrorCode       String?
+  lastErrorCategory   String?
+  lastErrorMessage    String?              @db.Text
+  remoteVerifiedAt    DateTime?
+  publishedAt         DateTime?
+  cancelledAt         DateTime?
+  cancelledByUserId   String?              @db.Uuid
+  cancelledByAdminId  String?              @db.Uuid
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  organization     Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  location         Location       @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  review           Review         @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  requestedByUser  User?          @relation("PublishAttemptRequestedUser", fields: [requestedByUserId], references: [id], onDelete: SetNull)
+  requestedByAdmin PlatformAdmin? @relation("PublishAttemptRequestedAdmin", fields: [requestedByAdminId], references: [id], onDelete: SetNull)
+  cancelledByUser  User?          @relation("PublishAttemptCancelledUser", fields: [cancelledByUserId], references: [id], onDelete: SetNull)
+  cancelledByAdmin PlatformAdmin? @relation("PublishAttemptCancelledAdmin", fields: [cancelledByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status, createdAt])
+  @@index([locationId, status, createdAt])
+  @@index([reviewId, createdAt])
 }

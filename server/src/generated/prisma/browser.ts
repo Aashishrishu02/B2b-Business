@@ -212,3 +212,13 @@ export type PlatformManagerBusinessAssignment = Prisma.PlatformManagerBusinessAs
  * 
  */
 export type PermissionChangeLog = Prisma.PermissionChangeLogModel
+/**
+ * Model AutomationPolicyHistory
+ * 
+ */
+export type AutomationPolicyHistory = Prisma.AutomationPolicyHistoryModel
+/**
+ * Model ReplyPublishAttempt
+ * 
+ */
+export type ReplyPublishAttempt = Prisma.ReplyPublishAttemptModel

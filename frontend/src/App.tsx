@@ -83,6 +83,26 @@ const SettingsPage = lazy(() =>
     default: m.SettingsPage,
   })),
 );
+const AutomationSettingsPage = lazy(() =>
+  import('./pages/automation/AutomationSettingsPage').then((m) => ({
+    default: m.AutomationSettingsPage,
+  })),
+);
+const AutomationOverviewPage = lazy(() =>
+  import('./pages/automation/AutomationOverviewPage').then((m) => ({
+    default: m.AutomationOverviewPage,
+  })),
+);
+const ApprovalQueuePage = lazy(() =>
+  import('./pages/automation/ApprovalQueuePage').then((m) => ({
+    default: m.ApprovalQueuePage,
+  })),
+);
+const PublishingHistoryPage = lazy(() =>
+  import('./pages/automation/PublishingHistoryPage').then((m) => ({
+    default: m.PublishingHistoryPage,
+  })),
+);
 
 function UnifiedDashboardSwitch() {
   const { admin } = usePlatformAuth();
@@ -227,6 +247,20 @@ export function App() {
                       }
                     >
                       <Route path="/reviews" element={<UnifiedReviewsSwitch />} />
+                      <Route path="/approval-queue" element={<ApprovalQueuePage />} />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequireUnifiedPermission
+                          permission={PERMISSION_KEYS.AUTOMATION_VIEW_LOGS}
+                        />
+                      }
+                    >
+                      <Route
+                        path="/publishing-history"
+                        element={<PublishingHistoryPage />}
+                      />
                     </Route>
 
                     <Route
@@ -235,6 +269,20 @@ export function App() {
                       }
                     >
                       <Route path="/ai-assistant" element={<UnifiedAiAssistantSwitch />} />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequireUnifiedPermission
+                          permission={PERMISSION_KEYS.AUTOMATION_VIEW}
+                        />
+                      }
+                    >
+                      <Route
+                        path="/automation-overview"
+                        element={<AutomationOverviewPage />}
+                      />
+                      <Route path="/automation" element={<AutomationSettingsPage />} />
                     </Route>
 
                     <Route

@@ -20,8 +20,22 @@ export type OrganizationModel = runtime.Types.Result.DefaultSelection<Prisma.$Or
 
 export type AggregateOrganization = {
   _count: OrganizationCountAggregateOutputType | null
+  _avg: OrganizationAvgAggregateOutputType | null
+  _sum: OrganizationSumAggregateOutputType | null
   _min: OrganizationMinAggregateOutputType | null
   _max: OrganizationMaxAggregateOutputType | null
+}
+
+export type OrganizationAvgAggregateOutputType = {
+  automationMinRating: number | null
+  automationMaxRating: number | null
+  automationPolicyVersion: number | null
+}
+
+export type OrganizationSumAggregateOutputType = {
+  automationMinRating: number | null
+  automationMaxRating: number | null
+  automationPolicyVersion: number | null
 }
 
 export type OrganizationMinAggregateOutputType = {
@@ -38,6 +52,19 @@ export type OrganizationMinAggregateOutputType = {
   city: string | null
   country: string | null
   notes: string | null
+  automationReplyMode: $Enums.ReplyMode | null
+  automationAutoPilotEnabled: boolean | null
+  automationMinRating: number | null
+  automationMaxRating: number | null
+  automationDefaultTone: string | null
+  automationMatchLanguage: boolean | null
+  automationInstructions: string | null
+  automationAutoPublishConsent: boolean | null
+  automationConsentGrantedAt: Date | null
+  automationConsentByUserId: string | null
+  automationConsentByAdminId: string | null
+  automationPolicyVersion: number | null
+  automationPolicyUpdatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +83,19 @@ export type OrganizationMaxAggregateOutputType = {
   city: string | null
   country: string | null
   notes: string | null
+  automationReplyMode: $Enums.ReplyMode | null
+  automationAutoPilotEnabled: boolean | null
+  automationMinRating: number | null
+  automationMaxRating: number | null
+  automationDefaultTone: string | null
+  automationMatchLanguage: boolean | null
+  automationInstructions: string | null
+  automationAutoPublishConsent: boolean | null
+  automationConsentGrantedAt: Date | null
+  automationConsentByUserId: string | null
+  automationConsentByAdminId: string | null
+  automationPolicyVersion: number | null
+  automationPolicyUpdatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -74,11 +114,36 @@ export type OrganizationCountAggregateOutputType = {
   city: number
   country: number
   notes: number
+  automationReplyMode: number
+  automationAutoPilotEnabled: number
+  automationMinRating: number
+  automationMaxRating: number
+  automationDefaultTone: number
+  automationMatchLanguage: number
+  automationInstructions: number
+  automationAutoPublishConsent: number
+  automationConsentGrantedAt: number
+  automationConsentByUserId: number
+  automationConsentByAdminId: number
+  automationPolicyVersion: number
+  automationPolicyUpdatedAt: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type OrganizationAvgAggregateInputType = {
+  automationMinRating?: true
+  automationMaxRating?: true
+  automationPolicyVersion?: true
+}
+
+export type OrganizationSumAggregateInputType = {
+  automationMinRating?: true
+  automationMaxRating?: true
+  automationPolicyVersion?: true
+}
 
 export type OrganizationMinAggregateInputType = {
   id?: true
@@ -94,6 +159,19 @@ export type OrganizationMinAggregateInputType = {
   city?: true
   country?: true
   notes?: true
+  automationReplyMode?: true
+  automationAutoPilotEnabled?: true
+  automationMinRating?: true
+  automationMaxRating?: true
+  automationDefaultTone?: true
+  automationMatchLanguage?: true
+  automationInstructions?: true
+  automationAutoPublishConsent?: true
+  automationConsentGrantedAt?: true
+  automationConsentByUserId?: true
+  automationConsentByAdminId?: true
+  automationPolicyVersion?: true
+  automationPolicyUpdatedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -112,6 +190,19 @@ export type OrganizationMaxAggregateInputType = {
   city?: true
   country?: true
   notes?: true
+  automationReplyMode?: true
+  automationAutoPilotEnabled?: true
+  automationMinRating?: true
+  automationMaxRating?: true
+  automationDefaultTone?: true
+  automationMatchLanguage?: true
+  automationInstructions?: true
+  automationAutoPublishConsent?: true
+  automationConsentGrantedAt?: true
+  automationConsentByUserId?: true
+  automationConsentByAdminId?: true
+  automationPolicyVersion?: true
+  automationPolicyUpdatedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -130,6 +221,19 @@ export type OrganizationCountAggregateInputType = {
   city?: true
   country?: true
   notes?: true
+  automationReplyMode?: true
+  automationAutoPilotEnabled?: true
+  automationMinRating?: true
+  automationMaxRating?: true
+  automationDefaultTone?: true
+  automationMatchLanguage?: true
+  automationInstructions?: true
+  automationAutoPublishConsent?: true
+  automationConsentGrantedAt?: true
+  automationConsentByUserId?: true
+  automationConsentByAdminId?: true
+  automationPolicyVersion?: true
+  automationPolicyUpdatedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -173,6 +277,18 @@ export type OrganizationAggregateArgs<ExtArgs extends runtime.Types.Extensions.I
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: OrganizationAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: OrganizationSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: OrganizationMinAggregateInputType
@@ -203,6 +319,8 @@ export type OrganizationGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   _count?: OrganizationCountAggregateInputType | true
+  _avg?: OrganizationAvgAggregateInputType
+  _sum?: OrganizationSumAggregateInputType
   _min?: OrganizationMinAggregateInputType
   _max?: OrganizationMaxAggregateInputType
 }
@@ -221,9 +339,24 @@ export type OrganizationGroupByOutputType = {
   city: string | null
   country: string | null
   notes: string | null
+  automationReplyMode: $Enums.ReplyMode
+  automationAutoPilotEnabled: boolean
+  automationMinRating: number
+  automationMaxRating: number
+  automationDefaultTone: string
+  automationMatchLanguage: boolean
+  automationInstructions: string | null
+  automationAutoPublishConsent: boolean
+  automationConsentGrantedAt: Date | null
+  automationConsentByUserId: string | null
+  automationConsentByAdminId: string | null
+  automationPolicyVersion: number
+  automationPolicyUpdatedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: OrganizationCountAggregateOutputType | null
+  _avg: OrganizationAvgAggregateOutputType | null
+  _sum: OrganizationSumAggregateOutputType | null
   _min: OrganizationMinAggregateOutputType | null
   _max: OrganizationMaxAggregateOutputType | null
 }
@@ -260,8 +393,24 @@ export type OrganizationWhereInput = {
   city?: Prisma.StringNullableFilter<"Organization"> | string | null
   country?: Prisma.StringNullableFilter<"Organization"> | string | null
   notes?: Prisma.StringNullableFilter<"Organization"> | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFilter<"Organization"> | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFilter<"Organization"> | boolean
+  automationMinRating?: Prisma.IntFilter<"Organization"> | number
+  automationMaxRating?: Prisma.IntFilter<"Organization"> | number
+  automationDefaultTone?: Prisma.StringFilter<"Organization"> | string
+  automationMatchLanguage?: Prisma.BoolFilter<"Organization"> | boolean
+  automationInstructions?: Prisma.StringNullableFilter<"Organization"> | string | null
+  automationAutoPublishConsent?: Prisma.BoolFilter<"Organization"> | boolean
+  automationConsentGrantedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  automationConsentByUserId?: Prisma.UuidNullableFilter<"Organization"> | string | null
+  automationConsentByAdminId?: Prisma.UuidNullableFilter<"Organization"> | string | null
+  automationPolicyVersion?: Prisma.IntFilter<"Organization"> | number
+  automationPolicyUpdatedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
+  automationConsentByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  automationConsentByAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryListRelationFilter
   memberships?: Prisma.OrganizationMembershipListRelationFilter
   subscriptions?: Prisma.SubscriptionListRelationFilter
   usageRecords?: Prisma.UsageRecordListRelationFilter
@@ -286,6 +435,7 @@ export type OrganizationWhereInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantListRelationFilter
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentListRelationFilter
   permissionChangeLogs?: Prisma.PermissionChangeLogListRelationFilter
+  publishAttempts?: Prisma.ReplyPublishAttemptListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -302,8 +452,24 @@ export type OrganizationOrderByWithRelationInput = {
   city?: Prisma.SortOrderInput | Prisma.SortOrder
   country?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationReplyMode?: Prisma.SortOrder
+  automationAutoPilotEnabled?: Prisma.SortOrder
+  automationMinRating?: Prisma.SortOrder
+  automationMaxRating?: Prisma.SortOrder
+  automationDefaultTone?: Prisma.SortOrder
+  automationMatchLanguage?: Prisma.SortOrder
+  automationInstructions?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationAutoPublishConsent?: Prisma.SortOrder
+  automationConsentGrantedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationConsentByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationConsentByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
+  automationPolicyUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  automationConsentByUser?: Prisma.UserOrderByWithRelationInput
+  automationConsentByAdmin?: Prisma.PlatformAdminOrderByWithRelationInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryOrderByRelationAggregateInput
   memberships?: Prisma.OrganizationMembershipOrderByRelationAggregateInput
   subscriptions?: Prisma.SubscriptionOrderByRelationAggregateInput
   usageRecords?: Prisma.UsageRecordOrderByRelationAggregateInput
@@ -328,6 +494,7 @@ export type OrganizationOrderByWithRelationInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantOrderByRelationAggregateInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentOrderByRelationAggregateInput
   permissionChangeLogs?: Prisma.PermissionChangeLogOrderByRelationAggregateInput
+  publishAttempts?: Prisma.ReplyPublishAttemptOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -347,8 +514,24 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   city?: Prisma.StringNullableFilter<"Organization"> | string | null
   country?: Prisma.StringNullableFilter<"Organization"> | string | null
   notes?: Prisma.StringNullableFilter<"Organization"> | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFilter<"Organization"> | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFilter<"Organization"> | boolean
+  automationMinRating?: Prisma.IntFilter<"Organization"> | number
+  automationMaxRating?: Prisma.IntFilter<"Organization"> | number
+  automationDefaultTone?: Prisma.StringFilter<"Organization"> | string
+  automationMatchLanguage?: Prisma.BoolFilter<"Organization"> | boolean
+  automationInstructions?: Prisma.StringNullableFilter<"Organization"> | string | null
+  automationAutoPublishConsent?: Prisma.BoolFilter<"Organization"> | boolean
+  automationConsentGrantedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  automationConsentByUserId?: Prisma.UuidNullableFilter<"Organization"> | string | null
+  automationConsentByAdminId?: Prisma.UuidNullableFilter<"Organization"> | string | null
+  automationPolicyVersion?: Prisma.IntFilter<"Organization"> | number
+  automationPolicyUpdatedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
+  automationConsentByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  automationConsentByAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryListRelationFilter
   memberships?: Prisma.OrganizationMembershipListRelationFilter
   subscriptions?: Prisma.SubscriptionListRelationFilter
   usageRecords?: Prisma.UsageRecordListRelationFilter
@@ -373,6 +556,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   userPermissionGrants?: Prisma.UserPermissionGrantListRelationFilter
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentListRelationFilter
   permissionChangeLogs?: Prisma.PermissionChangeLogListRelationFilter
+  publishAttempts?: Prisma.ReplyPublishAttemptListRelationFilter
 }, "id" | "slug">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -389,11 +573,26 @@ export type OrganizationOrderByWithAggregationInput = {
   city?: Prisma.SortOrderInput | Prisma.SortOrder
   country?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationReplyMode?: Prisma.SortOrder
+  automationAutoPilotEnabled?: Prisma.SortOrder
+  automationMinRating?: Prisma.SortOrder
+  automationMaxRating?: Prisma.SortOrder
+  automationDefaultTone?: Prisma.SortOrder
+  automationMatchLanguage?: Prisma.SortOrder
+  automationInstructions?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationAutoPublishConsent?: Prisma.SortOrder
+  automationConsentGrantedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationConsentByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationConsentByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
+  automationPolicyUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OrganizationCountOrderByAggregateInput
+  _avg?: Prisma.OrganizationAvgOrderByAggregateInput
   _max?: Prisma.OrganizationMaxOrderByAggregateInput
   _min?: Prisma.OrganizationMinOrderByAggregateInput
+  _sum?: Prisma.OrganizationSumOrderByAggregateInput
 }
 
 export type OrganizationScalarWhereWithAggregatesInput = {
@@ -413,6 +612,19 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   city?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   country?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  automationReplyMode?: Prisma.EnumReplyModeWithAggregatesFilter<"Organization"> | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolWithAggregatesFilter<"Organization"> | boolean
+  automationMinRating?: Prisma.IntWithAggregatesFilter<"Organization"> | number
+  automationMaxRating?: Prisma.IntWithAggregatesFilter<"Organization"> | number
+  automationDefaultTone?: Prisma.StringWithAggregatesFilter<"Organization"> | string
+  automationMatchLanguage?: Prisma.BoolWithAggregatesFilter<"Organization"> | boolean
+  automationInstructions?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  automationAutoPublishConsent?: Prisma.BoolWithAggregatesFilter<"Organization"> | boolean
+  automationConsentGrantedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
+  automationConsentByUserId?: Prisma.UuidNullableWithAggregatesFilter<"Organization"> | string | null
+  automationConsentByAdminId?: Prisma.UuidNullableWithAggregatesFilter<"Organization"> | string | null
+  automationPolicyVersion?: Prisma.IntWithAggregatesFilter<"Organization"> | number
+  automationPolicyUpdatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
 }
@@ -431,8 +643,22 @@ export type OrganizationCreateInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -457,6 +683,7 @@ export type OrganizationCreateInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -473,8 +700,22 @@ export type OrganizationUncheckedCreateInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -499,6 +740,7 @@ export type OrganizationUncheckedCreateInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -515,8 +757,22 @@ export type OrganizationUpdateInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -541,6 +797,7 @@ export type OrganizationUpdateInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -557,8 +814,22 @@ export type OrganizationUncheckedUpdateInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -583,6 +854,7 @@ export type OrganizationUncheckedUpdateInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -599,6 +871,19 @@ export type OrganizationCreateManyInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -617,6 +902,17 @@ export type OrganizationUpdateManyMutationInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -635,8 +931,31 @@ export type OrganizationUncheckedUpdateManyInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OrganizationListRelationFilter = {
+  every?: Prisma.OrganizationWhereInput
+  some?: Prisma.OrganizationWhereInput
+  none?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type OrganizationCountOrderByAggregateInput = {
@@ -653,8 +972,27 @@ export type OrganizationCountOrderByAggregateInput = {
   city?: Prisma.SortOrder
   country?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  automationReplyMode?: Prisma.SortOrder
+  automationAutoPilotEnabled?: Prisma.SortOrder
+  automationMinRating?: Prisma.SortOrder
+  automationMaxRating?: Prisma.SortOrder
+  automationDefaultTone?: Prisma.SortOrder
+  automationMatchLanguage?: Prisma.SortOrder
+  automationInstructions?: Prisma.SortOrder
+  automationAutoPublishConsent?: Prisma.SortOrder
+  automationConsentGrantedAt?: Prisma.SortOrder
+  automationConsentByUserId?: Prisma.SortOrder
+  automationConsentByAdminId?: Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
+  automationPolicyUpdatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type OrganizationAvgOrderByAggregateInput = {
+  automationMinRating?: Prisma.SortOrder
+  automationMaxRating?: Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
 }
 
 export type OrganizationMaxOrderByAggregateInput = {
@@ -671,6 +1009,19 @@ export type OrganizationMaxOrderByAggregateInput = {
   city?: Prisma.SortOrder
   country?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  automationReplyMode?: Prisma.SortOrder
+  automationAutoPilotEnabled?: Prisma.SortOrder
+  automationMinRating?: Prisma.SortOrder
+  automationMaxRating?: Prisma.SortOrder
+  automationDefaultTone?: Prisma.SortOrder
+  automationMatchLanguage?: Prisma.SortOrder
+  automationInstructions?: Prisma.SortOrder
+  automationAutoPublishConsent?: Prisma.SortOrder
+  automationConsentGrantedAt?: Prisma.SortOrder
+  automationConsentByUserId?: Prisma.SortOrder
+  automationConsentByAdminId?: Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
+  automationPolicyUpdatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -689,8 +1040,27 @@ export type OrganizationMinOrderByAggregateInput = {
   city?: Prisma.SortOrder
   country?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  automationReplyMode?: Prisma.SortOrder
+  automationAutoPilotEnabled?: Prisma.SortOrder
+  automationMinRating?: Prisma.SortOrder
+  automationMaxRating?: Prisma.SortOrder
+  automationDefaultTone?: Prisma.SortOrder
+  automationMatchLanguage?: Prisma.SortOrder
+  automationInstructions?: Prisma.SortOrder
+  automationAutoPublishConsent?: Prisma.SortOrder
+  automationConsentGrantedAt?: Prisma.SortOrder
+  automationConsentByUserId?: Prisma.SortOrder
+  automationConsentByAdminId?: Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
+  automationPolicyUpdatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type OrganizationSumOrderByAggregateInput = {
+  automationMinRating?: Prisma.SortOrder
+  automationMaxRating?: Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
 }
 
 export type OrganizationScalarRelationFilter = {
@@ -703,12 +1073,100 @@ export type OrganizationNullableScalarRelationFilter = {
   isNot?: Prisma.OrganizationWhereInput | null
 }
 
+export type OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationConsentByAdminInput, Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByAdminInput> | Prisma.OrganizationCreateWithoutAutomationConsentByAdminInput[] | Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByAdminInput[]
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByAdminInput | Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByAdminInput[]
+  createMany?: Prisma.OrganizationCreateManyAutomationConsentByAdminInputEnvelope
+  connect?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+}
+
+export type OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationConsentByAdminInput, Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByAdminInput> | Prisma.OrganizationCreateWithoutAutomationConsentByAdminInput[] | Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByAdminInput[]
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByAdminInput | Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByAdminInput[]
+  createMany?: Prisma.OrganizationCreateManyAutomationConsentByAdminInputEnvelope
+  connect?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+}
+
+export type OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationConsentByAdminInput, Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByAdminInput> | Prisma.OrganizationCreateWithoutAutomationConsentByAdminInput[] | Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByAdminInput[]
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByAdminInput | Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByAdminInput[]
+  upsert?: Prisma.OrganizationUpsertWithWhereUniqueWithoutAutomationConsentByAdminInput | Prisma.OrganizationUpsertWithWhereUniqueWithoutAutomationConsentByAdminInput[]
+  createMany?: Prisma.OrganizationCreateManyAutomationConsentByAdminInputEnvelope
+  set?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  disconnect?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  delete?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  connect?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  update?: Prisma.OrganizationUpdateWithWhereUniqueWithoutAutomationConsentByAdminInput | Prisma.OrganizationUpdateWithWhereUniqueWithoutAutomationConsentByAdminInput[]
+  updateMany?: Prisma.OrganizationUpdateManyWithWhereWithoutAutomationConsentByAdminInput | Prisma.OrganizationUpdateManyWithWhereWithoutAutomationConsentByAdminInput[]
+  deleteMany?: Prisma.OrganizationScalarWhereInput | Prisma.OrganizationScalarWhereInput[]
+}
+
+export type OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationConsentByAdminInput, Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByAdminInput> | Prisma.OrganizationCreateWithoutAutomationConsentByAdminInput[] | Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByAdminInput[]
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByAdminInput | Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByAdminInput[]
+  upsert?: Prisma.OrganizationUpsertWithWhereUniqueWithoutAutomationConsentByAdminInput | Prisma.OrganizationUpsertWithWhereUniqueWithoutAutomationConsentByAdminInput[]
+  createMany?: Prisma.OrganizationCreateManyAutomationConsentByAdminInputEnvelope
+  set?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  disconnect?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  delete?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  connect?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  update?: Prisma.OrganizationUpdateWithWhereUniqueWithoutAutomationConsentByAdminInput | Prisma.OrganizationUpdateWithWhereUniqueWithoutAutomationConsentByAdminInput[]
+  updateMany?: Prisma.OrganizationUpdateManyWithWhereWithoutAutomationConsentByAdminInput | Prisma.OrganizationUpdateManyWithWhereWithoutAutomationConsentByAdminInput[]
+  deleteMany?: Prisma.OrganizationScalarWhereInput | Prisma.OrganizationScalarWhereInput[]
+}
+
+export type OrganizationCreateNestedManyWithoutAutomationConsentByUserInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationConsentByUserInput, Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByUserInput> | Prisma.OrganizationCreateWithoutAutomationConsentByUserInput[] | Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByUserInput[]
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByUserInput | Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByUserInput[]
+  createMany?: Prisma.OrganizationCreateManyAutomationConsentByUserInputEnvelope
+  connect?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+}
+
+export type OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationConsentByUserInput, Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByUserInput> | Prisma.OrganizationCreateWithoutAutomationConsentByUserInput[] | Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByUserInput[]
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByUserInput | Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByUserInput[]
+  createMany?: Prisma.OrganizationCreateManyAutomationConsentByUserInputEnvelope
+  connect?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+}
+
+export type OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationConsentByUserInput, Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByUserInput> | Prisma.OrganizationCreateWithoutAutomationConsentByUserInput[] | Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByUserInput[]
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByUserInput | Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByUserInput[]
+  upsert?: Prisma.OrganizationUpsertWithWhereUniqueWithoutAutomationConsentByUserInput | Prisma.OrganizationUpsertWithWhereUniqueWithoutAutomationConsentByUserInput[]
+  createMany?: Prisma.OrganizationCreateManyAutomationConsentByUserInputEnvelope
+  set?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  disconnect?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  delete?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  connect?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  update?: Prisma.OrganizationUpdateWithWhereUniqueWithoutAutomationConsentByUserInput | Prisma.OrganizationUpdateWithWhereUniqueWithoutAutomationConsentByUserInput[]
+  updateMany?: Prisma.OrganizationUpdateManyWithWhereWithoutAutomationConsentByUserInput | Prisma.OrganizationUpdateManyWithWhereWithoutAutomationConsentByUserInput[]
+  deleteMany?: Prisma.OrganizationScalarWhereInput | Prisma.OrganizationScalarWhereInput[]
+}
+
+export type OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationConsentByUserInput, Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByUserInput> | Prisma.OrganizationCreateWithoutAutomationConsentByUserInput[] | Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByUserInput[]
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByUserInput | Prisma.OrganizationCreateOrConnectWithoutAutomationConsentByUserInput[]
+  upsert?: Prisma.OrganizationUpsertWithWhereUniqueWithoutAutomationConsentByUserInput | Prisma.OrganizationUpsertWithWhereUniqueWithoutAutomationConsentByUserInput[]
+  createMany?: Prisma.OrganizationCreateManyAutomationConsentByUserInputEnvelope
+  set?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  disconnect?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  delete?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  connect?: Prisma.OrganizationWhereUniqueInput | Prisma.OrganizationWhereUniqueInput[]
+  update?: Prisma.OrganizationUpdateWithWhereUniqueWithoutAutomationConsentByUserInput | Prisma.OrganizationUpdateWithWhereUniqueWithoutAutomationConsentByUserInput[]
+  updateMany?: Prisma.OrganizationUpdateManyWithWhereWithoutAutomationConsentByUserInput | Prisma.OrganizationUpdateManyWithWhereWithoutAutomationConsentByUserInput[]
+  deleteMany?: Prisma.OrganizationScalarWhereInput | Prisma.OrganizationScalarWhereInput[]
+}
+
 export type EnumOrganizationTypeFieldUpdateOperationsInput = {
   set?: $Enums.OrganizationType
 }
 
 export type EnumOrganizationStatusFieldUpdateOperationsInput = {
   set?: $Enums.OrganizationStatus
+}
+
+export type EnumReplyModeFieldUpdateOperationsInput = {
+  set?: $Enums.ReplyMode
 }
 
 export type OrganizationCreateNestedOneWithoutMembershipsInput = {
@@ -1055,7 +1513,35 @@ export type OrganizationUpdateOneWithoutPermissionChangeLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutPermissionChangeLogsInput, Prisma.OrganizationUpdateWithoutPermissionChangeLogsInput>, Prisma.OrganizationUncheckedUpdateWithoutPermissionChangeLogsInput>
 }
 
-export type OrganizationCreateWithoutMembershipsInput = {
+export type OrganizationCreateNestedOneWithoutAutomationPolicyHistoryInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationPolicyHistoryInput, Prisma.OrganizationUncheckedCreateWithoutAutomationPolicyHistoryInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutAutomationPolicyHistoryInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutAutomationPolicyHistoryNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationPolicyHistoryInput, Prisma.OrganizationUncheckedCreateWithoutAutomationPolicyHistoryInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutAutomationPolicyHistoryInput
+  upsert?: Prisma.OrganizationUpsertWithoutAutomationPolicyHistoryInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutAutomationPolicyHistoryInput, Prisma.OrganizationUpdateWithoutAutomationPolicyHistoryInput>, Prisma.OrganizationUncheckedUpdateWithoutAutomationPolicyHistoryInput>
+}
+
+export type OrganizationCreateNestedOneWithoutPublishAttemptsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPublishAttemptsInput, Prisma.OrganizationUncheckedCreateWithoutPublishAttemptsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPublishAttemptsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutPublishAttemptsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPublishAttemptsInput, Prisma.OrganizationUncheckedCreateWithoutPublishAttemptsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPublishAttemptsInput
+  upsert?: Prisma.OrganizationUpsertWithoutPublishAttemptsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutPublishAttemptsInput, Prisma.OrganizationUpdateWithoutPublishAttemptsInput>, Prisma.OrganizationUncheckedUpdateWithoutPublishAttemptsInput>
+}
+
+export type OrganizationCreateWithoutAutomationConsentByAdminInput = {
   id?: string
   name: string
   slug: string
@@ -1069,8 +1555,22 @@ export type OrganizationCreateWithoutMembershipsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
@@ -1094,9 +1594,10 @@ export type OrganizationCreateWithoutMembershipsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
-export type OrganizationUncheckedCreateWithoutMembershipsInput = {
+export type OrganizationUncheckedCreateWithoutAutomationConsentByAdminInput = {
   id?: string
   name: string
   slug: string
@@ -1110,8 +1611,22 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1135,6 +1650,317 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutAutomationConsentByAdminInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationConsentByAdminInput, Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByAdminInput>
+}
+
+export type OrganizationCreateManyAutomationConsentByAdminInputEnvelope = {
+  data: Prisma.OrganizationCreateManyAutomationConsentByAdminInput | Prisma.OrganizationCreateManyAutomationConsentByAdminInput[]
+  skipDuplicates?: boolean
+}
+
+export type OrganizationUpsertWithWhereUniqueWithoutAutomationConsentByAdminInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutAutomationConsentByAdminInput, Prisma.OrganizationUncheckedUpdateWithoutAutomationConsentByAdminInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationConsentByAdminInput, Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByAdminInput>
+}
+
+export type OrganizationUpdateWithWhereUniqueWithoutAutomationConsentByAdminInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutAutomationConsentByAdminInput, Prisma.OrganizationUncheckedUpdateWithoutAutomationConsentByAdminInput>
+}
+
+export type OrganizationUpdateManyWithWhereWithoutAutomationConsentByAdminInput = {
+  where: Prisma.OrganizationScalarWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateManyMutationInput, Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminInput>
+}
+
+export type OrganizationScalarWhereInput = {
+  AND?: Prisma.OrganizationScalarWhereInput | Prisma.OrganizationScalarWhereInput[]
+  OR?: Prisma.OrganizationScalarWhereInput[]
+  NOT?: Prisma.OrganizationScalarWhereInput | Prisma.OrganizationScalarWhereInput[]
+  id?: Prisma.UuidFilter<"Organization"> | string
+  name?: Prisma.StringFilter<"Organization"> | string
+  slug?: Prisma.StringFilter<"Organization"> | string
+  type?: Prisma.EnumOrganizationTypeFilter<"Organization"> | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFilter<"Organization"> | $Enums.OrganizationStatus
+  category?: Prisma.StringNullableFilter<"Organization"> | string | null
+  contactName?: Prisma.StringNullableFilter<"Organization"> | string | null
+  contactEmail?: Prisma.StringNullableFilter<"Organization"> | string | null
+  contactPhone?: Prisma.StringNullableFilter<"Organization"> | string | null
+  websiteUrl?: Prisma.StringNullableFilter<"Organization"> | string | null
+  city?: Prisma.StringNullableFilter<"Organization"> | string | null
+  country?: Prisma.StringNullableFilter<"Organization"> | string | null
+  notes?: Prisma.StringNullableFilter<"Organization"> | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFilter<"Organization"> | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFilter<"Organization"> | boolean
+  automationMinRating?: Prisma.IntFilter<"Organization"> | number
+  automationMaxRating?: Prisma.IntFilter<"Organization"> | number
+  automationDefaultTone?: Prisma.StringFilter<"Organization"> | string
+  automationMatchLanguage?: Prisma.BoolFilter<"Organization"> | boolean
+  automationInstructions?: Prisma.StringNullableFilter<"Organization"> | string | null
+  automationAutoPublishConsent?: Prisma.BoolFilter<"Organization"> | boolean
+  automationConsentGrantedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  automationConsentByUserId?: Prisma.UuidNullableFilter<"Organization"> | string | null
+  automationConsentByAdminId?: Prisma.UuidNullableFilter<"Organization"> | string | null
+  automationPolicyVersion?: Prisma.IntFilter<"Organization"> | number
+  automationPolicyUpdatedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
+}
+
+export type OrganizationCreateWithoutAutomationConsentByUserInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutAutomationConsentByUserInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaUncheckedCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostUncheckedCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientUncheckedCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutAutomationConsentByUserInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationConsentByUserInput, Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByUserInput>
+}
+
+export type OrganizationCreateManyAutomationConsentByUserInputEnvelope = {
+  data: Prisma.OrganizationCreateManyAutomationConsentByUserInput | Prisma.OrganizationCreateManyAutomationConsentByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type OrganizationUpsertWithWhereUniqueWithoutAutomationConsentByUserInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutAutomationConsentByUserInput, Prisma.OrganizationUncheckedUpdateWithoutAutomationConsentByUserInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationConsentByUserInput, Prisma.OrganizationUncheckedCreateWithoutAutomationConsentByUserInput>
+}
+
+export type OrganizationUpdateWithWhereUniqueWithoutAutomationConsentByUserInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutAutomationConsentByUserInput, Prisma.OrganizationUncheckedUpdateWithoutAutomationConsentByUserInput>
+}
+
+export type OrganizationUpdateManyWithWhereWithoutAutomationConsentByUserInput = {
+  where: Prisma.OrganizationScalarWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateManyMutationInput, Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserInput>
+}
+
+export type OrganizationCreateWithoutMembershipsInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutMembershipsInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaUncheckedCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostUncheckedCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientUncheckedCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMembershipsInput = {
@@ -1167,8 +1993,22 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
@@ -1192,6 +2032,7 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
@@ -1208,8 +2049,22 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1233,6 +2088,7 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSubscriptionsInput = {
@@ -1249,8 +2105,22 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
@@ -1274,6 +2144,7 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
@@ -1290,8 +2161,22 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1315,6 +2200,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSubscriptionsInput = {
@@ -1347,8 +2233,22 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
@@ -1372,6 +2272,7 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
@@ -1388,8 +2289,22 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1413,6 +2328,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPaymentTransactionsInput = {
@@ -1429,8 +2345,22 @@ export type OrganizationCreateWithoutPaymentTransactionsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -1454,6 +2384,7 @@ export type OrganizationCreateWithoutPaymentTransactionsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPaymentTransactionsInput = {
@@ -1470,8 +2401,22 @@ export type OrganizationUncheckedCreateWithoutPaymentTransactionsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1495,6 +2440,7 @@ export type OrganizationUncheckedCreateWithoutPaymentTransactionsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPaymentTransactionsInput = {
@@ -1527,8 +2473,22 @@ export type OrganizationUpdateWithoutPaymentTransactionsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -1552,6 +2512,7 @@ export type OrganizationUpdateWithoutPaymentTransactionsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPaymentTransactionsInput = {
@@ -1568,8 +2529,22 @@ export type OrganizationUncheckedUpdateWithoutPaymentTransactionsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1593,6 +2568,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentTransactionsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPaymentAttemptsInput = {
@@ -1609,8 +2585,22 @@ export type OrganizationCreateWithoutPaymentAttemptsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -1634,6 +2624,7 @@ export type OrganizationCreateWithoutPaymentAttemptsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPaymentAttemptsInput = {
@@ -1650,8 +2641,22 @@ export type OrganizationUncheckedCreateWithoutPaymentAttemptsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1675,6 +2680,7 @@ export type OrganizationUncheckedCreateWithoutPaymentAttemptsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPaymentAttemptsInput = {
@@ -1707,8 +2713,22 @@ export type OrganizationUpdateWithoutPaymentAttemptsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -1732,6 +2752,7 @@ export type OrganizationUpdateWithoutPaymentAttemptsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPaymentAttemptsInput = {
@@ -1748,8 +2769,22 @@ export type OrganizationUncheckedUpdateWithoutPaymentAttemptsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1773,6 +2808,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentAttemptsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutUsageRecordsInput = {
@@ -1789,8 +2825,22 @@ export type OrganizationCreateWithoutUsageRecordsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
@@ -1814,6 +2864,7 @@ export type OrganizationCreateWithoutUsageRecordsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUsageRecordsInput = {
@@ -1830,8 +2881,22 @@ export type OrganizationUncheckedCreateWithoutUsageRecordsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1855,6 +2920,7 @@ export type OrganizationUncheckedCreateWithoutUsageRecordsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUsageRecordsInput = {
@@ -1887,8 +2953,22 @@ export type OrganizationUpdateWithoutUsageRecordsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
@@ -1912,6 +2992,7 @@ export type OrganizationUpdateWithoutUsageRecordsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUsageRecordsInput = {
@@ -1928,8 +3009,22 @@ export type OrganizationUncheckedUpdateWithoutUsageRecordsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1953,6 +3048,7 @@ export type OrganizationUncheckedUpdateWithoutUsageRecordsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAuditLogsInput = {
@@ -1969,8 +3065,22 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -1994,6 +3104,7 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
@@ -2010,8 +3121,22 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2035,6 +3160,7 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAuditLogsInput = {
@@ -2067,8 +3193,22 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -2092,6 +3232,7 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
@@ -2108,8 +3249,22 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2133,6 +3288,7 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutNotificationsInput = {
@@ -2149,8 +3305,22 @@ export type OrganizationCreateWithoutNotificationsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -2174,6 +3344,7 @@ export type OrganizationCreateWithoutNotificationsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutNotificationsInput = {
@@ -2190,8 +3361,22 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2215,6 +3400,7 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutNotificationsInput = {
@@ -2247,8 +3433,22 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -2272,6 +3472,7 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
@@ -2288,8 +3489,22 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2313,6 +3528,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutGoogleConnectionsInput = {
@@ -2329,8 +3545,22 @@ export type OrganizationCreateWithoutGoogleConnectionsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -2354,6 +3584,7 @@ export type OrganizationCreateWithoutGoogleConnectionsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutGoogleConnectionsInput = {
@@ -2370,8 +3601,22 @@ export type OrganizationUncheckedCreateWithoutGoogleConnectionsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2395,6 +3640,7 @@ export type OrganizationUncheckedCreateWithoutGoogleConnectionsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutGoogleConnectionsInput = {
@@ -2427,8 +3673,22 @@ export type OrganizationUpdateWithoutGoogleConnectionsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -2452,6 +3712,7 @@ export type OrganizationUpdateWithoutGoogleConnectionsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutGoogleConnectionsInput = {
@@ -2468,8 +3729,22 @@ export type OrganizationUncheckedUpdateWithoutGoogleConnectionsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2493,6 +3768,7 @@ export type OrganizationUncheckedUpdateWithoutGoogleConnectionsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutGoogleAccountsInput = {
@@ -2509,8 +3785,22 @@ export type OrganizationCreateWithoutGoogleAccountsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -2534,6 +3824,7 @@ export type OrganizationCreateWithoutGoogleAccountsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutGoogleAccountsInput = {
@@ -2550,8 +3841,22 @@ export type OrganizationUncheckedCreateWithoutGoogleAccountsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2575,6 +3880,7 @@ export type OrganizationUncheckedCreateWithoutGoogleAccountsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutGoogleAccountsInput = {
@@ -2607,8 +3913,22 @@ export type OrganizationUpdateWithoutGoogleAccountsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -2632,6 +3952,7 @@ export type OrganizationUpdateWithoutGoogleAccountsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutGoogleAccountsInput = {
@@ -2648,8 +3969,22 @@ export type OrganizationUncheckedUpdateWithoutGoogleAccountsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2673,6 +4008,7 @@ export type OrganizationUncheckedUpdateWithoutGoogleAccountsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLocationsInput = {
@@ -2689,8 +4025,22 @@ export type OrganizationCreateWithoutLocationsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -2714,6 +4064,7 @@ export type OrganizationCreateWithoutLocationsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLocationsInput = {
@@ -2730,8 +4081,22 @@ export type OrganizationUncheckedCreateWithoutLocationsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2755,6 +4120,7 @@ export type OrganizationUncheckedCreateWithoutLocationsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLocationsInput = {
@@ -2787,8 +4153,22 @@ export type OrganizationUpdateWithoutLocationsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -2812,6 +4192,7 @@ export type OrganizationUpdateWithoutLocationsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLocationsInput = {
@@ -2828,8 +4209,22 @@ export type OrganizationUncheckedUpdateWithoutLocationsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2853,6 +4248,7 @@ export type OrganizationUncheckedUpdateWithoutLocationsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutReviewsInput = {
@@ -2869,8 +4265,22 @@ export type OrganizationCreateWithoutReviewsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -2894,6 +4304,7 @@ export type OrganizationCreateWithoutReviewsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutReviewsInput = {
@@ -2910,8 +4321,22 @@ export type OrganizationUncheckedCreateWithoutReviewsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2935,6 +4360,7 @@ export type OrganizationUncheckedCreateWithoutReviewsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutReviewsInput = {
@@ -2967,8 +4393,22 @@ export type OrganizationUpdateWithoutReviewsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -2992,6 +4432,7 @@ export type OrganizationUpdateWithoutReviewsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutReviewsInput = {
@@ -3008,8 +4449,22 @@ export type OrganizationUncheckedUpdateWithoutReviewsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3033,6 +4488,7 @@ export type OrganizationUncheckedUpdateWithoutReviewsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutReviewRepliesInput = {
@@ -3049,8 +4505,22 @@ export type OrganizationCreateWithoutReviewRepliesInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -3074,6 +4544,7 @@ export type OrganizationCreateWithoutReviewRepliesInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutReviewRepliesInput = {
@@ -3090,8 +4561,22 @@ export type OrganizationUncheckedCreateWithoutReviewRepliesInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3115,6 +4600,7 @@ export type OrganizationUncheckedCreateWithoutReviewRepliesInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutReviewRepliesInput = {
@@ -3147,8 +4633,22 @@ export type OrganizationUpdateWithoutReviewRepliesInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -3172,6 +4672,7 @@ export type OrganizationUpdateWithoutReviewRepliesInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutReviewRepliesInput = {
@@ -3188,8 +4689,22 @@ export type OrganizationUncheckedUpdateWithoutReviewRepliesInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3213,6 +4728,7 @@ export type OrganizationUncheckedUpdateWithoutReviewRepliesInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutBusinessMediaInput = {
@@ -3229,8 +4745,22 @@ export type OrganizationCreateWithoutBusinessMediaInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -3254,6 +4784,7 @@ export type OrganizationCreateWithoutBusinessMediaInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutBusinessMediaInput = {
@@ -3270,8 +4801,22 @@ export type OrganizationUncheckedCreateWithoutBusinessMediaInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3295,6 +4840,7 @@ export type OrganizationUncheckedCreateWithoutBusinessMediaInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutBusinessMediaInput = {
@@ -3327,8 +4873,22 @@ export type OrganizationUpdateWithoutBusinessMediaInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -3352,6 +4912,7 @@ export type OrganizationUpdateWithoutBusinessMediaInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutBusinessMediaInput = {
@@ -3368,8 +4929,22 @@ export type OrganizationUncheckedUpdateWithoutBusinessMediaInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3393,6 +4968,7 @@ export type OrganizationUncheckedUpdateWithoutBusinessMediaInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutBusinessPostsInput = {
@@ -3409,8 +4985,22 @@ export type OrganizationCreateWithoutBusinessPostsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -3434,6 +5024,7 @@ export type OrganizationCreateWithoutBusinessPostsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutBusinessPostsInput = {
@@ -3450,8 +5041,22 @@ export type OrganizationUncheckedCreateWithoutBusinessPostsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3475,6 +5080,7 @@ export type OrganizationUncheckedCreateWithoutBusinessPostsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutBusinessPostsInput = {
@@ -3507,8 +5113,22 @@ export type OrganizationUpdateWithoutBusinessPostsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -3532,6 +5152,7 @@ export type OrganizationUpdateWithoutBusinessPostsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutBusinessPostsInput = {
@@ -3548,8 +5169,22 @@ export type OrganizationUncheckedUpdateWithoutBusinessPostsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3573,6 +5208,7 @@ export type OrganizationUncheckedUpdateWithoutBusinessPostsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLocationMetricsInput = {
@@ -3589,8 +5225,22 @@ export type OrganizationCreateWithoutLocationMetricsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -3614,6 +5264,7 @@ export type OrganizationCreateWithoutLocationMetricsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLocationMetricsInput = {
@@ -3630,8 +5281,22 @@ export type OrganizationUncheckedCreateWithoutLocationMetricsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3655,6 +5320,7 @@ export type OrganizationUncheckedCreateWithoutLocationMetricsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLocationMetricsInput = {
@@ -3687,8 +5353,22 @@ export type OrganizationUpdateWithoutLocationMetricsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -3712,6 +5392,7 @@ export type OrganizationUpdateWithoutLocationMetricsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLocationMetricsInput = {
@@ -3728,8 +5409,22 @@ export type OrganizationUncheckedUpdateWithoutLocationMetricsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3753,6 +5448,7 @@ export type OrganizationUncheckedUpdateWithoutLocationMetricsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSyncJobsInput = {
@@ -3769,8 +5465,22 @@ export type OrganizationCreateWithoutSyncJobsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -3794,6 +5504,7 @@ export type OrganizationCreateWithoutSyncJobsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSyncJobsInput = {
@@ -3810,8 +5521,22 @@ export type OrganizationUncheckedCreateWithoutSyncJobsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3835,6 +5560,7 @@ export type OrganizationUncheckedCreateWithoutSyncJobsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSyncJobsInput = {
@@ -3867,8 +5593,22 @@ export type OrganizationUpdateWithoutSyncJobsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -3892,6 +5632,7 @@ export type OrganizationUpdateWithoutSyncJobsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSyncJobsInput = {
@@ -3908,8 +5649,22 @@ export type OrganizationUncheckedUpdateWithoutSyncJobsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3933,6 +5688,7 @@ export type OrganizationUncheckedUpdateWithoutSyncJobsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAgencyClientsInput = {
@@ -3949,8 +5705,22 @@ export type OrganizationCreateWithoutAgencyClientsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -3974,6 +5744,7 @@ export type OrganizationCreateWithoutAgencyClientsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAgencyClientsInput = {
@@ -3990,8 +5761,22 @@ export type OrganizationUncheckedCreateWithoutAgencyClientsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4015,6 +5800,7 @@ export type OrganizationUncheckedCreateWithoutAgencyClientsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAgencyClientsInput = {
@@ -4047,8 +5833,22 @@ export type OrganizationUpdateWithoutAgencyClientsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -4072,6 +5872,7 @@ export type OrganizationUpdateWithoutAgencyClientsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAgencyClientsInput = {
@@ -4088,8 +5889,22 @@ export type OrganizationUncheckedUpdateWithoutAgencyClientsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4113,6 +5928,7 @@ export type OrganizationUncheckedUpdateWithoutAgencyClientsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutClientInvitationsInput = {
@@ -4129,8 +5945,22 @@ export type OrganizationCreateWithoutClientInvitationsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -4154,6 +5984,7 @@ export type OrganizationCreateWithoutClientInvitationsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutClientInvitationsInput = {
@@ -4170,8 +6001,22 @@ export type OrganizationUncheckedCreateWithoutClientInvitationsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4195,6 +6040,7 @@ export type OrganizationUncheckedCreateWithoutClientInvitationsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutClientInvitationsInput = {
@@ -4227,8 +6073,22 @@ export type OrganizationUpdateWithoutClientInvitationsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -4252,6 +6112,7 @@ export type OrganizationUpdateWithoutClientInvitationsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutClientInvitationsInput = {
@@ -4268,8 +6129,22 @@ export type OrganizationUncheckedUpdateWithoutClientInvitationsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4293,6 +6168,7 @@ export type OrganizationUncheckedUpdateWithoutClientInvitationsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutClientMembershipsInput = {
@@ -4309,8 +6185,22 @@ export type OrganizationCreateWithoutClientMembershipsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -4334,6 +6224,7 @@ export type OrganizationCreateWithoutClientMembershipsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutClientMembershipsInput = {
@@ -4350,8 +6241,22 @@ export type OrganizationUncheckedCreateWithoutClientMembershipsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4375,6 +6280,7 @@ export type OrganizationUncheckedCreateWithoutClientMembershipsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutClientMembershipsInput = {
@@ -4407,8 +6313,22 @@ export type OrganizationUpdateWithoutClientMembershipsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -4432,6 +6352,7 @@ export type OrganizationUpdateWithoutClientMembershipsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutClientMembershipsInput = {
@@ -4448,8 +6369,22 @@ export type OrganizationUncheckedUpdateWithoutClientMembershipsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4473,6 +6408,7 @@ export type OrganizationUncheckedUpdateWithoutClientMembershipsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLocationAssignmentsInput = {
@@ -4489,8 +6425,22 @@ export type OrganizationCreateWithoutLocationAssignmentsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -4514,6 +6464,7 @@ export type OrganizationCreateWithoutLocationAssignmentsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLocationAssignmentsInput = {
@@ -4530,8 +6481,22 @@ export type OrganizationUncheckedCreateWithoutLocationAssignmentsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4555,6 +6520,7 @@ export type OrganizationUncheckedCreateWithoutLocationAssignmentsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLocationAssignmentsInput = {
@@ -4587,8 +6553,22 @@ export type OrganizationUpdateWithoutLocationAssignmentsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -4612,6 +6592,7 @@ export type OrganizationUpdateWithoutLocationAssignmentsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLocationAssignmentsInput = {
@@ -4628,8 +6609,22 @@ export type OrganizationUncheckedUpdateWithoutLocationAssignmentsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4653,6 +6648,7 @@ export type OrganizationUncheckedUpdateWithoutLocationAssignmentsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutRetentionAuditsInput = {
@@ -4669,8 +6665,22 @@ export type OrganizationCreateWithoutRetentionAuditsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -4694,6 +6704,7 @@ export type OrganizationCreateWithoutRetentionAuditsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutRetentionAuditsInput = {
@@ -4710,8 +6721,22 @@ export type OrganizationUncheckedCreateWithoutRetentionAuditsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4735,6 +6760,7 @@ export type OrganizationUncheckedCreateWithoutRetentionAuditsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutRetentionAuditsInput = {
@@ -4767,8 +6793,22 @@ export type OrganizationUpdateWithoutRetentionAuditsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -4792,6 +6832,7 @@ export type OrganizationUpdateWithoutRetentionAuditsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutRetentionAuditsInput = {
@@ -4808,8 +6849,22 @@ export type OrganizationUncheckedUpdateWithoutRetentionAuditsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4833,6 +6888,7 @@ export type OrganizationUncheckedUpdateWithoutRetentionAuditsInput = {
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutUserPermissionGrantsInput = {
@@ -4849,8 +6905,22 @@ export type OrganizationCreateWithoutUserPermissionGrantsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -4874,6 +6944,7 @@ export type OrganizationCreateWithoutUserPermissionGrantsInput = {
   paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUserPermissionGrantsInput = {
@@ -4890,8 +6961,22 @@ export type OrganizationUncheckedCreateWithoutUserPermissionGrantsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4915,6 +7000,7 @@ export type OrganizationUncheckedCreateWithoutUserPermissionGrantsInput = {
   paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUserPermissionGrantsInput = {
@@ -4947,8 +7033,22 @@ export type OrganizationUpdateWithoutUserPermissionGrantsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -4972,6 +7072,7 @@ export type OrganizationUpdateWithoutUserPermissionGrantsInput = {
   paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUserPermissionGrantsInput = {
@@ -4988,8 +7089,22 @@ export type OrganizationUncheckedUpdateWithoutUserPermissionGrantsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5013,6 +7128,7 @@ export type OrganizationUncheckedUpdateWithoutUserPermissionGrantsInput = {
   paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPlatformManagerAssignmentsInput = {
@@ -5029,8 +7145,22 @@ export type OrganizationCreateWithoutPlatformManagerAssignmentsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -5054,6 +7184,7 @@ export type OrganizationCreateWithoutPlatformManagerAssignmentsInput = {
   paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPlatformManagerAssignmentsInput = {
@@ -5070,8 +7201,22 @@ export type OrganizationUncheckedCreateWithoutPlatformManagerAssignmentsInput = 
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5095,6 +7240,7 @@ export type OrganizationUncheckedCreateWithoutPlatformManagerAssignmentsInput = 
   paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPlatformManagerAssignmentsInput = {
@@ -5127,8 +7273,22 @@ export type OrganizationUpdateWithoutPlatformManagerAssignmentsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -5152,6 +7312,7 @@ export type OrganizationUpdateWithoutPlatformManagerAssignmentsInput = {
   paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPlatformManagerAssignmentsInput = {
@@ -5168,8 +7329,22 @@ export type OrganizationUncheckedUpdateWithoutPlatformManagerAssignmentsInput = 
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5193,6 +7368,7 @@ export type OrganizationUncheckedUpdateWithoutPlatformManagerAssignmentsInput = 
   paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPermissionChangeLogsInput = {
@@ -5209,8 +7385,22 @@ export type OrganizationCreateWithoutPermissionChangeLogsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
@@ -5234,6 +7424,7 @@ export type OrganizationCreateWithoutPermissionChangeLogsInput = {
   paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
   userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPermissionChangeLogsInput = {
@@ -5250,8 +7441,22 @@ export type OrganizationUncheckedCreateWithoutPermissionChangeLogsInput = {
   city?: string | null
   country?: string | null
   notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5275,6 +7480,7 @@ export type OrganizationUncheckedCreateWithoutPermissionChangeLogsInput = {
   paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPermissionChangeLogsInput = {
@@ -5307,8 +7513,22 @@ export type OrganizationUpdateWithoutPermissionChangeLogsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
@@ -5332,6 +7552,7 @@ export type OrganizationUpdateWithoutPermissionChangeLogsInput = {
   paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
   userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPermissionChangeLogsInput = {
@@ -5348,6 +7569,259 @@ export type OrganizationUncheckedUpdateWithoutPermissionChangeLogsInput = {
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutAutomationPolicyHistoryInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutAutomationPolicyHistoryInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaUncheckedCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostUncheckedCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientUncheckedCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutAutomationPolicyHistoryInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationPolicyHistoryInput, Prisma.OrganizationUncheckedCreateWithoutAutomationPolicyHistoryInput>
+}
+
+export type OrganizationUpsertWithoutAutomationPolicyHistoryInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutAutomationPolicyHistoryInput, Prisma.OrganizationUncheckedUpdateWithoutAutomationPolicyHistoryInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationPolicyHistoryInput, Prisma.OrganizationUncheckedCreateWithoutAutomationPolicyHistoryInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutAutomationPolicyHistoryInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutAutomationPolicyHistoryInput, Prisma.OrganizationUncheckedUpdateWithoutAutomationPolicyHistoryInput>
+}
+
+export type OrganizationUpdateWithoutAutomationPolicyHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutAutomationPolicyHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5373,6 +7847,592 @@ export type OrganizationUncheckedUpdateWithoutPermissionChangeLogsInput = {
   paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
   userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
   platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutPublishAttemptsInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  automationConsentByUser?: Prisma.UserCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationConsentByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutOrganizationInput
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutPublishAttemptsInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutOrganizationInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutOrganizationInput
+  businessMedia?: Prisma.BusinessMediaUncheckedCreateNestedManyWithoutOrganizationInput
+  businessPosts?: Prisma.BusinessPostUncheckedCreateNestedManyWithoutOrganizationInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedCreateNestedManyWithoutOrganizationInput
+  syncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  agencyClients?: Prisma.AgencyClientUncheckedCreateNestedManyWithoutOrganizationInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrganizationInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutPublishAttemptsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPublishAttemptsInput, Prisma.OrganizationUncheckedCreateWithoutPublishAttemptsInput>
+}
+
+export type OrganizationUpsertWithoutPublishAttemptsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutPublishAttemptsInput, Prisma.OrganizationUncheckedUpdateWithoutPublishAttemptsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPublishAttemptsInput, Prisma.OrganizationUncheckedCreateWithoutPublishAttemptsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutPublishAttemptsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutPublishAttemptsInput, Prisma.OrganizationUncheckedUpdateWithoutPublishAttemptsInput>
+}
+
+export type OrganizationUpdateWithoutPublishAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutPublishAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateManyAutomationConsentByAdminInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByUserId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type OrganizationUpdateWithoutAutomationConsentByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByUser?: Prisma.UserUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutAutomationConsentByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OrganizationCreateManyAutomationConsentByUserInput = {
+  id?: string
+  name: string
+  slug: string
+  type?: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  category?: string | null
+  contactName?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  websiteUrl?: string | null
+  city?: string | null
+  country?: string | null
+  notes?: string | null
+  automationReplyMode?: $Enums.ReplyMode
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: number
+  automationMaxRating?: number
+  automationDefaultTone?: string
+  automationMatchLanguage?: boolean
+  automationInstructions?: string | null
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: Date | string | null
+  automationConsentByAdminId?: string | null
+  automationPolicyVersion?: number
+  automationPolicyUpdatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type OrganizationUpdateWithoutAutomationConsentByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationConsentByAdmin?: Prisma.PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUpdateManyWithoutOrganizationNestedInput
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutAutomationConsentByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  googleAccounts?: Prisma.GoogleAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessMedia?: Prisma.BusinessMediaUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessPosts?: Prisma.BusinessPostUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationMetrics?: Prisma.LocationPerformanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  syncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  agencyClients?: Prisma.AgencyClientUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  locationAssignments?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+  userPermissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  platformManagerAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissionChangeLogs?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationReplyMode?: Prisma.EnumReplyModeFieldUpdateOperationsInput | $Enums.ReplyMode
+  automationAutoPilotEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationMinRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationMaxRating?: Prisma.IntFieldUpdateOperationsInput | number
+  automationDefaultTone?: Prisma.StringFieldUpdateOperationsInput | string
+  automationMatchLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationAutoPublishConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  automationConsentGrantedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationConsentByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationPolicyVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  automationPolicyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -5381,6 +8441,7 @@ export type OrganizationUncheckedUpdateWithoutPermissionChangeLogsInput = {
  */
 
 export type OrganizationCountOutputType = {
+  automationPolicyHistory: number
   memberships: number
   subscriptions: number
   usageRecords: number
@@ -5405,9 +8466,11 @@ export type OrganizationCountOutputType = {
   userPermissionGrants: number
   platformManagerAssignments: number
   permissionChangeLogs: number
+  publishAttempts: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  automationPolicyHistory?: boolean | OrganizationCountOutputTypeCountAutomationPolicyHistoryArgs
   memberships?: boolean | OrganizationCountOutputTypeCountMembershipsArgs
   subscriptions?: boolean | OrganizationCountOutputTypeCountSubscriptionsArgs
   usageRecords?: boolean | OrganizationCountOutputTypeCountUsageRecordsArgs
@@ -5432,6 +8495,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   userPermissionGrants?: boolean | OrganizationCountOutputTypeCountUserPermissionGrantsArgs
   platformManagerAssignments?: boolean | OrganizationCountOutputTypeCountPlatformManagerAssignmentsArgs
   permissionChangeLogs?: boolean | OrganizationCountOutputTypeCountPermissionChangeLogsArgs
+  publishAttempts?: boolean | OrganizationCountOutputTypeCountPublishAttemptsArgs
 }
 
 /**
@@ -5442,6 +8506,13 @@ export type OrganizationCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types
    * Select specific fields to fetch from the OrganizationCountOutputType
    */
   select?: Prisma.OrganizationCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountAutomationPolicyHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AutomationPolicyHistoryWhereInput
 }
 
 /**
@@ -5612,6 +8683,13 @@ export type OrganizationCountOutputTypeCountPermissionChangeLogsArgs<ExtArgs ext
   where?: Prisma.PermissionChangeLogWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountPublishAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReplyPublishAttemptWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -5627,8 +8705,24 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   city?: boolean
   country?: boolean
   notes?: boolean
+  automationReplyMode?: boolean
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: boolean
+  automationMaxRating?: boolean
+  automationDefaultTone?: boolean
+  automationMatchLanguage?: boolean
+  automationInstructions?: boolean
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: boolean
+  automationConsentByUserId?: boolean
+  automationConsentByAdminId?: boolean
+  automationPolicyVersion?: boolean
+  automationPolicyUpdatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  automationConsentByUser?: boolean | Prisma.Organization$automationConsentByUserArgs<ExtArgs>
+  automationConsentByAdmin?: boolean | Prisma.Organization$automationConsentByAdminArgs<ExtArgs>
+  automationPolicyHistory?: boolean | Prisma.Organization$automationPolicyHistoryArgs<ExtArgs>
   memberships?: boolean | Prisma.Organization$membershipsArgs<ExtArgs>
   subscriptions?: boolean | Prisma.Organization$subscriptionsArgs<ExtArgs>
   usageRecords?: boolean | Prisma.Organization$usageRecordsArgs<ExtArgs>
@@ -5653,6 +8747,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   userPermissionGrants?: boolean | Prisma.Organization$userPermissionGrantsArgs<ExtArgs>
   platformManagerAssignments?: boolean | Prisma.Organization$platformManagerAssignmentsArgs<ExtArgs>
   permissionChangeLogs?: boolean | Prisma.Organization$permissionChangeLogsArgs<ExtArgs>
+  publishAttempts?: boolean | Prisma.Organization$publishAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -5670,8 +8765,23 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   city?: boolean
   country?: boolean
   notes?: boolean
+  automationReplyMode?: boolean
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: boolean
+  automationMaxRating?: boolean
+  automationDefaultTone?: boolean
+  automationMatchLanguage?: boolean
+  automationInstructions?: boolean
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: boolean
+  automationConsentByUserId?: boolean
+  automationConsentByAdminId?: boolean
+  automationPolicyVersion?: boolean
+  automationPolicyUpdatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  automationConsentByUser?: boolean | Prisma.Organization$automationConsentByUserArgs<ExtArgs>
+  automationConsentByAdmin?: boolean | Prisma.Organization$automationConsentByAdminArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
 export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -5688,8 +8798,23 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   city?: boolean
   country?: boolean
   notes?: boolean
+  automationReplyMode?: boolean
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: boolean
+  automationMaxRating?: boolean
+  automationDefaultTone?: boolean
+  automationMatchLanguage?: boolean
+  automationInstructions?: boolean
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: boolean
+  automationConsentByUserId?: boolean
+  automationConsentByAdminId?: boolean
+  automationPolicyVersion?: boolean
+  automationPolicyUpdatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  automationConsentByUser?: boolean | Prisma.Organization$automationConsentByUserArgs<ExtArgs>
+  automationConsentByAdmin?: boolean | Prisma.Organization$automationConsentByAdminArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
 export type OrganizationSelectScalar = {
@@ -5706,12 +8831,28 @@ export type OrganizationSelectScalar = {
   city?: boolean
   country?: boolean
   notes?: boolean
+  automationReplyMode?: boolean
+  automationAutoPilotEnabled?: boolean
+  automationMinRating?: boolean
+  automationMaxRating?: boolean
+  automationDefaultTone?: boolean
+  automationMatchLanguage?: boolean
+  automationInstructions?: boolean
+  automationAutoPublishConsent?: boolean
+  automationConsentGrantedAt?: boolean
+  automationConsentByUserId?: boolean
+  automationConsentByAdminId?: boolean
+  automationPolicyVersion?: boolean
+  automationPolicyUpdatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "type" | "status" | "category" | "contactName" | "contactEmail" | "contactPhone" | "websiteUrl" | "city" | "country" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "type" | "status" | "category" | "contactName" | "contactEmail" | "contactPhone" | "websiteUrl" | "city" | "country" | "notes" | "automationReplyMode" | "automationAutoPilotEnabled" | "automationMinRating" | "automationMaxRating" | "automationDefaultTone" | "automationMatchLanguage" | "automationInstructions" | "automationAutoPublishConsent" | "automationConsentGrantedAt" | "automationConsentByUserId" | "automationConsentByAdminId" | "automationPolicyVersion" | "automationPolicyUpdatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  automationConsentByUser?: boolean | Prisma.Organization$automationConsentByUserArgs<ExtArgs>
+  automationConsentByAdmin?: boolean | Prisma.Organization$automationConsentByAdminArgs<ExtArgs>
+  automationPolicyHistory?: boolean | Prisma.Organization$automationPolicyHistoryArgs<ExtArgs>
   memberships?: boolean | Prisma.Organization$membershipsArgs<ExtArgs>
   subscriptions?: boolean | Prisma.Organization$subscriptionsArgs<ExtArgs>
   usageRecords?: boolean | Prisma.Organization$usageRecordsArgs<ExtArgs>
@@ -5736,14 +8877,24 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   userPermissionGrants?: boolean | Prisma.Organization$userPermissionGrantsArgs<ExtArgs>
   platformManagerAssignments?: boolean | Prisma.Organization$platformManagerAssignmentsArgs<ExtArgs>
   permissionChangeLogs?: boolean | Prisma.Organization$permissionChangeLogsArgs<ExtArgs>
+  publishAttempts?: boolean | Prisma.Organization$publishAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type OrganizationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  automationConsentByUser?: boolean | Prisma.Organization$automationConsentByUserArgs<ExtArgs>
+  automationConsentByAdmin?: boolean | Prisma.Organization$automationConsentByAdminArgs<ExtArgs>
+}
+export type OrganizationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  automationConsentByUser?: boolean | Prisma.Organization$automationConsentByUserArgs<ExtArgs>
+  automationConsentByAdmin?: boolean | Prisma.Organization$automationConsentByAdminArgs<ExtArgs>
+}
 
 export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Organization"
   objects: {
+    automationConsentByUser: Prisma.$UserPayload<ExtArgs> | null
+    automationConsentByAdmin: Prisma.$PlatformAdminPayload<ExtArgs> | null
+    automationPolicyHistory: Prisma.$AutomationPolicyHistoryPayload<ExtArgs>[]
     memberships: Prisma.$OrganizationMembershipPayload<ExtArgs>[]
     subscriptions: Prisma.$SubscriptionPayload<ExtArgs>[]
     usageRecords: Prisma.$UsageRecordPayload<ExtArgs>[]
@@ -5768,6 +8919,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     userPermissionGrants: Prisma.$UserPermissionGrantPayload<ExtArgs>[]
     platformManagerAssignments: Prisma.$PlatformManagerBusinessAssignmentPayload<ExtArgs>[]
     permissionChangeLogs: Prisma.$PermissionChangeLogPayload<ExtArgs>[]
+    publishAttempts: Prisma.$ReplyPublishAttemptPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -5783,6 +8935,19 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     city: string | null
     country: string | null
     notes: string | null
+    automationReplyMode: $Enums.ReplyMode
+    automationAutoPilotEnabled: boolean
+    automationMinRating: number
+    automationMaxRating: number
+    automationDefaultTone: string
+    automationMatchLanguage: boolean
+    automationInstructions: string | null
+    automationAutoPublishConsent: boolean
+    automationConsentGrantedAt: Date | null
+    automationConsentByUserId: string | null
+    automationConsentByAdminId: string | null
+    automationPolicyVersion: number
+    automationPolicyUpdatedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["organization"]>
@@ -6179,6 +9344,9 @@ readonly fields: OrganizationFieldRefs;
  */
 export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  automationConsentByUser<T extends Prisma.Organization$automationConsentByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$automationConsentByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  automationConsentByAdmin<T extends Prisma.Organization$automationConsentByAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$automationConsentByAdminArgs<ExtArgs>>): Prisma.Prisma__PlatformAdminClient<runtime.Types.Result.GetResult<Prisma.$PlatformAdminPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  automationPolicyHistory<T extends Prisma.Organization$automationPolicyHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$automationPolicyHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AutomationPolicyHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   memberships<T extends Prisma.Organization$membershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   subscriptions<T extends Prisma.Organization$subscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   usageRecords<T extends Prisma.Organization$usageRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$usageRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UsageRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -6203,6 +9371,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   userPermissionGrants<T extends Prisma.Organization$userPermissionGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$userPermissionGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPermissionGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   platformManagerAssignments<T extends Prisma.Organization$platformManagerAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$platformManagerAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformManagerBusinessAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   permissionChangeLogs<T extends Prisma.Organization$permissionChangeLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$permissionChangeLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PermissionChangeLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  publishAttempts<T extends Prisma.Organization$publishAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$publishAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReplyPublishAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6245,6 +9414,19 @@ export interface OrganizationFieldRefs {
   readonly city: Prisma.FieldRef<"Organization", 'String'>
   readonly country: Prisma.FieldRef<"Organization", 'String'>
   readonly notes: Prisma.FieldRef<"Organization", 'String'>
+  readonly automationReplyMode: Prisma.FieldRef<"Organization", 'ReplyMode'>
+  readonly automationAutoPilotEnabled: Prisma.FieldRef<"Organization", 'Boolean'>
+  readonly automationMinRating: Prisma.FieldRef<"Organization", 'Int'>
+  readonly automationMaxRating: Prisma.FieldRef<"Organization", 'Int'>
+  readonly automationDefaultTone: Prisma.FieldRef<"Organization", 'String'>
+  readonly automationMatchLanguage: Prisma.FieldRef<"Organization", 'Boolean'>
+  readonly automationInstructions: Prisma.FieldRef<"Organization", 'String'>
+  readonly automationAutoPublishConsent: Prisma.FieldRef<"Organization", 'Boolean'>
+  readonly automationConsentGrantedAt: Prisma.FieldRef<"Organization", 'DateTime'>
+  readonly automationConsentByUserId: Prisma.FieldRef<"Organization", 'String'>
+  readonly automationConsentByAdminId: Prisma.FieldRef<"Organization", 'String'>
+  readonly automationPolicyVersion: Prisma.FieldRef<"Organization", 'Int'>
+  readonly automationPolicyUpdatedAt: Prisma.FieldRef<"Organization", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Organization", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Organization", 'DateTime'>
 }
@@ -6501,6 +9683,10 @@ export type OrganizationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    */
   data: Prisma.OrganizationCreateManyInput | Prisma.OrganizationCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -6571,6 +9757,10 @@ export type OrganizationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * Limit how many Organizations to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -6637,6 +9827,68 @@ export type OrganizationDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many Organizations to delete.
    */
   limit?: number
+}
+
+/**
+ * Organization.automationConsentByUser
+ */
+export type Organization$automationConsentByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * Organization.automationConsentByAdmin
+ */
+export type Organization$automationConsentByAdminArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlatformAdmin
+   */
+  select?: Prisma.PlatformAdminSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlatformAdmin
+   */
+  omit?: Prisma.PlatformAdminOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformAdminInclude<ExtArgs> | null
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+/**
+ * Organization.automationPolicyHistory
+ */
+export type Organization$automationPolicyHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AutomationPolicyHistory
+   */
+  select?: Prisma.AutomationPolicyHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AutomationPolicyHistory
+   */
+  omit?: Prisma.AutomationPolicyHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AutomationPolicyHistoryInclude<ExtArgs> | null
+  where?: Prisma.AutomationPolicyHistoryWhereInput
+  orderBy?: Prisma.AutomationPolicyHistoryOrderByWithRelationInput | Prisma.AutomationPolicyHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.AutomationPolicyHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AutomationPolicyHistoryScalarFieldEnum | Prisma.AutomationPolicyHistoryScalarFieldEnum[]
 }
 
 /**
@@ -7213,6 +10465,30 @@ export type Organization$permissionChangeLogsArgs<ExtArgs extends runtime.Types.
   take?: number
   skip?: number
   distinct?: Prisma.PermissionChangeLogScalarFieldEnum | Prisma.PermissionChangeLogScalarFieldEnum[]
+}
+
+/**
+ * Organization.publishAttempts
+ */
+export type Organization$publishAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReplyPublishAttempt
+   */
+  select?: Prisma.ReplyPublishAttemptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReplyPublishAttempt
+   */
+  omit?: Prisma.ReplyPublishAttemptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReplyPublishAttemptInclude<ExtArgs> | null
+  where?: Prisma.ReplyPublishAttemptWhereInput
+  orderBy?: Prisma.ReplyPublishAttemptOrderByWithRelationInput | Prisma.ReplyPublishAttemptOrderByWithRelationInput[]
+  cursor?: Prisma.ReplyPublishAttemptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReplyPublishAttemptScalarFieldEnum | Prisma.ReplyPublishAttemptScalarFieldEnum[]
 }
 
 /**

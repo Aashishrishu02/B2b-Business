@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Inject,
   Injectable,
   Logger,
@@ -13,6 +14,12 @@ import type { mybusinessbusinessinformation_v1 } from 'googleapis';
 import { TenantAccessPolicyService } from '../agency/tenant-access-policy.service.js';
 import { parseReviewAiAnalysisFromAudit } from '../ai/ai-review.service.js';
 import { AuditService } from '../audit/audit.service.js';
+import { EmergencyStopService } from '../automation/emergency-stop.service.js';
+import { ReplyPublishingService } from '../automation/reply-publishing.service.js';
+import {
+  REVIEW_PROCESSING_OUTBOX_EVENT,
+  ReviewProcessingService,
+} from '../automation/review-processing.service.js';
 import { QuotaExceededException } from '../common/exceptions/app.exceptions.js';
 import type { OrganizationContext } from '../common/types/auth.types.js';
 import { DatabaseService } from '../database/database.service.js';
@@ -20,6 +27,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import {
   AuditActorType,
   GoogleConnectionStatus,
+  OutboxStatus,
   PerformanceMetricType,
   ReviewAuditAction,
   ReviewStatus,
@@ -111,6 +119,15 @@ export class GbpSyncService {
     @Optional()
     @Inject(forwardRef(() => TenantAccessPolicyService))
     private readonly accessPolicy?: TenantAccessPolicyService,
+    @Optional()
+    @Inject(forwardRef(() => ReviewProcessingService))
+    private readonly reviewProcessingService?: ReviewProcessingService,
+    @Optional()
+    @Inject(forwardRef(() => EmergencyStopService))
+    private readonly emergencyStopService?: EmergencyStopService,
+    @Optional()
+    @Inject(forwardRef(() => ReplyPublishingService))
+    private readonly replyPublishingService?: ReplyPublishingService,
   ) {}
 
   private async acquireSyncLock(
@@ -791,62 +808,167 @@ export class GbpSyncService {
                 googleReviewId,
               },
             },
-            select: { id: true, status: true },
+            select: {
+              id: true,
+              status: true,
+              starRating: true,
+              comment: true,
+              publishedReply: true,
+              googleUpdatedAt: true,
+              reviewRevision: true,
+            },
           });
 
           if (!existing) {
             const cachedAt = new Date();
-            await this.prisma.review.create({
-              data: {
-                organizationId,
-                locationId: location.id,
-                googleReviewId,
-                googleReviewName: rev.name ?? null,
-                reviewerName: rev.reviewer?.displayName ?? null,
-                reviewerPhotoUrl: rev.reviewer?.profilePhotoUrl ?? null,
-                isAnonymous: Boolean(rev.reviewer?.isAnonymous),
-                starRating,
-                comment: rev.comment ?? null,
-                sentiment: deriveSentimentFromRating(starRating),
-                publishedReply: replyComment,
-                publishedReplyUpdatedAt: replyUpdatedAt,
-                publishedAt: replyUpdatedAt,
-                status: replyComment
-                  ? ReviewStatus.PUBLISHED
-                  : ReviewStatus.NEW,
-                googleCreatedAt,
-                googleUpdatedAt,
-                contentCachedAt: cachedAt,
-                retentionExpiresAt: computeRetentionExpiry(cachedAt),
-              },
+            await this.prisma.$transaction(async (tx) => {
+              const createdReview = await tx.review.create({
+                data: {
+                  organizationId,
+                  locationId: location.id,
+                  googleReviewId,
+                  googleReviewName: rev.name ?? null,
+                  reviewerName: rev.reviewer?.displayName ?? null,
+                  reviewerPhotoUrl: rev.reviewer?.profilePhotoUrl ?? null,
+                  isAnonymous: Boolean(rev.reviewer?.isAnonymous),
+                  starRating,
+                  comment: rev.comment ?? null,
+                  sentiment: deriveSentimentFromRating(starRating),
+                  publishedReply: replyComment,
+                  publishedReplyUpdatedAt: replyUpdatedAt,
+                  publishedAt: replyUpdatedAt,
+                  status: replyComment
+                    ? ReviewStatus.PUBLISHED
+                    : ReviewStatus.NEW,
+                  reviewRevision: 1,
+                  googleCreatedAt,
+                  googleUpdatedAt,
+                  contentCachedAt: cachedAt,
+                  retentionExpiresAt: computeRetentionExpiry(cachedAt),
+                },
+              });
+
+              await tx.reviewAudit.create({
+                data: {
+                  reviewId: createdReview.id,
+                  action: ReviewAuditAction.REVIEW_INGESTED,
+                  toStatus: createdReview.status,
+                  details: {
+                    trigger: 'NEW_REVIEW',
+                    reviewRevision: 1,
+                    hasExistingReply: Boolean(replyComment),
+                  },
+                },
+              });
+
+              if (!replyComment) {
+                await tx.outboxEvent.create({
+                  data: {
+                    reviewId: createdReview.id,
+                    eventType: REVIEW_PROCESSING_OUTBOX_EVENT,
+                    status: OutboxStatus.PENDING,
+                    payload: {
+                      organizationId,
+                      locationId: location.id,
+                      reviewId: createdReview.id,
+                      reviewRevision: 1,
+                      trigger: 'NEW_REVIEW',
+                    },
+                  },
+                });
+              }
             });
             newlyInserted++;
           } else {
             const cachedAt = new Date();
-            await this.prisma.review.update({
-              where: { id: existing.id },
-              data: {
-                organizationId,
-                googleReviewName: rev.name ?? undefined,
-                reviewerName: rev.reviewer?.displayName ?? null,
-                reviewerPhotoUrl: rev.reviewer?.profilePhotoUrl ?? null,
-                isAnonymous: Boolean(rev.reviewer?.isAnonymous),
-                starRating,
-                comment: rev.comment ?? null,
-                sentiment: deriveSentimentFromRating(starRating),
-                publishedReply: replyComment,
-                publishedReplyUpdatedAt: replyUpdatedAt,
-                ...(replyComment
-                  ? {
-                      status: ReviewStatus.PUBLISHED,
-                      publishedAt: replyUpdatedAt ?? new Date(),
-                    }
-                  : {}),
-                googleCreatedAt,
-                googleUpdatedAt,
-                contentCachedAt: cachedAt,
-                retentionExpiresAt: computeRetentionExpiry(cachedAt),
-              },
+            const hasExistingPublishedReply = Boolean(
+              replyComment ||
+                existing.publishedReply !== null ||
+                existing.status === ReviewStatus.PUBLISHED,
+            );
+            const meaningfulUpdate =
+              existing.starRating !== starRating ||
+              (existing.comment ?? null) !== (rev.comment ?? null) ||
+              (existing.googleUpdatedAt?.getTime() ?? null) !==
+                (googleUpdatedAt?.getTime() ?? null);
+            const shouldQueueUpdate =
+              meaningfulUpdate && !hasExistingPublishedReply;
+            const nextRevision = shouldQueueUpdate
+              ? existing.reviewRevision + 1
+              : existing.reviewRevision;
+
+            await this.prisma.$transaction(async (tx) => {
+              await tx.review.update({
+                where: { id: existing.id },
+                data: {
+                  organizationId,
+                  googleReviewName: rev.name ?? undefined,
+                  reviewerName: rev.reviewer?.displayName ?? null,
+                  reviewerPhotoUrl: rev.reviewer?.profilePhotoUrl ?? null,
+                  isAnonymous: Boolean(rev.reviewer?.isAnonymous),
+                  starRating,
+                  comment: rev.comment ?? null,
+                  sentiment: deriveSentimentFromRating(starRating),
+                  ...(replyComment
+                    ? {
+                        publishedReply: replyComment,
+                        publishedReplyUpdatedAt: replyUpdatedAt,
+                        status: ReviewStatus.PUBLISHED,
+                        publishedAt: replyUpdatedAt ?? new Date(),
+                      }
+                    : {}),
+                  ...(shouldQueueUpdate
+                    ? {
+                        reviewRevision: nextRevision,
+                        status: ReviewStatus.NEW,
+                        autoPublishEligible: false,
+                        autoProcessedAt: null,
+                        processingReason: null,
+                        approvedByUserId: null,
+                        approvedByAdminId: null,
+                        approvedAt: null,
+                        approvedReviewRevision: null,
+                        approvedDraftVersion: null,
+                        approvalSource: null,
+                        finalReply: null,
+                        automationVersion: { increment: 1 },
+                      }
+                    : {}),
+                  googleCreatedAt,
+                  googleUpdatedAt,
+                  contentCachedAt: cachedAt,
+                  retentionExpiresAt: computeRetentionExpiry(cachedAt),
+                },
+              });
+
+              if (shouldQueueUpdate) {
+                await tx.reviewAudit.create({
+                  data: {
+                    reviewId: existing.id,
+                    action: ReviewAuditAction.REVIEW_INGESTED,
+                    fromStatus: existing.status,
+                    toStatus: ReviewStatus.NEW,
+                    details: {
+                      trigger: 'REVIEW_UPDATED',
+                      reviewRevision: nextRevision,
+                    },
+                  },
+                });
+                await tx.outboxEvent.create({
+                  data: {
+                    reviewId: existing.id,
+                    eventType: REVIEW_PROCESSING_OUTBOX_EVENT,
+                    status: OutboxStatus.PENDING,
+                    payload: {
+                      organizationId,
+                      locationId: location.id,
+                      reviewId: existing.id,
+                      reviewRevision: nextRevision,
+                      trigger: 'REVIEW_UPDATED',
+                    },
+                  },
+                });
+              }
             });
           }
 
@@ -895,6 +1017,18 @@ export class GbpSyncService {
           UsageMetricType.REVIEWS_PROCESSED,
           newlyInserted,
         );
+      }
+
+      if (this.reviewProcessingService) {
+        await this.reviewProcessingService
+          .dispatchPendingOutboxEvents(organizationId, location.id)
+          .catch((err) => {
+            this.logger.warn(
+              `Failed to dispatch review processing outbox events for location ${location.id}: ${
+                err instanceof Error ? err.message : 'unknown'
+              }`,
+            );
+          });
       }
 
       return {
@@ -1195,7 +1329,7 @@ export class GbpSyncService {
       orgContext?: OrganizationContext;
     },
   ) {
-    if (meta?.consentConfirmed === false) {
+    if (meta?.consentConfirmed !== true) {
       throw new BadRequestException(
         'Explicit user consent is required before publishing a review reply to Google Business Profile',
       );
@@ -1208,6 +1342,21 @@ export class GbpSyncService {
         locationId,
         'canPublishReply',
       );
+    }
+
+    if (this.emergencyStopService) {
+      await this.emergencyStopService.assertNotStopped();
+    }
+
+    if (this.replyPublishingService) {
+      const liveStatus =
+        await this.replyPublishingService.getLivePublishingStatus();
+      if (!liveStatus.effectiveEnabled) {
+        throw new ForbiddenException(
+          liveStatus.reason ??
+            'Live Google Business Profile reply publishing is disabled',
+        );
+      }
     }
 
     const trimmedComment = comment.trim();
@@ -1257,107 +1406,34 @@ export class GbpSyncService {
       );
     }
 
-    const auth = await this.oauthService.getAuthorizedClient(
-      organizationId,
-      review.location.googleAccount.googleConnectionId,
-    );
-
-    const previousStatus = review.status;
-    try {
-      const replyRes = await this.apiClient.replyToReview(
-        auth,
-        review.location.googleAccount.accountResourceName,
-        review.location.googleLocationId,
-        review.googleReviewId,
-        trimmedComment,
+    if (
+      this.replyPublishingService &&
+      meta?.orgContext &&
+      review.status === ReviewStatus.APPROVED &&
+      (review.finalReply ?? '').trim() === trimmedComment
+    ) {
+      return this.replyPublishingService.requestPublish(
+        {
+          kind: 'USER',
+          userId: actorUserId,
+          organizationId,
+          orgContext: meta.orgContext,
+          ipAddress: meta.ipAddress,
+          userAgent: meta.userAgent,
+        },
+        review.id,
+        {
+          confirmed: true,
+          expectedReviewRevision: review.reviewRevision,
+          expectedDraftVersion: review.draftVersion,
+          expectedAutomationVersion: review.automationVersion,
+        },
       );
-
-      const now = new Date();
-      const googleUpdatedAt = replyRes.updateTime
-        ? new Date(replyRes.updateTime)
-        : now;
-
-      const [updatedReview, replyRecord] = await this.prisma.$transaction([
-        this.prisma.review.update({
-          where: { id: review.id },
-          data: {
-            finalReply: trimmedComment,
-            publishedReply: replyRes.comment ?? trimmedComment,
-            publishedReplyUpdatedAt: googleUpdatedAt,
-            publishedAt: now,
-            consentConfirmedByUserId: actorUserId,
-            consentConfirmedAt: now,
-            status: ReviewStatus.PUBLISHED,
-            lastPublishError: null,
-          },
-        }),
-        this.prisma.reviewReply.create({
-          data: {
-            organizationId,
-            reviewId: review.id,
-            authorUserId: actorUserId,
-            comment: replyRes.comment ?? trimmedComment,
-            status: ReviewStatus.PUBLISHED,
-            googleUpdatedAt,
-            publishedAt: now,
-          },
-        }),
-        this.prisma.reviewAudit.create({
-          data: {
-            reviewId: review.id,
-            actorUserId,
-            action: ReviewAuditAction.PUBLISHED,
-            fromStatus: previousStatus,
-            toStatus: ReviewStatus.PUBLISHED,
-          },
-        }),
-      ]);
-
-      await this.auditService.record({
-        actorType: AuditActorType.USER,
-        userId: actorUserId,
-        organizationId,
-        action: 'GBP_REVIEW_REPLY_PUBLISHED',
-        resourceType: 'Review',
-        resourceId: review.id,
-        ipAddress: meta?.ipAddress,
-        userAgent: meta?.userAgent,
-        metadata: { locationId, replyId: replyRecord.id },
-      });
-
-      return updatedReview;
-    } catch (error) {
-      const parsed = parseGoogleApiError(error);
-      await this.prisma.$transaction([
-        this.prisma.review.update({
-          where: { id: review.id },
-          data: {
-            status: ReviewStatus.FAILED,
-            lastPublishError: parsed.message,
-          },
-        }),
-        this.prisma.reviewReply.create({
-          data: {
-            organizationId,
-            reviewId: review.id,
-            authorUserId: actorUserId,
-            comment: trimmedComment,
-            status: ReviewStatus.FAILED,
-            errorMessage: parsed.message,
-          },
-        }),
-        this.prisma.reviewAudit.create({
-          data: {
-            reviewId: review.id,
-            actorUserId,
-            action: ReviewAuditAction.PUBLISH_FAILED,
-            fromStatus: previousStatus,
-            toStatus: ReviewStatus.FAILED,
-          },
-        }),
-      ]);
-      throw toNestGoogleException(error);
     }
+
+    throw new ForbiddenException(
+      'Direct unqueued Google reply publishing is disabled. Approve the reply in the Approval Queue and publish via the Reply Publishing workflow.',
+    );
   }
 
   // ============================================================================

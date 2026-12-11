@@ -1,6 +1,7 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Module, forwardRef } from '@nestjs/common';
 import { AgencyModule } from '../agency/agency.module.js';
+import { AutomationModule } from '../automation/automation.module.js';
 import { PlatformAdminModule } from '../platform-admin/platform-admin.module.js';
 import { QUEUE_NAMES } from '../queue/queue.constants.js';
 import { UsageModule } from '../usage/usage.module.js';
@@ -20,6 +21,7 @@ import { TokenEncryptionService } from './token-encryption.service.js';
     UsageModule,
     forwardRef(() => AgencyModule),
     forwardRef(() => PlatformAdminModule),
+    forwardRef(() => AutomationModule),
   ],
   controllers: [GoogleController],
   providers: [

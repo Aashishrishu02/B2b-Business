@@ -278,6 +278,16 @@ export type PlatformAdminWhereInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantListRelationFilter
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentListRelationFilter
   permissionChangesAsTarget?: Prisma.PermissionChangeLogListRelationFilter
+  orgAutomationConsents?: Prisma.OrganizationListRelationFilter
+  locAutomationConsents?: Prisma.LocationListRelationFilter
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryListRelationFilter
+  assignedReviews?: Prisma.ReviewListRelationFilter
+  approvedReviews?: Prisma.ReviewListRelationFilter
+  rejectedReviews?: Prisma.ReviewListRelationFilter
+  reviewAudits?: Prisma.ReviewAuditListRelationFilter
+  reviewReplies?: Prisma.ReviewReplyListRelationFilter
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptListRelationFilter
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptListRelationFilter
 }
 
 export type PlatformAdminOrderByWithRelationInput = {
@@ -299,6 +309,16 @@ export type PlatformAdminOrderByWithRelationInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantOrderByRelationAggregateInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentOrderByRelationAggregateInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogOrderByRelationAggregateInput
+  orgAutomationConsents?: Prisma.OrganizationOrderByRelationAggregateInput
+  locAutomationConsents?: Prisma.LocationOrderByRelationAggregateInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryOrderByRelationAggregateInput
+  assignedReviews?: Prisma.ReviewOrderByRelationAggregateInput
+  approvedReviews?: Prisma.ReviewOrderByRelationAggregateInput
+  rejectedReviews?: Prisma.ReviewOrderByRelationAggregateInput
+  reviewAudits?: Prisma.ReviewAuditOrderByRelationAggregateInput
+  reviewReplies?: Prisma.ReviewReplyOrderByRelationAggregateInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptOrderByRelationAggregateInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptOrderByRelationAggregateInput
 }
 
 export type PlatformAdminWhereUniqueInput = Prisma.AtLeast<{
@@ -323,6 +343,16 @@ export type PlatformAdminWhereUniqueInput = Prisma.AtLeast<{
   permissionGrants?: Prisma.PlatformPermissionGrantListRelationFilter
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentListRelationFilter
   permissionChangesAsTarget?: Prisma.PermissionChangeLogListRelationFilter
+  orgAutomationConsents?: Prisma.OrganizationListRelationFilter
+  locAutomationConsents?: Prisma.LocationListRelationFilter
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryListRelationFilter
+  assignedReviews?: Prisma.ReviewListRelationFilter
+  approvedReviews?: Prisma.ReviewListRelationFilter
+  rejectedReviews?: Prisma.ReviewListRelationFilter
+  reviewAudits?: Prisma.ReviewAuditListRelationFilter
+  reviewReplies?: Prisma.ReviewReplyListRelationFilter
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptListRelationFilter
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptListRelationFilter
 }, "id" | "email">
 
 export type PlatformAdminOrderByWithAggregationInput = {
@@ -382,6 +412,16 @@ export type PlatformAdminCreateInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
 }
 
 export type PlatformAdminUncheckedCreateInput = {
@@ -403,6 +443,16 @@ export type PlatformAdminUncheckedCreateInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
 }
 
 export type PlatformAdminUpdateInput = {
@@ -424,6 +474,16 @@ export type PlatformAdminUpdateInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
 }
 
 export type PlatformAdminUncheckedUpdateInput = {
@@ -445,6 +505,16 @@ export type PlatformAdminUncheckedUpdateInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
 }
 
 export type PlatformAdminCreateManyInput = {
@@ -617,6 +687,22 @@ export type PlatformAdminUpdateOneWithoutUpdatedConfigsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutUpdatedConfigsInput, Prisma.PlatformAdminUpdateWithoutUpdatedConfigsInput>, Prisma.PlatformAdminUncheckedUpdateWithoutUpdatedConfigsInput>
 }
 
+export type PlatformAdminCreateNestedOneWithoutOrgAutomationConsentsInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutOrgAutomationConsentsInput, Prisma.PlatformAdminUncheckedCreateWithoutOrgAutomationConsentsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutOrgAutomationConsentsInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+}
+
+export type PlatformAdminUpdateOneWithoutOrgAutomationConsentsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutOrgAutomationConsentsInput, Prisma.PlatformAdminUncheckedCreateWithoutOrgAutomationConsentsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutOrgAutomationConsentsInput
+  upsert?: Prisma.PlatformAdminUpsertWithoutOrgAutomationConsentsInput
+  disconnect?: Prisma.PlatformAdminWhereInput | boolean
+  delete?: Prisma.PlatformAdminWhereInput | boolean
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutOrgAutomationConsentsInput, Prisma.PlatformAdminUpdateWithoutOrgAutomationConsentsInput>, Prisma.PlatformAdminUncheckedUpdateWithoutOrgAutomationConsentsInput>
+}
+
 export type PlatformAdminCreateNestedOneWithoutAuditLogsInput = {
   create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutAuditLogsInput, Prisma.PlatformAdminUncheckedCreateWithoutAuditLogsInput>
   connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutAuditLogsInput
@@ -631,6 +717,102 @@ export type PlatformAdminUpdateOneWithoutAuditLogsNestedInput = {
   delete?: Prisma.PlatformAdminWhereInput | boolean
   connect?: Prisma.PlatformAdminWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.PlatformAdminUpdateWithoutAuditLogsInput>, Prisma.PlatformAdminUncheckedUpdateWithoutAuditLogsInput>
+}
+
+export type PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutLocAutomationConsentsInput, Prisma.PlatformAdminUncheckedCreateWithoutLocAutomationConsentsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutLocAutomationConsentsInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+}
+
+export type PlatformAdminUpdateOneWithoutLocAutomationConsentsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutLocAutomationConsentsInput, Prisma.PlatformAdminUncheckedCreateWithoutLocAutomationConsentsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutLocAutomationConsentsInput
+  upsert?: Prisma.PlatformAdminUpsertWithoutLocAutomationConsentsInput
+  disconnect?: Prisma.PlatformAdminWhereInput | boolean
+  delete?: Prisma.PlatformAdminWhereInput | boolean
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutLocAutomationConsentsInput, Prisma.PlatformAdminUpdateWithoutLocAutomationConsentsInput>, Prisma.PlatformAdminUncheckedUpdateWithoutLocAutomationConsentsInput>
+}
+
+export type PlatformAdminCreateNestedOneWithoutAssignedReviewsInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutAssignedReviewsInput, Prisma.PlatformAdminUncheckedCreateWithoutAssignedReviewsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutAssignedReviewsInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+}
+
+export type PlatformAdminCreateNestedOneWithoutApprovedReviewsInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutApprovedReviewsInput, Prisma.PlatformAdminUncheckedCreateWithoutApprovedReviewsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutApprovedReviewsInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+}
+
+export type PlatformAdminCreateNestedOneWithoutRejectedReviewsInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutRejectedReviewsInput, Prisma.PlatformAdminUncheckedCreateWithoutRejectedReviewsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutRejectedReviewsInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+}
+
+export type PlatformAdminUpdateOneWithoutAssignedReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutAssignedReviewsInput, Prisma.PlatformAdminUncheckedCreateWithoutAssignedReviewsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutAssignedReviewsInput
+  upsert?: Prisma.PlatformAdminUpsertWithoutAssignedReviewsInput
+  disconnect?: Prisma.PlatformAdminWhereInput | boolean
+  delete?: Prisma.PlatformAdminWhereInput | boolean
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutAssignedReviewsInput, Prisma.PlatformAdminUpdateWithoutAssignedReviewsInput>, Prisma.PlatformAdminUncheckedUpdateWithoutAssignedReviewsInput>
+}
+
+export type PlatformAdminUpdateOneWithoutApprovedReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutApprovedReviewsInput, Prisma.PlatformAdminUncheckedCreateWithoutApprovedReviewsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutApprovedReviewsInput
+  upsert?: Prisma.PlatformAdminUpsertWithoutApprovedReviewsInput
+  disconnect?: Prisma.PlatformAdminWhereInput | boolean
+  delete?: Prisma.PlatformAdminWhereInput | boolean
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutApprovedReviewsInput, Prisma.PlatformAdminUpdateWithoutApprovedReviewsInput>, Prisma.PlatformAdminUncheckedUpdateWithoutApprovedReviewsInput>
+}
+
+export type PlatformAdminUpdateOneWithoutRejectedReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutRejectedReviewsInput, Prisma.PlatformAdminUncheckedCreateWithoutRejectedReviewsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutRejectedReviewsInput
+  upsert?: Prisma.PlatformAdminUpsertWithoutRejectedReviewsInput
+  disconnect?: Prisma.PlatformAdminWhereInput | boolean
+  delete?: Prisma.PlatformAdminWhereInput | boolean
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutRejectedReviewsInput, Prisma.PlatformAdminUpdateWithoutRejectedReviewsInput>, Prisma.PlatformAdminUncheckedUpdateWithoutRejectedReviewsInput>
+}
+
+export type PlatformAdminCreateNestedOneWithoutReviewRepliesInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutReviewRepliesInput, Prisma.PlatformAdminUncheckedCreateWithoutReviewRepliesInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutReviewRepliesInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+}
+
+export type PlatformAdminUpdateOneWithoutReviewRepliesNestedInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutReviewRepliesInput, Prisma.PlatformAdminUncheckedCreateWithoutReviewRepliesInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutReviewRepliesInput
+  upsert?: Prisma.PlatformAdminUpsertWithoutReviewRepliesInput
+  disconnect?: Prisma.PlatformAdminWhereInput | boolean
+  delete?: Prisma.PlatformAdminWhereInput | boolean
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutReviewRepliesInput, Prisma.PlatformAdminUpdateWithoutReviewRepliesInput>, Prisma.PlatformAdminUncheckedUpdateWithoutReviewRepliesInput>
+}
+
+export type PlatformAdminCreateNestedOneWithoutReviewAuditsInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutReviewAuditsInput, Prisma.PlatformAdminUncheckedCreateWithoutReviewAuditsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutReviewAuditsInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+}
+
+export type PlatformAdminUpdateOneWithoutReviewAuditsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutReviewAuditsInput, Prisma.PlatformAdminUncheckedCreateWithoutReviewAuditsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutReviewAuditsInput
+  upsert?: Prisma.PlatformAdminUpsertWithoutReviewAuditsInput
+  disconnect?: Prisma.PlatformAdminWhereInput | boolean
+  delete?: Prisma.PlatformAdminWhereInput | boolean
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutReviewAuditsInput, Prisma.PlatformAdminUpdateWithoutReviewAuditsInput>, Prisma.PlatformAdminUncheckedUpdateWithoutReviewAuditsInput>
 }
 
 export type PlatformAdminCreateNestedOneWithoutPermissionGrantsInput = {
@@ -677,6 +859,54 @@ export type PlatformAdminUpdateOneWithoutPermissionChangesAsTargetNestedInput = 
   update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutPermissionChangesAsTargetInput, Prisma.PlatformAdminUpdateWithoutPermissionChangesAsTargetInput>, Prisma.PlatformAdminUncheckedUpdateWithoutPermissionChangesAsTargetInput>
 }
 
+export type PlatformAdminCreateNestedOneWithoutAutomationPolicyChangesInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutAutomationPolicyChangesInput, Prisma.PlatformAdminUncheckedCreateWithoutAutomationPolicyChangesInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutAutomationPolicyChangesInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+}
+
+export type PlatformAdminUpdateOneWithoutAutomationPolicyChangesNestedInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutAutomationPolicyChangesInput, Prisma.PlatformAdminUncheckedCreateWithoutAutomationPolicyChangesInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutAutomationPolicyChangesInput
+  upsert?: Prisma.PlatformAdminUpsertWithoutAutomationPolicyChangesInput
+  disconnect?: Prisma.PlatformAdminWhereInput | boolean
+  delete?: Prisma.PlatformAdminWhereInput | boolean
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutAutomationPolicyChangesInput, Prisma.PlatformAdminUpdateWithoutAutomationPolicyChangesInput>, Prisma.PlatformAdminUncheckedUpdateWithoutAutomationPolicyChangesInput>
+}
+
+export type PlatformAdminCreateNestedOneWithoutRequestedPublishAttemptsInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutRequestedPublishAttemptsInput, Prisma.PlatformAdminUncheckedCreateWithoutRequestedPublishAttemptsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutRequestedPublishAttemptsInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+}
+
+export type PlatformAdminCreateNestedOneWithoutCancelledPublishAttemptsInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutCancelledPublishAttemptsInput, Prisma.PlatformAdminUncheckedCreateWithoutCancelledPublishAttemptsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutCancelledPublishAttemptsInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+}
+
+export type PlatformAdminUpdateOneWithoutRequestedPublishAttemptsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutRequestedPublishAttemptsInput, Prisma.PlatformAdminUncheckedCreateWithoutRequestedPublishAttemptsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutRequestedPublishAttemptsInput
+  upsert?: Prisma.PlatformAdminUpsertWithoutRequestedPublishAttemptsInput
+  disconnect?: Prisma.PlatformAdminWhereInput | boolean
+  delete?: Prisma.PlatformAdminWhereInput | boolean
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutRequestedPublishAttemptsInput, Prisma.PlatformAdminUpdateWithoutRequestedPublishAttemptsInput>, Prisma.PlatformAdminUncheckedUpdateWithoutRequestedPublishAttemptsInput>
+}
+
+export type PlatformAdminUpdateOneWithoutCancelledPublishAttemptsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutCancelledPublishAttemptsInput, Prisma.PlatformAdminUncheckedCreateWithoutCancelledPublishAttemptsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutCancelledPublishAttemptsInput
+  upsert?: Prisma.PlatformAdminUpsertWithoutCancelledPublishAttemptsInput
+  disconnect?: Prisma.PlatformAdminWhereInput | boolean
+  delete?: Prisma.PlatformAdminWhereInput | boolean
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutCancelledPublishAttemptsInput, Prisma.PlatformAdminUpdateWithoutCancelledPublishAttemptsInput>, Prisma.PlatformAdminUncheckedUpdateWithoutCancelledPublishAttemptsInput>
+}
+
 export type PlatformAdminCreateWithoutRefreshSessionsInput = {
   id?: string
   email: string
@@ -695,6 +925,16 @@ export type PlatformAdminCreateWithoutRefreshSessionsInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
 }
 
 export type PlatformAdminUncheckedCreateWithoutRefreshSessionsInput = {
@@ -715,6 +955,16 @@ export type PlatformAdminUncheckedCreateWithoutRefreshSessionsInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
 }
 
 export type PlatformAdminCreateOrConnectWithoutRefreshSessionsInput = {
@@ -751,6 +1001,16 @@ export type PlatformAdminUpdateWithoutRefreshSessionsInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
 }
 
 export type PlatformAdminUncheckedUpdateWithoutRefreshSessionsInput = {
@@ -771,6 +1031,16 @@ export type PlatformAdminUncheckedUpdateWithoutRefreshSessionsInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
 }
 
 export type PlatformAdminCreateWithoutUpdatedConfigsInput = {
@@ -791,6 +1061,16 @@ export type PlatformAdminCreateWithoutUpdatedConfigsInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
 }
 
 export type PlatformAdminUncheckedCreateWithoutUpdatedConfigsInput = {
@@ -811,6 +1091,16 @@ export type PlatformAdminUncheckedCreateWithoutUpdatedConfigsInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
 }
 
 export type PlatformAdminCreateOrConnectWithoutUpdatedConfigsInput = {
@@ -847,6 +1137,16 @@ export type PlatformAdminUpdateWithoutUpdatedConfigsInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
 }
 
 export type PlatformAdminUncheckedUpdateWithoutUpdatedConfigsInput = {
@@ -867,6 +1167,152 @@ export type PlatformAdminUncheckedUpdateWithoutUpdatedConfigsInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminCreateWithoutOrgAutomationConsentsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminUncheckedCreateWithoutOrgAutomationConsentsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminCreateOrConnectWithoutOrgAutomationConsentsInput = {
+  where: Prisma.PlatformAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutOrgAutomationConsentsInput, Prisma.PlatformAdminUncheckedCreateWithoutOrgAutomationConsentsInput>
+}
+
+export type PlatformAdminUpsertWithoutOrgAutomationConsentsInput = {
+  update: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutOrgAutomationConsentsInput, Prisma.PlatformAdminUncheckedUpdateWithoutOrgAutomationConsentsInput>
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutOrgAutomationConsentsInput, Prisma.PlatformAdminUncheckedCreateWithoutOrgAutomationConsentsInput>
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+export type PlatformAdminUpdateToOneWithWhereWithoutOrgAutomationConsentsInput = {
+  where?: Prisma.PlatformAdminWhereInput
+  data: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutOrgAutomationConsentsInput, Prisma.PlatformAdminUncheckedUpdateWithoutOrgAutomationConsentsInput>
+}
+
+export type PlatformAdminUpdateWithoutOrgAutomationConsentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminUncheckedUpdateWithoutOrgAutomationConsentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
 }
 
 export type PlatformAdminCreateWithoutAuditLogsInput = {
@@ -887,6 +1333,16 @@ export type PlatformAdminCreateWithoutAuditLogsInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
 }
 
 export type PlatformAdminUncheckedCreateWithoutAuditLogsInput = {
@@ -907,6 +1363,16 @@ export type PlatformAdminUncheckedCreateWithoutAuditLogsInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
 }
 
 export type PlatformAdminCreateOrConnectWithoutAuditLogsInput = {
@@ -943,6 +1409,16 @@ export type PlatformAdminUpdateWithoutAuditLogsInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
 }
 
 export type PlatformAdminUncheckedUpdateWithoutAuditLogsInput = {
@@ -963,6 +1439,832 @@ export type PlatformAdminUncheckedUpdateWithoutAuditLogsInput = {
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminCreateWithoutLocAutomationConsentsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminUncheckedCreateWithoutLocAutomationConsentsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminCreateOrConnectWithoutLocAutomationConsentsInput = {
+  where: Prisma.PlatformAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutLocAutomationConsentsInput, Prisma.PlatformAdminUncheckedCreateWithoutLocAutomationConsentsInput>
+}
+
+export type PlatformAdminUpsertWithoutLocAutomationConsentsInput = {
+  update: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutLocAutomationConsentsInput, Prisma.PlatformAdminUncheckedUpdateWithoutLocAutomationConsentsInput>
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutLocAutomationConsentsInput, Prisma.PlatformAdminUncheckedCreateWithoutLocAutomationConsentsInput>
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+export type PlatformAdminUpdateToOneWithWhereWithoutLocAutomationConsentsInput = {
+  where?: Prisma.PlatformAdminWhereInput
+  data: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutLocAutomationConsentsInput, Prisma.PlatformAdminUncheckedUpdateWithoutLocAutomationConsentsInput>
+}
+
+export type PlatformAdminUpdateWithoutLocAutomationConsentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminUncheckedUpdateWithoutLocAutomationConsentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminCreateWithoutAssignedReviewsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminUncheckedCreateWithoutAssignedReviewsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminCreateOrConnectWithoutAssignedReviewsInput = {
+  where: Prisma.PlatformAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutAssignedReviewsInput, Prisma.PlatformAdminUncheckedCreateWithoutAssignedReviewsInput>
+}
+
+export type PlatformAdminCreateWithoutApprovedReviewsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminUncheckedCreateWithoutApprovedReviewsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminCreateOrConnectWithoutApprovedReviewsInput = {
+  where: Prisma.PlatformAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutApprovedReviewsInput, Prisma.PlatformAdminUncheckedCreateWithoutApprovedReviewsInput>
+}
+
+export type PlatformAdminCreateWithoutRejectedReviewsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminUncheckedCreateWithoutRejectedReviewsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminCreateOrConnectWithoutRejectedReviewsInput = {
+  where: Prisma.PlatformAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutRejectedReviewsInput, Prisma.PlatformAdminUncheckedCreateWithoutRejectedReviewsInput>
+}
+
+export type PlatformAdminUpsertWithoutAssignedReviewsInput = {
+  update: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutAssignedReviewsInput, Prisma.PlatformAdminUncheckedUpdateWithoutAssignedReviewsInput>
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutAssignedReviewsInput, Prisma.PlatformAdminUncheckedCreateWithoutAssignedReviewsInput>
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+export type PlatformAdminUpdateToOneWithWhereWithoutAssignedReviewsInput = {
+  where?: Prisma.PlatformAdminWhereInput
+  data: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutAssignedReviewsInput, Prisma.PlatformAdminUncheckedUpdateWithoutAssignedReviewsInput>
+}
+
+export type PlatformAdminUpdateWithoutAssignedReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminUncheckedUpdateWithoutAssignedReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminUpsertWithoutApprovedReviewsInput = {
+  update: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutApprovedReviewsInput, Prisma.PlatformAdminUncheckedUpdateWithoutApprovedReviewsInput>
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutApprovedReviewsInput, Prisma.PlatformAdminUncheckedCreateWithoutApprovedReviewsInput>
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+export type PlatformAdminUpdateToOneWithWhereWithoutApprovedReviewsInput = {
+  where?: Prisma.PlatformAdminWhereInput
+  data: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutApprovedReviewsInput, Prisma.PlatformAdminUncheckedUpdateWithoutApprovedReviewsInput>
+}
+
+export type PlatformAdminUpdateWithoutApprovedReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminUncheckedUpdateWithoutApprovedReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminUpsertWithoutRejectedReviewsInput = {
+  update: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutRejectedReviewsInput, Prisma.PlatformAdminUncheckedUpdateWithoutRejectedReviewsInput>
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutRejectedReviewsInput, Prisma.PlatformAdminUncheckedCreateWithoutRejectedReviewsInput>
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+export type PlatformAdminUpdateToOneWithWhereWithoutRejectedReviewsInput = {
+  where?: Prisma.PlatformAdminWhereInput
+  data: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutRejectedReviewsInput, Prisma.PlatformAdminUncheckedUpdateWithoutRejectedReviewsInput>
+}
+
+export type PlatformAdminUpdateWithoutRejectedReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminUncheckedUpdateWithoutRejectedReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminCreateWithoutReviewRepliesInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminUncheckedCreateWithoutReviewRepliesInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminCreateOrConnectWithoutReviewRepliesInput = {
+  where: Prisma.PlatformAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutReviewRepliesInput, Prisma.PlatformAdminUncheckedCreateWithoutReviewRepliesInput>
+}
+
+export type PlatformAdminUpsertWithoutReviewRepliesInput = {
+  update: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutReviewRepliesInput, Prisma.PlatformAdminUncheckedUpdateWithoutReviewRepliesInput>
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutReviewRepliesInput, Prisma.PlatformAdminUncheckedCreateWithoutReviewRepliesInput>
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+export type PlatformAdminUpdateToOneWithWhereWithoutReviewRepliesInput = {
+  where?: Prisma.PlatformAdminWhereInput
+  data: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutReviewRepliesInput, Prisma.PlatformAdminUncheckedUpdateWithoutReviewRepliesInput>
+}
+
+export type PlatformAdminUpdateWithoutReviewRepliesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminUncheckedUpdateWithoutReviewRepliesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminCreateWithoutReviewAuditsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminUncheckedCreateWithoutReviewAuditsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminCreateOrConnectWithoutReviewAuditsInput = {
+  where: Prisma.PlatformAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutReviewAuditsInput, Prisma.PlatformAdminUncheckedCreateWithoutReviewAuditsInput>
+}
+
+export type PlatformAdminUpsertWithoutReviewAuditsInput = {
+  update: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutReviewAuditsInput, Prisma.PlatformAdminUncheckedUpdateWithoutReviewAuditsInput>
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutReviewAuditsInput, Prisma.PlatformAdminUncheckedCreateWithoutReviewAuditsInput>
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+export type PlatformAdminUpdateToOneWithWhereWithoutReviewAuditsInput = {
+  where?: Prisma.PlatformAdminWhereInput
+  data: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutReviewAuditsInput, Prisma.PlatformAdminUncheckedUpdateWithoutReviewAuditsInput>
+}
+
+export type PlatformAdminUpdateWithoutReviewAuditsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminUncheckedUpdateWithoutReviewAuditsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
 }
 
 export type PlatformAdminCreateWithoutPermissionGrantsInput = {
@@ -983,6 +2285,16 @@ export type PlatformAdminCreateWithoutPermissionGrantsInput = {
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
 }
 
 export type PlatformAdminUncheckedCreateWithoutPermissionGrantsInput = {
@@ -1003,6 +2315,16 @@ export type PlatformAdminUncheckedCreateWithoutPermissionGrantsInput = {
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
 }
 
 export type PlatformAdminCreateOrConnectWithoutPermissionGrantsInput = {
@@ -1039,6 +2361,16 @@ export type PlatformAdminUpdateWithoutPermissionGrantsInput = {
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
 }
 
 export type PlatformAdminUncheckedUpdateWithoutPermissionGrantsInput = {
@@ -1059,6 +2391,16 @@ export type PlatformAdminUncheckedUpdateWithoutPermissionGrantsInput = {
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
 }
 
 export type PlatformAdminCreateWithoutBusinessAssignmentsInput = {
@@ -1079,6 +2421,16 @@ export type PlatformAdminCreateWithoutBusinessAssignmentsInput = {
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
   permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
 }
 
 export type PlatformAdminUncheckedCreateWithoutBusinessAssignmentsInput = {
@@ -1099,6 +2451,16 @@ export type PlatformAdminUncheckedCreateWithoutBusinessAssignmentsInput = {
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
 }
 
 export type PlatformAdminCreateOrConnectWithoutBusinessAssignmentsInput = {
@@ -1135,6 +2497,16 @@ export type PlatformAdminUpdateWithoutBusinessAssignmentsInput = {
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
   permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
 }
 
 export type PlatformAdminUncheckedUpdateWithoutBusinessAssignmentsInput = {
@@ -1155,6 +2527,16 @@ export type PlatformAdminUncheckedUpdateWithoutBusinessAssignmentsInput = {
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
 }
 
 export type PlatformAdminCreateWithoutPermissionChangesAsTargetInput = {
@@ -1175,6 +2557,16 @@ export type PlatformAdminCreateWithoutPermissionChangesAsTargetInput = {
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
   permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
 }
 
 export type PlatformAdminUncheckedCreateWithoutPermissionChangesAsTargetInput = {
@@ -1195,6 +2587,16 @@ export type PlatformAdminUncheckedCreateWithoutPermissionChangesAsTargetInput = 
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
 }
 
 export type PlatformAdminCreateOrConnectWithoutPermissionChangesAsTargetInput = {
@@ -1231,6 +2633,16 @@ export type PlatformAdminUpdateWithoutPermissionChangesAsTargetInput = {
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
   permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
 }
 
 export type PlatformAdminUncheckedUpdateWithoutPermissionChangesAsTargetInput = {
@@ -1251,6 +2663,424 @@ export type PlatformAdminUncheckedUpdateWithoutPermissionChangesAsTargetInput = 
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminCreateWithoutAutomationPolicyChangesInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminUncheckedCreateWithoutAutomationPolicyChangesInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminCreateOrConnectWithoutAutomationPolicyChangesInput = {
+  where: Prisma.PlatformAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutAutomationPolicyChangesInput, Prisma.PlatformAdminUncheckedCreateWithoutAutomationPolicyChangesInput>
+}
+
+export type PlatformAdminUpsertWithoutAutomationPolicyChangesInput = {
+  update: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutAutomationPolicyChangesInput, Prisma.PlatformAdminUncheckedUpdateWithoutAutomationPolicyChangesInput>
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutAutomationPolicyChangesInput, Prisma.PlatformAdminUncheckedCreateWithoutAutomationPolicyChangesInput>
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+export type PlatformAdminUpdateToOneWithWhereWithoutAutomationPolicyChangesInput = {
+  where?: Prisma.PlatformAdminWhereInput
+  data: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutAutomationPolicyChangesInput, Prisma.PlatformAdminUncheckedUpdateWithoutAutomationPolicyChangesInput>
+}
+
+export type PlatformAdminUpdateWithoutAutomationPolicyChangesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminUncheckedUpdateWithoutAutomationPolicyChangesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminCreateWithoutRequestedPublishAttemptsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminUncheckedCreateWithoutRequestedPublishAttemptsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminCreateOrConnectWithoutRequestedPublishAttemptsInput = {
+  where: Prisma.PlatformAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutRequestedPublishAttemptsInput, Prisma.PlatformAdminUncheckedCreateWithoutRequestedPublishAttemptsInput>
+}
+
+export type PlatformAdminCreateWithoutCancelledPublishAttemptsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+}
+
+export type PlatformAdminUncheckedCreateWithoutCancelledPublishAttemptsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+}
+
+export type PlatformAdminCreateOrConnectWithoutCancelledPublishAttemptsInput = {
+  where: Prisma.PlatformAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutCancelledPublishAttemptsInput, Prisma.PlatformAdminUncheckedCreateWithoutCancelledPublishAttemptsInput>
+}
+
+export type PlatformAdminUpsertWithoutRequestedPublishAttemptsInput = {
+  update: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutRequestedPublishAttemptsInput, Prisma.PlatformAdminUncheckedUpdateWithoutRequestedPublishAttemptsInput>
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutRequestedPublishAttemptsInput, Prisma.PlatformAdminUncheckedCreateWithoutRequestedPublishAttemptsInput>
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+export type PlatformAdminUpdateToOneWithWhereWithoutRequestedPublishAttemptsInput = {
+  where?: Prisma.PlatformAdminWhereInput
+  data: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutRequestedPublishAttemptsInput, Prisma.PlatformAdminUncheckedUpdateWithoutRequestedPublishAttemptsInput>
+}
+
+export type PlatformAdminUpdateWithoutRequestedPublishAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminUncheckedUpdateWithoutRequestedPublishAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminUpsertWithoutCancelledPublishAttemptsInput = {
+  update: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutCancelledPublishAttemptsInput, Prisma.PlatformAdminUncheckedUpdateWithoutCancelledPublishAttemptsInput>
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutCancelledPublishAttemptsInput, Prisma.PlatformAdminUncheckedCreateWithoutCancelledPublishAttemptsInput>
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+export type PlatformAdminUpdateToOneWithWhereWithoutCancelledPublishAttemptsInput = {
+  where?: Prisma.PlatformAdminWhereInput
+  data: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutCancelledPublishAttemptsInput, Prisma.PlatformAdminUncheckedUpdateWithoutCancelledPublishAttemptsInput>
+}
+
+export type PlatformAdminUpdateWithoutCancelledPublishAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+}
+
+export type PlatformAdminUncheckedUpdateWithoutCancelledPublishAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
 }
 
 
@@ -1265,6 +3095,16 @@ export type PlatformAdminCountOutputType = {
   permissionGrants: number
   businessAssignments: number
   permissionChangesAsTarget: number
+  orgAutomationConsents: number
+  locAutomationConsents: number
+  automationPolicyChanges: number
+  assignedReviews: number
+  approvedReviews: number
+  rejectedReviews: number
+  reviewAudits: number
+  reviewReplies: number
+  requestedPublishAttempts: number
+  cancelledPublishAttempts: number
 }
 
 export type PlatformAdminCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1274,6 +3114,16 @@ export type PlatformAdminCountOutputTypeSelect<ExtArgs extends runtime.Types.Ext
   permissionGrants?: boolean | PlatformAdminCountOutputTypeCountPermissionGrantsArgs
   businessAssignments?: boolean | PlatformAdminCountOutputTypeCountBusinessAssignmentsArgs
   permissionChangesAsTarget?: boolean | PlatformAdminCountOutputTypeCountPermissionChangesAsTargetArgs
+  orgAutomationConsents?: boolean | PlatformAdminCountOutputTypeCountOrgAutomationConsentsArgs
+  locAutomationConsents?: boolean | PlatformAdminCountOutputTypeCountLocAutomationConsentsArgs
+  automationPolicyChanges?: boolean | PlatformAdminCountOutputTypeCountAutomationPolicyChangesArgs
+  assignedReviews?: boolean | PlatformAdminCountOutputTypeCountAssignedReviewsArgs
+  approvedReviews?: boolean | PlatformAdminCountOutputTypeCountApprovedReviewsArgs
+  rejectedReviews?: boolean | PlatformAdminCountOutputTypeCountRejectedReviewsArgs
+  reviewAudits?: boolean | PlatformAdminCountOutputTypeCountReviewAuditsArgs
+  reviewReplies?: boolean | PlatformAdminCountOutputTypeCountReviewRepliesArgs
+  requestedPublishAttempts?: boolean | PlatformAdminCountOutputTypeCountRequestedPublishAttemptsArgs
+  cancelledPublishAttempts?: boolean | PlatformAdminCountOutputTypeCountCancelledPublishAttemptsArgs
 }
 
 /**
@@ -1328,6 +3178,76 @@ export type PlatformAdminCountOutputTypeCountPermissionChangesAsTargetArgs<ExtAr
   where?: Prisma.PermissionChangeLogWhereInput
 }
 
+/**
+ * PlatformAdminCountOutputType without action
+ */
+export type PlatformAdminCountOutputTypeCountOrgAutomationConsentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrganizationWhereInput
+}
+
+/**
+ * PlatformAdminCountOutputType without action
+ */
+export type PlatformAdminCountOutputTypeCountLocAutomationConsentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LocationWhereInput
+}
+
+/**
+ * PlatformAdminCountOutputType without action
+ */
+export type PlatformAdminCountOutputTypeCountAutomationPolicyChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AutomationPolicyHistoryWhereInput
+}
+
+/**
+ * PlatformAdminCountOutputType without action
+ */
+export type PlatformAdminCountOutputTypeCountAssignedReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReviewWhereInput
+}
+
+/**
+ * PlatformAdminCountOutputType without action
+ */
+export type PlatformAdminCountOutputTypeCountApprovedReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReviewWhereInput
+}
+
+/**
+ * PlatformAdminCountOutputType without action
+ */
+export type PlatformAdminCountOutputTypeCountRejectedReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReviewWhereInput
+}
+
+/**
+ * PlatformAdminCountOutputType without action
+ */
+export type PlatformAdminCountOutputTypeCountReviewAuditsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReviewAuditWhereInput
+}
+
+/**
+ * PlatformAdminCountOutputType without action
+ */
+export type PlatformAdminCountOutputTypeCountReviewRepliesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReviewReplyWhereInput
+}
+
+/**
+ * PlatformAdminCountOutputType without action
+ */
+export type PlatformAdminCountOutputTypeCountRequestedPublishAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReplyPublishAttemptWhereInput
+}
+
+/**
+ * PlatformAdminCountOutputType without action
+ */
+export type PlatformAdminCountOutputTypeCountCancelledPublishAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReplyPublishAttemptWhereInput
+}
+
 
 export type PlatformAdminSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1348,6 +3268,16 @@ export type PlatformAdminSelect<ExtArgs extends runtime.Types.Extensions.Interna
   permissionGrants?: boolean | Prisma.PlatformAdmin$permissionGrantsArgs<ExtArgs>
   businessAssignments?: boolean | Prisma.PlatformAdmin$businessAssignmentsArgs<ExtArgs>
   permissionChangesAsTarget?: boolean | Prisma.PlatformAdmin$permissionChangesAsTargetArgs<ExtArgs>
+  orgAutomationConsents?: boolean | Prisma.PlatformAdmin$orgAutomationConsentsArgs<ExtArgs>
+  locAutomationConsents?: boolean | Prisma.PlatformAdmin$locAutomationConsentsArgs<ExtArgs>
+  automationPolicyChanges?: boolean | Prisma.PlatformAdmin$automationPolicyChangesArgs<ExtArgs>
+  assignedReviews?: boolean | Prisma.PlatformAdmin$assignedReviewsArgs<ExtArgs>
+  approvedReviews?: boolean | Prisma.PlatformAdmin$approvedReviewsArgs<ExtArgs>
+  rejectedReviews?: boolean | Prisma.PlatformAdmin$rejectedReviewsArgs<ExtArgs>
+  reviewAudits?: boolean | Prisma.PlatformAdmin$reviewAuditsArgs<ExtArgs>
+  reviewReplies?: boolean | Prisma.PlatformAdmin$reviewRepliesArgs<ExtArgs>
+  requestedPublishAttempts?: boolean | Prisma.PlatformAdmin$requestedPublishAttemptsArgs<ExtArgs>
+  cancelledPublishAttempts?: boolean | Prisma.PlatformAdmin$cancelledPublishAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.PlatformAdminCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["platformAdmin"]>
 
@@ -1404,6 +3334,16 @@ export type PlatformAdminInclude<ExtArgs extends runtime.Types.Extensions.Intern
   permissionGrants?: boolean | Prisma.PlatformAdmin$permissionGrantsArgs<ExtArgs>
   businessAssignments?: boolean | Prisma.PlatformAdmin$businessAssignmentsArgs<ExtArgs>
   permissionChangesAsTarget?: boolean | Prisma.PlatformAdmin$permissionChangesAsTargetArgs<ExtArgs>
+  orgAutomationConsents?: boolean | Prisma.PlatformAdmin$orgAutomationConsentsArgs<ExtArgs>
+  locAutomationConsents?: boolean | Prisma.PlatformAdmin$locAutomationConsentsArgs<ExtArgs>
+  automationPolicyChanges?: boolean | Prisma.PlatformAdmin$automationPolicyChangesArgs<ExtArgs>
+  assignedReviews?: boolean | Prisma.PlatformAdmin$assignedReviewsArgs<ExtArgs>
+  approvedReviews?: boolean | Prisma.PlatformAdmin$approvedReviewsArgs<ExtArgs>
+  rejectedReviews?: boolean | Prisma.PlatformAdmin$rejectedReviewsArgs<ExtArgs>
+  reviewAudits?: boolean | Prisma.PlatformAdmin$reviewAuditsArgs<ExtArgs>
+  reviewReplies?: boolean | Prisma.PlatformAdmin$reviewRepliesArgs<ExtArgs>
+  requestedPublishAttempts?: boolean | Prisma.PlatformAdmin$requestedPublishAttemptsArgs<ExtArgs>
+  cancelledPublishAttempts?: boolean | Prisma.PlatformAdmin$cancelledPublishAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.PlatformAdminCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PlatformAdminIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1418,6 +3358,16 @@ export type $PlatformAdminPayload<ExtArgs extends runtime.Types.Extensions.Inter
     permissionGrants: Prisma.$PlatformPermissionGrantPayload<ExtArgs>[]
     businessAssignments: Prisma.$PlatformManagerBusinessAssignmentPayload<ExtArgs>[]
     permissionChangesAsTarget: Prisma.$PermissionChangeLogPayload<ExtArgs>[]
+    orgAutomationConsents: Prisma.$OrganizationPayload<ExtArgs>[]
+    locAutomationConsents: Prisma.$LocationPayload<ExtArgs>[]
+    automationPolicyChanges: Prisma.$AutomationPolicyHistoryPayload<ExtArgs>[]
+    assignedReviews: Prisma.$ReviewPayload<ExtArgs>[]
+    approvedReviews: Prisma.$ReviewPayload<ExtArgs>[]
+    rejectedReviews: Prisma.$ReviewPayload<ExtArgs>[]
+    reviewAudits: Prisma.$ReviewAuditPayload<ExtArgs>[]
+    reviewReplies: Prisma.$ReviewReplyPayload<ExtArgs>[]
+    requestedPublishAttempts: Prisma.$ReplyPublishAttemptPayload<ExtArgs>[]
+    cancelledPublishAttempts: Prisma.$ReplyPublishAttemptPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1832,6 +3782,16 @@ export interface Prisma__PlatformAdminClient<T, Null = never, ExtArgs extends ru
   permissionGrants<T extends Prisma.PlatformAdmin$permissionGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$permissionGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformPermissionGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   businessAssignments<T extends Prisma.PlatformAdmin$businessAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$businessAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformManagerBusinessAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   permissionChangesAsTarget<T extends Prisma.PlatformAdmin$permissionChangesAsTargetArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$permissionChangesAsTargetArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PermissionChangeLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  orgAutomationConsents<T extends Prisma.PlatformAdmin$orgAutomationConsentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$orgAutomationConsentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  locAutomationConsents<T extends Prisma.PlatformAdmin$locAutomationConsentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$locAutomationConsentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  automationPolicyChanges<T extends Prisma.PlatformAdmin$automationPolicyChangesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$automationPolicyChangesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AutomationPolicyHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedReviews<T extends Prisma.PlatformAdmin$assignedReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$assignedReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  approvedReviews<T extends Prisma.PlatformAdmin$approvedReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$approvedReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  rejectedReviews<T extends Prisma.PlatformAdmin$rejectedReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$rejectedReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviewAudits<T extends Prisma.PlatformAdmin$reviewAuditsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$reviewAuditsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewAuditPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviewReplies<T extends Prisma.PlatformAdmin$reviewRepliesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$reviewRepliesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewReplyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  requestedPublishAttempts<T extends Prisma.PlatformAdmin$requestedPublishAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$requestedPublishAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReplyPublishAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  cancelledPublishAttempts<T extends Prisma.PlatformAdmin$cancelledPublishAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$cancelledPublishAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReplyPublishAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2407,6 +4367,246 @@ export type PlatformAdmin$permissionChangesAsTargetArgs<ExtArgs extends runtime.
   take?: number
   skip?: number
   distinct?: Prisma.PermissionChangeLogScalarFieldEnum | Prisma.PermissionChangeLogScalarFieldEnum[]
+}
+
+/**
+ * PlatformAdmin.orgAutomationConsents
+ */
+export type PlatformAdmin$orgAutomationConsentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Organization
+   */
+  select?: Prisma.OrganizationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Organization
+   */
+  omit?: Prisma.OrganizationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationInclude<ExtArgs> | null
+  where?: Prisma.OrganizationWhereInput
+  orderBy?: Prisma.OrganizationOrderByWithRelationInput | Prisma.OrganizationOrderByWithRelationInput[]
+  cursor?: Prisma.OrganizationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrganizationScalarFieldEnum | Prisma.OrganizationScalarFieldEnum[]
+}
+
+/**
+ * PlatformAdmin.locAutomationConsents
+ */
+export type PlatformAdmin$locAutomationConsentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Location
+   */
+  select?: Prisma.LocationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Location
+   */
+  omit?: Prisma.LocationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LocationInclude<ExtArgs> | null
+  where?: Prisma.LocationWhereInput
+  orderBy?: Prisma.LocationOrderByWithRelationInput | Prisma.LocationOrderByWithRelationInput[]
+  cursor?: Prisma.LocationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LocationScalarFieldEnum | Prisma.LocationScalarFieldEnum[]
+}
+
+/**
+ * PlatformAdmin.automationPolicyChanges
+ */
+export type PlatformAdmin$automationPolicyChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AutomationPolicyHistory
+   */
+  select?: Prisma.AutomationPolicyHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AutomationPolicyHistory
+   */
+  omit?: Prisma.AutomationPolicyHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AutomationPolicyHistoryInclude<ExtArgs> | null
+  where?: Prisma.AutomationPolicyHistoryWhereInput
+  orderBy?: Prisma.AutomationPolicyHistoryOrderByWithRelationInput | Prisma.AutomationPolicyHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.AutomationPolicyHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AutomationPolicyHistoryScalarFieldEnum | Prisma.AutomationPolicyHistoryScalarFieldEnum[]
+}
+
+/**
+ * PlatformAdmin.assignedReviews
+ */
+export type PlatformAdmin$assignedReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Review
+   */
+  select?: Prisma.ReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Review
+   */
+  omit?: Prisma.ReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReviewInclude<ExtArgs> | null
+  where?: Prisma.ReviewWhereInput
+  orderBy?: Prisma.ReviewOrderByWithRelationInput | Prisma.ReviewOrderByWithRelationInput[]
+  cursor?: Prisma.ReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReviewScalarFieldEnum | Prisma.ReviewScalarFieldEnum[]
+}
+
+/**
+ * PlatformAdmin.approvedReviews
+ */
+export type PlatformAdmin$approvedReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Review
+   */
+  select?: Prisma.ReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Review
+   */
+  omit?: Prisma.ReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReviewInclude<ExtArgs> | null
+  where?: Prisma.ReviewWhereInput
+  orderBy?: Prisma.ReviewOrderByWithRelationInput | Prisma.ReviewOrderByWithRelationInput[]
+  cursor?: Prisma.ReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReviewScalarFieldEnum | Prisma.ReviewScalarFieldEnum[]
+}
+
+/**
+ * PlatformAdmin.rejectedReviews
+ */
+export type PlatformAdmin$rejectedReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Review
+   */
+  select?: Prisma.ReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Review
+   */
+  omit?: Prisma.ReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReviewInclude<ExtArgs> | null
+  where?: Prisma.ReviewWhereInput
+  orderBy?: Prisma.ReviewOrderByWithRelationInput | Prisma.ReviewOrderByWithRelationInput[]
+  cursor?: Prisma.ReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReviewScalarFieldEnum | Prisma.ReviewScalarFieldEnum[]
+}
+
+/**
+ * PlatformAdmin.reviewAudits
+ */
+export type PlatformAdmin$reviewAuditsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReviewAudit
+   */
+  select?: Prisma.ReviewAuditSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReviewAudit
+   */
+  omit?: Prisma.ReviewAuditOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReviewAuditInclude<ExtArgs> | null
+  where?: Prisma.ReviewAuditWhereInput
+  orderBy?: Prisma.ReviewAuditOrderByWithRelationInput | Prisma.ReviewAuditOrderByWithRelationInput[]
+  cursor?: Prisma.ReviewAuditWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReviewAuditScalarFieldEnum | Prisma.ReviewAuditScalarFieldEnum[]
+}
+
+/**
+ * PlatformAdmin.reviewReplies
+ */
+export type PlatformAdmin$reviewRepliesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReviewReply
+   */
+  select?: Prisma.ReviewReplySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReviewReply
+   */
+  omit?: Prisma.ReviewReplyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReviewReplyInclude<ExtArgs> | null
+  where?: Prisma.ReviewReplyWhereInput
+  orderBy?: Prisma.ReviewReplyOrderByWithRelationInput | Prisma.ReviewReplyOrderByWithRelationInput[]
+  cursor?: Prisma.ReviewReplyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReviewReplyScalarFieldEnum | Prisma.ReviewReplyScalarFieldEnum[]
+}
+
+/**
+ * PlatformAdmin.requestedPublishAttempts
+ */
+export type PlatformAdmin$requestedPublishAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReplyPublishAttempt
+   */
+  select?: Prisma.ReplyPublishAttemptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReplyPublishAttempt
+   */
+  omit?: Prisma.ReplyPublishAttemptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReplyPublishAttemptInclude<ExtArgs> | null
+  where?: Prisma.ReplyPublishAttemptWhereInput
+  orderBy?: Prisma.ReplyPublishAttemptOrderByWithRelationInput | Prisma.ReplyPublishAttemptOrderByWithRelationInput[]
+  cursor?: Prisma.ReplyPublishAttemptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReplyPublishAttemptScalarFieldEnum | Prisma.ReplyPublishAttemptScalarFieldEnum[]
+}
+
+/**
+ * PlatformAdmin.cancelledPublishAttempts
+ */
+export type PlatformAdmin$cancelledPublishAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReplyPublishAttempt
+   */
+  select?: Prisma.ReplyPublishAttemptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReplyPublishAttempt
+   */
+  omit?: Prisma.ReplyPublishAttemptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReplyPublishAttemptInclude<ExtArgs> | null
+  where?: Prisma.ReplyPublishAttemptWhereInput
+  orderBy?: Prisma.ReplyPublishAttemptOrderByWithRelationInput | Prisma.ReplyPublishAttemptOrderByWithRelationInput[]
+  cursor?: Prisma.ReplyPublishAttemptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReplyPublishAttemptScalarFieldEnum | Prisma.ReplyPublishAttemptScalarFieldEnum[]
 }
 
 /**

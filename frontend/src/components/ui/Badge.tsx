@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
-type BadgeTone =
+export type BadgeTone =
   | 'neutral'
   | 'primary'
   | 'success'

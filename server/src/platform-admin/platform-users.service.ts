@@ -64,7 +64,7 @@ function deriveLocationAssignmentFlags(
       granted.has(PERMISSION_KEYS.AI_GENERATE) ||
       granted.has(PERMISSION_KEYS.AI_EDIT_DRAFT) ||
       granted.has(PERMISSION_KEYS.REVIEWS_REPLY),
-    canPublishReply: granted.has(PERMISSION_KEYS.REVIEWS_REPLY),
+    canPublishReply: granted.has(PERMISSION_KEYS.REVIEWS_PUBLISH),
     canManageSettings:
       granted.has(PERMISSION_KEYS.LOCATIONS_EDIT) ||
       granted.has(PERMISSION_KEYS.LOCATIONS_MANAGE_CONNECTIONS),
@@ -82,6 +82,11 @@ function normalizeSelectedPermissions(
       throw new BadRequestException(`Unknown permission key: ${key}`);
     }
     const typed = key as PermissionKey;
+    if (typed === PERMISSION_KEYS.AUTOMATION_EMERGENCY_STOP) {
+      throw new ForbiddenException(
+        'automation.emergency_stop is exclusive to SUPER_ADMIN and cannot be delegated',
+      );
+    }
     if (!allowPlatformOnly && PLATFORM_ONLY_PERMISSIONS.has(typed)) {
       throw new ForbiddenException(
         `Business accounts cannot be granted platform-only permission: ${typed}`,
@@ -558,6 +563,12 @@ export class PlatformUsersService {
     dto: CreateManagedUserDto,
     meta: { ipAddress?: string; userAgent?: string },
   ) {
+    if (actorRole !== PlatformRole.SUPER_ADMIN) {
+      throw new ForbiddenException(
+        'Only SUPER_ADMIN can create team accounts, assign businesses or locations, or grant permissions',
+      );
+    }
+
     const email = dto.email.trim().toLowerCase();
     const actorScope = await this.permissionsService.resolvePlatformAccessScope(
       actorAdminId,
@@ -1143,6 +1154,12 @@ export class PlatformUsersService {
       );
     }
 
+    if (actorRole !== PlatformRole.SUPER_ADMIN) {
+      throw new ForbiddenException(
+        'Only SUPER_ADMIN can update team accounts, assign businesses or locations, reset passwords, or edit permissions',
+      );
+    }
+
     const actorScope = await this.permissionsService.resolvePlatformAccessScope(
       actorAdminId,
       actorRole,
@@ -1673,6 +1690,12 @@ export class PlatformUsersService {
     if (actorAdminId === targetId) {
       throw new ForbiddenException(
         'Operators cannot revoke their own access',
+      );
+    }
+
+    if (actorRole !== PlatformRole.SUPER_ADMIN) {
+      throw new ForbiddenException(
+        'Only SUPER_ADMIN can revoke team account access',
       );
     }
 

@@ -1,5 +1,6 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
@@ -110,6 +111,8 @@ describe('Phase 2 Razorpay Billing HTTP & Raw-Body Webhooks (e2e)', () => {
       .compile();
 
     app = moduleFixture.createNestApplication({ bodyParser: false });
+    // Legacy registration-enabled coverage is confined to this in-memory app.
+    app.get(ConfigService).set('allowPublicRegistration', true);
     configureApp(app);
     await app.init();
   });

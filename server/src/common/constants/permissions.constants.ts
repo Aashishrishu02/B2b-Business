@@ -21,6 +21,14 @@ export const PERMISSION_KEYS = {
   REVIEWS_REPLY: 'reviews.reply',
   REVIEWS_EDIT_REPLY: 'reviews.edit_reply',
   REVIEWS_DELETE_REPLY: 'reviews.delete_reply',
+  REVIEWS_APPROVE: 'reviews.approve',
+  REVIEWS_PUBLISH: 'reviews.publish',
+
+  // Automation & Auto-Pilot
+  AUTOMATION_VIEW: 'automation.view',
+  AUTOMATION_MANAGE: 'automation.manage',
+  AUTOMATION_VIEW_LOGS: 'automation.view_logs',
+  AUTOMATION_EMERGENCY_STOP: 'automation.emergency_stop',
 
   // AI
   AI_VIEW: 'ai.view',
@@ -88,6 +96,7 @@ export const VALID_PERMISSION_SET = new Set<string>(ALL_PERMISSION_KEYS);
 export const PLATFORM_ONLY_PERMISSIONS = new Set<PermissionKey>([
   PERMISSION_KEYS.BUSINESSES_CREATE,
   PERMISSION_KEYS.BUSINESSES_DEACTIVATE,
+  PERMISSION_KEYS.AUTOMATION_EMERGENCY_STOP,
 ]);
 
 export interface PermissionCatalogModule {
@@ -164,6 +173,33 @@ export const PERMISSION_CATALOG: readonly PermissionCatalogModule[] = [
         key: PERMISSION_KEYS.REVIEWS_DELETE_REPLY,
         action: 'delete_reply',
         label: 'Delete replies',
+      },
+      {
+        key: PERMISSION_KEYS.REVIEWS_APPROVE,
+        action: 'approve',
+        label: 'Approve / reject AI replies',
+      },
+      {
+        key: PERMISSION_KEYS.REVIEWS_PUBLISH,
+        action: 'publish',
+        label: 'Publish replies to Google',
+      },
+    ],
+  },
+  {
+    module: 'automation',
+    label: 'Review Automation',
+    description: 'Auto-Pilot policies, approval queue settings, and emergency stop',
+    implemented: true,
+    actions: [
+      { key: PERMISSION_KEYS.AUTOMATION_VIEW, action: 'view', label: 'View automation settings' },
+      { key: PERMISSION_KEYS.AUTOMATION_MANAGE, action: 'manage', label: 'Manage automation settings' },
+      { key: PERMISSION_KEYS.AUTOMATION_VIEW_LOGS, action: 'view_logs', label: 'View automation logs' },
+      {
+        key: PERMISSION_KEYS.AUTOMATION_EMERGENCY_STOP,
+        action: 'emergency_stop',
+        label: 'Control global emergency stop (Super Admin)',
+        platformOnly: true,
       },
     ],
   },

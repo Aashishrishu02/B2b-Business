@@ -28,10 +28,24 @@ export type AggregateReview = {
 
 export type ReviewAvgAggregateOutputType = {
   starRating: number | null
+  reviewRevision: number | null
+  lastProcessedRevision: number | null
+  draftVersion: number | null
+  automationPolicyVersion: number | null
+  automationVersion: number | null
+  approvedReviewRevision: number | null
+  approvedDraftVersion: number | null
 }
 
 export type ReviewSumAggregateOutputType = {
   starRating: number | null
+  reviewRevision: number | null
+  lastProcessedRevision: number | null
+  draftVersion: number | null
+  automationPolicyVersion: number | null
+  automationVersion: number | null
+  approvedReviewRevision: number | null
+  approvedDraftVersion: number | null
 }
 
 export type ReviewMinAggregateOutputType = {
@@ -59,6 +73,28 @@ export type ReviewMinAggregateOutputType = {
   contentCachedAt: Date | null
   retentionExpiresAt: Date | null
   lastPublishError: string | null
+  reviewRevision: number | null
+  lastProcessedRevision: number | null
+  draftVersion: number | null
+  latestRiskLevel: string | null
+  autoPublishEligible: boolean | null
+  autoProcessedAt: Date | null
+  automationPolicyVersion: number | null
+  processingReason: string | null
+  automationVersion: number | null
+  assignedReviewerUserId: string | null
+  assignedReviewerAdminId: string | null
+  approvalNotes: string | null
+  approvedByUserId: string | null
+  approvedByAdminId: string | null
+  approvedAt: Date | null
+  approvedReviewRevision: number | null
+  approvedDraftVersion: number | null
+  approvalSource: $Enums.ApprovalSource | null
+  rejectedByUserId: string | null
+  rejectedByAdminId: string | null
+  rejectedAt: Date | null
+  rejectionReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -88,6 +124,28 @@ export type ReviewMaxAggregateOutputType = {
   contentCachedAt: Date | null
   retentionExpiresAt: Date | null
   lastPublishError: string | null
+  reviewRevision: number | null
+  lastProcessedRevision: number | null
+  draftVersion: number | null
+  latestRiskLevel: string | null
+  autoPublishEligible: boolean | null
+  autoProcessedAt: Date | null
+  automationPolicyVersion: number | null
+  processingReason: string | null
+  automationVersion: number | null
+  assignedReviewerUserId: string | null
+  assignedReviewerAdminId: string | null
+  approvalNotes: string | null
+  approvedByUserId: string | null
+  approvedByAdminId: string | null
+  approvedAt: Date | null
+  approvedReviewRevision: number | null
+  approvedDraftVersion: number | null
+  approvalSource: $Enums.ApprovalSource | null
+  rejectedByUserId: string | null
+  rejectedByAdminId: string | null
+  rejectedAt: Date | null
+  rejectionReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -117,6 +175,28 @@ export type ReviewCountAggregateOutputType = {
   contentCachedAt: number
   retentionExpiresAt: number
   lastPublishError: number
+  reviewRevision: number
+  lastProcessedRevision: number
+  draftVersion: number
+  latestRiskLevel: number
+  autoPublishEligible: number
+  autoProcessedAt: number
+  automationPolicyVersion: number
+  processingReason: number
+  automationVersion: number
+  assignedReviewerUserId: number
+  assignedReviewerAdminId: number
+  approvalNotes: number
+  approvedByUserId: number
+  approvedByAdminId: number
+  approvedAt: number
+  approvedReviewRevision: number
+  approvedDraftVersion: number
+  approvalSource: number
+  rejectedByUserId: number
+  rejectedByAdminId: number
+  rejectedAt: number
+  rejectionReason: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -125,10 +205,24 @@ export type ReviewCountAggregateOutputType = {
 
 export type ReviewAvgAggregateInputType = {
   starRating?: true
+  reviewRevision?: true
+  lastProcessedRevision?: true
+  draftVersion?: true
+  automationPolicyVersion?: true
+  automationVersion?: true
+  approvedReviewRevision?: true
+  approvedDraftVersion?: true
 }
 
 export type ReviewSumAggregateInputType = {
   starRating?: true
+  reviewRevision?: true
+  lastProcessedRevision?: true
+  draftVersion?: true
+  automationPolicyVersion?: true
+  automationVersion?: true
+  approvedReviewRevision?: true
+  approvedDraftVersion?: true
 }
 
 export type ReviewMinAggregateInputType = {
@@ -156,6 +250,28 @@ export type ReviewMinAggregateInputType = {
   contentCachedAt?: true
   retentionExpiresAt?: true
   lastPublishError?: true
+  reviewRevision?: true
+  lastProcessedRevision?: true
+  draftVersion?: true
+  latestRiskLevel?: true
+  autoPublishEligible?: true
+  autoProcessedAt?: true
+  automationPolicyVersion?: true
+  processingReason?: true
+  automationVersion?: true
+  assignedReviewerUserId?: true
+  assignedReviewerAdminId?: true
+  approvalNotes?: true
+  approvedByUserId?: true
+  approvedByAdminId?: true
+  approvedAt?: true
+  approvedReviewRevision?: true
+  approvedDraftVersion?: true
+  approvalSource?: true
+  rejectedByUserId?: true
+  rejectedByAdminId?: true
+  rejectedAt?: true
+  rejectionReason?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -185,6 +301,28 @@ export type ReviewMaxAggregateInputType = {
   contentCachedAt?: true
   retentionExpiresAt?: true
   lastPublishError?: true
+  reviewRevision?: true
+  lastProcessedRevision?: true
+  draftVersion?: true
+  latestRiskLevel?: true
+  autoPublishEligible?: true
+  autoProcessedAt?: true
+  automationPolicyVersion?: true
+  processingReason?: true
+  automationVersion?: true
+  assignedReviewerUserId?: true
+  assignedReviewerAdminId?: true
+  approvalNotes?: true
+  approvedByUserId?: true
+  approvedByAdminId?: true
+  approvedAt?: true
+  approvedReviewRevision?: true
+  approvedDraftVersion?: true
+  approvalSource?: true
+  rejectedByUserId?: true
+  rejectedByAdminId?: true
+  rejectedAt?: true
+  rejectionReason?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -214,6 +352,28 @@ export type ReviewCountAggregateInputType = {
   contentCachedAt?: true
   retentionExpiresAt?: true
   lastPublishError?: true
+  reviewRevision?: true
+  lastProcessedRevision?: true
+  draftVersion?: true
+  latestRiskLevel?: true
+  autoPublishEligible?: true
+  autoProcessedAt?: true
+  automationPolicyVersion?: true
+  processingReason?: true
+  automationVersion?: true
+  assignedReviewerUserId?: true
+  assignedReviewerAdminId?: true
+  approvalNotes?: true
+  approvedByUserId?: true
+  approvedByAdminId?: true
+  approvedAt?: true
+  approvedReviewRevision?: true
+  approvedDraftVersion?: true
+  approvalSource?: true
+  rejectedByUserId?: true
+  rejectedByAdminId?: true
+  rejectedAt?: true
+  rejectionReason?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -330,6 +490,28 @@ export type ReviewGroupByOutputType = {
   contentCachedAt: Date | null
   retentionExpiresAt: Date | null
   lastPublishError: string | null
+  reviewRevision: number
+  lastProcessedRevision: number | null
+  draftVersion: number
+  latestRiskLevel: string | null
+  autoPublishEligible: boolean
+  autoProcessedAt: Date | null
+  automationPolicyVersion: number | null
+  processingReason: string | null
+  automationVersion: number
+  assignedReviewerUserId: string | null
+  assignedReviewerAdminId: string | null
+  approvalNotes: string | null
+  approvedByUserId: string | null
+  approvedByAdminId: string | null
+  approvedAt: Date | null
+  approvedReviewRevision: number | null
+  approvedDraftVersion: number | null
+  approvalSource: $Enums.ApprovalSource | null
+  rejectedByUserId: string | null
+  rejectedByAdminId: string | null
+  rejectedAt: Date | null
+  rejectionReason: string | null
   createdAt: Date
   updatedAt: Date
   _count: ReviewCountAggregateOutputType | null
@@ -382,13 +564,42 @@ export type ReviewWhereInput = {
   contentCachedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
   retentionExpiresAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
   lastPublishError?: Prisma.StringNullableFilter<"Review"> | string | null
+  reviewRevision?: Prisma.IntFilter<"Review"> | number
+  lastProcessedRevision?: Prisma.IntNullableFilter<"Review"> | number | null
+  draftVersion?: Prisma.IntFilter<"Review"> | number
+  latestRiskLevel?: Prisma.StringNullableFilter<"Review"> | string | null
+  autoPublishEligible?: Prisma.BoolFilter<"Review"> | boolean
+  autoProcessedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  automationPolicyVersion?: Prisma.IntNullableFilter<"Review"> | number | null
+  processingReason?: Prisma.StringNullableFilter<"Review"> | string | null
+  automationVersion?: Prisma.IntFilter<"Review"> | number
+  assignedReviewerUserId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  assignedReviewerAdminId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  approvalNotes?: Prisma.StringNullableFilter<"Review"> | string | null
+  approvedByUserId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  approvedByAdminId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  approvedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  approvedReviewRevision?: Prisma.IntNullableFilter<"Review"> | number | null
+  approvedDraftVersion?: Prisma.IntNullableFilter<"Review"> | number | null
+  approvalSource?: Prisma.EnumApprovalSourceNullableFilter<"Review"> | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  rejectedByAdminId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  rejectedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableFilter<"Review"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   location?: Prisma.XOR<Prisma.LocationScalarRelationFilter, Prisma.LocationWhereInput>
+  assignedReviewerUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  assignedReviewerAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
+  approvedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  approvedByAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
+  rejectedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  rejectedByAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
   replies?: Prisma.ReviewReplyListRelationFilter
   audits?: Prisma.ReviewAuditListRelationFilter
   outboxEvents?: Prisma.OutboxEventListRelationFilter
+  publishAttempts?: Prisma.ReplyPublishAttemptListRelationFilter
 }
 
 export type ReviewOrderByWithRelationInput = {
@@ -416,13 +627,42 @@ export type ReviewOrderByWithRelationInput = {
   contentCachedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   retentionExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastPublishError?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewRevision?: Prisma.SortOrder
+  lastProcessedRevision?: Prisma.SortOrderInput | Prisma.SortOrder
+  draftVersion?: Prisma.SortOrder
+  latestRiskLevel?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoPublishEligible?: Prisma.SortOrder
+  autoProcessedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  processingReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationVersion?: Prisma.SortOrder
+  assignedReviewerUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  assignedReviewerAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedReviewRevision?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedDraftVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvalSource?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   location?: Prisma.LocationOrderByWithRelationInput
+  assignedReviewerUser?: Prisma.UserOrderByWithRelationInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminOrderByWithRelationInput
+  approvedByUser?: Prisma.UserOrderByWithRelationInput
+  approvedByAdmin?: Prisma.PlatformAdminOrderByWithRelationInput
+  rejectedByUser?: Prisma.UserOrderByWithRelationInput
+  rejectedByAdmin?: Prisma.PlatformAdminOrderByWithRelationInput
   replies?: Prisma.ReviewReplyOrderByRelationAggregateInput
   audits?: Prisma.ReviewAuditOrderByRelationAggregateInput
   outboxEvents?: Prisma.OutboxEventOrderByRelationAggregateInput
+  publishAttempts?: Prisma.ReplyPublishAttemptOrderByRelationAggregateInput
 }
 
 export type ReviewWhereUniqueInput = Prisma.AtLeast<{
@@ -454,13 +694,42 @@ export type ReviewWhereUniqueInput = Prisma.AtLeast<{
   contentCachedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
   retentionExpiresAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
   lastPublishError?: Prisma.StringNullableFilter<"Review"> | string | null
+  reviewRevision?: Prisma.IntFilter<"Review"> | number
+  lastProcessedRevision?: Prisma.IntNullableFilter<"Review"> | number | null
+  draftVersion?: Prisma.IntFilter<"Review"> | number
+  latestRiskLevel?: Prisma.StringNullableFilter<"Review"> | string | null
+  autoPublishEligible?: Prisma.BoolFilter<"Review"> | boolean
+  autoProcessedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  automationPolicyVersion?: Prisma.IntNullableFilter<"Review"> | number | null
+  processingReason?: Prisma.StringNullableFilter<"Review"> | string | null
+  automationVersion?: Prisma.IntFilter<"Review"> | number
+  assignedReviewerUserId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  assignedReviewerAdminId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  approvalNotes?: Prisma.StringNullableFilter<"Review"> | string | null
+  approvedByUserId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  approvedByAdminId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  approvedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  approvedReviewRevision?: Prisma.IntNullableFilter<"Review"> | number | null
+  approvedDraftVersion?: Prisma.IntNullableFilter<"Review"> | number | null
+  approvalSource?: Prisma.EnumApprovalSourceNullableFilter<"Review"> | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  rejectedByAdminId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  rejectedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableFilter<"Review"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   location?: Prisma.XOR<Prisma.LocationScalarRelationFilter, Prisma.LocationWhereInput>
+  assignedReviewerUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  assignedReviewerAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
+  approvedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  approvedByAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
+  rejectedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  rejectedByAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
   replies?: Prisma.ReviewReplyListRelationFilter
   audits?: Prisma.ReviewAuditListRelationFilter
   outboxEvents?: Prisma.OutboxEventListRelationFilter
+  publishAttempts?: Prisma.ReplyPublishAttemptListRelationFilter
 }, "id" | "locationId_googleReviewId">
 
 export type ReviewOrderByWithAggregationInput = {
@@ -488,6 +757,28 @@ export type ReviewOrderByWithAggregationInput = {
   contentCachedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   retentionExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastPublishError?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewRevision?: Prisma.SortOrder
+  lastProcessedRevision?: Prisma.SortOrderInput | Prisma.SortOrder
+  draftVersion?: Prisma.SortOrder
+  latestRiskLevel?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoPublishEligible?: Prisma.SortOrder
+  autoProcessedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  processingReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  automationVersion?: Prisma.SortOrder
+  assignedReviewerUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  assignedReviewerAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedReviewRevision?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedDraftVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvalSource?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ReviewCountOrderByAggregateInput
@@ -525,6 +816,28 @@ export type ReviewScalarWhereWithAggregatesInput = {
   contentCachedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Review"> | Date | string | null
   retentionExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Review"> | Date | string | null
   lastPublishError?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
+  reviewRevision?: Prisma.IntWithAggregatesFilter<"Review"> | number
+  lastProcessedRevision?: Prisma.IntNullableWithAggregatesFilter<"Review"> | number | null
+  draftVersion?: Prisma.IntWithAggregatesFilter<"Review"> | number
+  latestRiskLevel?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
+  autoPublishEligible?: Prisma.BoolWithAggregatesFilter<"Review"> | boolean
+  autoProcessedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Review"> | Date | string | null
+  automationPolicyVersion?: Prisma.IntNullableWithAggregatesFilter<"Review"> | number | null
+  processingReason?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
+  automationVersion?: Prisma.IntWithAggregatesFilter<"Review"> | number
+  assignedReviewerUserId?: Prisma.UuidNullableWithAggregatesFilter<"Review"> | string | null
+  assignedReviewerAdminId?: Prisma.UuidNullableWithAggregatesFilter<"Review"> | string | null
+  approvalNotes?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
+  approvedByUserId?: Prisma.UuidNullableWithAggregatesFilter<"Review"> | string | null
+  approvedByAdminId?: Prisma.UuidNullableWithAggregatesFilter<"Review"> | string | null
+  approvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Review"> | Date | string | null
+  approvedReviewRevision?: Prisma.IntNullableWithAggregatesFilter<"Review"> | number | null
+  approvedDraftVersion?: Prisma.IntNullableWithAggregatesFilter<"Review"> | number | null
+  approvalSource?: Prisma.EnumApprovalSourceNullableWithAggregatesFilter<"Review"> | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.UuidNullableWithAggregatesFilter<"Review"> | string | null
+  rejectedByAdminId?: Prisma.UuidNullableWithAggregatesFilter<"Review"> | string | null
+  rejectedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Review"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Review"> | Date | string
 }
@@ -552,13 +865,36 @@ export type ReviewCreateInput = {
   contentCachedAt?: Date | string | null
   retentionExpiresAt?: Date | string | null
   lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  approvalNotes?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization?: Prisma.OrganizationCreateNestedOneWithoutReviewsInput
   location: Prisma.LocationCreateNestedOneWithoutReviewsInput
+  assignedReviewerUser?: Prisma.UserCreateNestedOneWithoutAssignedReviewsInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutAssignedReviewsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedReviewsInput
+  approvedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutApprovedReviewsInput
+  rejectedByUser?: Prisma.UserCreateNestedOneWithoutRejectedReviewsInput
+  rejectedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutRejectedReviewsInput
   replies?: Prisma.ReviewReplyCreateNestedManyWithoutReviewInput
   audits?: Prisma.ReviewAuditCreateNestedManyWithoutReviewInput
   outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutReviewInput
 }
 
 export type ReviewUncheckedCreateInput = {
@@ -586,11 +922,34 @@ export type ReviewUncheckedCreateInput = {
   contentCachedAt?: Date | string | null
   retentionExpiresAt?: Date | string | null
   lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   replies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutReviewInput
   audits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutReviewInput
   outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutReviewInput
 }
 
 export type ReviewUpdateInput = {
@@ -616,13 +975,36 @@ export type ReviewUpdateInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneWithoutReviewsNestedInput
   location?: Prisma.LocationUpdateOneRequiredWithoutReviewsNestedInput
+  assignedReviewerUser?: Prisma.UserUpdateOneWithoutAssignedReviewsNestedInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminUpdateOneWithoutAssignedReviewsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedReviewsNestedInput
+  approvedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutApprovedReviewsNestedInput
+  rejectedByUser?: Prisma.UserUpdateOneWithoutRejectedReviewsNestedInput
+  rejectedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutRejectedReviewsNestedInput
   replies?: Prisma.ReviewReplyUpdateManyWithoutReviewNestedInput
   audits?: Prisma.ReviewAuditUpdateManyWithoutReviewNestedInput
   outboxEvents?: Prisma.OutboxEventUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutReviewNestedInput
 }
 
 export type ReviewUncheckedUpdateInput = {
@@ -650,11 +1032,34 @@ export type ReviewUncheckedUpdateInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   replies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutReviewNestedInput
   audits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutReviewNestedInput
   outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutReviewNestedInput
 }
 
 export type ReviewCreateManyInput = {
@@ -682,6 +1087,28 @@ export type ReviewCreateManyInput = {
   contentCachedAt?: Date | string | null
   retentionExpiresAt?: Date | string | null
   lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -709,6 +1136,22 @@ export type ReviewUpdateManyMutationInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -738,6 +1181,28 @@ export type ReviewUncheckedUpdateManyInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -782,12 +1247,41 @@ export type ReviewCountOrderByAggregateInput = {
   contentCachedAt?: Prisma.SortOrder
   retentionExpiresAt?: Prisma.SortOrder
   lastPublishError?: Prisma.SortOrder
+  reviewRevision?: Prisma.SortOrder
+  lastProcessedRevision?: Prisma.SortOrder
+  draftVersion?: Prisma.SortOrder
+  latestRiskLevel?: Prisma.SortOrder
+  autoPublishEligible?: Prisma.SortOrder
+  autoProcessedAt?: Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
+  processingReason?: Prisma.SortOrder
+  automationVersion?: Prisma.SortOrder
+  assignedReviewerUserId?: Prisma.SortOrder
+  assignedReviewerAdminId?: Prisma.SortOrder
+  approvalNotes?: Prisma.SortOrder
+  approvedByUserId?: Prisma.SortOrder
+  approvedByAdminId?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrder
+  approvedReviewRevision?: Prisma.SortOrder
+  approvedDraftVersion?: Prisma.SortOrder
+  approvalSource?: Prisma.SortOrder
+  rejectedByUserId?: Prisma.SortOrder
+  rejectedByAdminId?: Prisma.SortOrder
+  rejectedAt?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type ReviewAvgOrderByAggregateInput = {
   starRating?: Prisma.SortOrder
+  reviewRevision?: Prisma.SortOrder
+  lastProcessedRevision?: Prisma.SortOrder
+  draftVersion?: Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
+  automationVersion?: Prisma.SortOrder
+  approvedReviewRevision?: Prisma.SortOrder
+  approvedDraftVersion?: Prisma.SortOrder
 }
 
 export type ReviewMaxOrderByAggregateInput = {
@@ -815,6 +1309,28 @@ export type ReviewMaxOrderByAggregateInput = {
   contentCachedAt?: Prisma.SortOrder
   retentionExpiresAt?: Prisma.SortOrder
   lastPublishError?: Prisma.SortOrder
+  reviewRevision?: Prisma.SortOrder
+  lastProcessedRevision?: Prisma.SortOrder
+  draftVersion?: Prisma.SortOrder
+  latestRiskLevel?: Prisma.SortOrder
+  autoPublishEligible?: Prisma.SortOrder
+  autoProcessedAt?: Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
+  processingReason?: Prisma.SortOrder
+  automationVersion?: Prisma.SortOrder
+  assignedReviewerUserId?: Prisma.SortOrder
+  assignedReviewerAdminId?: Prisma.SortOrder
+  approvalNotes?: Prisma.SortOrder
+  approvedByUserId?: Prisma.SortOrder
+  approvedByAdminId?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrder
+  approvedReviewRevision?: Prisma.SortOrder
+  approvedDraftVersion?: Prisma.SortOrder
+  approvalSource?: Prisma.SortOrder
+  rejectedByUserId?: Prisma.SortOrder
+  rejectedByAdminId?: Prisma.SortOrder
+  rejectedAt?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -844,12 +1360,41 @@ export type ReviewMinOrderByAggregateInput = {
   contentCachedAt?: Prisma.SortOrder
   retentionExpiresAt?: Prisma.SortOrder
   lastPublishError?: Prisma.SortOrder
+  reviewRevision?: Prisma.SortOrder
+  lastProcessedRevision?: Prisma.SortOrder
+  draftVersion?: Prisma.SortOrder
+  latestRiskLevel?: Prisma.SortOrder
+  autoPublishEligible?: Prisma.SortOrder
+  autoProcessedAt?: Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
+  processingReason?: Prisma.SortOrder
+  automationVersion?: Prisma.SortOrder
+  assignedReviewerUserId?: Prisma.SortOrder
+  assignedReviewerAdminId?: Prisma.SortOrder
+  approvalNotes?: Prisma.SortOrder
+  approvedByUserId?: Prisma.SortOrder
+  approvedByAdminId?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrder
+  approvedReviewRevision?: Prisma.SortOrder
+  approvedDraftVersion?: Prisma.SortOrder
+  approvalSource?: Prisma.SortOrder
+  rejectedByUserId?: Prisma.SortOrder
+  rejectedByAdminId?: Prisma.SortOrder
+  rejectedAt?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type ReviewSumOrderByAggregateInput = {
   starRating?: Prisma.SortOrder
+  reviewRevision?: Prisma.SortOrder
+  lastProcessedRevision?: Prisma.SortOrder
+  draftVersion?: Prisma.SortOrder
+  automationPolicyVersion?: Prisma.SortOrder
+  automationVersion?: Prisma.SortOrder
+  approvedReviewRevision?: Prisma.SortOrder
+  approvedDraftVersion?: Prisma.SortOrder
 }
 
 export type ReviewScalarRelationFilter = {
@@ -860,6 +1405,258 @@ export type ReviewScalarRelationFilter = {
 export type ReviewNullableScalarRelationFilter = {
   is?: Prisma.ReviewWhereInput | null
   isNot?: Prisma.ReviewWhereInput | null
+}
+
+export type ReviewCreateNestedManyWithoutAssignedReviewerAdminInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutAssignedReviewerAdminInput, Prisma.ReviewUncheckedCreateWithoutAssignedReviewerAdminInput> | Prisma.ReviewCreateWithoutAssignedReviewerAdminInput[] | Prisma.ReviewUncheckedCreateWithoutAssignedReviewerAdminInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutAssignedReviewerAdminInput | Prisma.ReviewCreateOrConnectWithoutAssignedReviewerAdminInput[]
+  createMany?: Prisma.ReviewCreateManyAssignedReviewerAdminInputEnvelope
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+}
+
+export type ReviewCreateNestedManyWithoutApprovedByAdminInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutApprovedByAdminInput, Prisma.ReviewUncheckedCreateWithoutApprovedByAdminInput> | Prisma.ReviewCreateWithoutApprovedByAdminInput[] | Prisma.ReviewUncheckedCreateWithoutApprovedByAdminInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutApprovedByAdminInput | Prisma.ReviewCreateOrConnectWithoutApprovedByAdminInput[]
+  createMany?: Prisma.ReviewCreateManyApprovedByAdminInputEnvelope
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+}
+
+export type ReviewCreateNestedManyWithoutRejectedByAdminInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutRejectedByAdminInput, Prisma.ReviewUncheckedCreateWithoutRejectedByAdminInput> | Prisma.ReviewCreateWithoutRejectedByAdminInput[] | Prisma.ReviewUncheckedCreateWithoutRejectedByAdminInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutRejectedByAdminInput | Prisma.ReviewCreateOrConnectWithoutRejectedByAdminInput[]
+  createMany?: Prisma.ReviewCreateManyRejectedByAdminInputEnvelope
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+}
+
+export type ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutAssignedReviewerAdminInput, Prisma.ReviewUncheckedCreateWithoutAssignedReviewerAdminInput> | Prisma.ReviewCreateWithoutAssignedReviewerAdminInput[] | Prisma.ReviewUncheckedCreateWithoutAssignedReviewerAdminInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutAssignedReviewerAdminInput | Prisma.ReviewCreateOrConnectWithoutAssignedReviewerAdminInput[]
+  createMany?: Prisma.ReviewCreateManyAssignedReviewerAdminInputEnvelope
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+}
+
+export type ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutApprovedByAdminInput, Prisma.ReviewUncheckedCreateWithoutApprovedByAdminInput> | Prisma.ReviewCreateWithoutApprovedByAdminInput[] | Prisma.ReviewUncheckedCreateWithoutApprovedByAdminInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutApprovedByAdminInput | Prisma.ReviewCreateOrConnectWithoutApprovedByAdminInput[]
+  createMany?: Prisma.ReviewCreateManyApprovedByAdminInputEnvelope
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+}
+
+export type ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutRejectedByAdminInput, Prisma.ReviewUncheckedCreateWithoutRejectedByAdminInput> | Prisma.ReviewCreateWithoutRejectedByAdminInput[] | Prisma.ReviewUncheckedCreateWithoutRejectedByAdminInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutRejectedByAdminInput | Prisma.ReviewCreateOrConnectWithoutRejectedByAdminInput[]
+  createMany?: Prisma.ReviewCreateManyRejectedByAdminInputEnvelope
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+}
+
+export type ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutAssignedReviewerAdminInput, Prisma.ReviewUncheckedCreateWithoutAssignedReviewerAdminInput> | Prisma.ReviewCreateWithoutAssignedReviewerAdminInput[] | Prisma.ReviewUncheckedCreateWithoutAssignedReviewerAdminInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutAssignedReviewerAdminInput | Prisma.ReviewCreateOrConnectWithoutAssignedReviewerAdminInput[]
+  upsert?: Prisma.ReviewUpsertWithWhereUniqueWithoutAssignedReviewerAdminInput | Prisma.ReviewUpsertWithWhereUniqueWithoutAssignedReviewerAdminInput[]
+  createMany?: Prisma.ReviewCreateManyAssignedReviewerAdminInputEnvelope
+  set?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  disconnect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  delete?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  update?: Prisma.ReviewUpdateWithWhereUniqueWithoutAssignedReviewerAdminInput | Prisma.ReviewUpdateWithWhereUniqueWithoutAssignedReviewerAdminInput[]
+  updateMany?: Prisma.ReviewUpdateManyWithWhereWithoutAssignedReviewerAdminInput | Prisma.ReviewUpdateManyWithWhereWithoutAssignedReviewerAdminInput[]
+  deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
+}
+
+export type ReviewUpdateManyWithoutApprovedByAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutApprovedByAdminInput, Prisma.ReviewUncheckedCreateWithoutApprovedByAdminInput> | Prisma.ReviewCreateWithoutApprovedByAdminInput[] | Prisma.ReviewUncheckedCreateWithoutApprovedByAdminInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutApprovedByAdminInput | Prisma.ReviewCreateOrConnectWithoutApprovedByAdminInput[]
+  upsert?: Prisma.ReviewUpsertWithWhereUniqueWithoutApprovedByAdminInput | Prisma.ReviewUpsertWithWhereUniqueWithoutApprovedByAdminInput[]
+  createMany?: Prisma.ReviewCreateManyApprovedByAdminInputEnvelope
+  set?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  disconnect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  delete?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  update?: Prisma.ReviewUpdateWithWhereUniqueWithoutApprovedByAdminInput | Prisma.ReviewUpdateWithWhereUniqueWithoutApprovedByAdminInput[]
+  updateMany?: Prisma.ReviewUpdateManyWithWhereWithoutApprovedByAdminInput | Prisma.ReviewUpdateManyWithWhereWithoutApprovedByAdminInput[]
+  deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
+}
+
+export type ReviewUpdateManyWithoutRejectedByAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutRejectedByAdminInput, Prisma.ReviewUncheckedCreateWithoutRejectedByAdminInput> | Prisma.ReviewCreateWithoutRejectedByAdminInput[] | Prisma.ReviewUncheckedCreateWithoutRejectedByAdminInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutRejectedByAdminInput | Prisma.ReviewCreateOrConnectWithoutRejectedByAdminInput[]
+  upsert?: Prisma.ReviewUpsertWithWhereUniqueWithoutRejectedByAdminInput | Prisma.ReviewUpsertWithWhereUniqueWithoutRejectedByAdminInput[]
+  createMany?: Prisma.ReviewCreateManyRejectedByAdminInputEnvelope
+  set?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  disconnect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  delete?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  update?: Prisma.ReviewUpdateWithWhereUniqueWithoutRejectedByAdminInput | Prisma.ReviewUpdateWithWhereUniqueWithoutRejectedByAdminInput[]
+  updateMany?: Prisma.ReviewUpdateManyWithWhereWithoutRejectedByAdminInput | Prisma.ReviewUpdateManyWithWhereWithoutRejectedByAdminInput[]
+  deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
+}
+
+export type ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutAssignedReviewerAdminInput, Prisma.ReviewUncheckedCreateWithoutAssignedReviewerAdminInput> | Prisma.ReviewCreateWithoutAssignedReviewerAdminInput[] | Prisma.ReviewUncheckedCreateWithoutAssignedReviewerAdminInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutAssignedReviewerAdminInput | Prisma.ReviewCreateOrConnectWithoutAssignedReviewerAdminInput[]
+  upsert?: Prisma.ReviewUpsertWithWhereUniqueWithoutAssignedReviewerAdminInput | Prisma.ReviewUpsertWithWhereUniqueWithoutAssignedReviewerAdminInput[]
+  createMany?: Prisma.ReviewCreateManyAssignedReviewerAdminInputEnvelope
+  set?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  disconnect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  delete?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  update?: Prisma.ReviewUpdateWithWhereUniqueWithoutAssignedReviewerAdminInput | Prisma.ReviewUpdateWithWhereUniqueWithoutAssignedReviewerAdminInput[]
+  updateMany?: Prisma.ReviewUpdateManyWithWhereWithoutAssignedReviewerAdminInput | Prisma.ReviewUpdateManyWithWhereWithoutAssignedReviewerAdminInput[]
+  deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
+}
+
+export type ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutApprovedByAdminInput, Prisma.ReviewUncheckedCreateWithoutApprovedByAdminInput> | Prisma.ReviewCreateWithoutApprovedByAdminInput[] | Prisma.ReviewUncheckedCreateWithoutApprovedByAdminInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutApprovedByAdminInput | Prisma.ReviewCreateOrConnectWithoutApprovedByAdminInput[]
+  upsert?: Prisma.ReviewUpsertWithWhereUniqueWithoutApprovedByAdminInput | Prisma.ReviewUpsertWithWhereUniqueWithoutApprovedByAdminInput[]
+  createMany?: Prisma.ReviewCreateManyApprovedByAdminInputEnvelope
+  set?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  disconnect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  delete?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  update?: Prisma.ReviewUpdateWithWhereUniqueWithoutApprovedByAdminInput | Prisma.ReviewUpdateWithWhereUniqueWithoutApprovedByAdminInput[]
+  updateMany?: Prisma.ReviewUpdateManyWithWhereWithoutApprovedByAdminInput | Prisma.ReviewUpdateManyWithWhereWithoutApprovedByAdminInput[]
+  deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
+}
+
+export type ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutRejectedByAdminInput, Prisma.ReviewUncheckedCreateWithoutRejectedByAdminInput> | Prisma.ReviewCreateWithoutRejectedByAdminInput[] | Prisma.ReviewUncheckedCreateWithoutRejectedByAdminInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutRejectedByAdminInput | Prisma.ReviewCreateOrConnectWithoutRejectedByAdminInput[]
+  upsert?: Prisma.ReviewUpsertWithWhereUniqueWithoutRejectedByAdminInput | Prisma.ReviewUpsertWithWhereUniqueWithoutRejectedByAdminInput[]
+  createMany?: Prisma.ReviewCreateManyRejectedByAdminInputEnvelope
+  set?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  disconnect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  delete?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  update?: Prisma.ReviewUpdateWithWhereUniqueWithoutRejectedByAdminInput | Prisma.ReviewUpdateWithWhereUniqueWithoutRejectedByAdminInput[]
+  updateMany?: Prisma.ReviewUpdateManyWithWhereWithoutRejectedByAdminInput | Prisma.ReviewUpdateManyWithWhereWithoutRejectedByAdminInput[]
+  deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
+}
+
+export type ReviewCreateNestedManyWithoutAssignedReviewerUserInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutAssignedReviewerUserInput, Prisma.ReviewUncheckedCreateWithoutAssignedReviewerUserInput> | Prisma.ReviewCreateWithoutAssignedReviewerUserInput[] | Prisma.ReviewUncheckedCreateWithoutAssignedReviewerUserInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutAssignedReviewerUserInput | Prisma.ReviewCreateOrConnectWithoutAssignedReviewerUserInput[]
+  createMany?: Prisma.ReviewCreateManyAssignedReviewerUserInputEnvelope
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+}
+
+export type ReviewCreateNestedManyWithoutApprovedByUserInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutApprovedByUserInput, Prisma.ReviewUncheckedCreateWithoutApprovedByUserInput> | Prisma.ReviewCreateWithoutApprovedByUserInput[] | Prisma.ReviewUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutApprovedByUserInput | Prisma.ReviewCreateOrConnectWithoutApprovedByUserInput[]
+  createMany?: Prisma.ReviewCreateManyApprovedByUserInputEnvelope
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+}
+
+export type ReviewCreateNestedManyWithoutRejectedByUserInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutRejectedByUserInput, Prisma.ReviewUncheckedCreateWithoutRejectedByUserInput> | Prisma.ReviewCreateWithoutRejectedByUserInput[] | Prisma.ReviewUncheckedCreateWithoutRejectedByUserInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutRejectedByUserInput | Prisma.ReviewCreateOrConnectWithoutRejectedByUserInput[]
+  createMany?: Prisma.ReviewCreateManyRejectedByUserInputEnvelope
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+}
+
+export type ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutAssignedReviewerUserInput, Prisma.ReviewUncheckedCreateWithoutAssignedReviewerUserInput> | Prisma.ReviewCreateWithoutAssignedReviewerUserInput[] | Prisma.ReviewUncheckedCreateWithoutAssignedReviewerUserInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutAssignedReviewerUserInput | Prisma.ReviewCreateOrConnectWithoutAssignedReviewerUserInput[]
+  createMany?: Prisma.ReviewCreateManyAssignedReviewerUserInputEnvelope
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+}
+
+export type ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutApprovedByUserInput, Prisma.ReviewUncheckedCreateWithoutApprovedByUserInput> | Prisma.ReviewCreateWithoutApprovedByUserInput[] | Prisma.ReviewUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutApprovedByUserInput | Prisma.ReviewCreateOrConnectWithoutApprovedByUserInput[]
+  createMany?: Prisma.ReviewCreateManyApprovedByUserInputEnvelope
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+}
+
+export type ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutRejectedByUserInput, Prisma.ReviewUncheckedCreateWithoutRejectedByUserInput> | Prisma.ReviewCreateWithoutRejectedByUserInput[] | Prisma.ReviewUncheckedCreateWithoutRejectedByUserInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutRejectedByUserInput | Prisma.ReviewCreateOrConnectWithoutRejectedByUserInput[]
+  createMany?: Prisma.ReviewCreateManyRejectedByUserInputEnvelope
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+}
+
+export type ReviewUpdateManyWithoutAssignedReviewerUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutAssignedReviewerUserInput, Prisma.ReviewUncheckedCreateWithoutAssignedReviewerUserInput> | Prisma.ReviewCreateWithoutAssignedReviewerUserInput[] | Prisma.ReviewUncheckedCreateWithoutAssignedReviewerUserInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutAssignedReviewerUserInput | Prisma.ReviewCreateOrConnectWithoutAssignedReviewerUserInput[]
+  upsert?: Prisma.ReviewUpsertWithWhereUniqueWithoutAssignedReviewerUserInput | Prisma.ReviewUpsertWithWhereUniqueWithoutAssignedReviewerUserInput[]
+  createMany?: Prisma.ReviewCreateManyAssignedReviewerUserInputEnvelope
+  set?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  disconnect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  delete?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  update?: Prisma.ReviewUpdateWithWhereUniqueWithoutAssignedReviewerUserInput | Prisma.ReviewUpdateWithWhereUniqueWithoutAssignedReviewerUserInput[]
+  updateMany?: Prisma.ReviewUpdateManyWithWhereWithoutAssignedReviewerUserInput | Prisma.ReviewUpdateManyWithWhereWithoutAssignedReviewerUserInput[]
+  deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
+}
+
+export type ReviewUpdateManyWithoutApprovedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutApprovedByUserInput, Prisma.ReviewUncheckedCreateWithoutApprovedByUserInput> | Prisma.ReviewCreateWithoutApprovedByUserInput[] | Prisma.ReviewUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutApprovedByUserInput | Prisma.ReviewCreateOrConnectWithoutApprovedByUserInput[]
+  upsert?: Prisma.ReviewUpsertWithWhereUniqueWithoutApprovedByUserInput | Prisma.ReviewUpsertWithWhereUniqueWithoutApprovedByUserInput[]
+  createMany?: Prisma.ReviewCreateManyApprovedByUserInputEnvelope
+  set?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  disconnect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  delete?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  update?: Prisma.ReviewUpdateWithWhereUniqueWithoutApprovedByUserInput | Prisma.ReviewUpdateWithWhereUniqueWithoutApprovedByUserInput[]
+  updateMany?: Prisma.ReviewUpdateManyWithWhereWithoutApprovedByUserInput | Prisma.ReviewUpdateManyWithWhereWithoutApprovedByUserInput[]
+  deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
+}
+
+export type ReviewUpdateManyWithoutRejectedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutRejectedByUserInput, Prisma.ReviewUncheckedCreateWithoutRejectedByUserInput> | Prisma.ReviewCreateWithoutRejectedByUserInput[] | Prisma.ReviewUncheckedCreateWithoutRejectedByUserInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutRejectedByUserInput | Prisma.ReviewCreateOrConnectWithoutRejectedByUserInput[]
+  upsert?: Prisma.ReviewUpsertWithWhereUniqueWithoutRejectedByUserInput | Prisma.ReviewUpsertWithWhereUniqueWithoutRejectedByUserInput[]
+  createMany?: Prisma.ReviewCreateManyRejectedByUserInputEnvelope
+  set?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  disconnect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  delete?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  update?: Prisma.ReviewUpdateWithWhereUniqueWithoutRejectedByUserInput | Prisma.ReviewUpdateWithWhereUniqueWithoutRejectedByUserInput[]
+  updateMany?: Prisma.ReviewUpdateManyWithWhereWithoutRejectedByUserInput | Prisma.ReviewUpdateManyWithWhereWithoutRejectedByUserInput[]
+  deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
+}
+
+export type ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutAssignedReviewerUserInput, Prisma.ReviewUncheckedCreateWithoutAssignedReviewerUserInput> | Prisma.ReviewCreateWithoutAssignedReviewerUserInput[] | Prisma.ReviewUncheckedCreateWithoutAssignedReviewerUserInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutAssignedReviewerUserInput | Prisma.ReviewCreateOrConnectWithoutAssignedReviewerUserInput[]
+  upsert?: Prisma.ReviewUpsertWithWhereUniqueWithoutAssignedReviewerUserInput | Prisma.ReviewUpsertWithWhereUniqueWithoutAssignedReviewerUserInput[]
+  createMany?: Prisma.ReviewCreateManyAssignedReviewerUserInputEnvelope
+  set?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  disconnect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  delete?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  update?: Prisma.ReviewUpdateWithWhereUniqueWithoutAssignedReviewerUserInput | Prisma.ReviewUpdateWithWhereUniqueWithoutAssignedReviewerUserInput[]
+  updateMany?: Prisma.ReviewUpdateManyWithWhereWithoutAssignedReviewerUserInput | Prisma.ReviewUpdateManyWithWhereWithoutAssignedReviewerUserInput[]
+  deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
+}
+
+export type ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutApprovedByUserInput, Prisma.ReviewUncheckedCreateWithoutApprovedByUserInput> | Prisma.ReviewCreateWithoutApprovedByUserInput[] | Prisma.ReviewUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutApprovedByUserInput | Prisma.ReviewCreateOrConnectWithoutApprovedByUserInput[]
+  upsert?: Prisma.ReviewUpsertWithWhereUniqueWithoutApprovedByUserInput | Prisma.ReviewUpsertWithWhereUniqueWithoutApprovedByUserInput[]
+  createMany?: Prisma.ReviewCreateManyApprovedByUserInputEnvelope
+  set?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  disconnect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  delete?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  update?: Prisma.ReviewUpdateWithWhereUniqueWithoutApprovedByUserInput | Prisma.ReviewUpdateWithWhereUniqueWithoutApprovedByUserInput[]
+  updateMany?: Prisma.ReviewUpdateManyWithWhereWithoutApprovedByUserInput | Prisma.ReviewUpdateManyWithWhereWithoutApprovedByUserInput[]
+  deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
+}
+
+export type ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutRejectedByUserInput, Prisma.ReviewUncheckedCreateWithoutRejectedByUserInput> | Prisma.ReviewCreateWithoutRejectedByUserInput[] | Prisma.ReviewUncheckedCreateWithoutRejectedByUserInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutRejectedByUserInput | Prisma.ReviewCreateOrConnectWithoutRejectedByUserInput[]
+  upsert?: Prisma.ReviewUpsertWithWhereUniqueWithoutRejectedByUserInput | Prisma.ReviewUpsertWithWhereUniqueWithoutRejectedByUserInput[]
+  createMany?: Prisma.ReviewCreateManyRejectedByUserInputEnvelope
+  set?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  disconnect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  delete?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  update?: Prisma.ReviewUpdateWithWhereUniqueWithoutRejectedByUserInput | Prisma.ReviewUpdateWithWhereUniqueWithoutRejectedByUserInput[]
+  updateMany?: Prisma.ReviewUpdateManyWithWhereWithoutRejectedByUserInput | Prisma.ReviewUpdateManyWithWhereWithoutRejectedByUserInput[]
+  deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
 }
 
 export type ReviewCreateNestedManyWithoutOrganizationInput = {
@@ -954,6 +1751,10 @@ export type EnumReviewStatusFieldUpdateOperationsInput = {
   set?: $Enums.ReviewStatus
 }
 
+export type NullableEnumApprovalSourceFieldUpdateOperationsInput = {
+  set?: $Enums.ApprovalSource | null
+}
+
 export type ReviewCreateNestedOneWithoutRepliesInput = {
   create?: Prisma.XOR<Prisma.ReviewCreateWithoutRepliesInput, Prisma.ReviewUncheckedCreateWithoutRepliesInput>
   connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutRepliesInput
@@ -998,7 +1799,21 @@ export type ReviewUpdateOneWithoutOutboxEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ReviewUpdateToOneWithWhereWithoutOutboxEventsInput, Prisma.ReviewUpdateWithoutOutboxEventsInput>, Prisma.ReviewUncheckedUpdateWithoutOutboxEventsInput>
 }
 
-export type ReviewCreateWithoutOrganizationInput = {
+export type ReviewCreateNestedOneWithoutPublishAttemptsInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutPublishAttemptsInput, Prisma.ReviewUncheckedCreateWithoutPublishAttemptsInput>
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutPublishAttemptsInput
+  connect?: Prisma.ReviewWhereUniqueInput
+}
+
+export type ReviewUpdateOneRequiredWithoutPublishAttemptsNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutPublishAttemptsInput, Prisma.ReviewUncheckedCreateWithoutPublishAttemptsInput>
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutPublishAttemptsInput
+  upsert?: Prisma.ReviewUpsertWithoutPublishAttemptsInput
+  connect?: Prisma.ReviewWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ReviewUpdateToOneWithWhereWithoutPublishAttemptsInput, Prisma.ReviewUpdateWithoutPublishAttemptsInput>, Prisma.ReviewUncheckedUpdateWithoutPublishAttemptsInput>
+}
+
+export type ReviewCreateWithoutAssignedReviewerAdminInput = {
   id?: string
   googleReviewId: string
   googleReviewName?: string | null
@@ -1021,16 +1836,40 @@ export type ReviewCreateWithoutOrganizationInput = {
   contentCachedAt?: Date | string | null
   retentionExpiresAt?: Date | string | null
   lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  approvalNotes?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  organization?: Prisma.OrganizationCreateNestedOneWithoutReviewsInput
   location: Prisma.LocationCreateNestedOneWithoutReviewsInput
+  assignedReviewerUser?: Prisma.UserCreateNestedOneWithoutAssignedReviewsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedReviewsInput
+  approvedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutApprovedReviewsInput
+  rejectedByUser?: Prisma.UserCreateNestedOneWithoutRejectedReviewsInput
+  rejectedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutRejectedReviewsInput
   replies?: Prisma.ReviewReplyCreateNestedManyWithoutReviewInput
   audits?: Prisma.ReviewAuditCreateNestedManyWithoutReviewInput
   outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutReviewInput
 }
 
-export type ReviewUncheckedCreateWithoutOrganizationInput = {
+export type ReviewUncheckedCreateWithoutAssignedReviewerAdminInput = {
   id?: string
+  organizationId?: string | null
   locationId: string
   googleReviewId: string
   googleReviewName?: string | null
@@ -1053,37 +1892,295 @@ export type ReviewUncheckedCreateWithoutOrganizationInput = {
   contentCachedAt?: Date | string | null
   retentionExpiresAt?: Date | string | null
   lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   replies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutReviewInput
   audits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutReviewInput
   outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutReviewInput
 }
 
-export type ReviewCreateOrConnectWithoutOrganizationInput = {
+export type ReviewCreateOrConnectWithoutAssignedReviewerAdminInput = {
   where: Prisma.ReviewWhereUniqueInput
-  create: Prisma.XOR<Prisma.ReviewCreateWithoutOrganizationInput, Prisma.ReviewUncheckedCreateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutAssignedReviewerAdminInput, Prisma.ReviewUncheckedCreateWithoutAssignedReviewerAdminInput>
 }
 
-export type ReviewCreateManyOrganizationInputEnvelope = {
-  data: Prisma.ReviewCreateManyOrganizationInput | Prisma.ReviewCreateManyOrganizationInput[]
+export type ReviewCreateManyAssignedReviewerAdminInputEnvelope = {
+  data: Prisma.ReviewCreateManyAssignedReviewerAdminInput | Prisma.ReviewCreateManyAssignedReviewerAdminInput[]
   skipDuplicates?: boolean
 }
 
-export type ReviewUpsertWithWhereUniqueWithoutOrganizationInput = {
-  where: Prisma.ReviewWhereUniqueInput
-  update: Prisma.XOR<Prisma.ReviewUpdateWithoutOrganizationInput, Prisma.ReviewUncheckedUpdateWithoutOrganizationInput>
-  create: Prisma.XOR<Prisma.ReviewCreateWithoutOrganizationInput, Prisma.ReviewUncheckedCreateWithoutOrganizationInput>
+export type ReviewCreateWithoutApprovedByAdminInput = {
+  id?: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  approvalNotes?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization?: Prisma.OrganizationCreateNestedOneWithoutReviewsInput
+  location: Prisma.LocationCreateNestedOneWithoutReviewsInput
+  assignedReviewerUser?: Prisma.UserCreateNestedOneWithoutAssignedReviewsInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutAssignedReviewsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedReviewsInput
+  rejectedByUser?: Prisma.UserCreateNestedOneWithoutRejectedReviewsInput
+  rejectedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutRejectedReviewsInput
+  replies?: Prisma.ReviewReplyCreateNestedManyWithoutReviewInput
+  audits?: Prisma.ReviewAuditCreateNestedManyWithoutReviewInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutReviewInput
 }
 
-export type ReviewUpdateWithWhereUniqueWithoutOrganizationInput = {
-  where: Prisma.ReviewWhereUniqueInput
-  data: Prisma.XOR<Prisma.ReviewUpdateWithoutOrganizationInput, Prisma.ReviewUncheckedUpdateWithoutOrganizationInput>
+export type ReviewUncheckedCreateWithoutApprovedByAdminInput = {
+  id?: string
+  organizationId?: string | null
+  locationId: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutReviewInput
+  audits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutReviewInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutReviewInput
 }
 
-export type ReviewUpdateManyWithWhereWithoutOrganizationInput = {
+export type ReviewCreateOrConnectWithoutApprovedByAdminInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutApprovedByAdminInput, Prisma.ReviewUncheckedCreateWithoutApprovedByAdminInput>
+}
+
+export type ReviewCreateManyApprovedByAdminInputEnvelope = {
+  data: Prisma.ReviewCreateManyApprovedByAdminInput | Prisma.ReviewCreateManyApprovedByAdminInput[]
+  skipDuplicates?: boolean
+}
+
+export type ReviewCreateWithoutRejectedByAdminInput = {
+  id?: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  approvalNotes?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization?: Prisma.OrganizationCreateNestedOneWithoutReviewsInput
+  location: Prisma.LocationCreateNestedOneWithoutReviewsInput
+  assignedReviewerUser?: Prisma.UserCreateNestedOneWithoutAssignedReviewsInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutAssignedReviewsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedReviewsInput
+  approvedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutApprovedReviewsInput
+  rejectedByUser?: Prisma.UserCreateNestedOneWithoutRejectedReviewsInput
+  replies?: Prisma.ReviewReplyCreateNestedManyWithoutReviewInput
+  audits?: Prisma.ReviewAuditCreateNestedManyWithoutReviewInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutReviewInput
+}
+
+export type ReviewUncheckedCreateWithoutRejectedByAdminInput = {
+  id?: string
+  organizationId?: string | null
+  locationId: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutReviewInput
+  audits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutReviewInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutReviewInput
+}
+
+export type ReviewCreateOrConnectWithoutRejectedByAdminInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutRejectedByAdminInput, Prisma.ReviewUncheckedCreateWithoutRejectedByAdminInput>
+}
+
+export type ReviewCreateManyRejectedByAdminInputEnvelope = {
+  data: Prisma.ReviewCreateManyRejectedByAdminInput | Prisma.ReviewCreateManyRejectedByAdminInput[]
+  skipDuplicates?: boolean
+}
+
+export type ReviewUpsertWithWhereUniqueWithoutAssignedReviewerAdminInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  update: Prisma.XOR<Prisma.ReviewUpdateWithoutAssignedReviewerAdminInput, Prisma.ReviewUncheckedUpdateWithoutAssignedReviewerAdminInput>
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutAssignedReviewerAdminInput, Prisma.ReviewUncheckedCreateWithoutAssignedReviewerAdminInput>
+}
+
+export type ReviewUpdateWithWhereUniqueWithoutAssignedReviewerAdminInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  data: Prisma.XOR<Prisma.ReviewUpdateWithoutAssignedReviewerAdminInput, Prisma.ReviewUncheckedUpdateWithoutAssignedReviewerAdminInput>
+}
+
+export type ReviewUpdateManyWithWhereWithoutAssignedReviewerAdminInput = {
   where: Prisma.ReviewScalarWhereInput
-  data: Prisma.XOR<Prisma.ReviewUpdateManyMutationInput, Prisma.ReviewUncheckedUpdateManyWithoutOrganizationInput>
+  data: Prisma.XOR<Prisma.ReviewUpdateManyMutationInput, Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminInput>
 }
 
 export type ReviewScalarWhereInput = {
@@ -1114,8 +2211,598 @@ export type ReviewScalarWhereInput = {
   contentCachedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
   retentionExpiresAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
   lastPublishError?: Prisma.StringNullableFilter<"Review"> | string | null
+  reviewRevision?: Prisma.IntFilter<"Review"> | number
+  lastProcessedRevision?: Prisma.IntNullableFilter<"Review"> | number | null
+  draftVersion?: Prisma.IntFilter<"Review"> | number
+  latestRiskLevel?: Prisma.StringNullableFilter<"Review"> | string | null
+  autoPublishEligible?: Prisma.BoolFilter<"Review"> | boolean
+  autoProcessedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  automationPolicyVersion?: Prisma.IntNullableFilter<"Review"> | number | null
+  processingReason?: Prisma.StringNullableFilter<"Review"> | string | null
+  automationVersion?: Prisma.IntFilter<"Review"> | number
+  assignedReviewerUserId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  assignedReviewerAdminId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  approvalNotes?: Prisma.StringNullableFilter<"Review"> | string | null
+  approvedByUserId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  approvedByAdminId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  approvedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  approvedReviewRevision?: Prisma.IntNullableFilter<"Review"> | number | null
+  approvedDraftVersion?: Prisma.IntNullableFilter<"Review"> | number | null
+  approvalSource?: Prisma.EnumApprovalSourceNullableFilter<"Review"> | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  rejectedByAdminId?: Prisma.UuidNullableFilter<"Review"> | string | null
+  rejectedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableFilter<"Review"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
+}
+
+export type ReviewUpsertWithWhereUniqueWithoutApprovedByAdminInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  update: Prisma.XOR<Prisma.ReviewUpdateWithoutApprovedByAdminInput, Prisma.ReviewUncheckedUpdateWithoutApprovedByAdminInput>
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutApprovedByAdminInput, Prisma.ReviewUncheckedCreateWithoutApprovedByAdminInput>
+}
+
+export type ReviewUpdateWithWhereUniqueWithoutApprovedByAdminInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  data: Prisma.XOR<Prisma.ReviewUpdateWithoutApprovedByAdminInput, Prisma.ReviewUncheckedUpdateWithoutApprovedByAdminInput>
+}
+
+export type ReviewUpdateManyWithWhereWithoutApprovedByAdminInput = {
+  where: Prisma.ReviewScalarWhereInput
+  data: Prisma.XOR<Prisma.ReviewUpdateManyMutationInput, Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminInput>
+}
+
+export type ReviewUpsertWithWhereUniqueWithoutRejectedByAdminInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  update: Prisma.XOR<Prisma.ReviewUpdateWithoutRejectedByAdminInput, Prisma.ReviewUncheckedUpdateWithoutRejectedByAdminInput>
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutRejectedByAdminInput, Prisma.ReviewUncheckedCreateWithoutRejectedByAdminInput>
+}
+
+export type ReviewUpdateWithWhereUniqueWithoutRejectedByAdminInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  data: Prisma.XOR<Prisma.ReviewUpdateWithoutRejectedByAdminInput, Prisma.ReviewUncheckedUpdateWithoutRejectedByAdminInput>
+}
+
+export type ReviewUpdateManyWithWhereWithoutRejectedByAdminInput = {
+  where: Prisma.ReviewScalarWhereInput
+  data: Prisma.XOR<Prisma.ReviewUpdateManyMutationInput, Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminInput>
+}
+
+export type ReviewCreateWithoutAssignedReviewerUserInput = {
+  id?: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  approvalNotes?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization?: Prisma.OrganizationCreateNestedOneWithoutReviewsInput
+  location: Prisma.LocationCreateNestedOneWithoutReviewsInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutAssignedReviewsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedReviewsInput
+  approvedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutApprovedReviewsInput
+  rejectedByUser?: Prisma.UserCreateNestedOneWithoutRejectedReviewsInput
+  rejectedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutRejectedReviewsInput
+  replies?: Prisma.ReviewReplyCreateNestedManyWithoutReviewInput
+  audits?: Prisma.ReviewAuditCreateNestedManyWithoutReviewInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutReviewInput
+}
+
+export type ReviewUncheckedCreateWithoutAssignedReviewerUserInput = {
+  id?: string
+  organizationId?: string | null
+  locationId: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutReviewInput
+  audits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutReviewInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutReviewInput
+}
+
+export type ReviewCreateOrConnectWithoutAssignedReviewerUserInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutAssignedReviewerUserInput, Prisma.ReviewUncheckedCreateWithoutAssignedReviewerUserInput>
+}
+
+export type ReviewCreateManyAssignedReviewerUserInputEnvelope = {
+  data: Prisma.ReviewCreateManyAssignedReviewerUserInput | Prisma.ReviewCreateManyAssignedReviewerUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type ReviewCreateWithoutApprovedByUserInput = {
+  id?: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  approvalNotes?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization?: Prisma.OrganizationCreateNestedOneWithoutReviewsInput
+  location: Prisma.LocationCreateNestedOneWithoutReviewsInput
+  assignedReviewerUser?: Prisma.UserCreateNestedOneWithoutAssignedReviewsInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutAssignedReviewsInput
+  approvedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutApprovedReviewsInput
+  rejectedByUser?: Prisma.UserCreateNestedOneWithoutRejectedReviewsInput
+  rejectedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutRejectedReviewsInput
+  replies?: Prisma.ReviewReplyCreateNestedManyWithoutReviewInput
+  audits?: Prisma.ReviewAuditCreateNestedManyWithoutReviewInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutReviewInput
+}
+
+export type ReviewUncheckedCreateWithoutApprovedByUserInput = {
+  id?: string
+  organizationId?: string | null
+  locationId: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutReviewInput
+  audits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutReviewInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutReviewInput
+}
+
+export type ReviewCreateOrConnectWithoutApprovedByUserInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutApprovedByUserInput, Prisma.ReviewUncheckedCreateWithoutApprovedByUserInput>
+}
+
+export type ReviewCreateManyApprovedByUserInputEnvelope = {
+  data: Prisma.ReviewCreateManyApprovedByUserInput | Prisma.ReviewCreateManyApprovedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type ReviewCreateWithoutRejectedByUserInput = {
+  id?: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  approvalNotes?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization?: Prisma.OrganizationCreateNestedOneWithoutReviewsInput
+  location: Prisma.LocationCreateNestedOneWithoutReviewsInput
+  assignedReviewerUser?: Prisma.UserCreateNestedOneWithoutAssignedReviewsInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutAssignedReviewsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedReviewsInput
+  approvedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutApprovedReviewsInput
+  rejectedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutRejectedReviewsInput
+  replies?: Prisma.ReviewReplyCreateNestedManyWithoutReviewInput
+  audits?: Prisma.ReviewAuditCreateNestedManyWithoutReviewInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutReviewInput
+}
+
+export type ReviewUncheckedCreateWithoutRejectedByUserInput = {
+  id?: string
+  organizationId?: string | null
+  locationId: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutReviewInput
+  audits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutReviewInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutReviewInput
+}
+
+export type ReviewCreateOrConnectWithoutRejectedByUserInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutRejectedByUserInput, Prisma.ReviewUncheckedCreateWithoutRejectedByUserInput>
+}
+
+export type ReviewCreateManyRejectedByUserInputEnvelope = {
+  data: Prisma.ReviewCreateManyRejectedByUserInput | Prisma.ReviewCreateManyRejectedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type ReviewUpsertWithWhereUniqueWithoutAssignedReviewerUserInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  update: Prisma.XOR<Prisma.ReviewUpdateWithoutAssignedReviewerUserInput, Prisma.ReviewUncheckedUpdateWithoutAssignedReviewerUserInput>
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutAssignedReviewerUserInput, Prisma.ReviewUncheckedCreateWithoutAssignedReviewerUserInput>
+}
+
+export type ReviewUpdateWithWhereUniqueWithoutAssignedReviewerUserInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  data: Prisma.XOR<Prisma.ReviewUpdateWithoutAssignedReviewerUserInput, Prisma.ReviewUncheckedUpdateWithoutAssignedReviewerUserInput>
+}
+
+export type ReviewUpdateManyWithWhereWithoutAssignedReviewerUserInput = {
+  where: Prisma.ReviewScalarWhereInput
+  data: Prisma.XOR<Prisma.ReviewUpdateManyMutationInput, Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserInput>
+}
+
+export type ReviewUpsertWithWhereUniqueWithoutApprovedByUserInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  update: Prisma.XOR<Prisma.ReviewUpdateWithoutApprovedByUserInput, Prisma.ReviewUncheckedUpdateWithoutApprovedByUserInput>
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutApprovedByUserInput, Prisma.ReviewUncheckedCreateWithoutApprovedByUserInput>
+}
+
+export type ReviewUpdateWithWhereUniqueWithoutApprovedByUserInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  data: Prisma.XOR<Prisma.ReviewUpdateWithoutApprovedByUserInput, Prisma.ReviewUncheckedUpdateWithoutApprovedByUserInput>
+}
+
+export type ReviewUpdateManyWithWhereWithoutApprovedByUserInput = {
+  where: Prisma.ReviewScalarWhereInput
+  data: Prisma.XOR<Prisma.ReviewUpdateManyMutationInput, Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserInput>
+}
+
+export type ReviewUpsertWithWhereUniqueWithoutRejectedByUserInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  update: Prisma.XOR<Prisma.ReviewUpdateWithoutRejectedByUserInput, Prisma.ReviewUncheckedUpdateWithoutRejectedByUserInput>
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutRejectedByUserInput, Prisma.ReviewUncheckedCreateWithoutRejectedByUserInput>
+}
+
+export type ReviewUpdateWithWhereUniqueWithoutRejectedByUserInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  data: Prisma.XOR<Prisma.ReviewUpdateWithoutRejectedByUserInput, Prisma.ReviewUncheckedUpdateWithoutRejectedByUserInput>
+}
+
+export type ReviewUpdateManyWithWhereWithoutRejectedByUserInput = {
+  where: Prisma.ReviewScalarWhereInput
+  data: Prisma.XOR<Prisma.ReviewUpdateManyMutationInput, Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserInput>
+}
+
+export type ReviewCreateWithoutOrganizationInput = {
+  id?: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  approvalNotes?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  location: Prisma.LocationCreateNestedOneWithoutReviewsInput
+  assignedReviewerUser?: Prisma.UserCreateNestedOneWithoutAssignedReviewsInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutAssignedReviewsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedReviewsInput
+  approvedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutApprovedReviewsInput
+  rejectedByUser?: Prisma.UserCreateNestedOneWithoutRejectedReviewsInput
+  rejectedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutRejectedReviewsInput
+  replies?: Prisma.ReviewReplyCreateNestedManyWithoutReviewInput
+  audits?: Prisma.ReviewAuditCreateNestedManyWithoutReviewInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutReviewInput
+}
+
+export type ReviewUncheckedCreateWithoutOrganizationInput = {
+  id?: string
+  locationId: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutReviewInput
+  audits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutReviewInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutReviewInput
+}
+
+export type ReviewCreateOrConnectWithoutOrganizationInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutOrganizationInput, Prisma.ReviewUncheckedCreateWithoutOrganizationInput>
+}
+
+export type ReviewCreateManyOrganizationInputEnvelope = {
+  data: Prisma.ReviewCreateManyOrganizationInput | Prisma.ReviewCreateManyOrganizationInput[]
+  skipDuplicates?: boolean
+}
+
+export type ReviewUpsertWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  update: Prisma.XOR<Prisma.ReviewUpdateWithoutOrganizationInput, Prisma.ReviewUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutOrganizationInput, Prisma.ReviewUncheckedCreateWithoutOrganizationInput>
+}
+
+export type ReviewUpdateWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  data: Prisma.XOR<Prisma.ReviewUpdateWithoutOrganizationInput, Prisma.ReviewUncheckedUpdateWithoutOrganizationInput>
+}
+
+export type ReviewUpdateManyWithWhereWithoutOrganizationInput = {
+  where: Prisma.ReviewScalarWhereInput
+  data: Prisma.XOR<Prisma.ReviewUpdateManyMutationInput, Prisma.ReviewUncheckedUpdateManyWithoutOrganizationInput>
 }
 
 export type ReviewCreateWithoutLocationInput = {
@@ -1141,12 +2828,35 @@ export type ReviewCreateWithoutLocationInput = {
   contentCachedAt?: Date | string | null
   retentionExpiresAt?: Date | string | null
   lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  approvalNotes?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization?: Prisma.OrganizationCreateNestedOneWithoutReviewsInput
+  assignedReviewerUser?: Prisma.UserCreateNestedOneWithoutAssignedReviewsInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutAssignedReviewsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedReviewsInput
+  approvedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutApprovedReviewsInput
+  rejectedByUser?: Prisma.UserCreateNestedOneWithoutRejectedReviewsInput
+  rejectedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutRejectedReviewsInput
   replies?: Prisma.ReviewReplyCreateNestedManyWithoutReviewInput
   audits?: Prisma.ReviewAuditCreateNestedManyWithoutReviewInput
   outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutReviewInput
 }
 
 export type ReviewUncheckedCreateWithoutLocationInput = {
@@ -1173,11 +2883,34 @@ export type ReviewUncheckedCreateWithoutLocationInput = {
   contentCachedAt?: Date | string | null
   retentionExpiresAt?: Date | string | null
   lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   replies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutReviewInput
   audits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutReviewInput
   outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutReviewInput
 }
 
 export type ReviewCreateOrConnectWithoutLocationInput = {
@@ -1229,12 +2962,35 @@ export type ReviewCreateWithoutRepliesInput = {
   contentCachedAt?: Date | string | null
   retentionExpiresAt?: Date | string | null
   lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  approvalNotes?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization?: Prisma.OrganizationCreateNestedOneWithoutReviewsInput
   location: Prisma.LocationCreateNestedOneWithoutReviewsInput
+  assignedReviewerUser?: Prisma.UserCreateNestedOneWithoutAssignedReviewsInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutAssignedReviewsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedReviewsInput
+  approvedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutApprovedReviewsInput
+  rejectedByUser?: Prisma.UserCreateNestedOneWithoutRejectedReviewsInput
+  rejectedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutRejectedReviewsInput
   audits?: Prisma.ReviewAuditCreateNestedManyWithoutReviewInput
   outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutReviewInput
 }
 
 export type ReviewUncheckedCreateWithoutRepliesInput = {
@@ -1262,10 +3018,33 @@ export type ReviewUncheckedCreateWithoutRepliesInput = {
   contentCachedAt?: Date | string | null
   retentionExpiresAt?: Date | string | null
   lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   audits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutReviewInput
   outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutReviewInput
 }
 
 export type ReviewCreateOrConnectWithoutRepliesInput = {
@@ -1307,12 +3086,35 @@ export type ReviewUpdateWithoutRepliesInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneWithoutReviewsNestedInput
   location?: Prisma.LocationUpdateOneRequiredWithoutReviewsNestedInput
+  assignedReviewerUser?: Prisma.UserUpdateOneWithoutAssignedReviewsNestedInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminUpdateOneWithoutAssignedReviewsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedReviewsNestedInput
+  approvedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutApprovedReviewsNestedInput
+  rejectedByUser?: Prisma.UserUpdateOneWithoutRejectedReviewsNestedInput
+  rejectedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutRejectedReviewsNestedInput
   audits?: Prisma.ReviewAuditUpdateManyWithoutReviewNestedInput
   outboxEvents?: Prisma.OutboxEventUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutReviewNestedInput
 }
 
 export type ReviewUncheckedUpdateWithoutRepliesInput = {
@@ -1340,10 +3142,33 @@ export type ReviewUncheckedUpdateWithoutRepliesInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutReviewNestedInput
   outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutReviewNestedInput
 }
 
 export type ReviewCreateWithoutAuditsInput = {
@@ -1369,12 +3194,35 @@ export type ReviewCreateWithoutAuditsInput = {
   contentCachedAt?: Date | string | null
   retentionExpiresAt?: Date | string | null
   lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  approvalNotes?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization?: Prisma.OrganizationCreateNestedOneWithoutReviewsInput
   location: Prisma.LocationCreateNestedOneWithoutReviewsInput
+  assignedReviewerUser?: Prisma.UserCreateNestedOneWithoutAssignedReviewsInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutAssignedReviewsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedReviewsInput
+  approvedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutApprovedReviewsInput
+  rejectedByUser?: Prisma.UserCreateNestedOneWithoutRejectedReviewsInput
+  rejectedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutRejectedReviewsInput
   replies?: Prisma.ReviewReplyCreateNestedManyWithoutReviewInput
   outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutReviewInput
 }
 
 export type ReviewUncheckedCreateWithoutAuditsInput = {
@@ -1402,10 +3250,33 @@ export type ReviewUncheckedCreateWithoutAuditsInput = {
   contentCachedAt?: Date | string | null
   retentionExpiresAt?: Date | string | null
   lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   replies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutReviewInput
   outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutReviewInput
 }
 
 export type ReviewCreateOrConnectWithoutAuditsInput = {
@@ -1447,12 +3318,35 @@ export type ReviewUpdateWithoutAuditsInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneWithoutReviewsNestedInput
   location?: Prisma.LocationUpdateOneRequiredWithoutReviewsNestedInput
+  assignedReviewerUser?: Prisma.UserUpdateOneWithoutAssignedReviewsNestedInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminUpdateOneWithoutAssignedReviewsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedReviewsNestedInput
+  approvedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutApprovedReviewsNestedInput
+  rejectedByUser?: Prisma.UserUpdateOneWithoutRejectedReviewsNestedInput
+  rejectedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutRejectedReviewsNestedInput
   replies?: Prisma.ReviewReplyUpdateManyWithoutReviewNestedInput
   outboxEvents?: Prisma.OutboxEventUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutReviewNestedInput
 }
 
 export type ReviewUncheckedUpdateWithoutAuditsInput = {
@@ -1480,10 +3374,33 @@ export type ReviewUncheckedUpdateWithoutAuditsInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   replies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutReviewNestedInput
   outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutReviewNestedInput
 }
 
 export type ReviewCreateWithoutOutboxEventsInput = {
@@ -1509,12 +3426,35 @@ export type ReviewCreateWithoutOutboxEventsInput = {
   contentCachedAt?: Date | string | null
   retentionExpiresAt?: Date | string | null
   lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  approvalNotes?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization?: Prisma.OrganizationCreateNestedOneWithoutReviewsInput
   location: Prisma.LocationCreateNestedOneWithoutReviewsInput
+  assignedReviewerUser?: Prisma.UserCreateNestedOneWithoutAssignedReviewsInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutAssignedReviewsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedReviewsInput
+  approvedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutApprovedReviewsInput
+  rejectedByUser?: Prisma.UserCreateNestedOneWithoutRejectedReviewsInput
+  rejectedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutRejectedReviewsInput
   replies?: Prisma.ReviewReplyCreateNestedManyWithoutReviewInput
   audits?: Prisma.ReviewAuditCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutReviewInput
 }
 
 export type ReviewUncheckedCreateWithoutOutboxEventsInput = {
@@ -1542,10 +3482,33 @@ export type ReviewUncheckedCreateWithoutOutboxEventsInput = {
   contentCachedAt?: Date | string | null
   retentionExpiresAt?: Date | string | null
   lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   replies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutReviewInput
   audits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutReviewInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutReviewInput
 }
 
 export type ReviewCreateOrConnectWithoutOutboxEventsInput = {
@@ -1587,12 +3550,35 @@ export type ReviewUpdateWithoutOutboxEventsInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneWithoutReviewsNestedInput
   location?: Prisma.LocationUpdateOneRequiredWithoutReviewsNestedInput
+  assignedReviewerUser?: Prisma.UserUpdateOneWithoutAssignedReviewsNestedInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminUpdateOneWithoutAssignedReviewsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedReviewsNestedInput
+  approvedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutApprovedReviewsNestedInput
+  rejectedByUser?: Prisma.UserUpdateOneWithoutRejectedReviewsNestedInput
+  rejectedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutRejectedReviewsNestedInput
   replies?: Prisma.ReviewReplyUpdateManyWithoutReviewNestedInput
   audits?: Prisma.ReviewAuditUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutReviewNestedInput
 }
 
 export type ReviewUncheckedUpdateWithoutOutboxEventsInput = {
@@ -1620,10 +3606,1513 @@ export type ReviewUncheckedUpdateWithoutOutboxEventsInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   replies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutReviewNestedInput
   audits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutReviewNestedInput
+}
+
+export type ReviewCreateWithoutPublishAttemptsInput = {
+  id?: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  approvalNotes?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization?: Prisma.OrganizationCreateNestedOneWithoutReviewsInput
+  location: Prisma.LocationCreateNestedOneWithoutReviewsInput
+  assignedReviewerUser?: Prisma.UserCreateNestedOneWithoutAssignedReviewsInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutAssignedReviewsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedReviewsInput
+  approvedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutApprovedReviewsInput
+  rejectedByUser?: Prisma.UserCreateNestedOneWithoutRejectedReviewsInput
+  rejectedByAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutRejectedReviewsInput
+  replies?: Prisma.ReviewReplyCreateNestedManyWithoutReviewInput
+  audits?: Prisma.ReviewAuditCreateNestedManyWithoutReviewInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutReviewInput
+}
+
+export type ReviewUncheckedCreateWithoutPublishAttemptsInput = {
+  id?: string
+  organizationId?: string | null
+  locationId: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutReviewInput
+  audits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutReviewInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutReviewInput
+}
+
+export type ReviewCreateOrConnectWithoutPublishAttemptsInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutPublishAttemptsInput, Prisma.ReviewUncheckedCreateWithoutPublishAttemptsInput>
+}
+
+export type ReviewUpsertWithoutPublishAttemptsInput = {
+  update: Prisma.XOR<Prisma.ReviewUpdateWithoutPublishAttemptsInput, Prisma.ReviewUncheckedUpdateWithoutPublishAttemptsInput>
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutPublishAttemptsInput, Prisma.ReviewUncheckedCreateWithoutPublishAttemptsInput>
+  where?: Prisma.ReviewWhereInput
+}
+
+export type ReviewUpdateToOneWithWhereWithoutPublishAttemptsInput = {
+  where?: Prisma.ReviewWhereInput
+  data: Prisma.XOR<Prisma.ReviewUpdateWithoutPublishAttemptsInput, Prisma.ReviewUncheckedUpdateWithoutPublishAttemptsInput>
+}
+
+export type ReviewUpdateWithoutPublishAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneWithoutReviewsNestedInput
+  location?: Prisma.LocationUpdateOneRequiredWithoutReviewsNestedInput
+  assignedReviewerUser?: Prisma.UserUpdateOneWithoutAssignedReviewsNestedInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminUpdateOneWithoutAssignedReviewsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedReviewsNestedInput
+  approvedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutApprovedReviewsNestedInput
+  rejectedByUser?: Prisma.UserUpdateOneWithoutRejectedReviewsNestedInput
+  rejectedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutRejectedReviewsNestedInput
+  replies?: Prisma.ReviewReplyUpdateManyWithoutReviewNestedInput
+  audits?: Prisma.ReviewAuditUpdateManyWithoutReviewNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutReviewNestedInput
+}
+
+export type ReviewUncheckedUpdateWithoutPublishAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutReviewNestedInput
+  audits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutReviewNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutReviewNestedInput
+}
+
+export type ReviewCreateManyAssignedReviewerAdminInput = {
+  id?: string
+  organizationId?: string | null
+  locationId: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ReviewCreateManyApprovedByAdminInput = {
+  id?: string
+  organizationId?: string | null
+  locationId: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ReviewCreateManyRejectedByAdminInput = {
+  id?: string
+  organizationId?: string | null
+  locationId: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ReviewUpdateWithoutAssignedReviewerAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneWithoutReviewsNestedInput
+  location?: Prisma.LocationUpdateOneRequiredWithoutReviewsNestedInput
+  assignedReviewerUser?: Prisma.UserUpdateOneWithoutAssignedReviewsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedReviewsNestedInput
+  approvedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutApprovedReviewsNestedInput
+  rejectedByUser?: Prisma.UserUpdateOneWithoutRejectedReviewsNestedInput
+  rejectedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutRejectedReviewsNestedInput
+  replies?: Prisma.ReviewReplyUpdateManyWithoutReviewNestedInput
+  audits?: Prisma.ReviewAuditUpdateManyWithoutReviewNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutReviewNestedInput
+}
+
+export type ReviewUncheckedUpdateWithoutAssignedReviewerAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutReviewNestedInput
+  audits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutReviewNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutReviewNestedInput
+}
+
+export type ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ReviewUpdateWithoutApprovedByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneWithoutReviewsNestedInput
+  location?: Prisma.LocationUpdateOneRequiredWithoutReviewsNestedInput
+  assignedReviewerUser?: Prisma.UserUpdateOneWithoutAssignedReviewsNestedInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminUpdateOneWithoutAssignedReviewsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedReviewsNestedInput
+  rejectedByUser?: Prisma.UserUpdateOneWithoutRejectedReviewsNestedInput
+  rejectedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutRejectedReviewsNestedInput
+  replies?: Prisma.ReviewReplyUpdateManyWithoutReviewNestedInput
+  audits?: Prisma.ReviewAuditUpdateManyWithoutReviewNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutReviewNestedInput
+}
+
+export type ReviewUncheckedUpdateWithoutApprovedByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutReviewNestedInput
+  audits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutReviewNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutReviewNestedInput
+}
+
+export type ReviewUncheckedUpdateManyWithoutApprovedByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ReviewUpdateWithoutRejectedByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneWithoutReviewsNestedInput
+  location?: Prisma.LocationUpdateOneRequiredWithoutReviewsNestedInput
+  assignedReviewerUser?: Prisma.UserUpdateOneWithoutAssignedReviewsNestedInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminUpdateOneWithoutAssignedReviewsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedReviewsNestedInput
+  approvedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutApprovedReviewsNestedInput
+  rejectedByUser?: Prisma.UserUpdateOneWithoutRejectedReviewsNestedInput
+  replies?: Prisma.ReviewReplyUpdateManyWithoutReviewNestedInput
+  audits?: Prisma.ReviewAuditUpdateManyWithoutReviewNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutReviewNestedInput
+}
+
+export type ReviewUncheckedUpdateWithoutRejectedByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutReviewNestedInput
+  audits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutReviewNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutReviewNestedInput
+}
+
+export type ReviewUncheckedUpdateManyWithoutRejectedByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ReviewCreateManyAssignedReviewerUserInput = {
+  id?: string
+  organizationId?: string | null
+  locationId: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ReviewCreateManyApprovedByUserInput = {
+  id?: string
+  organizationId?: string | null
+  locationId: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ReviewCreateManyRejectedByUserInput = {
+  id?: string
+  organizationId?: string | null
+  locationId: string
+  googleReviewId: string
+  googleReviewName?: string | null
+  reviewerName?: string | null
+  reviewerPhotoUrl?: string | null
+  isAnonymous?: boolean
+  starRating: number
+  comment?: string | null
+  sentiment?: $Enums.Sentiment
+  aiDraft?: string | null
+  finalReply?: string | null
+  publishedReply?: string | null
+  publishedReplyUpdatedAt?: Date | string | null
+  status?: $Enums.ReviewStatus
+  googleCreatedAt?: Date | string | null
+  googleUpdatedAt?: Date | string | null
+  publishedAt?: Date | string | null
+  consentConfirmedByUserId?: string | null
+  consentConfirmedAt?: Date | string | null
+  contentCachedAt?: Date | string | null
+  retentionExpiresAt?: Date | string | null
+  lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ReviewUpdateWithoutAssignedReviewerUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneWithoutReviewsNestedInput
+  location?: Prisma.LocationUpdateOneRequiredWithoutReviewsNestedInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminUpdateOneWithoutAssignedReviewsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedReviewsNestedInput
+  approvedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutApprovedReviewsNestedInput
+  rejectedByUser?: Prisma.UserUpdateOneWithoutRejectedReviewsNestedInput
+  rejectedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutRejectedReviewsNestedInput
+  replies?: Prisma.ReviewReplyUpdateManyWithoutReviewNestedInput
+  audits?: Prisma.ReviewAuditUpdateManyWithoutReviewNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutReviewNestedInput
+}
+
+export type ReviewUncheckedUpdateWithoutAssignedReviewerUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutReviewNestedInput
+  audits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutReviewNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutReviewNestedInput
+}
+
+export type ReviewUncheckedUpdateManyWithoutAssignedReviewerUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ReviewUpdateWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneWithoutReviewsNestedInput
+  location?: Prisma.LocationUpdateOneRequiredWithoutReviewsNestedInput
+  assignedReviewerUser?: Prisma.UserUpdateOneWithoutAssignedReviewsNestedInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminUpdateOneWithoutAssignedReviewsNestedInput
+  approvedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutApprovedReviewsNestedInput
+  rejectedByUser?: Prisma.UserUpdateOneWithoutRejectedReviewsNestedInput
+  rejectedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutRejectedReviewsNestedInput
+  replies?: Prisma.ReviewReplyUpdateManyWithoutReviewNestedInput
+  audits?: Prisma.ReviewAuditUpdateManyWithoutReviewNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutReviewNestedInput
+}
+
+export type ReviewUncheckedUpdateWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutReviewNestedInput
+  audits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutReviewNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutReviewNestedInput
+}
+
+export type ReviewUncheckedUpdateManyWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ReviewUpdateWithoutRejectedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneWithoutReviewsNestedInput
+  location?: Prisma.LocationUpdateOneRequiredWithoutReviewsNestedInput
+  assignedReviewerUser?: Prisma.UserUpdateOneWithoutAssignedReviewsNestedInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminUpdateOneWithoutAssignedReviewsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedReviewsNestedInput
+  approvedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutApprovedReviewsNestedInput
+  rejectedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutRejectedReviewsNestedInput
+  replies?: Prisma.ReviewReplyUpdateManyWithoutReviewNestedInput
+  audits?: Prisma.ReviewAuditUpdateManyWithoutReviewNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutReviewNestedInput
+}
+
+export type ReviewUncheckedUpdateWithoutRejectedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutReviewNestedInput
+  audits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutReviewNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutReviewNestedInput
+}
+
+export type ReviewUncheckedUpdateManyWithoutRejectedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewId?: Prisma.StringFieldUpdateOperationsInput | string
+  googleReviewName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerPhotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAnonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  starRating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentiment?: Prisma.EnumSentimentFieldUpdateOperationsInput | $Enums.Sentiment
+  aiDraft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedReplyUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  googleCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ReviewCreateManyOrganizationInput = {
@@ -1650,6 +5139,28 @@ export type ReviewCreateManyOrganizationInput = {
   contentCachedAt?: Date | string | null
   retentionExpiresAt?: Date | string | null
   lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1677,12 +5188,35 @@ export type ReviewUpdateWithoutOrganizationInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   location?: Prisma.LocationUpdateOneRequiredWithoutReviewsNestedInput
+  assignedReviewerUser?: Prisma.UserUpdateOneWithoutAssignedReviewsNestedInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminUpdateOneWithoutAssignedReviewsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedReviewsNestedInput
+  approvedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutApprovedReviewsNestedInput
+  rejectedByUser?: Prisma.UserUpdateOneWithoutRejectedReviewsNestedInput
+  rejectedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutRejectedReviewsNestedInput
   replies?: Prisma.ReviewReplyUpdateManyWithoutReviewNestedInput
   audits?: Prisma.ReviewAuditUpdateManyWithoutReviewNestedInput
   outboxEvents?: Prisma.OutboxEventUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutReviewNestedInput
 }
 
 export type ReviewUncheckedUpdateWithoutOrganizationInput = {
@@ -1709,11 +5243,34 @@ export type ReviewUncheckedUpdateWithoutOrganizationInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   replies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutReviewNestedInput
   audits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutReviewNestedInput
   outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutReviewNestedInput
 }
 
 export type ReviewUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1740,6 +5297,28 @@ export type ReviewUncheckedUpdateManyWithoutOrganizationInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1768,6 +5347,28 @@ export type ReviewCreateManyLocationInput = {
   contentCachedAt?: Date | string | null
   retentionExpiresAt?: Date | string | null
   lastPublishError?: string | null
+  reviewRevision?: number
+  lastProcessedRevision?: number | null
+  draftVersion?: number
+  latestRiskLevel?: string | null
+  autoPublishEligible?: boolean
+  autoProcessedAt?: Date | string | null
+  automationPolicyVersion?: number | null
+  processingReason?: string | null
+  automationVersion?: number
+  assignedReviewerUserId?: string | null
+  assignedReviewerAdminId?: string | null
+  approvalNotes?: string | null
+  approvedByUserId?: string | null
+  approvedByAdminId?: string | null
+  approvedAt?: Date | string | null
+  approvedReviewRevision?: number | null
+  approvedDraftVersion?: number | null
+  approvalSource?: $Enums.ApprovalSource | null
+  rejectedByUserId?: string | null
+  rejectedByAdminId?: string | null
+  rejectedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1795,12 +5396,35 @@ export type ReviewUpdateWithoutLocationInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneWithoutReviewsNestedInput
+  assignedReviewerUser?: Prisma.UserUpdateOneWithoutAssignedReviewsNestedInput
+  assignedReviewerAdmin?: Prisma.PlatformAdminUpdateOneWithoutAssignedReviewsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedReviewsNestedInput
+  approvedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutApprovedReviewsNestedInput
+  rejectedByUser?: Prisma.UserUpdateOneWithoutRejectedReviewsNestedInput
+  rejectedByAdmin?: Prisma.PlatformAdminUpdateOneWithoutRejectedReviewsNestedInput
   replies?: Prisma.ReviewReplyUpdateManyWithoutReviewNestedInput
   audits?: Prisma.ReviewAuditUpdateManyWithoutReviewNestedInput
   outboxEvents?: Prisma.OutboxEventUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutReviewNestedInput
 }
 
 export type ReviewUncheckedUpdateWithoutLocationInput = {
@@ -1827,11 +5451,34 @@ export type ReviewUncheckedUpdateWithoutLocationInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   replies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutReviewNestedInput
   audits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutReviewNestedInput
   outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutReviewNestedInput
+  publishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutReviewNestedInput
 }
 
 export type ReviewUncheckedUpdateManyWithoutLocationInput = {
@@ -1858,6 +5505,28 @@ export type ReviewUncheckedUpdateManyWithoutLocationInput = {
   contentCachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   retentionExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastPublishError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  lastProcessedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  draftVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  latestRiskLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoPublishEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedReviewRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedDraftVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvalSource?: Prisma.NullableEnumApprovalSourceFieldUpdateOperationsInput | $Enums.ApprovalSource | null
+  rejectedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1871,12 +5540,14 @@ export type ReviewCountOutputType = {
   replies: number
   audits: number
   outboxEvents: number
+  publishAttempts: number
 }
 
 export type ReviewCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   replies?: boolean | ReviewCountOutputTypeCountRepliesArgs
   audits?: boolean | ReviewCountOutputTypeCountAuditsArgs
   outboxEvents?: boolean | ReviewCountOutputTypeCountOutboxEventsArgs
+  publishAttempts?: boolean | ReviewCountOutputTypeCountPublishAttemptsArgs
 }
 
 /**
@@ -1910,6 +5581,13 @@ export type ReviewCountOutputTypeCountOutboxEventsArgs<ExtArgs extends runtime.T
   where?: Prisma.OutboxEventWhereInput
 }
 
+/**
+ * ReviewCountOutputType without action
+ */
+export type ReviewCountOutputTypeCountPublishAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReplyPublishAttemptWhereInput
+}
+
 
 export type ReviewSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1936,13 +5614,42 @@ export type ReviewSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   contentCachedAt?: boolean
   retentionExpiresAt?: boolean
   lastPublishError?: boolean
+  reviewRevision?: boolean
+  lastProcessedRevision?: boolean
+  draftVersion?: boolean
+  latestRiskLevel?: boolean
+  autoPublishEligible?: boolean
+  autoProcessedAt?: boolean
+  automationPolicyVersion?: boolean
+  processingReason?: boolean
+  automationVersion?: boolean
+  assignedReviewerUserId?: boolean
+  assignedReviewerAdminId?: boolean
+  approvalNotes?: boolean
+  approvedByUserId?: boolean
+  approvedByAdminId?: boolean
+  approvedAt?: boolean
+  approvedReviewRevision?: boolean
+  approvedDraftVersion?: boolean
+  approvalSource?: boolean
+  rejectedByUserId?: boolean
+  rejectedByAdminId?: boolean
+  rejectedAt?: boolean
+  rejectionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.Review$organizationArgs<ExtArgs>
   location?: boolean | Prisma.LocationDefaultArgs<ExtArgs>
+  assignedReviewerUser?: boolean | Prisma.Review$assignedReviewerUserArgs<ExtArgs>
+  assignedReviewerAdmin?: boolean | Prisma.Review$assignedReviewerAdminArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.Review$approvedByUserArgs<ExtArgs>
+  approvedByAdmin?: boolean | Prisma.Review$approvedByAdminArgs<ExtArgs>
+  rejectedByUser?: boolean | Prisma.Review$rejectedByUserArgs<ExtArgs>
+  rejectedByAdmin?: boolean | Prisma.Review$rejectedByAdminArgs<ExtArgs>
   replies?: boolean | Prisma.Review$repliesArgs<ExtArgs>
   audits?: boolean | Prisma.Review$auditsArgs<ExtArgs>
   outboxEvents?: boolean | Prisma.Review$outboxEventsArgs<ExtArgs>
+  publishAttempts?: boolean | Prisma.Review$publishAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.ReviewCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["review"]>
 
@@ -1971,10 +5678,38 @@ export type ReviewSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   contentCachedAt?: boolean
   retentionExpiresAt?: boolean
   lastPublishError?: boolean
+  reviewRevision?: boolean
+  lastProcessedRevision?: boolean
+  draftVersion?: boolean
+  latestRiskLevel?: boolean
+  autoPublishEligible?: boolean
+  autoProcessedAt?: boolean
+  automationPolicyVersion?: boolean
+  processingReason?: boolean
+  automationVersion?: boolean
+  assignedReviewerUserId?: boolean
+  assignedReviewerAdminId?: boolean
+  approvalNotes?: boolean
+  approvedByUserId?: boolean
+  approvedByAdminId?: boolean
+  approvedAt?: boolean
+  approvedReviewRevision?: boolean
+  approvedDraftVersion?: boolean
+  approvalSource?: boolean
+  rejectedByUserId?: boolean
+  rejectedByAdminId?: boolean
+  rejectedAt?: boolean
+  rejectionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.Review$organizationArgs<ExtArgs>
   location?: boolean | Prisma.LocationDefaultArgs<ExtArgs>
+  assignedReviewerUser?: boolean | Prisma.Review$assignedReviewerUserArgs<ExtArgs>
+  assignedReviewerAdmin?: boolean | Prisma.Review$assignedReviewerAdminArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.Review$approvedByUserArgs<ExtArgs>
+  approvedByAdmin?: boolean | Prisma.Review$approvedByAdminArgs<ExtArgs>
+  rejectedByUser?: boolean | Prisma.Review$rejectedByUserArgs<ExtArgs>
+  rejectedByAdmin?: boolean | Prisma.Review$rejectedByAdminArgs<ExtArgs>
 }, ExtArgs["result"]["review"]>
 
 export type ReviewSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2002,10 +5737,38 @@ export type ReviewSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   contentCachedAt?: boolean
   retentionExpiresAt?: boolean
   lastPublishError?: boolean
+  reviewRevision?: boolean
+  lastProcessedRevision?: boolean
+  draftVersion?: boolean
+  latestRiskLevel?: boolean
+  autoPublishEligible?: boolean
+  autoProcessedAt?: boolean
+  automationPolicyVersion?: boolean
+  processingReason?: boolean
+  automationVersion?: boolean
+  assignedReviewerUserId?: boolean
+  assignedReviewerAdminId?: boolean
+  approvalNotes?: boolean
+  approvedByUserId?: boolean
+  approvedByAdminId?: boolean
+  approvedAt?: boolean
+  approvedReviewRevision?: boolean
+  approvedDraftVersion?: boolean
+  approvalSource?: boolean
+  rejectedByUserId?: boolean
+  rejectedByAdminId?: boolean
+  rejectedAt?: boolean
+  rejectionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.Review$organizationArgs<ExtArgs>
   location?: boolean | Prisma.LocationDefaultArgs<ExtArgs>
+  assignedReviewerUser?: boolean | Prisma.Review$assignedReviewerUserArgs<ExtArgs>
+  assignedReviewerAdmin?: boolean | Prisma.Review$assignedReviewerAdminArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.Review$approvedByUserArgs<ExtArgs>
+  approvedByAdmin?: boolean | Prisma.Review$approvedByAdminArgs<ExtArgs>
+  rejectedByUser?: boolean | Prisma.Review$rejectedByUserArgs<ExtArgs>
+  rejectedByAdmin?: boolean | Prisma.Review$rejectedByAdminArgs<ExtArgs>
 }, ExtArgs["result"]["review"]>
 
 export type ReviewSelectScalar = {
@@ -2033,26 +5796,67 @@ export type ReviewSelectScalar = {
   contentCachedAt?: boolean
   retentionExpiresAt?: boolean
   lastPublishError?: boolean
+  reviewRevision?: boolean
+  lastProcessedRevision?: boolean
+  draftVersion?: boolean
+  latestRiskLevel?: boolean
+  autoPublishEligible?: boolean
+  autoProcessedAt?: boolean
+  automationPolicyVersion?: boolean
+  processingReason?: boolean
+  automationVersion?: boolean
+  assignedReviewerUserId?: boolean
+  assignedReviewerAdminId?: boolean
+  approvalNotes?: boolean
+  approvedByUserId?: boolean
+  approvedByAdminId?: boolean
+  approvedAt?: boolean
+  approvedReviewRevision?: boolean
+  approvedDraftVersion?: boolean
+  approvalSource?: boolean
+  rejectedByUserId?: boolean
+  rejectedByAdminId?: boolean
+  rejectedAt?: boolean
+  rejectionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ReviewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "locationId" | "googleReviewId" | "googleReviewName" | "reviewerName" | "reviewerPhotoUrl" | "isAnonymous" | "starRating" | "comment" | "sentiment" | "aiDraft" | "finalReply" | "publishedReply" | "publishedReplyUpdatedAt" | "status" | "googleCreatedAt" | "googleUpdatedAt" | "publishedAt" | "consentConfirmedByUserId" | "consentConfirmedAt" | "contentCachedAt" | "retentionExpiresAt" | "lastPublishError" | "createdAt" | "updatedAt", ExtArgs["result"]["review"]>
+export type ReviewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "locationId" | "googleReviewId" | "googleReviewName" | "reviewerName" | "reviewerPhotoUrl" | "isAnonymous" | "starRating" | "comment" | "sentiment" | "aiDraft" | "finalReply" | "publishedReply" | "publishedReplyUpdatedAt" | "status" | "googleCreatedAt" | "googleUpdatedAt" | "publishedAt" | "consentConfirmedByUserId" | "consentConfirmedAt" | "contentCachedAt" | "retentionExpiresAt" | "lastPublishError" | "reviewRevision" | "lastProcessedRevision" | "draftVersion" | "latestRiskLevel" | "autoPublishEligible" | "autoProcessedAt" | "automationPolicyVersion" | "processingReason" | "automationVersion" | "assignedReviewerUserId" | "assignedReviewerAdminId" | "approvalNotes" | "approvedByUserId" | "approvedByAdminId" | "approvedAt" | "approvedReviewRevision" | "approvedDraftVersion" | "approvalSource" | "rejectedByUserId" | "rejectedByAdminId" | "rejectedAt" | "rejectionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["review"]>
 export type ReviewInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.Review$organizationArgs<ExtArgs>
   location?: boolean | Prisma.LocationDefaultArgs<ExtArgs>
+  assignedReviewerUser?: boolean | Prisma.Review$assignedReviewerUserArgs<ExtArgs>
+  assignedReviewerAdmin?: boolean | Prisma.Review$assignedReviewerAdminArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.Review$approvedByUserArgs<ExtArgs>
+  approvedByAdmin?: boolean | Prisma.Review$approvedByAdminArgs<ExtArgs>
+  rejectedByUser?: boolean | Prisma.Review$rejectedByUserArgs<ExtArgs>
+  rejectedByAdmin?: boolean | Prisma.Review$rejectedByAdminArgs<ExtArgs>
   replies?: boolean | Prisma.Review$repliesArgs<ExtArgs>
   audits?: boolean | Prisma.Review$auditsArgs<ExtArgs>
   outboxEvents?: boolean | Prisma.Review$outboxEventsArgs<ExtArgs>
+  publishAttempts?: boolean | Prisma.Review$publishAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.ReviewCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ReviewIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.Review$organizationArgs<ExtArgs>
   location?: boolean | Prisma.LocationDefaultArgs<ExtArgs>
+  assignedReviewerUser?: boolean | Prisma.Review$assignedReviewerUserArgs<ExtArgs>
+  assignedReviewerAdmin?: boolean | Prisma.Review$assignedReviewerAdminArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.Review$approvedByUserArgs<ExtArgs>
+  approvedByAdmin?: boolean | Prisma.Review$approvedByAdminArgs<ExtArgs>
+  rejectedByUser?: boolean | Prisma.Review$rejectedByUserArgs<ExtArgs>
+  rejectedByAdmin?: boolean | Prisma.Review$rejectedByAdminArgs<ExtArgs>
 }
 export type ReviewIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.Review$organizationArgs<ExtArgs>
   location?: boolean | Prisma.LocationDefaultArgs<ExtArgs>
+  assignedReviewerUser?: boolean | Prisma.Review$assignedReviewerUserArgs<ExtArgs>
+  assignedReviewerAdmin?: boolean | Prisma.Review$assignedReviewerAdminArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.Review$approvedByUserArgs<ExtArgs>
+  approvedByAdmin?: boolean | Prisma.Review$approvedByAdminArgs<ExtArgs>
+  rejectedByUser?: boolean | Prisma.Review$rejectedByUserArgs<ExtArgs>
+  rejectedByAdmin?: boolean | Prisma.Review$rejectedByAdminArgs<ExtArgs>
 }
 
 export type $ReviewPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2060,9 +5864,16 @@ export type $ReviewPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs> | null
     location: Prisma.$LocationPayload<ExtArgs>
+    assignedReviewerUser: Prisma.$UserPayload<ExtArgs> | null
+    assignedReviewerAdmin: Prisma.$PlatformAdminPayload<ExtArgs> | null
+    approvedByUser: Prisma.$UserPayload<ExtArgs> | null
+    approvedByAdmin: Prisma.$PlatformAdminPayload<ExtArgs> | null
+    rejectedByUser: Prisma.$UserPayload<ExtArgs> | null
+    rejectedByAdmin: Prisma.$PlatformAdminPayload<ExtArgs> | null
     replies: Prisma.$ReviewReplyPayload<ExtArgs>[]
     audits: Prisma.$ReviewAuditPayload<ExtArgs>[]
     outboxEvents: Prisma.$OutboxEventPayload<ExtArgs>[]
+    publishAttempts: Prisma.$ReplyPublishAttemptPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2089,6 +5900,28 @@ export type $ReviewPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     contentCachedAt: Date | null
     retentionExpiresAt: Date | null
     lastPublishError: string | null
+    reviewRevision: number
+    lastProcessedRevision: number | null
+    draftVersion: number
+    latestRiskLevel: string | null
+    autoPublishEligible: boolean
+    autoProcessedAt: Date | null
+    automationPolicyVersion: number | null
+    processingReason: string | null
+    automationVersion: number
+    assignedReviewerUserId: string | null
+    assignedReviewerAdminId: string | null
+    approvalNotes: string | null
+    approvedByUserId: string | null
+    approvedByAdminId: string | null
+    approvedAt: Date | null
+    approvedReviewRevision: number | null
+    approvedDraftVersion: number | null
+    approvalSource: $Enums.ApprovalSource | null
+    rejectedByUserId: string | null
+    rejectedByAdminId: string | null
+    rejectedAt: Date | null
+    rejectionReason: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["review"]>
@@ -2487,9 +6320,16 @@ export interface Prisma__ReviewClient<T, Null = never, ExtArgs extends runtime.T
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.Review$organizationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Review$organizationArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   location<T extends Prisma.LocationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LocationDefaultArgs<ExtArgs>>): Prisma.Prisma__LocationClient<runtime.Types.Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  assignedReviewerUser<T extends Prisma.Review$assignedReviewerUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Review$assignedReviewerUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  assignedReviewerAdmin<T extends Prisma.Review$assignedReviewerAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Review$assignedReviewerAdminArgs<ExtArgs>>): Prisma.Prisma__PlatformAdminClient<runtime.Types.Result.GetResult<Prisma.$PlatformAdminPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  approvedByUser<T extends Prisma.Review$approvedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Review$approvedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  approvedByAdmin<T extends Prisma.Review$approvedByAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Review$approvedByAdminArgs<ExtArgs>>): Prisma.Prisma__PlatformAdminClient<runtime.Types.Result.GetResult<Prisma.$PlatformAdminPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  rejectedByUser<T extends Prisma.Review$rejectedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Review$rejectedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  rejectedByAdmin<T extends Prisma.Review$rejectedByAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Review$rejectedByAdminArgs<ExtArgs>>): Prisma.Prisma__PlatformAdminClient<runtime.Types.Result.GetResult<Prisma.$PlatformAdminPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   replies<T extends Prisma.Review$repliesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Review$repliesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewReplyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   audits<T extends Prisma.Review$auditsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Review$auditsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewAuditPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   outboxEvents<T extends Prisma.Review$outboxEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Review$outboxEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OutboxEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  publishAttempts<T extends Prisma.Review$publishAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Review$publishAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReplyPublishAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2543,6 +6383,28 @@ export interface ReviewFieldRefs {
   readonly contentCachedAt: Prisma.FieldRef<"Review", 'DateTime'>
   readonly retentionExpiresAt: Prisma.FieldRef<"Review", 'DateTime'>
   readonly lastPublishError: Prisma.FieldRef<"Review", 'String'>
+  readonly reviewRevision: Prisma.FieldRef<"Review", 'Int'>
+  readonly lastProcessedRevision: Prisma.FieldRef<"Review", 'Int'>
+  readonly draftVersion: Prisma.FieldRef<"Review", 'Int'>
+  readonly latestRiskLevel: Prisma.FieldRef<"Review", 'String'>
+  readonly autoPublishEligible: Prisma.FieldRef<"Review", 'Boolean'>
+  readonly autoProcessedAt: Prisma.FieldRef<"Review", 'DateTime'>
+  readonly automationPolicyVersion: Prisma.FieldRef<"Review", 'Int'>
+  readonly processingReason: Prisma.FieldRef<"Review", 'String'>
+  readonly automationVersion: Prisma.FieldRef<"Review", 'Int'>
+  readonly assignedReviewerUserId: Prisma.FieldRef<"Review", 'String'>
+  readonly assignedReviewerAdminId: Prisma.FieldRef<"Review", 'String'>
+  readonly approvalNotes: Prisma.FieldRef<"Review", 'String'>
+  readonly approvedByUserId: Prisma.FieldRef<"Review", 'String'>
+  readonly approvedByAdminId: Prisma.FieldRef<"Review", 'String'>
+  readonly approvedAt: Prisma.FieldRef<"Review", 'DateTime'>
+  readonly approvedReviewRevision: Prisma.FieldRef<"Review", 'Int'>
+  readonly approvedDraftVersion: Prisma.FieldRef<"Review", 'Int'>
+  readonly approvalSource: Prisma.FieldRef<"Review", 'ApprovalSource'>
+  readonly rejectedByUserId: Prisma.FieldRef<"Review", 'String'>
+  readonly rejectedByAdminId: Prisma.FieldRef<"Review", 'String'>
+  readonly rejectedAt: Prisma.FieldRef<"Review", 'DateTime'>
+  readonly rejectionReason: Prisma.FieldRef<"Review", 'String'>
   readonly createdAt: Prisma.FieldRef<"Review", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Review", 'DateTime'>
 }
@@ -2965,6 +6827,120 @@ export type Review$organizationArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 /**
+ * Review.assignedReviewerUser
+ */
+export type Review$assignedReviewerUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * Review.assignedReviewerAdmin
+ */
+export type Review$assignedReviewerAdminArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlatformAdmin
+   */
+  select?: Prisma.PlatformAdminSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlatformAdmin
+   */
+  omit?: Prisma.PlatformAdminOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformAdminInclude<ExtArgs> | null
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+/**
+ * Review.approvedByUser
+ */
+export type Review$approvedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * Review.approvedByAdmin
+ */
+export type Review$approvedByAdminArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlatformAdmin
+   */
+  select?: Prisma.PlatformAdminSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlatformAdmin
+   */
+  omit?: Prisma.PlatformAdminOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformAdminInclude<ExtArgs> | null
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+/**
+ * Review.rejectedByUser
+ */
+export type Review$rejectedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * Review.rejectedByAdmin
+ */
+export type Review$rejectedByAdminArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlatformAdmin
+   */
+  select?: Prisma.PlatformAdminSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlatformAdmin
+   */
+  omit?: Prisma.PlatformAdminOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformAdminInclude<ExtArgs> | null
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+/**
  * Review.replies
  */
 export type Review$repliesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3034,6 +7010,30 @@ export type Review$outboxEventsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.OutboxEventScalarFieldEnum | Prisma.OutboxEventScalarFieldEnum[]
+}
+
+/**
+ * Review.publishAttempts
+ */
+export type Review$publishAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReplyPublishAttempt
+   */
+  select?: Prisma.ReplyPublishAttemptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReplyPublishAttempt
+   */
+  omit?: Prisma.ReplyPublishAttemptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReplyPublishAttemptInclude<ExtArgs> | null
+  where?: Prisma.ReplyPublishAttemptWhereInput
+  orderBy?: Prisma.ReplyPublishAttemptOrderByWithRelationInput | Prisma.ReplyPublishAttemptOrderByWithRelationInput[]
+  cursor?: Prisma.ReplyPublishAttemptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReplyPublishAttemptScalarFieldEnum | Prisma.ReplyPublishAttemptScalarFieldEnum[]
 }
 
 /**

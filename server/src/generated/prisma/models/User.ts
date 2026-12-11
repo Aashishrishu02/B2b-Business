@@ -300,6 +300,14 @@ export type UserWhereInput = {
   initiatedPayments?: Prisma.PaymentTransactionListRelationFilter
   permissionGrants?: Prisma.UserPermissionGrantListRelationFilter
   permissionChangesAsTarget?: Prisma.PermissionChangeLogListRelationFilter
+  orgAutomationConsents?: Prisma.OrganizationListRelationFilter
+  locAutomationConsents?: Prisma.LocationListRelationFilter
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryListRelationFilter
+  assignedReviews?: Prisma.ReviewListRelationFilter
+  approvedReviews?: Prisma.ReviewListRelationFilter
+  rejectedReviews?: Prisma.ReviewListRelationFilter
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptListRelationFilter
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -336,6 +344,14 @@ export type UserOrderByWithRelationInput = {
   initiatedPayments?: Prisma.PaymentTransactionOrderByRelationAggregateInput
   permissionGrants?: Prisma.UserPermissionGrantOrderByRelationAggregateInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogOrderByRelationAggregateInput
+  orgAutomationConsents?: Prisma.OrganizationOrderByRelationAggregateInput
+  locAutomationConsents?: Prisma.LocationOrderByRelationAggregateInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryOrderByRelationAggregateInput
+  assignedReviews?: Prisma.ReviewOrderByRelationAggregateInput
+  approvedReviews?: Prisma.ReviewOrderByRelationAggregateInput
+  rejectedReviews?: Prisma.ReviewOrderByRelationAggregateInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptOrderByRelationAggregateInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -375,6 +391,14 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   initiatedPayments?: Prisma.PaymentTransactionListRelationFilter
   permissionGrants?: Prisma.UserPermissionGrantListRelationFilter
   permissionChangesAsTarget?: Prisma.PermissionChangeLogListRelationFilter
+  orgAutomationConsents?: Prisma.OrganizationListRelationFilter
+  locAutomationConsents?: Prisma.LocationListRelationFilter
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryListRelationFilter
+  assignedReviews?: Prisma.ReviewListRelationFilter
+  approvedReviews?: Prisma.ReviewListRelationFilter
+  rejectedReviews?: Prisma.ReviewListRelationFilter
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptListRelationFilter
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -451,6 +475,14 @@ export type UserCreateInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -487,6 +519,14 @@ export type UserUncheckedCreateInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUpdateInput = {
@@ -523,6 +563,14 @@ export type UserUpdateInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -559,6 +607,14 @@ export type UserUncheckedUpdateInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -721,6 +777,22 @@ export type UserUpdateOneRequiredWithoutEmailVerificationTokensNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEmailVerificationTokensInput, Prisma.UserUpdateWithoutEmailVerificationTokensInput>, Prisma.UserUncheckedUpdateWithoutEmailVerificationTokensInput>
 }
 
+export type UserCreateNestedOneWithoutOrgAutomationConsentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOrgAutomationConsentsInput, Prisma.UserUncheckedCreateWithoutOrgAutomationConsentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOrgAutomationConsentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutOrgAutomationConsentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOrgAutomationConsentsInput, Prisma.UserUncheckedCreateWithoutOrgAutomationConsentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOrgAutomationConsentsInput
+  upsert?: Prisma.UserUpsertWithoutOrgAutomationConsentsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOrgAutomationConsentsInput, Prisma.UserUpdateWithoutOrgAutomationConsentsInput>, Prisma.UserUncheckedUpdateWithoutOrgAutomationConsentsInput>
+}
+
 export type UserCreateNestedOneWithoutMembershipsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutMembershipsInput, Prisma.UserUncheckedCreateWithoutMembershipsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutMembershipsInput
@@ -827,6 +899,70 @@ export type UserUpdateOneWithoutGoogleConsentsConfirmedNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGoogleConsentsConfirmedInput, Prisma.UserUpdateWithoutGoogleConsentsConfirmedInput>, Prisma.UserUncheckedUpdateWithoutGoogleConsentsConfirmedInput>
+}
+
+export type UserCreateNestedOneWithoutLocAutomationConsentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLocAutomationConsentsInput, Prisma.UserUncheckedCreateWithoutLocAutomationConsentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLocAutomationConsentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutLocAutomationConsentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLocAutomationConsentsInput, Prisma.UserUncheckedCreateWithoutLocAutomationConsentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLocAutomationConsentsInput
+  upsert?: Prisma.UserUpsertWithoutLocAutomationConsentsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLocAutomationConsentsInput, Prisma.UserUpdateWithoutLocAutomationConsentsInput>, Prisma.UserUncheckedUpdateWithoutLocAutomationConsentsInput>
+}
+
+export type UserCreateNestedOneWithoutAssignedReviewsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedReviewsInput, Prisma.UserUncheckedCreateWithoutAssignedReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedReviewsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutApprovedReviewsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApprovedReviewsInput, Prisma.UserUncheckedCreateWithoutApprovedReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApprovedReviewsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutRejectedReviewsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRejectedReviewsInput, Prisma.UserUncheckedCreateWithoutRejectedReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRejectedReviewsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutAssignedReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedReviewsInput, Prisma.UserUncheckedCreateWithoutAssignedReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedReviewsInput
+  upsert?: Prisma.UserUpsertWithoutAssignedReviewsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedReviewsInput, Prisma.UserUpdateWithoutAssignedReviewsInput>, Prisma.UserUncheckedUpdateWithoutAssignedReviewsInput>
+}
+
+export type UserUpdateOneWithoutApprovedReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApprovedReviewsInput, Prisma.UserUncheckedCreateWithoutApprovedReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApprovedReviewsInput
+  upsert?: Prisma.UserUpsertWithoutApprovedReviewsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutApprovedReviewsInput, Prisma.UserUpdateWithoutApprovedReviewsInput>, Prisma.UserUncheckedUpdateWithoutApprovedReviewsInput>
+}
+
+export type UserUpdateOneWithoutRejectedReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRejectedReviewsInput, Prisma.UserUncheckedCreateWithoutRejectedReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRejectedReviewsInput
+  upsert?: Prisma.UserUpsertWithoutRejectedReviewsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRejectedReviewsInput, Prisma.UserUpdateWithoutRejectedReviewsInput>, Prisma.UserUncheckedUpdateWithoutRejectedReviewsInput>
 }
 
 export type UserCreateNestedOneWithoutReviewRepliesInput = {
@@ -985,6 +1121,54 @@ export type UserUpdateOneWithoutPermissionChangesAsTargetNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPermissionChangesAsTargetInput, Prisma.UserUpdateWithoutPermissionChangesAsTargetInput>, Prisma.UserUncheckedUpdateWithoutPermissionChangesAsTargetInput>
 }
 
+export type UserCreateNestedOneWithoutAutomationPolicyChangesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAutomationPolicyChangesInput, Prisma.UserUncheckedCreateWithoutAutomationPolicyChangesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAutomationPolicyChangesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutAutomationPolicyChangesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAutomationPolicyChangesInput, Prisma.UserUncheckedCreateWithoutAutomationPolicyChangesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAutomationPolicyChangesInput
+  upsert?: Prisma.UserUpsertWithoutAutomationPolicyChangesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAutomationPolicyChangesInput, Prisma.UserUpdateWithoutAutomationPolicyChangesInput>, Prisma.UserUncheckedUpdateWithoutAutomationPolicyChangesInput>
+}
+
+export type UserCreateNestedOneWithoutRequestedPublishAttemptsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRequestedPublishAttemptsInput, Prisma.UserUncheckedCreateWithoutRequestedPublishAttemptsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRequestedPublishAttemptsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutCancelledPublishAttemptsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCancelledPublishAttemptsInput, Prisma.UserUncheckedCreateWithoutCancelledPublishAttemptsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCancelledPublishAttemptsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutRequestedPublishAttemptsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRequestedPublishAttemptsInput, Prisma.UserUncheckedCreateWithoutRequestedPublishAttemptsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRequestedPublishAttemptsInput
+  upsert?: Prisma.UserUpsertWithoutRequestedPublishAttemptsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRequestedPublishAttemptsInput, Prisma.UserUpdateWithoutRequestedPublishAttemptsInput>, Prisma.UserUncheckedUpdateWithoutRequestedPublishAttemptsInput>
+}
+
+export type UserUpdateOneWithoutCancelledPublishAttemptsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCancelledPublishAttemptsInput, Prisma.UserUncheckedCreateWithoutCancelledPublishAttemptsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCancelledPublishAttemptsInput
+  upsert?: Prisma.UserUpsertWithoutCancelledPublishAttemptsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCancelledPublishAttemptsInput, Prisma.UserUpdateWithoutCancelledPublishAttemptsInput>, Prisma.UserUncheckedUpdateWithoutCancelledPublishAttemptsInput>
+}
+
 export type UserCreateWithoutRefreshSessionsInput = {
   id?: string
   email: string
@@ -1018,6 +1202,14 @@ export type UserCreateWithoutRefreshSessionsInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutRefreshSessionsInput = {
@@ -1053,6 +1245,14 @@ export type UserUncheckedCreateWithoutRefreshSessionsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutRefreshSessionsInput = {
@@ -1104,6 +1304,14 @@ export type UserUpdateWithoutRefreshSessionsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRefreshSessionsInput = {
@@ -1139,6 +1347,14 @@ export type UserUncheckedUpdateWithoutRefreshSessionsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutPasswordResetTokensInput = {
@@ -1174,6 +1390,14 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
@@ -1209,6 +1433,14 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -1260,6 +1492,14 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
@@ -1295,6 +1535,14 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutEmailVerificationTokensInput = {
@@ -1330,6 +1578,14 @@ export type UserCreateWithoutEmailVerificationTokensInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
@@ -1365,6 +1621,14 @@ export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutEmailVerificationTokensInput = {
@@ -1416,6 +1680,14 @@ export type UserUpdateWithoutEmailVerificationTokensInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
@@ -1451,6 +1723,202 @@ export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
+}
+
+export type UserCreateWithoutOrgAutomationConsentsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
+}
+
+export type UserUncheckedCreateWithoutOrgAutomationConsentsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
+}
+
+export type UserCreateOrConnectWithoutOrgAutomationConsentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutOrgAutomationConsentsInput, Prisma.UserUncheckedCreateWithoutOrgAutomationConsentsInput>
+}
+
+export type UserUpsertWithoutOrgAutomationConsentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutOrgAutomationConsentsInput, Prisma.UserUncheckedUpdateWithoutOrgAutomationConsentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutOrgAutomationConsentsInput, Prisma.UserUncheckedCreateWithoutOrgAutomationConsentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutOrgAutomationConsentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutOrgAutomationConsentsInput, Prisma.UserUncheckedUpdateWithoutOrgAutomationConsentsInput>
+}
+
+export type UserUpdateWithoutOrgAutomationConsentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutOrgAutomationConsentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutMembershipsInput = {
@@ -1486,6 +1954,14 @@ export type UserCreateWithoutMembershipsInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -1521,6 +1997,14 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -1561,6 +2045,14 @@ export type UserCreateWithoutInvitedMembershipsInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutInvitedMembershipsInput = {
@@ -1596,6 +2088,14 @@ export type UserUncheckedCreateWithoutInvitedMembershipsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutInvitedMembershipsInput = {
@@ -1647,6 +2147,14 @@ export type UserUpdateWithoutMembershipsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -1682,6 +2190,14 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUpsertWithoutInvitedMembershipsInput = {
@@ -1728,6 +2244,14 @@ export type UserUpdateWithoutInvitedMembershipsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvitedMembershipsInput = {
@@ -1763,6 +2287,14 @@ export type UserUncheckedUpdateWithoutInvitedMembershipsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutInitiatedPaymentsInput = {
@@ -1798,6 +2330,14 @@ export type UserCreateWithoutInitiatedPaymentsInput = {
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutInitiatedPaymentsInput = {
@@ -1833,6 +2373,14 @@ export type UserUncheckedCreateWithoutInitiatedPaymentsInput = {
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutInitiatedPaymentsInput = {
@@ -1884,6 +2432,14 @@ export type UserUpdateWithoutInitiatedPaymentsInput = {
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInitiatedPaymentsInput = {
@@ -1919,6 +2475,14 @@ export type UserUncheckedUpdateWithoutInitiatedPaymentsInput = {
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -1954,6 +2518,14 @@ export type UserCreateWithoutAuditLogsInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -1989,6 +2561,14 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -2040,6 +2620,14 @@ export type UserUpdateWithoutAuditLogsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -2075,6 +2663,14 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -2110,6 +2706,14 @@ export type UserCreateWithoutNotificationsInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -2145,6 +2749,14 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -2196,6 +2808,14 @@ export type UserUpdateWithoutNotificationsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -2231,6 +2851,14 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutGoogleConnectionsInput = {
@@ -2266,6 +2894,14 @@ export type UserCreateWithoutGoogleConnectionsInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutGoogleConnectionsInput = {
@@ -2301,6 +2937,14 @@ export type UserUncheckedCreateWithoutGoogleConnectionsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutGoogleConnectionsInput = {
@@ -2341,6 +2985,14 @@ export type UserCreateWithoutGoogleConsentsConfirmedInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutGoogleConsentsConfirmedInput = {
@@ -2376,6 +3028,14 @@ export type UserUncheckedCreateWithoutGoogleConsentsConfirmedInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutGoogleConsentsConfirmedInput = {
@@ -2427,6 +3087,14 @@ export type UserUpdateWithoutGoogleConnectionsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGoogleConnectionsInput = {
@@ -2462,6 +3130,14 @@ export type UserUncheckedUpdateWithoutGoogleConnectionsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUpsertWithoutGoogleConsentsConfirmedInput = {
@@ -2508,6 +3184,14 @@ export type UserUpdateWithoutGoogleConsentsConfirmedInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGoogleConsentsConfirmedInput = {
@@ -2543,6 +3227,766 @@ export type UserUncheckedUpdateWithoutGoogleConsentsConfirmedInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
+}
+
+export type UserCreateWithoutLocAutomationConsentsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
+}
+
+export type UserUncheckedCreateWithoutLocAutomationConsentsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
+}
+
+export type UserCreateOrConnectWithoutLocAutomationConsentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLocAutomationConsentsInput, Prisma.UserUncheckedCreateWithoutLocAutomationConsentsInput>
+}
+
+export type UserUpsertWithoutLocAutomationConsentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLocAutomationConsentsInput, Prisma.UserUncheckedUpdateWithoutLocAutomationConsentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLocAutomationConsentsInput, Prisma.UserUncheckedCreateWithoutLocAutomationConsentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLocAutomationConsentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLocAutomationConsentsInput, Prisma.UserUncheckedUpdateWithoutLocAutomationConsentsInput>
+}
+
+export type UserUpdateWithoutLocAutomationConsentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLocAutomationConsentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
+}
+
+export type UserCreateWithoutAssignedReviewsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
+}
+
+export type UserUncheckedCreateWithoutAssignedReviewsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
+}
+
+export type UserCreateOrConnectWithoutAssignedReviewsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedReviewsInput, Prisma.UserUncheckedCreateWithoutAssignedReviewsInput>
+}
+
+export type UserCreateWithoutApprovedReviewsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
+}
+
+export type UserUncheckedCreateWithoutApprovedReviewsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
+}
+
+export type UserCreateOrConnectWithoutApprovedReviewsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutApprovedReviewsInput, Prisma.UserUncheckedCreateWithoutApprovedReviewsInput>
+}
+
+export type UserCreateWithoutRejectedReviewsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
+}
+
+export type UserUncheckedCreateWithoutRejectedReviewsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
+}
+
+export type UserCreateOrConnectWithoutRejectedReviewsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRejectedReviewsInput, Prisma.UserUncheckedCreateWithoutRejectedReviewsInput>
+}
+
+export type UserUpsertWithoutAssignedReviewsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedReviewsInput, Prisma.UserUncheckedUpdateWithoutAssignedReviewsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedReviewsInput, Prisma.UserUncheckedCreateWithoutAssignedReviewsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedReviewsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedReviewsInput, Prisma.UserUncheckedUpdateWithoutAssignedReviewsInput>
+}
+
+export type UserUpdateWithoutAssignedReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
+}
+
+export type UserUpsertWithoutApprovedReviewsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutApprovedReviewsInput, Prisma.UserUncheckedUpdateWithoutApprovedReviewsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutApprovedReviewsInput, Prisma.UserUncheckedCreateWithoutApprovedReviewsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutApprovedReviewsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutApprovedReviewsInput, Prisma.UserUncheckedUpdateWithoutApprovedReviewsInput>
+}
+
+export type UserUpdateWithoutApprovedReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutApprovedReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
+}
+
+export type UserUpsertWithoutRejectedReviewsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRejectedReviewsInput, Prisma.UserUncheckedUpdateWithoutRejectedReviewsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRejectedReviewsInput, Prisma.UserUncheckedCreateWithoutRejectedReviewsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRejectedReviewsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRejectedReviewsInput, Prisma.UserUncheckedUpdateWithoutRejectedReviewsInput>
+}
+
+export type UserUpdateWithoutRejectedReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRejectedReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutReviewRepliesInput = {
@@ -2578,6 +4022,14 @@ export type UserCreateWithoutReviewRepliesInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewRepliesInput = {
@@ -2613,6 +4065,14 @@ export type UserUncheckedCreateWithoutReviewRepliesInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewRepliesInput = {
@@ -2664,6 +4124,14 @@ export type UserUpdateWithoutReviewRepliesInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewRepliesInput = {
@@ -2699,6 +4167,14 @@ export type UserUncheckedUpdateWithoutReviewRepliesInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutTriggeredSyncJobsInput = {
@@ -2734,6 +4210,14 @@ export type UserCreateWithoutTriggeredSyncJobsInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutTriggeredSyncJobsInput = {
@@ -2769,6 +4253,14 @@ export type UserUncheckedCreateWithoutTriggeredSyncJobsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutTriggeredSyncJobsInput = {
@@ -2820,6 +4312,14 @@ export type UserUpdateWithoutTriggeredSyncJobsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTriggeredSyncJobsInput = {
@@ -2855,6 +4355,14 @@ export type UserUncheckedUpdateWithoutTriggeredSyncJobsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutReviewAuditsInput = {
@@ -2890,6 +4398,14 @@ export type UserCreateWithoutReviewAuditsInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewAuditsInput = {
@@ -2925,6 +4441,14 @@ export type UserUncheckedCreateWithoutReviewAuditsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewAuditsInput = {
@@ -2976,6 +4500,14 @@ export type UserUpdateWithoutReviewAuditsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewAuditsInput = {
@@ -3011,6 +4543,14 @@ export type UserUncheckedUpdateWithoutReviewAuditsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutSentClientInvitationsInput = {
@@ -3046,6 +4586,14 @@ export type UserCreateWithoutSentClientInvitationsInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutSentClientInvitationsInput = {
@@ -3081,6 +4629,14 @@ export type UserUncheckedCreateWithoutSentClientInvitationsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutSentClientInvitationsInput = {
@@ -3121,6 +4677,14 @@ export type UserCreateWithoutAcceptedClientInvitesInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutAcceptedClientInvitesInput = {
@@ -3156,6 +4720,14 @@ export type UserUncheckedCreateWithoutAcceptedClientInvitesInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutAcceptedClientInvitesInput = {
@@ -3207,6 +4779,14 @@ export type UserUpdateWithoutSentClientInvitationsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentClientInvitationsInput = {
@@ -3242,6 +4822,14 @@ export type UserUncheckedUpdateWithoutSentClientInvitationsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUpsertWithoutAcceptedClientInvitesInput = {
@@ -3288,6 +4876,14 @@ export type UserUpdateWithoutAcceptedClientInvitesInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAcceptedClientInvitesInput = {
@@ -3323,6 +4919,14 @@ export type UserUncheckedUpdateWithoutAcceptedClientInvitesInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutClientMembershipsInput = {
@@ -3358,6 +4962,14 @@ export type UserCreateWithoutClientMembershipsInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutClientMembershipsInput = {
@@ -3393,6 +5005,14 @@ export type UserUncheckedCreateWithoutClientMembershipsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutClientMembershipsInput = {
@@ -3444,6 +5064,14 @@ export type UserUpdateWithoutClientMembershipsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClientMembershipsInput = {
@@ -3479,6 +5107,14 @@ export type UserUncheckedUpdateWithoutClientMembershipsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutAssignedLocationsInput = {
@@ -3514,6 +5150,14 @@ export type UserCreateWithoutAssignedLocationsInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedLocationsInput = {
@@ -3549,6 +5193,14 @@ export type UserUncheckedCreateWithoutAssignedLocationsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedLocationsInput = {
@@ -3600,6 +5252,14 @@ export type UserUpdateWithoutAssignedLocationsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedLocationsInput = {
@@ -3635,6 +5295,14 @@ export type UserUncheckedUpdateWithoutAssignedLocationsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutRetentionAuditsInput = {
@@ -3670,6 +5338,14 @@ export type UserCreateWithoutRetentionAuditsInput = {
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutRetentionAuditsInput = {
@@ -3705,6 +5381,14 @@ export type UserUncheckedCreateWithoutRetentionAuditsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutRetentionAuditsInput = {
@@ -3756,6 +5440,14 @@ export type UserUpdateWithoutRetentionAuditsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRetentionAuditsInput = {
@@ -3791,6 +5483,14 @@ export type UserUncheckedUpdateWithoutRetentionAuditsInput = {
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutPermissionGrantsInput = {
@@ -3826,6 +5526,14 @@ export type UserCreateWithoutPermissionGrantsInput = {
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutPermissionGrantsInput = {
@@ -3861,6 +5569,14 @@ export type UserUncheckedCreateWithoutPermissionGrantsInput = {
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutPermissionGrantsInput = {
@@ -3912,6 +5628,14 @@ export type UserUpdateWithoutPermissionGrantsInput = {
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPermissionGrantsInput = {
@@ -3947,6 +5671,14 @@ export type UserUncheckedUpdateWithoutPermissionGrantsInput = {
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserCreateWithoutPermissionChangesAsTargetInput = {
@@ -3982,6 +5714,14 @@ export type UserCreateWithoutPermissionChangesAsTargetInput = {
   retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
   initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserUncheckedCreateWithoutPermissionChangesAsTargetInput = {
@@ -4017,6 +5757,14 @@ export type UserUncheckedCreateWithoutPermissionChangesAsTargetInput = {
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
   initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
 }
 
 export type UserCreateOrConnectWithoutPermissionChangesAsTargetInput = {
@@ -4068,6 +5816,14 @@ export type UserUpdateWithoutPermissionChangesAsTargetInput = {
   retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
   initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPermissionChangesAsTargetInput = {
@@ -4103,6 +5859,578 @@ export type UserUncheckedUpdateWithoutPermissionChangesAsTargetInput = {
   retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
   initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
   permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
+}
+
+export type UserCreateWithoutAutomationPolicyChangesInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
+}
+
+export type UserUncheckedCreateWithoutAutomationPolicyChangesInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
+}
+
+export type UserCreateOrConnectWithoutAutomationPolicyChangesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAutomationPolicyChangesInput, Prisma.UserUncheckedCreateWithoutAutomationPolicyChangesInput>
+}
+
+export type UserUpsertWithoutAutomationPolicyChangesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAutomationPolicyChangesInput, Prisma.UserUncheckedUpdateWithoutAutomationPolicyChangesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAutomationPolicyChangesInput, Prisma.UserUncheckedCreateWithoutAutomationPolicyChangesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAutomationPolicyChangesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAutomationPolicyChangesInput, Prisma.UserUncheckedUpdateWithoutAutomationPolicyChangesInput>
+}
+
+export type UserUpdateWithoutAutomationPolicyChangesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAutomationPolicyChangesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
+}
+
+export type UserCreateWithoutRequestedPublishAttemptsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByUserInput
+}
+
+export type UserUncheckedCreateWithoutRequestedPublishAttemptsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByUserInput
+}
+
+export type UserCreateOrConnectWithoutRequestedPublishAttemptsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRequestedPublishAttemptsInput, Prisma.UserUncheckedCreateWithoutRequestedPublishAttemptsInput>
+}
+
+export type UserCreateWithoutCancelledPublishAttemptsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByUserInput
+}
+
+export type UserUncheckedCreateWithoutCancelledPublishAttemptsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  isEmailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutInvitedByInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConnectedByInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedCreateNestedManyWithoutConsentConfirmedByInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedCreateNestedManyWithoutTriggeredByInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedCreateNestedManyWithoutUserInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedCreateNestedManyWithoutTriggeredByInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutInitiatedByUserInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetUserInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByUserInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByUserInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorUserInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerUserInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByUserInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByUserInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByUserInput
+}
+
+export type UserCreateOrConnectWithoutCancelledPublishAttemptsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCancelledPublishAttemptsInput, Prisma.UserUncheckedCreateWithoutCancelledPublishAttemptsInput>
+}
+
+export type UserUpsertWithoutRequestedPublishAttemptsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRequestedPublishAttemptsInput, Prisma.UserUncheckedUpdateWithoutRequestedPublishAttemptsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRequestedPublishAttemptsInput, Prisma.UserUncheckedCreateWithoutRequestedPublishAttemptsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRequestedPublishAttemptsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRequestedPublishAttemptsInput, Prisma.UserUncheckedUpdateWithoutRequestedPublishAttemptsInput>
+}
+
+export type UserUpdateWithoutRequestedPublishAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRequestedPublishAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByUserNestedInput
+}
+
+export type UserUpsertWithoutCancelledPublishAttemptsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCancelledPublishAttemptsInput, Prisma.UserUncheckedUpdateWithoutCancelledPublishAttemptsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCancelledPublishAttemptsInput, Prisma.UserUncheckedCreateWithoutCancelledPublishAttemptsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCancelledPublishAttemptsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCancelledPublishAttemptsInput, Prisma.UserUncheckedUpdateWithoutCancelledPublishAttemptsInput>
+}
+
+export type UserUpdateWithoutCancelledPublishAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCancelledPublishAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutInvitedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  googleConnections?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConnectedByNestedInput
+  googleConsentsConfirmed?: Prisma.GoogleConnectionUncheckedUpdateManyWithoutConsentConfirmedByNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorNestedInput
+  triggeredSyncJobs?: Prisma.SyncJobUncheckedUpdateManyWithoutTriggeredByNestedInput
+  sentClientInvitations?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  acceptedClientInvites?: Prisma.AgencyClientInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
+  clientMemberships?: Prisma.ClientMembershipUncheckedUpdateManyWithoutUserNestedInput
+  assignedLocations?: Prisma.LocationAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  retentionAudits?: Prisma.GoogleRetentionAuditUncheckedUpdateManyWithoutTriggeredByNestedInput
+  initiatedPayments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserNestedInput
+  permissionGrants?: Prisma.UserPermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetUserNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByUserNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByUserNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorUserNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerUserNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByUserNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByUserNestedInput
 }
 
 
@@ -4131,6 +6459,14 @@ export type UserCountOutputType = {
   initiatedPayments: number
   permissionGrants: number
   permissionChangesAsTarget: number
+  orgAutomationConsents: number
+  locAutomationConsents: number
+  automationPolicyChanges: number
+  assignedReviews: number
+  approvedReviews: number
+  rejectedReviews: number
+  requestedPublishAttempts: number
+  cancelledPublishAttempts: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4154,6 +6490,14 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   initiatedPayments?: boolean | UserCountOutputTypeCountInitiatedPaymentsArgs
   permissionGrants?: boolean | UserCountOutputTypeCountPermissionGrantsArgs
   permissionChangesAsTarget?: boolean | UserCountOutputTypeCountPermissionChangesAsTargetArgs
+  orgAutomationConsents?: boolean | UserCountOutputTypeCountOrgAutomationConsentsArgs
+  locAutomationConsents?: boolean | UserCountOutputTypeCountLocAutomationConsentsArgs
+  automationPolicyChanges?: boolean | UserCountOutputTypeCountAutomationPolicyChangesArgs
+  assignedReviews?: boolean | UserCountOutputTypeCountAssignedReviewsArgs
+  approvedReviews?: boolean | UserCountOutputTypeCountApprovedReviewsArgs
+  rejectedReviews?: boolean | UserCountOutputTypeCountRejectedReviewsArgs
+  requestedPublishAttempts?: boolean | UserCountOutputTypeCountRequestedPublishAttemptsArgs
+  cancelledPublishAttempts?: boolean | UserCountOutputTypeCountCancelledPublishAttemptsArgs
 }
 
 /**
@@ -4306,6 +6650,62 @@ export type UserCountOutputTypeCountPermissionChangesAsTargetArgs<ExtArgs extend
   where?: Prisma.PermissionChangeLogWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountOrgAutomationConsentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrganizationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountLocAutomationConsentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LocationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAutomationPolicyChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AutomationPolicyHistoryWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssignedReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReviewWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountApprovedReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReviewWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRejectedReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReviewWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRequestedPublishAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReplyPublishAttemptWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCancelledPublishAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReplyPublishAttemptWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -4341,6 +6741,14 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   initiatedPayments?: boolean | Prisma.User$initiatedPaymentsArgs<ExtArgs>
   permissionGrants?: boolean | Prisma.User$permissionGrantsArgs<ExtArgs>
   permissionChangesAsTarget?: boolean | Prisma.User$permissionChangesAsTargetArgs<ExtArgs>
+  orgAutomationConsents?: boolean | Prisma.User$orgAutomationConsentsArgs<ExtArgs>
+  locAutomationConsents?: boolean | Prisma.User$locAutomationConsentsArgs<ExtArgs>
+  automationPolicyChanges?: boolean | Prisma.User$automationPolicyChangesArgs<ExtArgs>
+  assignedReviews?: boolean | Prisma.User$assignedReviewsArgs<ExtArgs>
+  approvedReviews?: boolean | Prisma.User$approvedReviewsArgs<ExtArgs>
+  rejectedReviews?: boolean | Prisma.User$rejectedReviewsArgs<ExtArgs>
+  requestedPublishAttempts?: boolean | Prisma.User$requestedPublishAttemptsArgs<ExtArgs>
+  cancelledPublishAttempts?: boolean | Prisma.User$cancelledPublishAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -4414,6 +6822,14 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   initiatedPayments?: boolean | Prisma.User$initiatedPaymentsArgs<ExtArgs>
   permissionGrants?: boolean | Prisma.User$permissionGrantsArgs<ExtArgs>
   permissionChangesAsTarget?: boolean | Prisma.User$permissionChangesAsTargetArgs<ExtArgs>
+  orgAutomationConsents?: boolean | Prisma.User$orgAutomationConsentsArgs<ExtArgs>
+  locAutomationConsents?: boolean | Prisma.User$locAutomationConsentsArgs<ExtArgs>
+  automationPolicyChanges?: boolean | Prisma.User$automationPolicyChangesArgs<ExtArgs>
+  assignedReviews?: boolean | Prisma.User$assignedReviewsArgs<ExtArgs>
+  approvedReviews?: boolean | Prisma.User$approvedReviewsArgs<ExtArgs>
+  rejectedReviews?: boolean | Prisma.User$rejectedReviewsArgs<ExtArgs>
+  requestedPublishAttempts?: boolean | Prisma.User$requestedPublishAttemptsArgs<ExtArgs>
+  cancelledPublishAttempts?: boolean | Prisma.User$cancelledPublishAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -4442,6 +6858,14 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     initiatedPayments: Prisma.$PaymentTransactionPayload<ExtArgs>[]
     permissionGrants: Prisma.$UserPermissionGrantPayload<ExtArgs>[]
     permissionChangesAsTarget: Prisma.$PermissionChangeLogPayload<ExtArgs>[]
+    orgAutomationConsents: Prisma.$OrganizationPayload<ExtArgs>[]
+    locAutomationConsents: Prisma.$LocationPayload<ExtArgs>[]
+    automationPolicyChanges: Prisma.$AutomationPolicyHistoryPayload<ExtArgs>[]
+    assignedReviews: Prisma.$ReviewPayload<ExtArgs>[]
+    approvedReviews: Prisma.$ReviewPayload<ExtArgs>[]
+    rejectedReviews: Prisma.$ReviewPayload<ExtArgs>[]
+    requestedPublishAttempts: Prisma.$ReplyPublishAttemptPayload<ExtArgs>[]
+    cancelledPublishAttempts: Prisma.$ReplyPublishAttemptPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4871,6 +7295,14 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   initiatedPayments<T extends Prisma.User$initiatedPaymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$initiatedPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   permissionGrants<T extends Prisma.User$permissionGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$permissionGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPermissionGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   permissionChangesAsTarget<T extends Prisma.User$permissionChangesAsTargetArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$permissionChangesAsTargetArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PermissionChangeLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  orgAutomationConsents<T extends Prisma.User$orgAutomationConsentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$orgAutomationConsentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  locAutomationConsents<T extends Prisma.User$locAutomationConsentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$locAutomationConsentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  automationPolicyChanges<T extends Prisma.User$automationPolicyChangesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$automationPolicyChangesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AutomationPolicyHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedReviews<T extends Prisma.User$assignedReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  approvedReviews<T extends Prisma.User$approvedReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$approvedReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  rejectedReviews<T extends Prisma.User$rejectedReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rejectedReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  requestedPublishAttempts<T extends Prisma.User$requestedPublishAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$requestedPublishAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReplyPublishAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  cancelledPublishAttempts<T extends Prisma.User$cancelledPublishAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$cancelledPublishAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReplyPublishAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5783,6 +8215,198 @@ export type User$permissionChangesAsTargetArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.PermissionChangeLogScalarFieldEnum | Prisma.PermissionChangeLogScalarFieldEnum[]
+}
+
+/**
+ * User.orgAutomationConsents
+ */
+export type User$orgAutomationConsentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Organization
+   */
+  select?: Prisma.OrganizationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Organization
+   */
+  omit?: Prisma.OrganizationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationInclude<ExtArgs> | null
+  where?: Prisma.OrganizationWhereInput
+  orderBy?: Prisma.OrganizationOrderByWithRelationInput | Prisma.OrganizationOrderByWithRelationInput[]
+  cursor?: Prisma.OrganizationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrganizationScalarFieldEnum | Prisma.OrganizationScalarFieldEnum[]
+}
+
+/**
+ * User.locAutomationConsents
+ */
+export type User$locAutomationConsentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Location
+   */
+  select?: Prisma.LocationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Location
+   */
+  omit?: Prisma.LocationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LocationInclude<ExtArgs> | null
+  where?: Prisma.LocationWhereInput
+  orderBy?: Prisma.LocationOrderByWithRelationInput | Prisma.LocationOrderByWithRelationInput[]
+  cursor?: Prisma.LocationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LocationScalarFieldEnum | Prisma.LocationScalarFieldEnum[]
+}
+
+/**
+ * User.automationPolicyChanges
+ */
+export type User$automationPolicyChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AutomationPolicyHistory
+   */
+  select?: Prisma.AutomationPolicyHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AutomationPolicyHistory
+   */
+  omit?: Prisma.AutomationPolicyHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AutomationPolicyHistoryInclude<ExtArgs> | null
+  where?: Prisma.AutomationPolicyHistoryWhereInput
+  orderBy?: Prisma.AutomationPolicyHistoryOrderByWithRelationInput | Prisma.AutomationPolicyHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.AutomationPolicyHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AutomationPolicyHistoryScalarFieldEnum | Prisma.AutomationPolicyHistoryScalarFieldEnum[]
+}
+
+/**
+ * User.assignedReviews
+ */
+export type User$assignedReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Review
+   */
+  select?: Prisma.ReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Review
+   */
+  omit?: Prisma.ReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReviewInclude<ExtArgs> | null
+  where?: Prisma.ReviewWhereInput
+  orderBy?: Prisma.ReviewOrderByWithRelationInput | Prisma.ReviewOrderByWithRelationInput[]
+  cursor?: Prisma.ReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReviewScalarFieldEnum | Prisma.ReviewScalarFieldEnum[]
+}
+
+/**
+ * User.approvedReviews
+ */
+export type User$approvedReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Review
+   */
+  select?: Prisma.ReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Review
+   */
+  omit?: Prisma.ReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReviewInclude<ExtArgs> | null
+  where?: Prisma.ReviewWhereInput
+  orderBy?: Prisma.ReviewOrderByWithRelationInput | Prisma.ReviewOrderByWithRelationInput[]
+  cursor?: Prisma.ReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReviewScalarFieldEnum | Prisma.ReviewScalarFieldEnum[]
+}
+
+/**
+ * User.rejectedReviews
+ */
+export type User$rejectedReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Review
+   */
+  select?: Prisma.ReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Review
+   */
+  omit?: Prisma.ReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReviewInclude<ExtArgs> | null
+  where?: Prisma.ReviewWhereInput
+  orderBy?: Prisma.ReviewOrderByWithRelationInput | Prisma.ReviewOrderByWithRelationInput[]
+  cursor?: Prisma.ReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReviewScalarFieldEnum | Prisma.ReviewScalarFieldEnum[]
+}
+
+/**
+ * User.requestedPublishAttempts
+ */
+export type User$requestedPublishAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReplyPublishAttempt
+   */
+  select?: Prisma.ReplyPublishAttemptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReplyPublishAttempt
+   */
+  omit?: Prisma.ReplyPublishAttemptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReplyPublishAttemptInclude<ExtArgs> | null
+  where?: Prisma.ReplyPublishAttemptWhereInput
+  orderBy?: Prisma.ReplyPublishAttemptOrderByWithRelationInput | Prisma.ReplyPublishAttemptOrderByWithRelationInput[]
+  cursor?: Prisma.ReplyPublishAttemptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReplyPublishAttemptScalarFieldEnum | Prisma.ReplyPublishAttemptScalarFieldEnum[]
+}
+
+/**
+ * User.cancelledPublishAttempts
+ */
+export type User$cancelledPublishAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReplyPublishAttempt
+   */
+  select?: Prisma.ReplyPublishAttemptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReplyPublishAttempt
+   */
+  omit?: Prisma.ReplyPublishAttemptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReplyPublishAttemptInclude<ExtArgs> | null
+  where?: Prisma.ReplyPublishAttemptWhereInput
+  orderBy?: Prisma.ReplyPublishAttemptOrderByWithRelationInput | Prisma.ReplyPublishAttemptOrderByWithRelationInput[]
+  cursor?: Prisma.ReplyPublishAttemptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReplyPublishAttemptScalarFieldEnum | Prisma.ReplyPublishAttemptScalarFieldEnum[]
 }
 
 /**

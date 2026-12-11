@@ -100,6 +100,15 @@ export function buildRedisConnectionOptions(
     enableReadyCheck: true,
   };
 
+  if (process.env.QA_ISOLATED_MODE === 'true') {
+    // Reject silent ConfigService namespace fallback in manually constructed QA services.
+    const expected = process.env.REDIS_URL ? new URL(process.env.REDIS_URL) : null;
+    if (!expected || host !== expected.hostname || port !== Number(expected.port || 6379) ||
+        (db ?? 0) !== Number(expected.pathname.slice(1) || 0)) {
+      throw new Error('QA Redis resolved configuration does not match explicitly isolated REDIS_URL');
+    }
+  }
+
   if (mode === 'bullmq') {
     return {
       ...baseOptions,

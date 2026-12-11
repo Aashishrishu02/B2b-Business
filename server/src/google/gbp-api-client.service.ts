@@ -159,6 +159,20 @@ export class GbpApiClientService {
     return response.data;
   }
 
+  async getReview(
+    auth: Auth.OAuth2Client,
+    accountResourceName: string,
+    locationId: string,
+    reviewId: string,
+  ): Promise<GoogleV4Review> {
+    const url = `https://mybusiness.googleapis.com/v4/${accountResourceName}/locations/${locationId}/reviews/${reviewId}`;
+    const response = await auth.request<GoogleV4Review>({
+      url,
+      method: 'GET',
+    });
+    return response.data;
+  }
+
   async replyToReview(
     auth: Auth.OAuth2Client,
     accountResourceName: string,

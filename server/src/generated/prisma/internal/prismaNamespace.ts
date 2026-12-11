@@ -435,7 +435,9 @@ export const ModelName = {
   UserPermissionGrant: 'UserPermissionGrant',
   PlatformPermissionGrant: 'PlatformPermissionGrant',
   PlatformManagerBusinessAssignment: 'PlatformManagerBusinessAssignment',
-  PermissionChangeLog: 'PermissionChangeLog'
+  PermissionChangeLog: 'PermissionChangeLog',
+  AutomationPolicyHistory: 'AutomationPolicyHistory',
+  ReplyPublishAttempt: 'ReplyPublishAttempt'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -451,7 +453,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "platformAdmin" | "platformRefreshSession" | "platformConfig" | "user" | "refreshSession" | "passwordResetToken" | "emailVerificationToken" | "organization" | "organizationMembership" | "plan" | "planLimit" | "subscription" | "paymentTransaction" | "paymentAttempt" | "paymentWebhookEvent" | "usageRecord" | "auditLog" | "notification" | "googleConnection" | "googleAccount" | "location" | "review" | "reviewReply" | "businessMedia" | "businessPost" | "locationPerformance" | "syncJob" | "reviewAudit" | "syncCheckpoint" | "outboxEvent" | "agencyClient" | "agencyClientInvitation" | "clientMembership" | "locationAssignment" | "googleRetentionAudit" | "userPermissionGrant" | "platformPermissionGrant" | "platformManagerBusinessAssignment" | "permissionChangeLog"
+    modelProps: "platformAdmin" | "platformRefreshSession" | "platformConfig" | "user" | "refreshSession" | "passwordResetToken" | "emailVerificationToken" | "organization" | "organizationMembership" | "plan" | "planLimit" | "subscription" | "paymentTransaction" | "paymentAttempt" | "paymentWebhookEvent" | "usageRecord" | "auditLog" | "notification" | "googleConnection" | "googleAccount" | "location" | "review" | "reviewReply" | "businessMedia" | "businessPost" | "locationPerformance" | "syncJob" | "reviewAudit" | "syncCheckpoint" | "outboxEvent" | "agencyClient" | "agencyClientInvitation" | "clientMembership" | "locationAssignment" | "googleRetentionAudit" | "userPermissionGrant" | "platformPermissionGrant" | "platformManagerBusinessAssignment" | "permissionChangeLog" | "automationPolicyHistory" | "replyPublishAttempt"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3341,6 +3343,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AutomationPolicyHistory: {
+      payload: Prisma.$AutomationPolicyHistoryPayload<ExtArgs>
+      fields: Prisma.AutomationPolicyHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AutomationPolicyHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationPolicyHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AutomationPolicyHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationPolicyHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.AutomationPolicyHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationPolicyHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AutomationPolicyHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationPolicyHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.AutomationPolicyHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationPolicyHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.AutomationPolicyHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationPolicyHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.AutomationPolicyHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AutomationPolicyHistoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationPolicyHistoryPayload>[]
+        }
+        delete: {
+          args: Prisma.AutomationPolicyHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationPolicyHistoryPayload>
+        }
+        update: {
+          args: Prisma.AutomationPolicyHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationPolicyHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.AutomationPolicyHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AutomationPolicyHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AutomationPolicyHistoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationPolicyHistoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.AutomationPolicyHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationPolicyHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.AutomationPolicyHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAutomationPolicyHistory>
+        }
+        groupBy: {
+          args: Prisma.AutomationPolicyHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AutomationPolicyHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AutomationPolicyHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AutomationPolicyHistoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    ReplyPublishAttempt: {
+      payload: Prisma.$ReplyPublishAttemptPayload<ExtArgs>
+      fields: Prisma.ReplyPublishAttemptFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReplyPublishAttemptFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplyPublishAttemptPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReplyPublishAttemptFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplyPublishAttemptPayload>
+        }
+        findFirst: {
+          args: Prisma.ReplyPublishAttemptFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplyPublishAttemptPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReplyPublishAttemptFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplyPublishAttemptPayload>
+        }
+        findMany: {
+          args: Prisma.ReplyPublishAttemptFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplyPublishAttemptPayload>[]
+        }
+        create: {
+          args: Prisma.ReplyPublishAttemptCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplyPublishAttemptPayload>
+        }
+        createMany: {
+          args: Prisma.ReplyPublishAttemptCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ReplyPublishAttemptCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplyPublishAttemptPayload>[]
+        }
+        delete: {
+          args: Prisma.ReplyPublishAttemptDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplyPublishAttemptPayload>
+        }
+        update: {
+          args: Prisma.ReplyPublishAttemptUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplyPublishAttemptPayload>
+        }
+        deleteMany: {
+          args: Prisma.ReplyPublishAttemptDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReplyPublishAttemptUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ReplyPublishAttemptUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplyPublishAttemptPayload>[]
+        }
+        upsert: {
+          args: Prisma.ReplyPublishAttemptUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplyPublishAttemptPayload>
+        }
+        aggregate: {
+          args: Prisma.ReplyPublishAttemptAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReplyPublishAttempt>
+        }
+        groupBy: {
+          args: Prisma.ReplyPublishAttemptGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReplyPublishAttemptGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReplyPublishAttemptCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReplyPublishAttemptCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3504,6 +3654,19 @@ export const OrganizationScalarFieldEnum = {
   city: 'city',
   country: 'country',
   notes: 'notes',
+  automationReplyMode: 'automationReplyMode',
+  automationAutoPilotEnabled: 'automationAutoPilotEnabled',
+  automationMinRating: 'automationMinRating',
+  automationMaxRating: 'automationMaxRating',
+  automationDefaultTone: 'automationDefaultTone',
+  automationMatchLanguage: 'automationMatchLanguage',
+  automationInstructions: 'automationInstructions',
+  automationAutoPublishConsent: 'automationAutoPublishConsent',
+  automationConsentGrantedAt: 'automationConsentGrantedAt',
+  automationConsentByUserId: 'automationConsentByUserId',
+  automationConsentByAdminId: 'automationConsentByAdminId',
+  automationPolicyVersion: 'automationPolicyVersion',
+  automationPolicyUpdatedAt: 'automationPolicyUpdatedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3798,10 +3961,20 @@ export const LocationScalarFieldEnum = {
   averageRating: 'averageRating',
   totalReviewCount: 'totalReviewCount',
   isActive: 'isActive',
+  useOrganizationDefaults: 'useOrganizationDefaults',
   replyMode: 'replyMode',
   autoPilotEnabled: 'autoPilotEnabled',
   minAutoPublishRating: 'minAutoPublishRating',
   maxAutoPublishRating: 'maxAutoPublishRating',
+  defaultTone: 'defaultTone',
+  matchReviewerLanguage: 'matchReviewerLanguage',
+  customInstructions: 'customInstructions',
+  autoPublishConsent: 'autoPublishConsent',
+  autoPublishConsentAt: 'autoPublishConsentAt',
+  autoPublishConsentByUserId: 'autoPublishConsentByUserId',
+  autoPublishConsentByAdminId: 'autoPublishConsentByAdminId',
+  automationPolicyVersion: 'automationPolicyVersion',
+  automationPolicyUpdatedAt: 'automationPolicyUpdatedAt',
   lastProfileSyncAt: 'lastProfileSyncAt',
   lastReviewSyncAt: 'lastReviewSyncAt',
   contentCachedAt: 'contentCachedAt',
@@ -3839,6 +4012,28 @@ export const ReviewScalarFieldEnum = {
   contentCachedAt: 'contentCachedAt',
   retentionExpiresAt: 'retentionExpiresAt',
   lastPublishError: 'lastPublishError',
+  reviewRevision: 'reviewRevision',
+  lastProcessedRevision: 'lastProcessedRevision',
+  draftVersion: 'draftVersion',
+  latestRiskLevel: 'latestRiskLevel',
+  autoPublishEligible: 'autoPublishEligible',
+  autoProcessedAt: 'autoProcessedAt',
+  automationPolicyVersion: 'automationPolicyVersion',
+  processingReason: 'processingReason',
+  automationVersion: 'automationVersion',
+  assignedReviewerUserId: 'assignedReviewerUserId',
+  assignedReviewerAdminId: 'assignedReviewerAdminId',
+  approvalNotes: 'approvalNotes',
+  approvedByUserId: 'approvedByUserId',
+  approvedByAdminId: 'approvedByAdminId',
+  approvedAt: 'approvedAt',
+  approvedReviewRevision: 'approvedReviewRevision',
+  approvedDraftVersion: 'approvedDraftVersion',
+  approvalSource: 'approvalSource',
+  rejectedByUserId: 'rejectedByUserId',
+  rejectedByAdminId: 'rejectedByAdminId',
+  rejectedAt: 'rejectedAt',
+  rejectionReason: 'rejectionReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3851,6 +4046,7 @@ export const ReviewReplyScalarFieldEnum = {
   organizationId: 'organizationId',
   reviewId: 'reviewId',
   authorUserId: 'authorUserId',
+  authorPlatformAdminId: 'authorPlatformAdminId',
   comment: 'comment',
   status: 'status',
   googleUpdatedAt: 'googleUpdatedAt',
@@ -3949,6 +4145,7 @@ export const ReviewAuditScalarFieldEnum = {
   id: 'id',
   reviewId: 'reviewId',
   actorUserId: 'actorUserId',
+  actorPlatformAdminId: 'actorPlatformAdminId',
   action: 'action',
   fromStatus: 'fromStatus',
   toStatus: 'toStatus',
@@ -4148,6 +4345,57 @@ export const PermissionChangeLogScalarFieldEnum = {
 export type PermissionChangeLogScalarFieldEnum = (typeof PermissionChangeLogScalarFieldEnum)[keyof typeof PermissionChangeLogScalarFieldEnum]
 
 
+export const AutomationPolicyHistoryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  locationId: 'locationId',
+  scopeType: 'scopeType',
+  action: 'action',
+  actorType: 'actorType',
+  actorUserId: 'actorUserId',
+  actorAdminId: 'actorAdminId',
+  policyVersion: 'policyVersion',
+  previousState: 'previousState',
+  nextState: 'nextState',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type AutomationPolicyHistoryScalarFieldEnum = (typeof AutomationPolicyHistoryScalarFieldEnum)[keyof typeof AutomationPolicyHistoryScalarFieldEnum]
+
+
+export const ReplyPublishAttemptScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  locationId: 'locationId',
+  reviewId: 'reviewId',
+  approvalSource: 'approvalSource',
+  status: 'status',
+  idempotencyKey: 'idempotencyKey',
+  replyTextSnapshot: 'replyTextSnapshot',
+  reviewRevision: 'reviewRevision',
+  draftVersion: 'draftVersion',
+  automationVersion: 'automationVersion',
+  requestedByUserId: 'requestedByUserId',
+  requestedByAdminId: 'requestedByAdminId',
+  attemptCount: 'attemptCount',
+  maxAttempts: 'maxAttempts',
+  nextRetryAt: 'nextRetryAt',
+  lastErrorCode: 'lastErrorCode',
+  lastErrorCategory: 'lastErrorCategory',
+  lastErrorMessage: 'lastErrorMessage',
+  remoteVerifiedAt: 'remoteVerifiedAt',
+  publishedAt: 'publishedAt',
+  cancelledAt: 'cancelledAt',
+  cancelledByUserId: 'cancelledByUserId',
+  cancelledByAdminId: 'cancelledByAdminId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReplyPublishAttemptScalarFieldEnum = (typeof ReplyPublishAttemptScalarFieldEnum)[keyof typeof ReplyPublishAttemptScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4318,6 +4566,20 @@ export type EnumOrganizationStatusFieldRefInput<$PrismaModel> = FieldRefInputTyp
  * Reference to a field of type 'OrganizationStatus[]'
  */
 export type ListEnumOrganizationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrganizationStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ReplyMode'
+ */
+export type EnumReplyModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReplyMode'>
+    
+
+
+/**
+ * Reference to a field of type 'ReplyMode[]'
+ */
+export type ListEnumReplyModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReplyMode[]'>
     
 
 
@@ -4588,20 +4850,6 @@ export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMode
 
 
 /**
- * Reference to a field of type 'ReplyMode'
- */
-export type EnumReplyModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReplyMode'>
-    
-
-
-/**
- * Reference to a field of type 'ReplyMode[]'
- */
-export type ListEnumReplyModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReplyMode[]'>
-    
-
-
-/**
  * Reference to a field of type 'Sentiment'
  */
 export type EnumSentimentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Sentiment'>
@@ -4626,6 +4874,20 @@ export type EnumReviewStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
  * Reference to a field of type 'ReviewStatus[]'
  */
 export type ListEnumReviewStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReviewStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ApprovalSource'
+ */
+export type EnumApprovalSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ApprovalSource'>
+    
+
+
+/**
+ * Reference to a field of type 'ApprovalSource[]'
+ */
+export type ListEnumApprovalSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ApprovalSource[]'>
     
 
 
@@ -4738,6 +5000,20 @@ export type EnumClientInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInpu
  * Reference to a field of type 'ClientInvitationStatus[]'
  */
 export type ListEnumClientInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClientInvitationStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PublishAttemptStatus'
+ */
+export type EnumPublishAttemptStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PublishAttemptStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PublishAttemptStatus[]'
+ */
+export type ListEnumPublishAttemptStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PublishAttemptStatus[]'>
     
 
 /**
@@ -4930,6 +5206,8 @@ export type GlobalOmitConfig = {
   platformPermissionGrant?: Prisma.PlatformPermissionGrantOmit
   platformManagerBusinessAssignment?: Prisma.PlatformManagerBusinessAssignmentOmit
   permissionChangeLog?: Prisma.PermissionChangeLogOmit
+  automationPolicyHistory?: Prisma.AutomationPolicyHistoryOmit
+  replyPublishAttempt?: Prisma.ReplyPublishAttemptOmit
 }
 
 /* Types for Logging */
