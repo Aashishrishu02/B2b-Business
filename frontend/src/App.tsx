@@ -1,7 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import {
-  ProtectedTenantRoute,
   ProtectedUnifiedRoute,
   PublicOnlyTeamRoute,
   RequirePlatformPermission,
@@ -15,8 +14,6 @@ import { PERMISSION_KEYS } from './constants/permissions';
 import { AuthProvider } from './contexts/AuthProvider';
 import { PlatformAuthProvider } from './contexts/PlatformAuthProvider';
 import { usePlatformAuth } from './contexts/platform-auth-context';
-import { ForceChangePasswordPage } from './pages/ForceChangePasswordPage';
-import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
 import { GoogleAuthCallbackPage } from './pages/auth/GoogleAuthCallbackPage';
 import { TeamLoginPage } from './pages/auth/TeamLoginPage';
 import { HomePage } from './pages/public/HomePage';
@@ -159,27 +156,22 @@ export function App() {
                 {/* Minimal Internal Employee Login */}
                 <Route element={<PublicOnlyTeamRoute />}>
                   <Route path="/team-login" element={<TeamLoginPage />} />
-                  <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 </Route>
+                <Route path="/forgot-password" element={<Navigate to="/team-login" replace />} />
 
                 {/* Disabled Customer SaaS / Separate Portal Auth Redirects */}
                 <Route path="/register" element={<Navigate to="/" replace />} />
                 <Route path="/login" element={<Navigate to="/team-login" replace />} />
                 <Route path="/platform-admin/login" element={<Navigate to="/team-login" replace />} />
 
-                {/* Forced First-Login Password Change */}
-                <Route element={<ProtectedTenantRoute />}>
-                  <Route
-                    path="/force-change-password"
-                    element={<ForceChangePasswordPage mode="tenant" />}
-                  />
-                </Route>
+                {/* Legacy forced password change routes redirect directly to dashboard */}
+                <Route path="/force-change-password" element={<Navigate to="/dashboard" replace />} />
 
                 {/* Unified Internal Platform Shell (Super Admin & Internal Employees) */}
                 <Route element={<ProtectedUnifiedRoute />}>
                   <Route
                     path="/platform-admin/change-password"
-                    element={<ForceChangePasswordPage mode="platform" />}
+                    element={<Navigate to="/dashboard" replace />}
                   />
 
                   <Route element={<UnifiedShell />}>

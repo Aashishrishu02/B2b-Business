@@ -486,7 +486,7 @@ export function PlatformUserManagementPage() {
       setActiveDetail(updated);
       setBanner({
         tone: 'success',
-        text: `Temporary password reset for ${updated.user.email}. User must set a new password at next sign-in.`,
+        text: `Password updated for ${updated.user.email}. All active sessions were revoked.`,
       });
       await loadDirectory();
     } catch (err) {
@@ -983,14 +983,14 @@ export function PlatformUserManagementPage() {
             />
           </div>
 
-          {/* Temporary Password + Account Type */}
+          {/* Assigned Password + Account Type */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="create-temp-password"
                 className="mb-1.5 block text-xs font-medium text-[#374151]"
               >
-                Temporary password (one-time)
+                Assigned password
               </label>
               <div className="flex gap-1.5">
                 <div className="relative flex-1">
@@ -1030,8 +1030,8 @@ export function PlatformUserManagementPage() {
                 </Button>
               </div>
               <p className="mt-1 text-[11px] text-[#6B7280]">
-                Copy now if needed — temporary passwords are hashed and never
-                shown again after save.
+                Copy now if needed — passwords are hashed and never shown again
+                after save. Remains valid until reset by Super Admin.
               </p>
             </div>
 
@@ -1301,14 +1301,14 @@ export function PlatformUserManagementPage() {
 
             {detailTab === 'security' && (
               <div className="space-y-5">
-                {/* Reset Temporary Password */}
+                {/* Reset Password */}
                 <Card className="space-y-3 p-4">
                   <h3 className="text-sm font-semibold text-[#17181C]">
-                    Reset Temporary Password
+                    Reset User Password
                   </h3>
                   <p className="text-xs text-[#6B7280]">
-                    Assigning a new temporary password forces a password change
-                    on next login and revokes all active refresh sessions.
+                    Assigning a new password immediately invalidates all active
+                    sessions and remains valid until you change it again.
                   </p>
                   <form
                     onSubmit={handleResetTempPassword}
@@ -1317,7 +1317,7 @@ export function PlatformUserManagementPage() {
                     <div className="relative flex-1">
                       <input
                         type={showResetTempPass ? 'text' : 'password'}
-                        placeholder="Enter new temporary password (10+ chars)"
+                        placeholder="Enter new password (10+ chars)"
                         value={resetTempPass}
                         onChange={(e) => setResetTempPass(e.target.value)}
                         minLength={10}
@@ -1353,7 +1353,7 @@ export function PlatformUserManagementPage() {
                       isLoading={securitySaving}
                       disabled={!canEdit}
                     >
-                      Reset & Force Change
+                      Reset Password
                     </Button>
                   </form>
                 </Card>

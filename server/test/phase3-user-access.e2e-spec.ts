@@ -210,7 +210,7 @@ describe('Phase 3 User Management, Custom Permissions & Boundaries (e2e)', () =>
 
     const created = createRes.body.data.user;
     expect(created.email).toBe('priya@abcrestaurant.com');
-    expect(created.mustChangePassword).toBe(true);
+    expect(created.mustChangePassword).toBe(false);
     expect(JSON.stringify(createRes.body)).not.toContain(tempPass);
     expect(JSON.stringify(createRes.body)).not.toContain('passwordHash');
 
@@ -220,7 +220,7 @@ describe('Phase 3 User Management, Custom Permissions & Boundaries (e2e)', () =>
     expect(storedUser).toBeDefined();
     expect(storedUser?.passwordHash).not.toBe(tempPass);
     expect(storedUser?.passwordHash.startsWith('$argon2id$')).toBe(true);
-    expect(storedUser?.mustChangePassword).toBe(true);
+    expect(storedUser?.mustChangePassword).toBe(false);
 
     // Duplicate email rejected with 409
     await request(app.getHttpServer())
@@ -250,13 +250,13 @@ describe('Phase 3 User Management, Custom Permissions & Boundaries (e2e)', () =>
       })
       .expect(403);
 
-    // Business user logs in with temp password -> forced password change blocks org/business endpoints
+    // Business user logs in with assigned password -> direct workspace access (no forced change)
     const userLogin = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
       .send({ email: 'priya@abcrestaurant.com', password: tempPass })
       .expect(200);
     const tenantToken = userLogin.body.data.tokens.accessToken;
-    expect(userLogin.body.data.user.mustChangePassword).toBe(true);
+    expect(userLogin.body.data.user.mustChangePassword).toBe(false);
 
     // JWT isolation: tenant token rejected on platform routes
     await request(app.getHttpServer())
@@ -270,20 +270,13 @@ describe('Phase 3 User Management, Custom Permissions & Boundaries (e2e)', () =>
       .set('Authorization', `Bearer ${superAdminToken}`)
       .expect(401);
 
-    // Blocked while mustChangePassword === true
-    const blockedRes = await request(app.getHttpServer())
-      .get('/api/v1/google/reviews')
-      .set('Authorization', `Bearer ${tenantToken}`)
-      .set('x-organization-id', orgAId)
-      .expect(403);
-    expect(blockedRes.body.code).toBe('PASSWORD_CHANGE_REQUIRED');
-
-    // Allowed on /users/me and /users/me/change-password
+    // Newly created team users have mustChangePassword === false and can access workspace immediately
     await request(app.getHttpServer())
       .get('/api/v1/users/me')
       .set('Authorization', `Bearer ${tenantToken}`)
       .expect(200);
 
+    // Self-service password change is disabled for team users (Super Admin controlled)
     await request(app.getHttpServer())
       .post('/api/v1/users/me/change-password')
       .set('Authorization', `Bearer ${tenantToken}`)
@@ -291,18 +284,9 @@ describe('Phase 3 User Management, Custom Permissions & Boundaries (e2e)', () =>
         currentPassword: tempPass,
         newPassword: 'PermanentPassword123!',
       })
-      .expect(200);
+      .expect(403);
 
-    // Re-login after forced password change now grants normal workspace access
-    const postChangeLogin = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({
-        email: 'priya@abcrestaurant.com',
-        password: 'PermanentPassword123!',
-      })
-      .expect(200);
-    expect(postChangeLogin.body.data.user.mustChangePassword).toBe(false);
-    const activeToken = postChangeLogin.body.data.tokens.accessToken;
+    const activeToken = tenantToken;
 
     await request(app.getHttpServer())
       .get('/api/v1/google/reviews')
@@ -519,32 +503,23 @@ describe('Phase 3 User Management, Custom Permissions & Boundaries (e2e)', () =>
       .expect(201);
     const pmId = pmCreate.body.data.user.id;
 
-    // Complete forced password change on /platform/me/change-password
+    // Scoped PM signs in directly without mandatory password change
     const pmFirstLogin = await request(app.getHttpServer())
       .post('/api/v1/platform/auth/login')
       .send({ email: 'pm@platform.local', password: 'TempPmPass123!' })
       .expect(200);
-    const pmTempToken = pmFirstLogin.body.data.tokens.accessToken;
+    expect(pmFirstLogin.body.data.admin.mustChangePassword).toBe(false);
+    const pmToken = pmFirstLogin.body.data.tokens.accessToken;
 
-    await request(app.getHttpServer())
-      .get('/api/v1/platform/organizations')
-      .set('Authorization', `Bearer ${pmTempToken}`)
-      .expect(403);
-
+    // Self-service password change is disabled on platform accounts as well
     await request(app.getHttpServer())
       .post('/api/v1/platform/me/change-password')
-      .set('Authorization', `Bearer ${pmTempToken}`)
+      .set('Authorization', `Bearer ${pmToken}`)
       .send({
         currentPassword: 'TempPmPass123!',
         newPassword: 'PmStrongPassword123!',
       })
-      .expect(200);
-
-    const pmLogin = await request(app.getHttpServer())
-      .post('/api/v1/platform/auth/login')
-      .send({ email: 'pm@platform.local', password: 'PmStrongPassword123!' })
-      .expect(200);
-    const pmToken = pmLogin.body.data.tokens.accessToken;
+      .expect(403);
 
     // Scoped PM sees only orgA in /platform/organizations and gets 403 on orgB
     const listRes = await request(app.getHttpServer())

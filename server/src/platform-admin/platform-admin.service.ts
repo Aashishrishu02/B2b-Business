@@ -221,6 +221,96 @@ export class PlatformAdminService {
     };
   }
 
+  async loginForTeamAuth(
+    email: string,
+    password: string,
+    meta: { ipAddress?: string; userAgent?: string },
+  ) {
+    const normalizedEmail = email.trim().toLowerCase();
+    const admin = await this.prisma.platformAdmin.findUnique({
+      where: { email: normalizedEmail },
+      select: {
+        ...PLATFORM_ADMIN_SAFE_SELECT,
+        passwordHash: true,
+        sessionVersion: true,
+      },
+    });
+
+    if (!admin) {
+      await verifyDummyPassword(password);
+      this.logger.warn('[TEAM_LOGIN_REJECTED] reason=account_not_found');
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    if (admin.role === PlatformRole.SUPER_ADMIN) {
+      await verifyDummyPassword(password);
+      this.logger.warn('[TEAM_LOGIN_REJECTED] reason=super_admin_must_use_google');
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    const valid = await verifyPassword(password, admin.passwordHash);
+    if (!valid) {
+      this.logger.warn(
+        `[TEAM_LOGIN_REJECTED] accountType=PLATFORM_ADMIN reason=invalid_password adminId=${admin.id}`,
+      );
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    if (admin.status !== PlatformAdminStatus.ACTIVE) {
+      this.logger.warn(
+        `[TEAM_LOGIN_REJECTED] accountType=PLATFORM_ADMIN reason=inactive_status status=${admin.status} adminId=${admin.id}`,
+      );
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    const updatedAdmin = await this.prisma.platformAdmin.update({
+      where: { id: admin.id },
+      data: { lastLoginAt: new Date() },
+      select: PLATFORM_ADMIN_SAFE_SELECT,
+    });
+
+    const sessionId = generateUuid();
+    const familyId = generateUuid();
+    const { accessToken, refreshToken } = await this.signPlatformTokens(
+      { ...updatedAdmin, sessionVersion: admin.sessionVersion },
+      sessionId,
+      familyId,
+    );
+
+    await this.prisma.platformRefreshSession.create({
+      data: {
+        id: sessionId,
+        platformAdminId: updatedAdmin.id,
+        tokenHash: hashToken(refreshToken),
+        familyId,
+        ipAddress: meta.ipAddress ?? null,
+        userAgent: meta.userAgent ?? null,
+        expiresAt: new Date(Date.now() + this.refreshExpiresInSec * 1000),
+      },
+    });
+
+    await this.auditService.record({
+      actorType: AuditActorType.PLATFORM_ADMIN,
+      platformAdminId: updatedAdmin.id,
+      action: 'TEAM_PORTAL_ADMIN_LOGGED_IN',
+      resourceType: 'PlatformAdmin',
+      resourceId: updatedAdmin.id,
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+    });
+
+    return {
+      accountType: 'PLATFORM_ADMIN' as const,
+      admin: updatedAdmin,
+      tokens: {
+        accessToken,
+        refreshToken,
+        tokenType: 'Bearer' as const,
+        expiresIn: this.accessExpiresInSec,
+      },
+    };
+  }
+
   async refresh(
     refreshToken: string,
     meta: { ipAddress?: string; userAgent?: string },

@@ -1,15 +1,19 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowLeft, KeyRound, ShieldCheck } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { authApi } from '../../api/auth.api';
+import { platformTokenStorage, tenantTokenStorage } from '../../api/client';
 import { extractApiError } from '../../api/errors';
 import { AuthLayout } from '../../components/layout/AuthLayout';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { useAuth } from '../../contexts/auth-context';
+import { usePlatformAuth } from '../../contexts/platform-auth-context';
 
 export function TeamLoginPage() {
-  const { login } = useAuth();
+  const { refreshWorkspace } = useAuth();
+  const { refreshSession: refreshPlatformSession } = usePlatformAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const fromPath = (location.state as { from?: { pathname?: string } } | null)
@@ -25,7 +29,21 @@ export function TeamLoginPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await login({ email: email.trim(), password });
+      const result = await authApi.teamLogin({
+        email: email.trim(),
+        password,
+      });
+
+      if (result.accountType === 'PLATFORM_ADMIN') {
+        tenantTokenStorage.clearTokens();
+        platformTokenStorage.setTokens(result.tokens);
+        await refreshPlatformSession();
+      } else {
+        platformTokenStorage.clearTokens();
+        tenantTokenStorage.setTokens(result.tokens);
+        await refreshWorkspace();
+      }
+
       navigate(fromPath && fromPath.startsWith('/') ? fromPath : '/dashboard', {
         replace: true,
       });

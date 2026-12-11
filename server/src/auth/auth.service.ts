@@ -2,11 +2,13 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   Logger,
   Optional,
   ServiceUnavailableException,
   UnauthorizedException,
+  forwardRef,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
@@ -36,6 +38,7 @@ import {
 } from '../common/utils/crypto.util.js';
 import { AuditActorType, UserStatus } from '../generated/prisma/enums.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { PlatformAdminService } from '../platform-admin/platform-admin.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RedisService } from '../queue/redis.service.js';
 import { USER_SAFE_SELECT } from '../users/users.service.js';
@@ -84,6 +87,9 @@ export class AuthService {
     private readonly auditService: AuditService,
     private readonly notificationsService: NotificationsService,
     @Optional() private readonly redisService?: RedisService,
+    @Optional()
+    @Inject(forwardRef(() => PlatformAdminService))
+    private readonly platformAdminService?: PlatformAdminService,
   ) {
     this.accessExpiresInSec = parseDurationToSeconds(
       this.configService.get<string>('jwt.accessExpiresIn') ?? '15m',
@@ -188,6 +194,89 @@ export class AuthService {
     });
 
     return { user: updatedUser, tokens };
+  }
+
+  async teamLogin(dto: LoginDto, meta: RequestMeta) {
+    const email = dto.email.trim().toLowerCase();
+
+    const [userRecord, adminConflict] = await Promise.all([
+      this.prisma.user.findUnique({
+        where: { email },
+        select: {
+          ...USER_SAFE_SELECT,
+          passwordHash: true,
+        },
+      }),
+      this.prisma.platformAdmin.findUnique({
+        where: { email },
+        select: { id: true },
+      }),
+    ]);
+
+    if (userRecord && adminConflict) {
+      await verifyDummyPassword(dto.password);
+      this.logger.error(
+        `[TEAM_LOGIN_REJECTED] reason=ambiguous_duplicate_account userId=${userRecord.id} adminId=${adminConflict.id}`,
+      );
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    if (userRecord) {
+      const passwordValid = await verifyPassword(
+        dto.password,
+        userRecord.passwordHash,
+      );
+
+      if (!passwordValid) {
+        this.logger.warn(
+          `[TEAM_LOGIN_REJECTED] accountType=BUSINESS_USER reason=invalid_password userId=${userRecord.id}`,
+        );
+        throw new UnauthorizedException('Invalid email or password');
+      }
+
+      if (userRecord.status !== UserStatus.ACTIVE) {
+        this.logger.warn(
+          `[TEAM_LOGIN_REJECTED] accountType=BUSINESS_USER reason=inactive_status status=${userRecord.status} userId=${userRecord.id}`,
+        );
+        throw new UnauthorizedException('Invalid email or password');
+      }
+
+      const updatedUser = await this.prisma.user.update({
+        where: { id: userRecord.id },
+        data: { lastLoginAt: new Date() },
+        select: USER_SAFE_SELECT,
+      });
+
+      const tokens = await this.createSessionAndTokens(updatedUser, meta);
+
+      await this.auditService.record({
+        actorType: AuditActorType.USER,
+        userId: updatedUser.id,
+        action: 'USER_LOGGED_IN',
+        resourceType: 'User',
+        resourceId: updatedUser.id,
+        ipAddress: meta.ipAddress,
+        userAgent: meta.userAgent,
+      });
+
+      return {
+        accountType: 'BUSINESS_USER' as const,
+        user: updatedUser,
+        tokens,
+      };
+    }
+
+    if (this.platformAdminService) {
+      return this.platformAdminService.loginForTeamAuth(
+        email,
+        dto.password,
+        meta,
+      );
+    }
+
+    await verifyDummyPassword(dto.password);
+    this.logger.warn('[TEAM_LOGIN_REJECTED] reason=account_not_found');
+    throw new UnauthorizedException('Invalid email or password');
   }
 
   async refreshTokens(refreshToken: string, meta: RequestMeta) {

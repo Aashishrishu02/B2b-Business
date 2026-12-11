@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
@@ -196,14 +197,13 @@ export class PlatformAdminController {
     summary: 'Change own Platform Admin password and clear temporary password requirement',
   })
   async changeOwnPassword(
-    @CurrentPlatformAdmin() admin: AuthenticatedPlatformAdmin,
-    @Body() dto: PlatformChangePasswordDto,
-    @Req() req: RequestWithContext,
+    @CurrentPlatformAdmin() _admin: AuthenticatedPlatformAdmin,
+    @Body() _dto: PlatformChangePasswordDto,
+    @Req() _req: RequestWithContext,
   ) {
-    return this.platformAdminService.changeOwnPassword(admin.id, dto, {
-      ipAddress: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
+    throw new ForbiddenException(
+      'Self-service password changes are disabled. Contact your Super Admin to reset your password.',
+    );
   }
 
   @ApiBearerAuth()

@@ -181,11 +181,7 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
         const profile = await platformApiService.getMe();
         if (!active) return;
         setAdmin(profile);
-        if (!profile.mustChangePassword) {
-          await loadBusinesses();
-        } else {
-          setBusinesses([]);
-        }
+        await loadBusinesses();
       } catch (err) {
         if (active) {
           clearState();
@@ -213,11 +209,7 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
         const res = await platformApiService.login(payload);
         platformTokenStorage.setTokens(res.tokens);
         setAdmin(res.admin);
-        if (!res.admin.mustChangePassword) {
-          await loadBusinesses();
-        } else {
-          setBusinesses([]);
-        }
+        await loadBusinesses();
       } catch (err) {
         const apiErr = extractApiError(err);
         setError(apiErr.message);
@@ -309,12 +301,7 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
   const refreshSession = useCallback(async () => {
     const profile = await platformApiService.getMe();
     setAdmin(profile);
-    if (!profile.mustChangePassword) {
-      await loadBusinesses();
-    } else {
-      setBusinesses([]);
-      setActiveBusinessLocations([]);
-    }
+    await loadBusinesses();
   }, [loadBusinesses]);
 
   const activeBusiness = useMemo(

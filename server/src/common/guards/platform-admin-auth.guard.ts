@@ -1,7 +1,6 @@
 import {
   CanActivate,
   ExecutionContext,
-  ForbiddenException,
   Injectable,
   Optional,
   UnauthorizedException,
@@ -16,7 +15,6 @@ import {
   JWT_ISSUER,
   JWT_PLATFORM_AUDIENCE,
 } from '../constants/api.constants.js';
-import { ALLOW_PASSWORD_CHANGE_KEY } from '../constants/roles.constants.js';
 import type {
   PlatformAccessTokenPayload,
   RequestWithContext,
@@ -102,25 +100,8 @@ export class PlatformAdminAuthGuard implements CanActivate {
       name: admin.name,
       role: admin.role,
       status: admin.status,
-      mustChangePassword: admin.mustChangePassword,
+      mustChangePassword: false,
     };
-
-    if (admin.mustChangePassword && this.reflector) {
-      const allowPasswordChange =
-        this.reflector.getAllAndOverride<boolean>(
-          ALLOW_PASSWORD_CHANGE_KEY,
-          [context.getHandler(), context.getClass()],
-        ) ?? false;
-
-      if (!allowPasswordChange) {
-        throw new ForbiddenException({
-          message:
-            'Temporary password change is required before accessing platform console resources',
-          error: 'Password Change Required',
-          code: 'PASSWORD_CHANGE_REQUIRED',
-        });
-      }
-    }
 
     return true;
   }

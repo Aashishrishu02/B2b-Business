@@ -21,14 +21,6 @@ export function ProtectedTenantRoute() {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (user.mustChangePassword && location.pathname !== '/force-change-password') {
-    return <Navigate to="/force-change-password" replace />;
-  }
-
-  if (!user.mustChangePassword && location.pathname === '/force-change-password') {
-    return <Navigate to="/dashboard" replace />;
-  }
-
   return <Outlet />;
 }
 
@@ -40,12 +32,7 @@ export function PublicOnlyTenantRoute() {
   }
 
   if (user) {
-    return (
-      <Navigate
-        to={user.mustChangePassword ? '/force-change-password' : '/dashboard'}
-        replace
-      />
-    );
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <Outlet />;
@@ -65,20 +52,6 @@ export function ProtectedPlatformRoute() {
     );
   }
 
-  if (
-    admin.mustChangePassword &&
-    location.pathname !== '/platform-admin/change-password'
-  ) {
-    return <Navigate to="/platform-admin/change-password" replace />;
-  }
-
-  if (
-    !admin.mustChangePassword &&
-    location.pathname === '/platform-admin/change-password'
-  ) {
-    return <Navigate to="/platform-admin/dashboard" replace />;
-  }
-
   return <Outlet />;
 }
 
@@ -90,16 +63,7 @@ export function PublicOnlyPlatformRoute() {
   }
 
   if (admin) {
-    return (
-      <Navigate
-        to={
-          admin.mustChangePassword
-            ? '/platform-admin/change-password'
-            : '/platform-admin/dashboard'
-        }
-        replace
-      />
-    );
+    return <Navigate to="/platform-admin/dashboard" replace />;
   }
 
   return <Outlet />;
@@ -198,22 +162,10 @@ export function ProtectedUnifiedRoute() {
   }
 
   if (admin) {
-    if (
-      admin.mustChangePassword &&
-      location.pathname !== '/platform-admin/change-password'
-    ) {
-      return <Navigate to="/platform-admin/change-password" replace />;
-    }
     return <Outlet />;
   }
 
   if (user) {
-    if (
-      user.mustChangePassword &&
-      location.pathname !== '/force-change-password'
-    ) {
-      return <Navigate to="/force-change-password" replace />;
-    }
     return <Outlet />;
   }
 

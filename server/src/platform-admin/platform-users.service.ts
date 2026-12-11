@@ -598,13 +598,19 @@ export class PlatformUsersService {
         (dto.status as PlatformAdminStatus | undefined) ??
         PlatformAdminStatus.ACTIVE;
 
-      const existingAdmin = await this.prisma.platformAdmin.findUnique({
-        where: { email },
-        select: { id: true },
-      });
-      if (existingAdmin) {
+      const [existingAdmin, existingUserCollision] = await Promise.all([
+        this.prisma.platformAdmin.findUnique({
+          where: { email },
+          select: { id: true },
+        }),
+        this.prisma.user.findUnique({
+          where: { email },
+          select: { id: true },
+        }),
+      ]);
+      if (existingAdmin || existingUserCollision) {
         throw new ConflictException(
-          'A platform account with this email already exists',
+          'An account with this email already exists',
         );
       }
 
@@ -621,7 +627,7 @@ export class PlatformUsersService {
             passwordHash,
             role: PlatformRole.PLATFORM_MANAGER,
             status: targetAdminStatus,
-            mustChangePassword: true,
+            mustChangePassword: false,
           },
           select: {
             id: true,
@@ -683,7 +689,7 @@ export class PlatformUsersService {
               email: admin.email,
               role: admin.role,
               assignedBusinessCount: requestedBusinessIds.length,
-              mustChangePassword: true,
+              mustChangePassword: false,
             },
           },
           tx,
@@ -713,13 +719,19 @@ export class PlatformUsersService {
       );
     }
 
-    const existingUser = await this.prisma.user.findUnique({
-      where: { email },
-      select: { id: true },
-    });
-    if (existingUser) {
+    const [existingUser, existingAdminCollision] = await Promise.all([
+      this.prisma.user.findUnique({
+        where: { email },
+        select: { id: true },
+      }),
+      this.prisma.platformAdmin.findUnique({
+        where: { email },
+        select: { id: true },
+      }),
+    ]);
+    if (existingUser || existingAdminCollision) {
       throw new ConflictException(
-        'A user account with this email already exists',
+        'An account with this email already exists',
       );
     }
 
@@ -754,7 +766,7 @@ export class PlatformUsersService {
           isEmailVerified: true,
           emailVerifiedAt: now,
           status: targetUserStatus,
-          mustChangePassword: true,
+          mustChangePassword: false,
         },
         select: {
           id: true,
@@ -847,7 +859,7 @@ export class PlatformUsersService {
               locationAccessMode: p.locationAccessMode,
               locationCount: p.locationIds.length,
             })),
-            mustChangePassword: true,
+            mustChangePassword: false,
           },
         },
         tx,
@@ -1136,6 +1148,12 @@ export class PlatformUsersService {
       actorRole,
     );
 
+    if (dto.temporaryPassword && actorRole !== PlatformRole.SUPER_ADMIN) {
+      throw new ForbiddenException(
+        'Only SUPER_ADMIN can assign or reset user passwords',
+      );
+    }
+
     const newPasswordHash = dto.temporaryPassword
       ? await hashPassword(dto.temporaryPassword)
       : null;
@@ -1205,7 +1223,7 @@ export class PlatformUsersService {
             ...(newPasswordHash
               ? {
                   passwordHash: newPasswordHash,
-                  mustChangePassword: true,
+                  mustChangePassword: false,
                   passwordResetAt: now,
                 }
               : {}),
@@ -1437,7 +1455,7 @@ export class PlatformUsersService {
           ...(newPasswordHash
             ? {
                 passwordHash: newPasswordHash,
-                mustChangePassword: true,
+                mustChangePassword: false,
                 passwordResetAt: now,
               }
             : {}),

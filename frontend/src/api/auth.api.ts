@@ -1,5 +1,11 @@
 import { publicApi, tenantApi } from './client';
-import type { ApiSuccessResponse, AuthResponse } from '../types/api';
+import type {
+  ApiSuccessResponse,
+  AuthResponse,
+  AuthTokens,
+  PlatformAdminProfile,
+  UserProfile,
+} from '../types/api';
 
 export interface RegisterPayload {
   name: string;
@@ -11,6 +17,18 @@ export interface LoginPayload {
   email: string;
   password: string;
 }
+
+export type TeamLoginResponse =
+  | {
+      accountType: 'BUSINESS_USER';
+      user: UserProfile;
+      tokens: AuthTokens;
+    }
+  | {
+      accountType: 'PLATFORM_ADMIN';
+      admin: PlatformAdminProfile;
+      tokens: AuthTokens;
+    };
 
 export const authApi = {
   async register(payload: RegisterPayload): Promise<AuthResponse> {
@@ -24,6 +42,14 @@ export const authApi = {
   async login(payload: LoginPayload): Promise<AuthResponse> {
     const res = await publicApi.post<ApiSuccessResponse<AuthResponse>>(
       '/auth/login',
+      payload,
+    );
+    return res.data.data;
+  },
+
+  async teamLogin(payload: LoginPayload): Promise<TeamLoginResponse> {
+    const res = await publicApi.post<ApiSuccessResponse<TeamLoginResponse>>(
+      '/auth/team-login',
       payload,
     );
     return res.data.data;

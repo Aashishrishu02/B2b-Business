@@ -71,14 +71,6 @@ export function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <div className="flex justify-end">
-            <Link
-              to="/forgot-password"
-              className="text-xs font-medium text-[#5E6AD2] hover:text-[#505BC0] hover:underline"
-            >
-              Forgot password?
-            </Link>
-          </div>
         </div>
 
         <Button type="submit" className="w-full" isLoading={submitting}>

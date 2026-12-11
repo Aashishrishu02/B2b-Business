@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
@@ -54,6 +55,21 @@ export class AuthController {
   @ApiOperation({ summary: 'Authenticate with email and password' })
   async login(@Body() dto: LoginDto, @Req() req: RequestWithContext) {
     return this.authService.login(dto, {
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+  }
+
+  @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
+  @Post('team-login')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Authenticate an internal team user (Admin, Manager, Staff, or Viewer) with email and password',
+  })
+  async teamLogin(@Body() dto: LoginDto, @Req() req: RequestWithContext) {
+    return this.authService.teamLogin(dto, {
       ipAddress: req.ip,
       userAgent: req.headers['user-agent'],
     });
@@ -139,13 +155,12 @@ export class AuthController {
       'Request password reset (returns 503 if email delivery provider is not configured)',
   })
   async requestPasswordReset(
-    @Body() dto: RequestPasswordResetDto,
-    @Req() req: RequestWithContext,
+    @Body() _dto: RequestPasswordResetDto,
+    @Req() _req: RequestWithContext,
   ) {
-    return this.authService.requestPasswordReset(dto, {
-      ipAddress: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
+    throw new ForbiddenException(
+      'Self-service password reset is disabled. Contact your Super Admin.',
+    );
   }
 
   @Public()
@@ -154,13 +169,12 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Confirm password reset with a valid reset token' })
   async confirmPasswordReset(
-    @Body() dto: ConfirmPasswordResetDto,
-    @Req() req: RequestWithContext,
+    @Body() _dto: ConfirmPasswordResetDto,
+    @Req() _req: RequestWithContext,
   ) {
-    return this.authService.confirmPasswordReset(dto, {
-      ipAddress: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
+    throw new ForbiddenException(
+      'Self-service password reset is disabled. Contact your Super Admin.',
+    );
   }
 
   @ApiBearerAuth()

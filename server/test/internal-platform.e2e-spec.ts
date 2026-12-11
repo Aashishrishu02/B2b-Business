@@ -4,8 +4,12 @@ import { google } from 'googleapis';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { vi } from 'vitest';
+import { PERMISSION_KEYS } from '../src/common/constants/permissions.constants.js';
 import { hashPassword } from '../src/common/utils/crypto.util.js';
 import {
+  OrganizationRole,
+  OrganizationStatus,
+  OrganizationType,
   PlatformAdminStatus,
   PlatformRole,
   SyncJobStatus,
@@ -298,5 +302,259 @@ describe('Internal Platform Auth, Direct Google OAuth & Registration Guard (e2e)
     expect(errCb.headers.location).toContain('google_auth_error=');
     expect(errCb.headers.location).not.toContain('prisma');
     findUniqueSpy.mockRestore();
+  });
+
+  it('supports unified Team Sign In for ADMIN, MANAGER, STAFF, VIEWER and enforces Super Admin exclusive password policy', async () => {
+    // Sign in as SUPER_ADMIN via platform login to manage team accounts
+    const superLogin = await request(app.getHttpServer())
+      .post('/api/v1/platform/auth/login')
+      .send({
+        email: 'boss@company.internal',
+        password: 'SuperAdminPass!2026',
+      })
+      .expect(200);
+    const superToken = superLogin.body.data.tokens.accessToken as string;
+
+    // Seed an organization for business-scoped team roles
+    const org = await prisma.organization.create({
+      data: {
+        name: 'Meridian Test Business',
+        slug: 'meridian-test-biz',
+        type: OrganizationType.CUSTOMER,
+        status: OrganizationStatus.ACTIVE,
+      },
+    });
+
+    // 1. SUPER_ADMIN cannot sign in via /auth/team-login (Google OAuth / platform login only)
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/team-login')
+      .send({
+        email: 'boss@company.internal',
+        password: 'SuperAdminPass!2026',
+      })
+      .expect(401);
+
+    // 2. Create ADMIN (PlatformAdmin PLATFORM_MANAGER) and test /auth/team-login
+    const adminRes = await request(app.getHttpServer())
+      .post('/api/v1/platform/users')
+      .set('Authorization', `Bearer ${superToken}`)
+      .send({
+        name: 'Team Admin',
+        email: 'admin.team@company.internal',
+        temporaryPassword: 'AdminPermanent#2026',
+        accountKind: 'PLATFORM_MANAGER',
+        role: PlatformRole.PLATFORM_MANAGER,
+        assignedBusinessIds: [org.id],
+        selectedPermissions: [
+          PERMISSION_KEYS.DASHBOARD_VIEW,
+          PERMISSION_KEYS.BUSINESSES_VIEW,
+        ],
+      })
+      .expect(201);
+    expect(adminRes.body.data.user.mustChangePassword).toBe(false);
+
+    const adminLogin = await request(app.getHttpServer())
+      .post('/api/v1/auth/team-login')
+      .send({
+        email: '  ADMIN.TEAM@company.internal ',
+        password: 'AdminPermanent#2026',
+      })
+      .expect(200);
+    expect(adminLogin.body.data.accountType).toBe('PLATFORM_ADMIN');
+    expect(adminLogin.body.data.admin.mustChangePassword).toBe(false);
+    const adminToken = adminLogin.body.data.tokens.accessToken as string;
+
+    await request(app.getHttpServer())
+      .get('/api/v1/platform/organizations')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+
+    // 3. Create MANAGER, STAFF, and VIEWER (BUSINESS_USER) and test /auth/team-login
+    const businessRoles: Array<{
+      name: string;
+      email: string;
+      role: OrganizationRole;
+    }> = [
+      {
+        name: 'Team Manager',
+        email: 'manager.team@company.internal',
+        role: OrganizationRole.BUSINESS_MANAGER,
+      },
+      {
+        name: 'Team Staff',
+        email: 'staff.team@company.internal',
+        role: OrganizationRole.BUSINESS_STAFF,
+      },
+      {
+        name: 'Team Viewer',
+        email: 'viewer.team@company.internal',
+        role: OrganizationRole.BUSINESS_VIEWER,
+      },
+    ];
+
+    let managerId = '';
+    let managerToken = '';
+
+    for (const entry of businessRoles) {
+      const created = await request(app.getHttpServer())
+        .post('/api/v1/platform/users')
+        .set('Authorization', `Bearer ${superToken}`)
+        .send({
+          name: entry.name,
+          email: entry.email,
+          temporaryPassword: 'TeamPermanent#2026',
+          accountKind: 'BUSINESS_USER',
+          role: entry.role,
+          assignedBusinessIds: [org.id],
+          selectedPermissions: [
+            PERMISSION_KEYS.DASHBOARD_VIEW,
+            PERMISSION_KEYS.LOCATIONS_VIEW,
+          ],
+        })
+        .expect(201);
+      expect(created.body.data.user.mustChangePassword).toBe(false);
+
+      const login = await request(app.getHttpServer())
+        .post('/api/v1/auth/team-login')
+        .send({
+          email: entry.email,
+          password: 'TeamPermanent#2026',
+        })
+        .expect(200);
+      expect(login.body.data.accountType).toBe('BUSINESS_USER');
+      expect(login.body.data.user.mustChangePassword).toBe(false);
+
+      if (entry.role === OrganizationRole.BUSINESS_MANAGER) {
+        managerId = created.body.data.user.id as string;
+        managerToken = login.body.data.tokens.accessToken as string;
+      }
+    }
+
+    // 4. Wrong password returns 401
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/team-login')
+      .send({
+        email: 'manager.team@company.internal',
+        password: 'WrongPassword#9999',
+      })
+      .expect(401);
+
+    // 5. Self-service password change & forgot-password are forbidden (403)
+    await request(app.getHttpServer())
+      .post('/api/v1/users/me/change-password')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({
+        currentPassword: 'TeamPermanent#2026',
+        newPassword: 'SelfChanged#2026',
+      })
+      .expect(403);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/password-reset/request')
+      .send({ email: 'manager.team@company.internal' })
+      .expect(403);
+
+    // 6. Super Admin password reset invalidates old session (sessionVersion) & old password
+    await request(app.getHttpServer())
+      .patch(`/api/v1/platform/users/BUSINESS_USER/${managerId}`)
+      .set('Authorization', `Bearer ${superToken}`)
+      .send({ temporaryPassword: 'ResetBySuperAdmin#2026' })
+      .expect(200);
+
+    // Old token invalidated via sessionVersion
+    await request(app.getHttpServer())
+      .get('/api/v1/users/me')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .expect(401);
+
+    // Old password rejected
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/team-login')
+      .send({
+        email: 'manager.team@company.internal',
+        password: 'TeamPermanent#2026',
+      })
+      .expect(401);
+
+    // New password succeeds immediately with mustChangePassword=false
+    const resetLogin = await request(app.getHttpServer())
+      .post('/api/v1/auth/team-login')
+      .send({
+        email: 'manager.team@company.internal',
+        password: 'ResetBySuperAdmin#2026',
+      })
+      .expect(200);
+    expect(resetLogin.body.data.user.mustChangePassword).toBe(false);
+
+    // 7. Suspended account cannot sign in via /auth/team-login
+    await request(app.getHttpServer())
+      .patch(`/api/v1/platform/users/BUSINESS_USER/${managerId}`)
+      .set('Authorization', `Bearer ${superToken}`)
+      .send({ status: 'SUSPENDED' })
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/team-login')
+      .send({
+        email: 'manager.team@company.internal',
+        password: 'ResetBySuperAdmin#2026',
+      })
+      .expect(401);
+
+    // 8. Cross-model duplicate email prevention across User & PlatformAdmin (409)
+    await request(app.getHttpServer())
+      .post('/api/v1/platform/users')
+      .set('Authorization', `Bearer ${superToken}`)
+      .send({
+        name: 'Duplicate Business User',
+        email: 'admin.team@company.internal',
+        temporaryPassword: 'DupPassword#2026',
+        accountKind: 'BUSINESS_USER',
+        role: OrganizationRole.BUSINESS_STAFF,
+        assignedBusinessIds: [org.id],
+        selectedPermissions: [PERMISSION_KEYS.DASHBOARD_VIEW],
+      })
+      .expect(409);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/platform/users')
+      .set('Authorization', `Bearer ${superToken}`)
+      .send({
+        name: 'Duplicate Platform Admin',
+        email: 'staff.team@company.internal',
+        temporaryPassword: 'DupPassword#2026',
+        accountKind: 'PLATFORM_MANAGER',
+        role: PlatformRole.PLATFORM_MANAGER,
+        assignedBusinessIds: [org.id],
+        selectedPermissions: [PERMISSION_KEYS.DASHBOARD_VIEW],
+      })
+      .expect(409);
+
+    // 9. Ambiguous legacy duplicate record in both User and PlatformAdmin fails closed (401)
+    await prisma.platformAdmin.create({
+      data: {
+        email: 'ambiguous.team@company.internal',
+        name: 'Ambiguous Admin',
+        passwordHash: await hashPassword('AmbiguousPass#2026'),
+        role: PlatformRole.PLATFORM_MANAGER,
+        status: PlatformAdminStatus.ACTIVE,
+        mustChangePassword: false,
+      },
+    });
+    await prisma.user.create({
+      data: {
+        email: 'ambiguous.team@company.internal',
+        name: 'Ambiguous User',
+        passwordHash: await hashPassword('AmbiguousPass#2026'),
+        mustChangePassword: false,
+      },
+    });
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/team-login')
+      .send({
+        email: 'ambiguous.team@company.internal',
+        password: 'AmbiguousPass#2026',
+      })
+      .expect(401);
   });
 });

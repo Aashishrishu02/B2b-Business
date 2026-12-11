@@ -21,7 +21,7 @@ import { useAsyncQuery } from '../../hooks/useAsyncQuery';
 import { OrganizationType } from '../../types/api';
 
 export function SettingsPage() {
-  const { user, activeOrg, canManageOrg, refreshWorkspace, logout, logoutAll } =
+  const { user, activeOrg, canManageOrg, refreshWorkspace, logoutAll } =
     useAuth();
   const orgId = activeOrg?.organization.id ?? null;
 
@@ -35,11 +35,6 @@ export function SettingsPage() {
     tone: 'success' | 'warning' | 'error';
     message: string;
   } | null>(null);
-
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [pwSaving, setPwSaving] = useState(false);
-  const [pwErr, setPwErr] = useState<string | null>(null);
 
   const [orgDraft, setOrgDraft] = useState<{
     orgId: string;
@@ -114,23 +109,6 @@ export function SettingsPage() {
       });
     } finally {
       setVerifyLoading(false);
-    }
-  };
-
-  const handleChangePassword = async (e: FormEvent) => {
-    e.preventDefault();
-    setPwErr(null);
-    if (newPassword.length < 10) {
-      setPwErr('New password must be at least 10 characters.');
-      return;
-    }
-    setPwSaving(true);
-    try {
-      await usersApi.changePassword({ currentPassword, newPassword });
-      await logout();
-    } catch (err) {
-      setPwErr(extractApiError(err).message);
-      setPwSaving(false);
     }
   };
 
@@ -236,45 +214,23 @@ export function SettingsPage() {
           <CardHeader>
             <CardTitle>Password &amp; Sessions</CardTitle>
             <CardDescription>
-              Changing your password immediately revokes all active refresh
-              sessions.
+              Team account passwords are managed exclusively by your Super Admin.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {pwErr && <Alert tone="error">{pwErr}</Alert>}
-
-            <form onSubmit={handleChangePassword} className="space-y-4">
-              <Input
-                id="settings-current-pw"
-                type="password"
-                label="Current password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                required
-              />
-              <Input
-                id="settings-new-pw"
-                type="password"
-                label="New password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                required
-                minLength={10}
-                maxLength={128}
-              />
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => void logoutAll()}
-                >
-                  Revoke all sessions
-                </Button>
-                <Button type="submit" isLoading={pwSaving}>
-                  Change password
-                </Button>
-              </div>
-            </form>
+            <Alert tone="info">
+              Your assigned password remains valid until your Super Admin resets
+              it. Contact your Super Admin if you need a password reset.
+            </Alert>
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => void logoutAll()}
+              >
+                Revoke all sessions
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>

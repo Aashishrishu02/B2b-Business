@@ -168,11 +168,11 @@ describe('B2B SaaS Foundation (e2e)', () => {
       .send({ refreshToken: secondRefresh })
       .expect(401);
 
-    // Password reset without delivery provider returns 503
+    // Self-service password reset is disabled (Super Admin controlled) -> 403
     await request(app.getHttpServer())
       .post('/api/v1/auth/password-reset/request')
       .send({ email: 'alice@business.com' })
-      .expect(503);
+      .expect(403);
   });
 
   it('enforces strict cross-tenant isolation and organization role RBAC', async () => {
@@ -590,12 +590,12 @@ describe('B2B SaaS Foundation (e2e)', () => {
       .send({ email: 'nobody@example.com', password: 'WrongPassword123!' })
       .expect(429);
 
-    // Password reset request enforces 5 req/min limit (6th returns 429)
+    // Password reset request enforces 5 req/min limit (5x 403, 6th returns 429)
     for (let i = 0; i < 5; i++) {
       await request(app.getHttpServer())
         .post('/api/v1/auth/password-reset/request')
         .send({ email: 'nobody@example.com' })
-        .expect(503);
+        .expect(403);
     }
     await request(app.getHttpServer())
       .post('/api/v1/auth/password-reset/request')

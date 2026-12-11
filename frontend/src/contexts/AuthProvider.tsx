@@ -49,14 +49,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const me = await usersApi.getMe();
     setUser(me);
 
-    if (me.mustChangePassword) {
-      setOrganizations([]);
-      setInvitations([]);
-      setActiveOrgId(null);
-      tenantTokenStorage.setActiveOrganizationId(null);
-      return;
-    }
-
     const [orgs, pendingInvites] = await Promise.all([
       organizationsApi.listMyOrganizations(),
       organizationsApi.listInvitations(),
