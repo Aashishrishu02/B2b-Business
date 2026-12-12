@@ -59,6 +59,7 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
     readStoredId(PLATFORM_ACTIVE_LOCATION_KEY),
   );
   const locationsRequest = useRef(0);
+  const locationsAbort = useRef<AbortController | null>(null);
   const activeBusinessIdRef = useRef<string | null>(activeBusinessId);
   const activeLocationIdRef = useRef<string | null>(activeLocationId);
 
@@ -77,6 +78,7 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clearState = useCallback(() => {
+    locationsAbort.current?.abort();
     locationsRequest.current += 1;
     platformTokenStorage.clearTokens();
     writeStoredId(PLATFORM_ACTIVE_BUSINESS_KEY, null);
@@ -92,6 +94,9 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
 
   const loadLocationsForBusiness = useCallback(
     async (organizationId: string | null) => {
+      locationsAbort.current?.abort();
+      const controller = new AbortController();
+      locationsAbort.current = controller;
       const request = ++locationsRequest.current;
       if (!organizationId) {
         setActiveBusinessLocations([]);
@@ -106,11 +111,11 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
           organizationId,
           page: 1,
           limit: 100,
-        });
+        }, controller.signal);
         if (request !== locationsRequest.current || activeBusinessIdRef.current !== organizationId) return;
         setActiveBusinessLocations(res.items);
-        const currentLocId =
-          activeLocationIdRef.current ?? readStoredId(PLATFORM_ACTIVE_LOCATION_KEY);
+        // null explicitly means All Locations; never resurrect a stored location hint.
+        const currentLocId = activeLocationIdRef.current;
         if (currentLocId) {
           const valid = res.items.some(
             (loc) =>
@@ -226,12 +231,20 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
       setIsLoading(true);
       setError(null);
       try {
+        performance.mark('google-session-exchange-start');
         const res = await platformApiService.exchangeSuperAdminGoogleCode(code);
+        performance.mark('google-session-exchange-end');
+        performance.measure('google-session-exchange', 'google-session-exchange-start', 'google-session-exchange-end');
         platformTokenStorage.setTokens(res.tokens);
-        const profile = await platformApiService.getMe();
-        setAdmin(profile);
+        // The exchange already returns the verified session profile.
+        setAdmin(res.admin);
         setGbpAuthNotice(res.gbpAuthorization);
-        await loadBusinesses();
+        // Portfolio loading must not hold the OAuth redirect or dashboard shell.
+        performance.mark('google-portfolio-start');
+        void loadBusinesses().catch((err) => setError(extractApiError(err).message)).finally(() => {
+          performance.mark('google-portfolio-end');
+          performance.measure('google-portfolio', 'google-portfolio-start', 'google-portfolio-end');
+        });
         return { returnPath: res.returnPath || '/dashboard' };
       } catch (err) {
         const apiErr = extractApiError(err);

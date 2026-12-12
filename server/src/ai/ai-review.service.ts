@@ -107,10 +107,10 @@ export function parseReviewAiAnalysisFromAudit(
       : [],
     riskLevel: (typeof obj.riskLevel === 'string'
       ? obj.riskLevel
-      : 'LOW') as ReviewAiAnalysisResult['riskLevel'],
+      : 'UNKNOWN') as ReviewAiAnalysisResult['riskLevel'],
     safetyWarnings: Array.isArray(obj.safetyWarnings)
       ? obj.safetyWarnings.filter((w): w is string => typeof w === 'string')
-      : [],
+      : ['Missing safety analysis'],
     model: typeof obj.model === 'string' ? obj.model : 'gemini',
     analyzedAt:
       typeof obj.analyzedAt === 'string'
@@ -955,6 +955,13 @@ export class AiReviewService {
   }
 
   private async saveJobStatus(record: AiJobStatusRecord): Promise<void> {
+    if(record.status==='FAILED') {
+      try { await this.prisma.auditLog.create({data:{actorType:'SYSTEM',organizationId:record.organizationId,
+        action:'NOTIFY_AI',resourceType:'Review',resourceId:record.reviewId,
+        metadata:{category:'AI',title:'AI reply generation failed',severity:'WARNING',locationId:record.locationId,eventKey:'ai-failed:'+record.id}}}); }
+      catch { this.logger.warn('AI failure notification event could not be persisted'); }
+    }
+
     const mapKey = `${record.organizationId}:${record.reviewId}`;
     this.fallbackJobStore.set(record.id, record);
     this.fallbackReviewLatestMap.set(mapKey, record.id);

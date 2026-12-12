@@ -1,3 +1,9 @@
+
+
+
+
+import {useAuth} from './contexts/auth-context';
+
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import {
@@ -58,11 +64,6 @@ const AiAssistantPage = lazy(() =>
     default: m.AiAssistantPage,
   })),
 );
-const AnalyticsPage = lazy(() =>
-  import('./pages/tenant/AnalyticsPage').then((m) => ({
-    default: m.AnalyticsPage,
-  })),
-);
 const DashboardPage = lazy(() =>
   import('./pages/tenant/DashboardPage').then((m) => ({
     default: m.DashboardPage,
@@ -104,6 +105,8 @@ const PublishingHistoryPage = lazy(() =>
   })),
 );
 
+function UnifiedPostsSwitch({media=false}:{media?:boolean}){const {admin}=usePlatformAuth();const {activeOrg}=useAuth();return admin?<PlatformBusinessTabPage tab={media?'media':'posts'}/>:activeOrg?(media?<MediaStudio key={activeOrg.organization.id} businessId={activeOrg.organization.id} tenant/>:<PostsStudio key={activeOrg.organization.id} businessId={activeOrg.organization.id} tenant/>):<p>Select a workspace to open Content Studio.</p>;}
+
 function UnifiedDashboardSwitch() {
   const { admin } = usePlatformAuth();
   return admin ? <PlatformDashboardPage /> : <DashboardPage />;
@@ -128,18 +131,11 @@ function UnifiedAiAssistantSwitch() {
   return admin ? <PlatformBusinessTabPage tab="reviews" /> : <AiAssistantPage />;
 }
 
-function UnifiedAnalyticsSwitch() {
-  const { admin } = usePlatformAuth();
-  return admin ? (
-    <PlatformBusinessTabPage tab="analytics" />
-  ) : (
-    <AnalyticsPage />
-  );
-}
+function UnifiedAnalyticsSwitch(){return <AdvancedAnalyticsPage/>;}
 
 function UnifiedSettingsSwitch() {
   const { admin } = usePlatformAuth();
-  return admin ? <PlatformBusinessTabPage tab="settings" /> : <SettingsPage />;
+  return <><div className="px-6 pt-5"><Link to="/settings/notifications" className="text-sm font-medium text-indigo-600">Notification preferences</Link></div>{admin ? <PlatformBusinessTabPage tab="settings" /> : <SettingsPage />}</>;
 }
 
 function NotFoundPage() {
@@ -195,6 +191,8 @@ export function App() {
                   />
 
                   <Route element={<UnifiedShell />}>
+ <Route element={<RequireUnifiedPermission permission={PERMISSION_KEYS.NOTIFICATIONS_VIEW}/>}><Route path="/notifications" element={<NotificationCenterPage/>}/></Route>
+ <Route element={<RequireUnifiedPermission permission={PERMISSION_KEYS.NOTIFICATIONS_PREFERENCES}/>}><Route path="/settings/notifications" element={<NotificationSettingsPage/>}/></Route>
                     <Route
                       element={
                         <RequireUnifiedPermission
@@ -287,27 +285,27 @@ export function App() {
 
                     <Route
                       element={
-                        <RequirePlatformPermission
+                        <RequireUnifiedPermission
                           permission={PERMISSION_KEYS.POSTS_VIEW}
                         />
                       }
                     >
                       <Route
                         path="/posts"
-                        element={<PlatformBusinessTabPage tab="posts" />}
+                        element={<UnifiedPostsSwitch />}
                       />
                     </Route>
 
                     <Route
                       element={
-                        <RequirePlatformPermission
+                        <RequireUnifiedPermission
                           permission={PERMISSION_KEYS.MEDIA_VIEW}
                         />
                       }
                     >
                       <Route
                         path="/media"
-                        element={<PlatformBusinessTabPage tab="media" />}
+                        element={<UnifiedPostsSwitch media />}
                       />
                     </Route>
 
@@ -390,3 +388,13 @@ export function App() {
 }
 
 export default App;
+
+const NotificationCenterPage = lazy(() => import('./pages/tenant/NotificationCenterPage').then(m => ({default: m.NotificationCenterPage})));
+
+const NotificationSettingsPage = lazy(() => import('./components/notifications/NotificationPreferences').then(m => ({default: m.NotificationSettingsPage})));
+
+const AdvancedAnalyticsPage = lazy(() => import('./pages/tenant/AdvancedAnalyticsPage').then(m => ({default: m.AdvancedAnalyticsPage})));
+
+const MediaStudio = lazy(() => import('./pages/platform/MediaStudio').then(m => ({default: m.MediaStudio})));
+
+const PostsStudio = lazy(() => import('./pages/platform/PostsStudio').then(m => ({default: m.PostsStudio})));

@@ -272,6 +272,7 @@ export type PlatformAdminWhereInput = {
   lastLoginAt?: Prisma.DateTimeNullableFilter<"PlatformAdmin"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"PlatformAdmin"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PlatformAdmin"> | Date | string
+  notifications?: Prisma.NotificationListRelationFilter
   refreshSessions?: Prisma.PlatformRefreshSessionListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   updatedConfigs?: Prisma.PlatformConfigListRelationFilter
@@ -303,6 +304,7 @@ export type PlatformAdminOrderByWithRelationInput = {
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  notifications?: Prisma.NotificationOrderByRelationAggregateInput
   refreshSessions?: Prisma.PlatformRefreshSessionOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   updatedConfigs?: Prisma.PlatformConfigOrderByRelationAggregateInput
@@ -337,6 +339,7 @@ export type PlatformAdminWhereUniqueInput = Prisma.AtLeast<{
   lastLoginAt?: Prisma.DateTimeNullableFilter<"PlatformAdmin"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"PlatformAdmin"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PlatformAdmin"> | Date | string
+  notifications?: Prisma.NotificationListRelationFilter
   refreshSessions?: Prisma.PlatformRefreshSessionListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   updatedConfigs?: Prisma.PlatformConfigListRelationFilter
@@ -406,6 +409,7 @@ export type PlatformAdminCreateInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
@@ -437,6 +441,7 @@ export type PlatformAdminUncheckedCreateInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
@@ -468,6 +473,7 @@ export type PlatformAdminUpdateInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
@@ -499,6 +505,7 @@ export type PlatformAdminUncheckedUpdateInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
@@ -719,6 +726,22 @@ export type PlatformAdminUpdateOneWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.PlatformAdminUpdateWithoutAuditLogsInput>, Prisma.PlatformAdminUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type PlatformAdminCreateNestedOneWithoutNotificationsInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutNotificationsInput, Prisma.PlatformAdminUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutNotificationsInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+}
+
+export type PlatformAdminUpdateOneWithoutNotificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutNotificationsInput, Prisma.PlatformAdminUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutNotificationsInput
+  upsert?: Prisma.PlatformAdminUpsertWithoutNotificationsInput
+  disconnect?: Prisma.PlatformAdminWhereInput | boolean
+  delete?: Prisma.PlatformAdminWhereInput | boolean
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutNotificationsInput, Prisma.PlatformAdminUpdateWithoutNotificationsInput>, Prisma.PlatformAdminUncheckedUpdateWithoutNotificationsInput>
+}
+
 export type PlatformAdminCreateNestedOneWithoutLocAutomationConsentsInput = {
   create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutLocAutomationConsentsInput, Prisma.PlatformAdminUncheckedCreateWithoutLocAutomationConsentsInput>
   connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutLocAutomationConsentsInput
@@ -920,6 +943,7 @@ export type PlatformAdminCreateWithoutRefreshSessionsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
   permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
@@ -950,6 +974,7 @@ export type PlatformAdminUncheckedCreateWithoutRefreshSessionsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
@@ -996,6 +1021,7 @@ export type PlatformAdminUpdateWithoutRefreshSessionsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
   permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
@@ -1026,6 +1052,7 @@ export type PlatformAdminUncheckedUpdateWithoutRefreshSessionsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
@@ -1056,6 +1083,7 @@ export type PlatformAdminCreateWithoutUpdatedConfigsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
@@ -1086,6 +1114,7 @@ export type PlatformAdminUncheckedCreateWithoutUpdatedConfigsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
@@ -1132,6 +1161,7 @@ export type PlatformAdminUpdateWithoutUpdatedConfigsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
@@ -1162,6 +1192,7 @@ export type PlatformAdminUncheckedUpdateWithoutUpdatedConfigsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
@@ -1192,6 +1223,7 @@ export type PlatformAdminCreateWithoutOrgAutomationConsentsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
@@ -1222,6 +1254,7 @@ export type PlatformAdminUncheckedCreateWithoutOrgAutomationConsentsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
@@ -1268,6 +1301,7 @@ export type PlatformAdminUpdateWithoutOrgAutomationConsentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
@@ -1298,6 +1332,7 @@ export type PlatformAdminUncheckedUpdateWithoutOrgAutomationConsentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
@@ -1328,6 +1363,7 @@ export type PlatformAdminCreateWithoutAuditLogsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
   permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
@@ -1358,6 +1394,7 @@ export type PlatformAdminUncheckedCreateWithoutAuditLogsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
@@ -1404,6 +1441,7 @@ export type PlatformAdminUpdateWithoutAuditLogsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
   permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
@@ -1434,7 +1472,148 @@ export type PlatformAdminUncheckedUpdateWithoutAuditLogsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUncheckedUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUncheckedUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminCreateWithoutNotificationsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminUncheckedCreateWithoutNotificationsInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  role?: $Enums.PlatformRole
+  status?: $Enums.PlatformAdminStatus
+  mustChangePassword?: boolean
+  passwordResetAt?: Date | string | null
+  sessionVersion?: number
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
+  updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUncheckedCreateNestedManyWithoutPlatformAdminInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedCreateNestedManyWithoutPlatformAdminInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUncheckedCreateNestedManyWithoutTargetPlatformAdminInput
+  orgAutomationConsents?: Prisma.OrganizationUncheckedCreateNestedManyWithoutAutomationConsentByAdminInput
+  locAutomationConsents?: Prisma.LocationUncheckedCreateNestedManyWithoutAutoPublishConsentByAdminInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUncheckedCreateNestedManyWithoutActorAdminInput
+  assignedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutAssignedReviewerAdminInput
+  approvedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutApprovedByAdminInput
+  rejectedReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutRejectedByAdminInput
+  reviewAudits?: Prisma.ReviewAuditUncheckedCreateNestedManyWithoutActorPlatformAdminInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutAuthorPlatformAdminInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutRequestedByAdminInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUncheckedCreateNestedManyWithoutCancelledByAdminInput
+}
+
+export type PlatformAdminCreateOrConnectWithoutNotificationsInput = {
+  where: Prisma.PlatformAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutNotificationsInput, Prisma.PlatformAdminUncheckedCreateWithoutNotificationsInput>
+}
+
+export type PlatformAdminUpsertWithoutNotificationsInput = {
+  update: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutNotificationsInput, Prisma.PlatformAdminUncheckedUpdateWithoutNotificationsInput>
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutNotificationsInput, Prisma.PlatformAdminUncheckedCreateWithoutNotificationsInput>
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+export type PlatformAdminUpdateToOneWithWhereWithoutNotificationsInput = {
+  where?: Prisma.PlatformAdminWhereInput
+  data: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutNotificationsInput, Prisma.PlatformAdminUncheckedUpdateWithoutNotificationsInput>
+}
+
+export type PlatformAdminUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
+  updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
+  permissionGrants?: Prisma.PlatformPermissionGrantUpdateManyWithoutPlatformAdminNestedInput
+  businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUpdateManyWithoutPlatformAdminNestedInput
+  permissionChangesAsTarget?: Prisma.PermissionChangeLogUpdateManyWithoutTargetPlatformAdminNestedInput
+  orgAutomationConsents?: Prisma.OrganizationUpdateManyWithoutAutomationConsentByAdminNestedInput
+  locAutomationConsents?: Prisma.LocationUpdateManyWithoutAutoPublishConsentByAdminNestedInput
+  automationPolicyChanges?: Prisma.AutomationPolicyHistoryUpdateManyWithoutActorAdminNestedInput
+  assignedReviews?: Prisma.ReviewUpdateManyWithoutAssignedReviewerAdminNestedInput
+  approvedReviews?: Prisma.ReviewUpdateManyWithoutApprovedByAdminNestedInput
+  rejectedReviews?: Prisma.ReviewUpdateManyWithoutRejectedByAdminNestedInput
+  reviewAudits?: Prisma.ReviewAuditUpdateManyWithoutActorPlatformAdminNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutAuthorPlatformAdminNestedInput
+  requestedPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutRequestedByAdminNestedInput
+  cancelledPublishAttempts?: Prisma.ReplyPublishAttemptUpdateManyWithoutCancelledByAdminNestedInput
+}
+
+export type PlatformAdminUncheckedUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  status?: Prisma.EnumPlatformAdminStatusFieldUpdateOperationsInput | $Enums.PlatformAdminStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
   permissionGrants?: Prisma.PlatformPermissionGrantUncheckedUpdateManyWithoutPlatformAdminNestedInput
   businessAssignments?: Prisma.PlatformManagerBusinessAssignmentUncheckedUpdateManyWithoutPlatformAdminNestedInput
@@ -1464,6 +1643,7 @@ export type PlatformAdminCreateWithoutLocAutomationConsentsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
@@ -1494,6 +1674,7 @@ export type PlatformAdminUncheckedCreateWithoutLocAutomationConsentsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
@@ -1540,6 +1721,7 @@ export type PlatformAdminUpdateWithoutLocAutomationConsentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
@@ -1570,6 +1752,7 @@ export type PlatformAdminUncheckedUpdateWithoutLocAutomationConsentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
@@ -1600,6 +1783,7 @@ export type PlatformAdminCreateWithoutAssignedReviewsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
@@ -1630,6 +1814,7 @@ export type PlatformAdminUncheckedCreateWithoutAssignedReviewsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
@@ -1665,6 +1850,7 @@ export type PlatformAdminCreateWithoutApprovedReviewsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
@@ -1695,6 +1881,7 @@ export type PlatformAdminUncheckedCreateWithoutApprovedReviewsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
@@ -1730,6 +1917,7 @@ export type PlatformAdminCreateWithoutRejectedReviewsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
@@ -1760,6 +1948,7 @@ export type PlatformAdminUncheckedCreateWithoutRejectedReviewsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
@@ -1806,6 +1995,7 @@ export type PlatformAdminUpdateWithoutAssignedReviewsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
@@ -1836,6 +2026,7 @@ export type PlatformAdminUncheckedUpdateWithoutAssignedReviewsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
@@ -1877,6 +2068,7 @@ export type PlatformAdminUpdateWithoutApprovedReviewsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
@@ -1907,6 +2099,7 @@ export type PlatformAdminUncheckedUpdateWithoutApprovedReviewsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
@@ -1948,6 +2141,7 @@ export type PlatformAdminUpdateWithoutRejectedReviewsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
@@ -1978,6 +2172,7 @@ export type PlatformAdminUncheckedUpdateWithoutRejectedReviewsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
@@ -2008,6 +2203,7 @@ export type PlatformAdminCreateWithoutReviewRepliesInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
@@ -2038,6 +2234,7 @@ export type PlatformAdminUncheckedCreateWithoutReviewRepliesInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
@@ -2084,6 +2281,7 @@ export type PlatformAdminUpdateWithoutReviewRepliesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
@@ -2114,6 +2312,7 @@ export type PlatformAdminUncheckedUpdateWithoutReviewRepliesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
@@ -2144,6 +2343,7 @@ export type PlatformAdminCreateWithoutReviewAuditsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
@@ -2174,6 +2374,7 @@ export type PlatformAdminUncheckedCreateWithoutReviewAuditsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
@@ -2220,6 +2421,7 @@ export type PlatformAdminUpdateWithoutReviewAuditsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
@@ -2250,6 +2452,7 @@ export type PlatformAdminUncheckedUpdateWithoutReviewAuditsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
@@ -2280,6 +2483,7 @@ export type PlatformAdminCreateWithoutPermissionGrantsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
@@ -2310,6 +2514,7 @@ export type PlatformAdminUncheckedCreateWithoutPermissionGrantsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
@@ -2356,6 +2561,7 @@ export type PlatformAdminUpdateWithoutPermissionGrantsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
@@ -2386,6 +2592,7 @@ export type PlatformAdminUncheckedUpdateWithoutPermissionGrantsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
@@ -2416,6 +2623,7 @@ export type PlatformAdminCreateWithoutBusinessAssignmentsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
@@ -2446,6 +2654,7 @@ export type PlatformAdminUncheckedCreateWithoutBusinessAssignmentsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
@@ -2492,6 +2701,7 @@ export type PlatformAdminUpdateWithoutBusinessAssignmentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
@@ -2522,6 +2732,7 @@ export type PlatformAdminUncheckedUpdateWithoutBusinessAssignmentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
@@ -2552,6 +2763,7 @@ export type PlatformAdminCreateWithoutPermissionChangesAsTargetInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
@@ -2582,6 +2794,7 @@ export type PlatformAdminUncheckedCreateWithoutPermissionChangesAsTargetInput = 
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
@@ -2628,6 +2841,7 @@ export type PlatformAdminUpdateWithoutPermissionChangesAsTargetInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
@@ -2658,6 +2872,7 @@ export type PlatformAdminUncheckedUpdateWithoutPermissionChangesAsTargetInput = 
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
@@ -2688,6 +2903,7 @@ export type PlatformAdminCreateWithoutAutomationPolicyChangesInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
@@ -2718,6 +2934,7 @@ export type PlatformAdminUncheckedCreateWithoutAutomationPolicyChangesInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
@@ -2764,6 +2981,7 @@ export type PlatformAdminUpdateWithoutAutomationPolicyChangesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
@@ -2794,6 +3012,7 @@ export type PlatformAdminUncheckedUpdateWithoutAutomationPolicyChangesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
@@ -2824,6 +3043,7 @@ export type PlatformAdminCreateWithoutRequestedPublishAttemptsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
@@ -2854,6 +3074,7 @@ export type PlatformAdminUncheckedCreateWithoutRequestedPublishAttemptsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
@@ -2889,6 +3110,7 @@ export type PlatformAdminCreateWithoutCancelledPublishAttemptsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigCreateNestedManyWithoutUpdatedByAdminInput
@@ -2919,6 +3141,7 @@ export type PlatformAdminUncheckedCreateWithoutCancelledPublishAttemptsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPlatformAdminInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedCreateNestedManyWithoutPlatformAdminInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPlatformAdminInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedCreateNestedManyWithoutUpdatedByAdminInput
@@ -2965,6 +3188,7 @@ export type PlatformAdminUpdateWithoutRequestedPublishAttemptsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
@@ -2995,6 +3219,7 @@ export type PlatformAdminUncheckedUpdateWithoutRequestedPublishAttemptsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
@@ -3036,6 +3261,7 @@ export type PlatformAdminUpdateWithoutCancelledPublishAttemptsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUpdateManyWithoutUpdatedByAdminNestedInput
@@ -3066,6 +3292,7 @@ export type PlatformAdminUncheckedUpdateWithoutCancelledPublishAttemptsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPlatformAdminNestedInput
   refreshSessions?: Prisma.PlatformRefreshSessionUncheckedUpdateManyWithoutPlatformAdminNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPlatformAdminNestedInput
   updatedConfigs?: Prisma.PlatformConfigUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
@@ -3089,6 +3316,7 @@ export type PlatformAdminUncheckedUpdateWithoutCancelledPublishAttemptsInput = {
  */
 
 export type PlatformAdminCountOutputType = {
+  notifications: number
   refreshSessions: number
   auditLogs: number
   updatedConfigs: number
@@ -3108,6 +3336,7 @@ export type PlatformAdminCountOutputType = {
 }
 
 export type PlatformAdminCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  notifications?: boolean | PlatformAdminCountOutputTypeCountNotificationsArgs
   refreshSessions?: boolean | PlatformAdminCountOutputTypeCountRefreshSessionsArgs
   auditLogs?: boolean | PlatformAdminCountOutputTypeCountAuditLogsArgs
   updatedConfigs?: boolean | PlatformAdminCountOutputTypeCountUpdatedConfigsArgs
@@ -3134,6 +3363,13 @@ export type PlatformAdminCountOutputTypeDefaultArgs<ExtArgs extends runtime.Type
    * Select specific fields to fetch from the PlatformAdminCountOutputType
    */
   select?: Prisma.PlatformAdminCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * PlatformAdminCountOutputType without action
+ */
+export type PlatformAdminCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NotificationWhereInput
 }
 
 /**
@@ -3262,6 +3498,7 @@ export type PlatformAdminSelect<ExtArgs extends runtime.Types.Extensions.Interna
   lastLoginAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  notifications?: boolean | Prisma.PlatformAdmin$notificationsArgs<ExtArgs>
   refreshSessions?: boolean | Prisma.PlatformAdmin$refreshSessionsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.PlatformAdmin$auditLogsArgs<ExtArgs>
   updatedConfigs?: boolean | Prisma.PlatformAdmin$updatedConfigsArgs<ExtArgs>
@@ -3328,6 +3565,7 @@ export type PlatformAdminSelectScalar = {
 
 export type PlatformAdminOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "role" | "status" | "mustChangePassword" | "passwordResetAt" | "sessionVersion" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["platformAdmin"]>
 export type PlatformAdminInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  notifications?: boolean | Prisma.PlatformAdmin$notificationsArgs<ExtArgs>
   refreshSessions?: boolean | Prisma.PlatformAdmin$refreshSessionsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.PlatformAdmin$auditLogsArgs<ExtArgs>
   updatedConfigs?: boolean | Prisma.PlatformAdmin$updatedConfigsArgs<ExtArgs>
@@ -3352,6 +3590,7 @@ export type PlatformAdminIncludeUpdateManyAndReturn<ExtArgs extends runtime.Type
 export type $PlatformAdminPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PlatformAdmin"
   objects: {
+    notifications: Prisma.$NotificationPayload<ExtArgs>[]
     refreshSessions: Prisma.$PlatformRefreshSessionPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     updatedConfigs: Prisma.$PlatformConfigPayload<ExtArgs>[]
@@ -3776,6 +4015,7 @@ readonly fields: PlatformAdminFieldRefs;
  */
 export interface Prisma__PlatformAdminClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  notifications<T extends Prisma.PlatformAdmin$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   refreshSessions<T extends Prisma.PlatformAdmin$refreshSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$refreshSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformRefreshSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.PlatformAdmin$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   updatedConfigs<T extends Prisma.PlatformAdmin$updatedConfigsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$updatedConfigsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformConfigPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4223,6 +4463,30 @@ export type PlatformAdminDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many PlatformAdmins to delete.
    */
   limit?: number
+}
+
+/**
+ * PlatformAdmin.notifications
+ */
+export type PlatformAdmin$notificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Notification
+   */
+  select?: Prisma.NotificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Notification
+   */
+  omit?: Prisma.NotificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationInclude<ExtArgs> | null
+  where?: Prisma.NotificationWhereInput
+  orderBy?: Prisma.NotificationOrderByWithRelationInput | Prisma.NotificationOrderByWithRelationInput[]
+  cursor?: Prisma.NotificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NotificationScalarFieldEnum | Prisma.NotificationScalarFieldEnum[]
 }
 
 /**

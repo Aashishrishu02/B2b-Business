@@ -139,13 +139,13 @@ export const platformApiService = {
     businessStatus?: OrganizationStatus;
     googleConnectionStatus?: GoogleConnectionStatus;
     search?: string;
-  }): Promise<{
+  }, signal?: AbortSignal): Promise<{
     items: PlatformLocationPortfolioItem[];
     meta?: PaginationMeta;
   }> {
     const res = await platformApi.get<
       ApiSuccessResponse<PlatformLocationPortfolioItem[]>
-    >('/platform/locations', { params });
+    >('/platform/locations', { params, signal });
     return {
       items: res.data.data,
       meta: res.data.meta,
@@ -523,7 +523,7 @@ export const platformApiService = {
     };
     gbpAuthorization: {
       granted: boolean;
-      status: 'SYNC_QUEUED' | 'SCOPE_DECLINED' | 'SYNC_QUEUE_ERROR';
+      status: 'SYNC_QUEUED' | 'SCOPE_DECLINED' | 'SYNC_QUEUE_ERROR' | 'UP_TO_DATE';
       connectionId?: string;
       syncJobId?: string;
       message: string;
@@ -541,7 +541,7 @@ export const platformApiService = {
         };
         gbpAuthorization: {
           granted: boolean;
-          status: 'SYNC_QUEUED' | 'SCOPE_DECLINED' | 'SYNC_QUEUE_ERROR';
+          status: 'SYNC_QUEUED' | 'SCOPE_DECLINED' | 'SYNC_QUEUE_ERROR' | 'UP_TO_DATE';
           connectionId?: string;
           syncJobId?: string;
           message: string;

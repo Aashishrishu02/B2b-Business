@@ -25,6 +25,8 @@ export type AggregateBusinessPost = {
 }
 
 export type BusinessPostMinAggregateOutputType = {
+  scheduledAt: Date | null
+  demoPublished: boolean | null
   id: string | null
   organizationId: string | null
   locationId: string | null
@@ -43,6 +45,8 @@ export type BusinessPostMinAggregateOutputType = {
 }
 
 export type BusinessPostMaxAggregateOutputType = {
+  scheduledAt: Date | null
+  demoPublished: boolean | null
   id: string | null
   organizationId: string | null
   locationId: string | null
@@ -61,6 +65,9 @@ export type BusinessPostMaxAggregateOutputType = {
 }
 
 export type BusinessPostCountAggregateOutputType = {
+  studioData: number
+  scheduledAt: number
+  demoPublished: number
   id: number
   organizationId: number
   locationId: number
@@ -83,6 +90,8 @@ export type BusinessPostCountAggregateOutputType = {
 
 
 export type BusinessPostMinAggregateInputType = {
+  scheduledAt?: true
+  demoPublished?: true
   id?: true
   organizationId?: true
   locationId?: true
@@ -101,6 +110,8 @@ export type BusinessPostMinAggregateInputType = {
 }
 
 export type BusinessPostMaxAggregateInputType = {
+  scheduledAt?: true
+  demoPublished?: true
   id?: true
   organizationId?: true
   locationId?: true
@@ -119,6 +130,9 @@ export type BusinessPostMaxAggregateInputType = {
 }
 
 export type BusinessPostCountAggregateInputType = {
+  studioData?: true
+  scheduledAt?: true
+  demoPublished?: true
   id?: true
   organizationId?: true
   locationId?: true
@@ -212,6 +226,9 @@ export type BusinessPostGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 export type BusinessPostGroupByOutputType = {
+  studioData: runtime.JsonValue | null
+  scheduledAt: Date | null
+  demoPublished: boolean
   id: string
   organizationId: string
   locationId: string
@@ -253,6 +270,9 @@ export type BusinessPostWhereInput = {
   AND?: Prisma.BusinessPostWhereInput | Prisma.BusinessPostWhereInput[]
   OR?: Prisma.BusinessPostWhereInput[]
   NOT?: Prisma.BusinessPostWhereInput | Prisma.BusinessPostWhereInput[]
+  studioData?: Prisma.JsonNullableFilter<"BusinessPost">
+  scheduledAt?: Prisma.DateTimeNullableFilter<"BusinessPost"> | Date | string | null
+  demoPublished?: Prisma.BoolFilter<"BusinessPost"> | boolean
   id?: Prisma.UuidFilter<"BusinessPost"> | string
   organizationId?: Prisma.UuidFilter<"BusinessPost"> | string
   locationId?: Prisma.UuidFilter<"BusinessPost"> | string
@@ -275,6 +295,9 @@ export type BusinessPostWhereInput = {
 }
 
 export type BusinessPostOrderByWithRelationInput = {
+  studioData?: Prisma.SortOrderInput | Prisma.SortOrder
+  scheduledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  demoPublished?: Prisma.SortOrder
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   locationId?: Prisma.SortOrder
@@ -302,6 +325,9 @@ export type BusinessPostWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.BusinessPostWhereInput | Prisma.BusinessPostWhereInput[]
   OR?: Prisma.BusinessPostWhereInput[]
   NOT?: Prisma.BusinessPostWhereInput | Prisma.BusinessPostWhereInput[]
+  studioData?: Prisma.JsonNullableFilter<"BusinessPost">
+  scheduledAt?: Prisma.DateTimeNullableFilter<"BusinessPost"> | Date | string | null
+  demoPublished?: Prisma.BoolFilter<"BusinessPost"> | boolean
   organizationId?: Prisma.UuidFilter<"BusinessPost"> | string
   locationId?: Prisma.UuidFilter<"BusinessPost"> | string
   googlePostName?: Prisma.StringFilter<"BusinessPost"> | string
@@ -323,6 +349,9 @@ export type BusinessPostWhereUniqueInput = Prisma.AtLeast<{
 }, "id" | "locationId_googlePostName">
 
 export type BusinessPostOrderByWithAggregationInput = {
+  studioData?: Prisma.SortOrderInput | Prisma.SortOrder
+  scheduledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  demoPublished?: Prisma.SortOrder
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   locationId?: Prisma.SortOrder
@@ -349,6 +378,9 @@ export type BusinessPostScalarWhereWithAggregatesInput = {
   AND?: Prisma.BusinessPostScalarWhereWithAggregatesInput | Prisma.BusinessPostScalarWhereWithAggregatesInput[]
   OR?: Prisma.BusinessPostScalarWhereWithAggregatesInput[]
   NOT?: Prisma.BusinessPostScalarWhereWithAggregatesInput | Prisma.BusinessPostScalarWhereWithAggregatesInput[]
+  studioData?: Prisma.JsonNullableWithAggregatesFilter<"BusinessPost">
+  scheduledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"BusinessPost"> | Date | string | null
+  demoPublished?: Prisma.BoolWithAggregatesFilter<"BusinessPost"> | boolean
   id?: Prisma.UuidWithAggregatesFilter<"BusinessPost"> | string
   organizationId?: Prisma.UuidWithAggregatesFilter<"BusinessPost"> | string
   locationId?: Prisma.UuidWithAggregatesFilter<"BusinessPost"> | string
@@ -369,6 +401,9 @@ export type BusinessPostScalarWhereWithAggregatesInput = {
 }
 
 export type BusinessPostCreateInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Date | string | null
+  demoPublished?: boolean
   id?: string
   googlePostName: string
   topicType?: string | null
@@ -389,6 +424,9 @@ export type BusinessPostCreateInput = {
 }
 
 export type BusinessPostUncheckedCreateInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Date | string | null
+  demoPublished?: boolean
   id?: string
   organizationId: string
   locationId: string
@@ -409,6 +447,9 @@ export type BusinessPostUncheckedCreateInput = {
 }
 
 export type BusinessPostUpdateInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  demoPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   googlePostName?: Prisma.StringFieldUpdateOperationsInput | string
   topicType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -429,6 +470,9 @@ export type BusinessPostUpdateInput = {
 }
 
 export type BusinessPostUncheckedUpdateInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  demoPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   locationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -449,6 +493,9 @@ export type BusinessPostUncheckedUpdateInput = {
 }
 
 export type BusinessPostCreateManyInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Date | string | null
+  demoPublished?: boolean
   id?: string
   organizationId: string
   locationId: string
@@ -469,6 +516,9 @@ export type BusinessPostCreateManyInput = {
 }
 
 export type BusinessPostUpdateManyMutationInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  demoPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   googlePostName?: Prisma.StringFieldUpdateOperationsInput | string
   topicType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -487,6 +537,9 @@ export type BusinessPostUpdateManyMutationInput = {
 }
 
 export type BusinessPostUncheckedUpdateManyInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  demoPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   locationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -522,6 +575,9 @@ export type BusinessPostLocationIdGooglePostNameCompoundUniqueInput = {
 }
 
 export type BusinessPostCountOrderByAggregateInput = {
+  studioData?: Prisma.SortOrder
+  scheduledAt?: Prisma.SortOrder
+  demoPublished?: Prisma.SortOrder
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   locationId?: Prisma.SortOrder
@@ -542,6 +598,8 @@ export type BusinessPostCountOrderByAggregateInput = {
 }
 
 export type BusinessPostMaxOrderByAggregateInput = {
+  scheduledAt?: Prisma.SortOrder
+  demoPublished?: Prisma.SortOrder
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   locationId?: Prisma.SortOrder
@@ -560,6 +618,8 @@ export type BusinessPostMaxOrderByAggregateInput = {
 }
 
 export type BusinessPostMinOrderByAggregateInput = {
+  scheduledAt?: Prisma.SortOrder
+  demoPublished?: Prisma.SortOrder
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   locationId?: Prisma.SortOrder
@@ -662,6 +722,9 @@ export type BusinessPostUncheckedUpdateManyWithoutLocationNestedInput = {
 }
 
 export type BusinessPostCreateWithoutOrganizationInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Date | string | null
+  demoPublished?: boolean
   id?: string
   googlePostName: string
   topicType?: string | null
@@ -681,6 +744,9 @@ export type BusinessPostCreateWithoutOrganizationInput = {
 }
 
 export type BusinessPostUncheckedCreateWithoutOrganizationInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Date | string | null
+  demoPublished?: boolean
   id?: string
   locationId: string
   googlePostName: string
@@ -729,6 +795,9 @@ export type BusinessPostScalarWhereInput = {
   AND?: Prisma.BusinessPostScalarWhereInput | Prisma.BusinessPostScalarWhereInput[]
   OR?: Prisma.BusinessPostScalarWhereInput[]
   NOT?: Prisma.BusinessPostScalarWhereInput | Prisma.BusinessPostScalarWhereInput[]
+  studioData?: Prisma.JsonNullableFilter<"BusinessPost">
+  scheduledAt?: Prisma.DateTimeNullableFilter<"BusinessPost"> | Date | string | null
+  demoPublished?: Prisma.BoolFilter<"BusinessPost"> | boolean
   id?: Prisma.UuidFilter<"BusinessPost"> | string
   organizationId?: Prisma.UuidFilter<"BusinessPost"> | string
   locationId?: Prisma.UuidFilter<"BusinessPost"> | string
@@ -749,6 +818,9 @@ export type BusinessPostScalarWhereInput = {
 }
 
 export type BusinessPostCreateWithoutLocationInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Date | string | null
+  demoPublished?: boolean
   id?: string
   googlePostName: string
   topicType?: string | null
@@ -768,6 +840,9 @@ export type BusinessPostCreateWithoutLocationInput = {
 }
 
 export type BusinessPostUncheckedCreateWithoutLocationInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Date | string | null
+  demoPublished?: boolean
   id?: string
   organizationId: string
   googlePostName: string
@@ -813,6 +888,9 @@ export type BusinessPostUpdateManyWithWhereWithoutLocationInput = {
 }
 
 export type BusinessPostCreateManyOrganizationInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Date | string | null
+  demoPublished?: boolean
   id?: string
   locationId: string
   googlePostName: string
@@ -832,6 +910,9 @@ export type BusinessPostCreateManyOrganizationInput = {
 }
 
 export type BusinessPostUpdateWithoutOrganizationInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  demoPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   googlePostName?: Prisma.StringFieldUpdateOperationsInput | string
   topicType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -851,6 +932,9 @@ export type BusinessPostUpdateWithoutOrganizationInput = {
 }
 
 export type BusinessPostUncheckedUpdateWithoutOrganizationInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  demoPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   locationId?: Prisma.StringFieldUpdateOperationsInput | string
   googlePostName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -870,6 +954,9 @@ export type BusinessPostUncheckedUpdateWithoutOrganizationInput = {
 }
 
 export type BusinessPostUncheckedUpdateManyWithoutOrganizationInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  demoPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   locationId?: Prisma.StringFieldUpdateOperationsInput | string
   googlePostName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -889,6 +976,9 @@ export type BusinessPostUncheckedUpdateManyWithoutOrganizationInput = {
 }
 
 export type BusinessPostCreateManyLocationInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Date | string | null
+  demoPublished?: boolean
   id?: string
   organizationId: string
   googlePostName: string
@@ -908,6 +998,9 @@ export type BusinessPostCreateManyLocationInput = {
 }
 
 export type BusinessPostUpdateWithoutLocationInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  demoPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   googlePostName?: Prisma.StringFieldUpdateOperationsInput | string
   topicType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -927,6 +1020,9 @@ export type BusinessPostUpdateWithoutLocationInput = {
 }
 
 export type BusinessPostUncheckedUpdateWithoutLocationInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  demoPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   googlePostName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -946,6 +1042,9 @@ export type BusinessPostUncheckedUpdateWithoutLocationInput = {
 }
 
 export type BusinessPostUncheckedUpdateManyWithoutLocationInput = {
+  studioData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  demoPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   googlePostName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -967,6 +1066,9 @@ export type BusinessPostUncheckedUpdateManyWithoutLocationInput = {
 
 
 export type BusinessPostSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  studioData?: boolean
+  scheduledAt?: boolean
+  demoPublished?: boolean
   id?: boolean
   organizationId?: boolean
   locationId?: boolean
@@ -989,6 +1091,9 @@ export type BusinessPostSelect<ExtArgs extends runtime.Types.Extensions.Internal
 }, ExtArgs["result"]["businessPost"]>
 
 export type BusinessPostSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  studioData?: boolean
+  scheduledAt?: boolean
+  demoPublished?: boolean
   id?: boolean
   organizationId?: boolean
   locationId?: boolean
@@ -1011,6 +1116,9 @@ export type BusinessPostSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
 }, ExtArgs["result"]["businessPost"]>
 
 export type BusinessPostSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  studioData?: boolean
+  scheduledAt?: boolean
+  demoPublished?: boolean
   id?: boolean
   organizationId?: boolean
   locationId?: boolean
@@ -1033,6 +1141,9 @@ export type BusinessPostSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
 }, ExtArgs["result"]["businessPost"]>
 
 export type BusinessPostSelectScalar = {
+  studioData?: boolean
+  scheduledAt?: boolean
+  demoPublished?: boolean
   id?: boolean
   organizationId?: boolean
   locationId?: boolean
@@ -1052,7 +1163,7 @@ export type BusinessPostSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BusinessPostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "locationId" | "googlePostName" | "topicType" | "state" | "languageCode" | "summary" | "searchUrl" | "callToAction" | "media" | "googleCreatedAt" | "googleUpdatedAt" | "contentCachedAt" | "retentionExpiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["businessPost"]>
+export type BusinessPostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"studioData" | "scheduledAt" | "demoPublished" | "id" | "organizationId" | "locationId" | "googlePostName" | "topicType" | "state" | "languageCode" | "summary" | "searchUrl" | "callToAction" | "media" | "googleCreatedAt" | "googleUpdatedAt" | "contentCachedAt" | "retentionExpiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["businessPost"]>
 export type BusinessPostInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   location?: boolean | Prisma.LocationDefaultArgs<ExtArgs>
@@ -1073,6 +1184,9 @@ export type $BusinessPostPayload<ExtArgs extends runtime.Types.Extensions.Intern
     location: Prisma.$LocationPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    studioData: runtime.JsonValue | null
+    scheduledAt: Date | null
+    demoPublished: boolean
     id: string
     organizationId: string
     locationId: string
@@ -1173,8 +1287,8 @@ export interface BusinessPostDelegate<ExtArgs extends runtime.Types.Extensions.I
    * // Get first 10 BusinessPosts
    * const businessPosts = await prisma.businessPost.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const businessPostWithIdOnly = await prisma.businessPost.findMany({ select: { id: true } })
+   * // Only select the `studioData`
+   * const businessPostWithStudioDataOnly = await prisma.businessPost.findMany({ select: { studioData: true } })
    * 
    */
   findMany<T extends BusinessPostFindManyArgs>(args?: Prisma.SelectSubset<T, BusinessPostFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BusinessPostPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1218,9 +1332,9 @@ export interface BusinessPostDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Create many BusinessPosts and only return the `id`
-   * const businessPostWithIdOnly = await prisma.businessPost.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many BusinessPosts and only return the `studioData`
+   * const businessPostWithStudioDataOnly = await prisma.businessPost.createManyAndReturn({
+   *   select: { studioData: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1309,9 +1423,9 @@ export interface BusinessPostDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Update zero or more BusinessPosts and only return the `id`
-   * const businessPostWithIdOnly = await prisma.businessPost.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more BusinessPosts and only return the `studioData`
+   * const businessPostWithStudioDataOnly = await prisma.businessPost.updateManyAndReturn({
+   *   select: { studioData: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1515,6 +1629,9 @@ export interface Prisma__BusinessPostClient<T, Null = never, ExtArgs extends run
  * Fields of the BusinessPost model
  */
 export interface BusinessPostFieldRefs {
+  readonly studioData: Prisma.FieldRef<"BusinessPost", 'Json'>
+  readonly scheduledAt: Prisma.FieldRef<"BusinessPost", 'DateTime'>
+  readonly demoPublished: Prisma.FieldRef<"BusinessPost", 'Boolean'>
   readonly id: Prisma.FieldRef<"BusinessPost", 'String'>
   readonly organizationId: Prisma.FieldRef<"BusinessPost", 'String'>
   readonly locationId: Prisma.FieldRef<"BusinessPost", 'String'>

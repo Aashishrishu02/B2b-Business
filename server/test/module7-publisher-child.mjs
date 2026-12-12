@@ -1,0 +1,25 @@
+// Exclusively owned QA worker; all Google transport terminates at a loopback mock.
+import 'reflect-metadata';
+import {ConfigService} from '@nestjs/config';
+import {Worker} from 'bullmq';
+import {PrismaService} from '../dist/prisma/prisma.service.js';
+import {RedisService} from '../dist/queue/redis.service.js';
+import {PermissionsService} from '../dist/permissions/permissions.service.js';
+import {TenantAccessPolicyService} from '../dist/agency/tenant-access-policy.service.js';
+import {AuditService} from '../dist/audit/audit.service.js';
+import {EmergencyStopService} from '../dist/automation/emergency-stop.service.js';
+import {AutomationSettingsService} from '../dist/automation/automation-settings.service.js';
+import {ReplyPublishingService} from '../dist/automation/reply-publishing.service.js';
+import {ReplyPublishingProcessor} from '../dist/automation/reply-publishing.processor.js';
+import {assertIsolatedQaEnvironment} from '../dist/common/utils/qa-isolation.guard.js';
+assertIsolatedQaEnvironment(process.env);
+const [queueName,endpoint]=process.argv.slice(2);
+if(new URL(endpoint).hostname!=='127.0.0.1'||!queueName.startsWith('m7-publish-'))throw Error('Invalid QA target');
+const prisma=new PrismaService(new ConfigService(process.env));await prisma.$connect();
+const redis=new RedisService(new ConfigService({redis:{url:process.env.REDIS_URL}}));await redis.onModuleInit();
+const permissions=new PermissionsService(prisma),access=new TenantAccessPolicyService(prisma,permissions),audit=new AuditService(prisma,{}),stop=new EmergencyStopService(prisma,audit),settings=new AutomationSettingsService(prisma,audit,permissions,access,stop);
+const api={getReview:async()=>({}),replyToReview:async()=>{const response=await fetch(endpoint,{method:'PUT',body:'synthetic reply'});return response.json();}};
+const service=new ReplyPublishingService(prisma,audit,permissions,access,settings,stop,api,{getAuthorizedClient:async()=>({})},new ConfigService({LIVE_GBP_PUBLISH_ENABLED:'true'}),redis);
+const processor=new ReplyPublishingProcessor(service);
+new Worker(queueName,(job,token)=>processor.process(job,token),{connection:{host:'127.0.0.1',port:16379,db:15},lockDuration:300,stalledInterval:100,maxStalledCount:1});
+process.send?.('ready');

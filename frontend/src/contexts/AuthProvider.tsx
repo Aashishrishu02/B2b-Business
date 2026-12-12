@@ -46,14 +46,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const loadWorkspace = useCallback(async () => {
-    const me = await usersApi.getMe();
-    setUser(me);
-
-    const [orgs, pendingInvites] = await Promise.all([
+    const [me, orgs, pendingInvites] = await Promise.all([
+      usersApi.getMe(),
       organizationsApi.listMyOrganizations(),
       organizationsApi.listInvitations(),
     ]);
 
+    setUser(me);
     setOrganizations(orgs);
     setInvitations(pendingInvites);
 

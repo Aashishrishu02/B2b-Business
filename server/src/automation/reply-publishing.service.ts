@@ -162,7 +162,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
         updatedAt?: string;
         updatedByAdminId?: string;
       };
-      const configEnabled = Boolean(parsed.enabled);
+      const configEnabled = parsed?.enabled === true;
       return {
         envEnabled,
         configEnabled,
@@ -664,6 +664,12 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
       return { outcome: 'SKIPPED', reason: `Attempt already ${attempt.status}` };
     }
 
+    // A restarted worker cannot know whether an interrupted PUT reached Google.
+    // Preserve that uncertainty; only explicit reconciliation may resolve it.
+    if (attempt.status === PublishAttemptStatus.PUBLISHING) {
+      await this.prisma.replyPublishAttempt.update({where:{id:attempt.id},data:{status:PublishAttemptStatus.RECONCILIATION_REQUIRED,lastErrorCategory:'INTERRUPTED_PUBLICATION',lastErrorMessage:'Previous publication interrupted; reconcile remote state before retry.'}});
+      return {outcome:'PERMANENT_FAILURE',reason:'INTERRUPTED_PUBLICATION'};
+    }
     const releaseLock = await this.acquireReviewLock(attempt.reviewId);
     try {
       // Immediate Pre-Publish Revalidation
@@ -736,6 +742,9 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
       if (
         review.reviewRevision !== attempt.reviewRevision ||
         review.draftVersion !== attempt.draftVersion ||
+        review.approvedReviewRevision !== attempt.reviewRevision ||
+        review.approvedDraftVersion !== attempt.draftVersion ||
+        review.approvalSource !== attempt.approvalSource ||
         (review.finalReply ?? '').trim() !== attempt.replyTextSnapshot
       ) {
         await this.markBlocked(
@@ -841,8 +850,8 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
             lastErrorMessage: parsedGet.message.slice(0, 500),
           },
         });
-        await this.prisma.review.update({
-          where: { id: review.id },
+        await this.prisma.review.updateMany({
+          where: { id: review.id, status: review.status, reviewRevision: attempt.reviewRevision, draftVersion: attempt.draftVersion, finalReply: attempt.replyTextSnapshot },
           data: {
             status: ReviewStatus.FAILED,
             lastPublishError:
@@ -858,14 +867,14 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
           ? new Date(remoteReview.reviewReply.updateTime)
           : new Date();
         if (existingRemoteReply === attempt.replyTextSnapshot.trim()) {
-          await this.finalizePublishedSuccess(
+          const finalized = await this.finalizePublishedSuccess(
             attempt,
             review,
             existingRemoteReply,
             remoteUpdatedAt,
             true,
           );
-          return { outcome: 'RECONCILED' };
+          return finalized ? { outcome: 'RECONCILED' } : { outcome: 'PERMANENT_FAILURE', reason: 'LOCAL_STATE_CHANGED_AFTER_REMOTE_WRITE' };
         }
         // Different external reply exists -> block and preserve remote reply without overwriting
         await this.prisma.$transaction(async (tx) => {
@@ -879,8 +888,8 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
               remoteVerifiedAt: new Date(),
             },
           });
-          await tx.review.update({
-            where: { id: review.id },
+          await tx.review.updateMany({
+            where: { id: review.id, status: review.status, reviewRevision: attempt.reviewRevision, draftVersion: attempt.draftVersion, finalReply: attempt.replyTextSnapshot },
             data: {
               publishedReply: existingRemoteReply,
               publishedReplyUpdatedAt: remoteUpdatedAt,
@@ -893,7 +902,46 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
         return { outcome: 'BLOCKED', reason: 'EXTERNAL_REPLY_EXISTS' };
       }
 
+      // Remote verification can take time. Revalidate mutable policy, actors and
+      // snapshot again immediately before PUT, after the awaited Google GET.
+      const [preWriteStop, preWriteLive, currentReview] = await Promise.all([
+        this.emergencyStopService.getStatus(),
+        this.getLivePublishingStatus(),
+        this.prisma.review.findFirst({
+          where: { id: attempt.reviewId, organizationId: attempt.organizationId, locationId: attempt.locationId },
+          include: { organization: { select: { id: true, type: true } } },
+        }),
+      ]);
+      let currentPolicyValid = true;
+      if (attempt.approvalSource === ApprovalSource.AUTOMATION) {
+        const currentPolicy = await this.settingsService.resolveEffectiveLocationPolicy(attempt.organizationId, attempt.locationId);
+        currentPolicyValid = currentPolicy.effective.autoPublishEligible &&
+          currentReview?.automationPolicyVersion === effectivePolicyRevision(currentPolicy) &&
+          currentReview.starRating >= currentPolicy.effective.minAutoPublishRating &&
+          currentReview.starRating <= currentPolicy.effective.maxAutoPublishRating;
+      } else if (currentReview) {
+        currentPolicyValid = await this.verifyHumanAuthorizationStillValid(currentReview, attempt);
+      }
+      if (!preWriteStop.verified || preWriteStop.active || !preWriteLive.effectiveEnabled ||
+          !currentPolicyValid || !currentReview || currentReview.status !== ReviewStatus.PUBLISH_QUEUED ||
+          currentReview.publishedReply !== null || currentReview.reviewRevision !== attempt.reviewRevision ||
+          currentReview.draftVersion !== attempt.draftVersion ||
+          currentReview.approvedReviewRevision !== attempt.reviewRevision ||
+          currentReview.approvedDraftVersion !== attempt.draftVersion ||
+          currentReview.approvalSource !== attempt.approvalSource ||
+          (currentReview.finalReply ?? '').trim() !== attempt.replyTextSnapshot) {
+        await this.markBlocked(attempt, 'PRE_WRITE_AUTHORIZATION_CHANGED',
+          'Authorization, policy or review state changed during remote verification', ReviewStatus.PENDING_APPROVAL);
+        return { outcome: 'BLOCKED', reason: 'PRE_WRITE_AUTHORIZATION_CHANGED' };
+      }
+
+      // A slow GET may outlive the Redis lease. Never write with lost ownership.
+      if (!(await releaseLock.owned())) {
+        await this.prisma.replyPublishAttempt.update({where:{id:attempt.id},data:{status:PublishAttemptStatus.RECONCILIATION_REQUIRED,lastErrorCategory:'PUBLISH_LOCK_LOST',lastErrorMessage:'Publishing lease lost during remote verification; manual reconciliation required.'}});
+        return {outcome:'PERMANENT_FAILURE',reason:'PUBLISH_LOCK_LOST'};
+      }
       // Execute Google Business Profile PUT reply
+      let remoteWriteCompleted = false;
       try {
         const replyRes = await this.apiClient.replyToReview(
           auth,
@@ -902,18 +950,29 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
           review.googleReviewId,
           attempt.replyTextSnapshot,
         );
+        remoteWriteCompleted = true;
+        if (!(await releaseLock.owned())) {
+          await this.prisma.replyPublishAttempt.update({where:{id:attempt.id},data:{status:PublishAttemptStatus.RECONCILIATION_REQUIRED,lastErrorCategory:'PUBLISH_LOCK_LOST_AFTER_WRITE',lastErrorMessage:'Remote request completed after publishing lease was lost; explicit reconciliation required.'}});
+          return {outcome:'PERMANENT_FAILURE',reason:'PUBLISH_LOCK_LOST_AFTER_WRITE'};
+        }
         const remoteUpdatedAt = replyRes.updateTime
           ? new Date(replyRes.updateTime)
           : new Date();
-        await this.finalizePublishedSuccess(
+        const finalized = await this.finalizePublishedSuccess(
           attempt,
           review,
           replyRes.comment ?? attempt.replyTextSnapshot,
           remoteUpdatedAt,
           false,
         );
-        return { outcome: 'PUBLISHED' };
+        return finalized ? { outcome: 'PUBLISHED' } : { outcome: 'PERMANENT_FAILURE', reason: 'LOCAL_STATE_CHANGED_AFTER_REMOTE_WRITE' };
       } catch (pubErr) {
+        if (remoteWriteCompleted) {
+          // Persistence failure after a successful transport is an uncertain
+          // local outcome, never a reason to transmit another PUT.
+          await this.prisma.replyPublishAttempt.update({where:{id:attempt.id},data:{status:PublishAttemptStatus.RECONCILIATION_REQUIRED,lastErrorCategory:'POST_PUBLICATION_PERSISTENCE_FAILED',lastErrorMessage:'Remote write completed but local persistence failed; reconcile explicitly.'}});
+          return {outcome:'PERMANENT_FAILURE',reason:'POST_PUBLICATION_PERSISTENCE_FAILED'};
+        }
         const parsed = parseGoogleApiError(pubErr);
         if (
           parsed.category === 'QUOTA_ZERO' ||
@@ -971,8 +1030,8 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
               lastErrorMessage: parsed.message.slice(0, 500),
             },
           });
-          await tx.review.update({
-            where: { id: review.id },
+          await tx.review.updateMany({
+            where: { id: review.id, status: review.status, reviewRevision: attempt.reviewRevision, draftVersion: attempt.draftVersion, finalReply: attempt.replyTextSnapshot },
             data: {
               status: ReviewStatus.FAILED,
               lastPublishError: parsed.message.slice(0, 500),
@@ -999,7 +1058,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
         return { outcome: 'PERMANENT_FAILURE', reason: parsed.category };
       }
     } finally {
-      await releaseLock();
+      await releaseLock.release();
     }
   }
 
@@ -1157,8 +1216,8 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
             remoteVerifiedAt: new Date(),
           },
         });
-        await tx.review.update({
-          where: { id: review.id },
+        await tx.review.updateMany({
+          where: { id: review.id, status: review.status, reviewRevision: attempt.reviewRevision, draftVersion: attempt.draftVersion, finalReply: attempt.replyTextSnapshot },
           data: {
             publishedReply: remoteReply,
             publishedReplyUpdatedAt: remoteUpdatedAt,
@@ -1178,8 +1237,8 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
             'Verified on Google that no reply was published yet; safe to retry.',
         },
       });
-      await this.prisma.review.update({
-        where: { id: review.id },
+      await this.prisma.review.updateMany({
+        where: { id: review.id, status: review.status, reviewRevision: attempt.reviewRevision, draftVersion: attempt.draftVersion, finalReply: attempt.replyTextSnapshot },
         data: { status: ReviewStatus.APPROVED },
       });
     }
@@ -1300,6 +1359,9 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
       organizationId: string;
       locationId: string;
       reviewId: string;
+      reviewRevision: number;
+      draftVersion: number;
+      replyTextSnapshot: string;
       approvalSource: ApprovalSource;
       requestedByUserId: string | null;
       requestedByAdminId: string | null;
@@ -1308,9 +1370,39 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
     publishedComment: string,
     remoteUpdatedAt: Date,
     reconciled: boolean,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const now = new Date();
-    await this.prisma.$transaction(async (tx) => {
+    return this.prisma.$transaction(async (tx) => {
+      const persisted = await tx.review.updateMany({
+        where: {
+          id: review.id,
+          status: review.status,
+          reviewRevision: attempt.reviewRevision,
+          draftVersion: attempt.draftVersion,
+          finalReply: attempt.replyTextSnapshot,
+          publishedReply: null,
+        },
+        data: {
+          publishedReply: publishedComment,
+          publishedReplyUpdatedAt: remoteUpdatedAt,
+          publishedAt: now,
+          status: ReviewStatus.PUBLISHED,
+          lastPublishError: null,
+          automationVersion: { increment: 1 },
+        },
+      });
+      if (persisted.count !== 1) {
+        await tx.replyPublishAttempt.update({
+          where: { id: attempt.id },
+          data: {
+            status: PublishAttemptStatus.RECONCILIATION_REQUIRED,
+            remoteVerifiedAt: now,
+            lastErrorCategory: 'LOCAL_STATE_CHANGED_AFTER_REMOTE_WRITE',
+            lastErrorMessage: 'Remote reply observed, but local state changed during publication. Manual reconciliation required.',
+          },
+        });
+        return false;
+      }
       await tx.replyPublishAttempt.update({
         where: { id: attempt.id },
         data: {
@@ -1320,17 +1412,6 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
           lastErrorCategory: null,
           lastErrorCode: null,
           lastErrorMessage: null,
-        },
-      });
-      await tx.review.update({
-        where: { id: review.id },
-        data: {
-          publishedReply: publishedComment,
-          publishedReplyUpdatedAt: remoteUpdatedAt,
-          publishedAt: now,
-          status: ReviewStatus.PUBLISHED,
-          lastPublishError: null,
-          automationVersion: { increment: 1 },
         },
       });
       await tx.reviewReply.create({
@@ -1390,6 +1471,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
         },
         tx,
       );
+      return true;
     });
   }
 
@@ -1618,6 +1700,9 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
       ) {
         throw new ForbiddenException('Business access denied');
       }
+      if (mode === 'PUBLISH' && !scope.effectivePermissions.includes(PERMISSION_KEYS.REVIEWS_PUBLISH)) {
+        throw new ForbiddenException('Missing reviews.publish permission');
+      }
     }
 
     return review;
@@ -1653,22 +1738,22 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
     return attempt;
   }
 
-  private async acquireReviewLock(reviewId: string): Promise<() => Promise<void>> {
+  private async acquireReviewLock(reviewId: string): Promise<{ release: () => Promise<void>; owned: () => Promise<boolean> }> {
     const client = this.redisService?.getClient();
-    if (!client) return async () => {};
+    if (!client) return { release: async () => {}, owned: async () => false };
     const key = `review:pub-lock:${reviewId}`;
     const token = randomUUID();
     const res = await client.set(key, token, 'EX', 120, 'NX');
     if (res !== 'OK') {
       throw new Error(`Review ${reviewId} is already locked by another publisher`);
     }
-    return async () => {
+    return { owned: async () => (await client.get(key)) === token, release: async () => {
       try {
         await client.eval(RELEASE_LOCK_LUA, 1, key, token);
       } catch {
         // best-effort release
       }
-    };
+    } };
   }
 
   private toAuditActorType(actor: AutomationActor): AuditActorType {

@@ -7,7 +7,7 @@ import type {
 
 export interface GbpAuthNotice {
   granted: boolean;
-  status: 'SYNC_QUEUED' | 'SCOPE_DECLINED' | 'SYNC_QUEUE_ERROR';
+  status: 'SYNC_QUEUED' | 'SCOPE_DECLINED' | 'SYNC_QUEUE_ERROR' | 'UP_TO_DATE';
   connectionId?: string;
   syncJobId?: string;
   message: string;

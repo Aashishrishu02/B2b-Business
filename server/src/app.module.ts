@@ -1,3 +1,7 @@
+import { ReadCacheInterceptor } from './common/interceptors/read-cache.interceptor.js';
+import { WorkflowNotificationInterceptor } from './notifications/workflow-notification.interceptor.js';
+import {AdvancedAnalyticsModule} from './analytics/analytics.module.js';
+import {PostsModule} from './posts/posts.module.js';
 import 'dotenv/config';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
@@ -36,6 +40,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 @Module({
   imports: [
     AppConfigModule,
+    AdvancedAnalyticsModule,
+    PostsModule,
     ThrottlerModule.forRoot([
       {
         name: 'default',
@@ -70,7 +76,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   ],
   controllers: [AppController],
   providers: [
+    { provide: APP_INTERCEPTOR, useClass: ReadCacheInterceptor },
     AppService,
+    { provide: APP_INTERCEPTOR, useExisting: WorkflowNotificationInterceptor },
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,

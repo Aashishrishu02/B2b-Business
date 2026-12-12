@@ -64,6 +64,9 @@ export class EmergencyStopService {
       }
 
       const parsed = JSON.parse(row.value) as Partial<EmergencyStopState>;
+      if (!parsed || typeof parsed !== 'object' || typeof parsed.active !== 'boolean') {
+        throw new Error('Invalid Emergency Stop configuration');
+      }
       const state: EmergencyStopState = {
         active: Boolean(parsed.active),
         reason: typeof parsed.reason === 'string' ? parsed.reason : null,

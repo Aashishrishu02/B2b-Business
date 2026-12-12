@@ -1,6 +1,12 @@
 import { PlatformRole } from '../types/api';
 
 export const PERMISSION_KEYS = {
+  NOTIFICATIONS_VIEW: 'notifications.view_own',
+  NOTIFICATIONS_PREFERENCES: 'notifications.manage_own_preferences',
+  NOTIFICATIONS_BUSINESS: 'notifications.view_business',
+  NOTIFICATIONS_TEAM: 'notifications.manage_team',
+  NOTIFICATIONS_SYSTEM: 'notifications.view_system',
+  NOTIFICATIONS_POLICIES: 'notifications.manage_policies',
   // Dashboard
   DASHBOARD_VIEW: 'dashboard.view',
 
@@ -38,6 +44,11 @@ export const PERMISSION_KEYS = {
 
   // Posts
   POSTS_VIEW: 'posts.view',
+  POSTS_AI: 'posts.generate_ai',
+  POSTS_IMAGES: 'posts.generate_images',
+  POSTS_APPROVE: 'posts.approve',
+  POSTS_SCHEDULE: 'posts.schedule',
+  POSTS_AUTO: 'posts.manage_auto',
   POSTS_CREATE: 'posts.create',
   POSTS_EDIT: 'posts.edit',
   POSTS_PUBLISH: 'posts.publish',
@@ -45,11 +56,22 @@ export const PERMISSION_KEYS = {
 
   // Media
   MEDIA_VIEW: 'media.view',
+  MEDIA_EDIT: 'media.edit',
+  MEDIA_DOWNLOAD: 'media.download',
+  MEDIA_AI: 'media.generate_ai',
+  MEDIA_BRAND: 'media.manage_brand',
+  MEDIA_SYNC: 'media.sync',
+  MEDIA_PUBLISH: 'media.publish',
   MEDIA_UPLOAD: 'media.upload',
   MEDIA_DELETE: 'media.delete',
 
   // Analytics
   ANALYTICS_VIEW: 'analytics.view',
+  ANALYTICS_GOOGLE: 'analytics.google',
+  ANALYTICS_COMPARE: 'analytics.compare',
+  ANALYTICS_AI_USAGE: 'analytics.ai_usage',
+  ANALYTICS_TEAM: 'analytics.team',
+  ANALYTICS_INSIGHTS: 'analytics.insights',
   ANALYTICS_EXPORT: 'analytics.export',
 
   // Search Console

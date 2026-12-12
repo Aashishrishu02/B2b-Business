@@ -1,4 +1,4 @@
-import { platformApi, tenantApi } from './client';
+import { platformApi, tenantApi, tenantTokenStorage } from './client';
 import type { ApiSuccessResponse } from '../types/api';
 
 export type PublishAttemptStatus =
@@ -82,6 +82,18 @@ export interface RequestPublishPayload {
   expectedDraftVersion: number;
   expectedAutomationVersion: number;
 }
+
+// Publishing endpoints require organization membership even for global gate status.
+// Capture the active organization when each request is sent; preserve explicit headers.
+tenantApi.interceptors.request.use((config) => {
+  if (config.url?.startsWith('/publishing/')) {
+    const organizationId = tenantTokenStorage.getActiveOrganizationId();
+    if (organizationId && !config.headers['x-organization-id']) {
+      config.headers['x-organization-id'] = organizationId;
+    }
+  }
+  return config;
+});
 
 function getClient(mode: 'platform' | 'tenant') {
   return mode === 'platform' ? platformApi : tenantApi;

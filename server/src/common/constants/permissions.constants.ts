@@ -1,6 +1,12 @@
 import { OrganizationRole, PlatformRole } from '../../generated/prisma/enums.js';
 
 export const PERMISSION_KEYS = {
+  NOTIFICATIONS_VIEW: 'notifications.view_own',
+  NOTIFICATIONS_PREFERENCES: 'notifications.manage_own_preferences',
+  NOTIFICATIONS_BUSINESS: 'notifications.view_business',
+  NOTIFICATIONS_TEAM: 'notifications.manage_team',
+  NOTIFICATIONS_SYSTEM: 'notifications.view_system',
+  NOTIFICATIONS_POLICIES: 'notifications.manage_policies',
   // Dashboard
   DASHBOARD_VIEW: 'dashboard.view',
 
@@ -38,6 +44,11 @@ export const PERMISSION_KEYS = {
 
   // Posts
   POSTS_VIEW: 'posts.view',
+  POSTS_AI: 'posts.generate_ai',
+  POSTS_IMAGES: 'posts.generate_images',
+  POSTS_APPROVE: 'posts.approve',
+  POSTS_SCHEDULE: 'posts.schedule',
+  POSTS_AUTO: 'posts.manage_auto',
   POSTS_CREATE: 'posts.create',
   POSTS_EDIT: 'posts.edit',
   POSTS_PUBLISH: 'posts.publish',
@@ -45,11 +56,22 @@ export const PERMISSION_KEYS = {
 
   // Media
   MEDIA_VIEW: 'media.view',
+  MEDIA_EDIT: 'media.edit',
+  MEDIA_DOWNLOAD: 'media.download',
+  MEDIA_AI: 'media.generate_ai',
+  MEDIA_BRAND: 'media.manage_brand',
+  MEDIA_SYNC: 'media.sync',
+  MEDIA_PUBLISH: 'media.publish',
   MEDIA_UPLOAD: 'media.upload',
   MEDIA_DELETE: 'media.delete',
 
   // Analytics
   ANALYTICS_VIEW: 'analytics.view',
+  ANALYTICS_GOOGLE: 'analytics.google',
+  ANALYTICS_COMPARE: 'analytics.compare',
+  ANALYTICS_AI_USAGE: 'analytics.ai_usage',
+  ANALYTICS_TEAM: 'analytics.team',
+  ANALYTICS_INSIGHTS: 'analytics.insights',
   ANALYTICS_EXPORT: 'analytics.export',
 
   // Search Console
@@ -94,6 +116,7 @@ export const VALID_PERMISSION_SET = new Set<string>(ALL_PERMISSION_KEYS);
  * be granted to tenant business accounts (`UserPermissionGrant`).
  */
 export const PLATFORM_ONLY_PERMISSIONS = new Set<PermissionKey>([
+ PERMISSION_KEYS.NOTIFICATIONS_SYSTEM, PERMISSION_KEYS.NOTIFICATIONS_POLICIES,
   PERMISSION_KEYS.BUSINESSES_CREATE,
   PERMISSION_KEYS.BUSINESSES_DEACTIVATE,
   PERMISSION_KEYS.AUTOMATION_EMERGENCY_STOP,
@@ -113,6 +136,14 @@ export interface PermissionCatalogModule {
 }
 
 export const PERMISSION_CATALOG: readonly PermissionCatalogModule[] = [
+ { module: 'notifications', label: 'Notifications', description: 'Notification access and policies', implemented: true, actions: [
+ {key:PERMISSION_KEYS.NOTIFICATIONS_VIEW,action:'view_own',label:'View own notifications'},
+ {key:PERMISSION_KEYS.NOTIFICATIONS_PREFERENCES,action:'manage_own_preferences',label:'Manage own preferences'},
+ {key:PERMISSION_KEYS.NOTIFICATIONS_BUSINESS,action:'view_business',label:'View authorized business alerts'},
+ {key:PERMISSION_KEYS.NOTIFICATIONS_TEAM,action:'manage_team',label:'Manage team notification settings'},
+ {key:PERMISSION_KEYS.NOTIFICATIONS_SYSTEM,action:'view_system',label:'View system notifications',platformOnly:true},
+ {key:PERMISSION_KEYS.NOTIFICATIONS_POLICIES,action:'manage_policies',label:'Manage notification policies',platformOnly:true},
+ ]},
   {
     module: 'dashboard',
     label: 'Dashboard',
@@ -218,10 +249,15 @@ export const PERMISSION_CATALOG: readonly PermissionCatalogModule[] = [
   {
     module: 'posts',
     label: 'Posts',
-    description: 'GBP local posts (create/publish UI planned in Phase 5)',
-    implemented: false,
+    description: 'Posts and AI Content Studio with demo publishing',
+    implemented: true,
     actions: [
       { key: PERMISSION_KEYS.POSTS_VIEW, action: 'view', label: 'View posts' },
+      { key: PERMISSION_KEYS.POSTS_AUTO, action: 'auto', label: 'Manage Auto-Post' },
+      { key: PERMISSION_KEYS.POSTS_SCHEDULE, action: 'schedule', label: 'Schedule posts' },
+      { key: PERMISSION_KEYS.POSTS_APPROVE, action: 'approve', label: 'Approve posts' },
+      { key: PERMISSION_KEYS.POSTS_IMAGES, action: 'images', label: 'Generate AI images' },
+      { key: PERMISSION_KEYS.POSTS_AI, action: 'ai', label: 'Generate AI content' },
       { key: PERMISSION_KEYS.POSTS_CREATE, action: 'create', label: 'Create posts' },
       { key: PERMISSION_KEYS.POSTS_EDIT, action: 'edit', label: 'Edit posts' },
       { key: PERMISSION_KEYS.POSTS_PUBLISH, action: 'publish', label: 'Publish posts' },
@@ -231,10 +267,16 @@ export const PERMISSION_CATALOG: readonly PermissionCatalogModule[] = [
   {
     module: 'media',
     label: 'Media',
-    description: 'GBP photo assets (upload/delete UI planned in Phase 5)',
-    implemented: false,
+    description: 'Media & Photos Studio, brand assets and demo Google publishing',
+    implemented: true,
     actions: [
       { key: PERMISSION_KEYS.MEDIA_VIEW, action: 'view', label: 'View media' },
+      {key:PERMISSION_KEYS.MEDIA_PUBLISH,action:'publish',label:'Demo publish media'},
+      {key:PERMISSION_KEYS.MEDIA_SYNC,action:'sync',label:'Sync Google media'},
+      {key:PERMISSION_KEYS.MEDIA_BRAND,action:'brand',label:'Manage brand assets'},
+      {key:PERMISSION_KEYS.MEDIA_AI,action:'ai',label:'Generate AI images'},
+      {key:PERMISSION_KEYS.MEDIA_DOWNLOAD,action:'download',label:'Download media'},
+      {key:PERMISSION_KEYS.MEDIA_EDIT,action:'edit',label:'Edit media'},
       { key: PERMISSION_KEYS.MEDIA_UPLOAD, action: 'upload', label: 'Upload media' },
       { key: PERMISSION_KEYS.MEDIA_DELETE, action: 'delete', label: 'Delete media' },
     ],
@@ -246,6 +288,11 @@ export const PERMISSION_CATALOG: readonly PermissionCatalogModule[] = [
     implemented: true,
     actions: [
       { key: PERMISSION_KEYS.ANALYTICS_VIEW, action: 'view', label: 'View analytics' },
+      {key:PERMISSION_KEYS.ANALYTICS_INSIGHTS,action:'insights',label:'Analytics insights'},
+      {key:PERMISSION_KEYS.ANALYTICS_TEAM,action:'team',label:'Analytics team'},
+      {key:PERMISSION_KEYS.ANALYTICS_AI_USAGE,action:'ai_usage',label:'Analytics ai_usage'},
+      {key:PERMISSION_KEYS.ANALYTICS_COMPARE,action:'compare',label:'Analytics compare'},
+      {key:PERMISSION_KEYS.ANALYTICS_GOOGLE,action:'google',label:'Analytics google'},
       { key: PERMISSION_KEYS.ANALYTICS_EXPORT, action: 'export', label: 'Export analytics' },
     ],
   },
@@ -343,6 +390,7 @@ export const BUSINESS_ASSIGNABLE_PERMISSIONS: readonly PermissionKey[] =
   ALL_PERMISSION_KEYS.filter((k) => !PLATFORM_ONLY_PERMISSIONS.has(k));
 
 const MANAGER_BASE: PermissionKey[] = [
+ PERMISSION_KEYS.NOTIFICATIONS_VIEW, PERMISSION_KEYS.NOTIFICATIONS_PREFERENCES, PERMISSION_KEYS.NOTIFICATIONS_BUSINESS,
   PERMISSION_KEYS.DASHBOARD_VIEW,
   PERMISSION_KEYS.BUSINESSES_VIEW,
   PERMISSION_KEYS.BUSINESSES_EDIT,
@@ -380,6 +428,7 @@ const MANAGER_BASE: PermissionKey[] = [
 ];
 
 const STAFF_BASE: PermissionKey[] = [
+ PERMISSION_KEYS.NOTIFICATIONS_VIEW, PERMISSION_KEYS.NOTIFICATIONS_PREFERENCES, PERMISSION_KEYS.NOTIFICATIONS_BUSINESS,
   PERMISSION_KEYS.DASHBOARD_VIEW,
   PERMISSION_KEYS.BUSINESSES_VIEW,
   PERMISSION_KEYS.LOCATIONS_VIEW,
@@ -396,6 +445,7 @@ const STAFF_BASE: PermissionKey[] = [
 ];
 
 const VIEWER_BASE: PermissionKey[] = [
+ PERMISSION_KEYS.NOTIFICATIONS_VIEW, PERMISSION_KEYS.NOTIFICATIONS_PREFERENCES, PERMISSION_KEYS.NOTIFICATIONS_BUSINESS,
   PERMISSION_KEYS.DASHBOARD_VIEW,
   PERMISSION_KEYS.BUSINESSES_VIEW,
   PERMISSION_KEYS.LOCATIONS_VIEW,
@@ -422,6 +472,7 @@ export const BUSINESS_ROLE_PRESETS: Record<OrganizationRole, readonly Permission
 };
 
 export const PLATFORM_MANAGER_DEFAULT_PERMISSIONS: readonly PermissionKey[] = [
+ PERMISSION_KEYS.NOTIFICATIONS_VIEW, PERMISSION_KEYS.NOTIFICATIONS_PREFERENCES, PERMISSION_KEYS.NOTIFICATIONS_BUSINESS,
   PERMISSION_KEYS.DASHBOARD_VIEW,
   PERMISSION_KEYS.BUSINESSES_VIEW,
   PERMISSION_KEYS.BUSINESSES_CREATE,

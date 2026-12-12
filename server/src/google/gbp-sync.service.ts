@@ -1832,9 +1832,7 @@ export class GbpSyncService {
       connectionsCount,
       accountsCount,
       locations,
-      totalReviews,
       unansweredReviews,
-      ratingAgg,
       recentReviews,
       ratingDistributionRaw,
       performanceRows,
@@ -1874,17 +1872,10 @@ export class GbpSyncService {
         orderBy: { name: 'asc' },
       }),
       this.prisma.review.count({
-        where: reviewFilter,
-      }),
-      this.prisma.review.count({
         where: {
           ...reviewFilter,
           publishedReply: null,
         },
-      }),
-      this.prisma.review.aggregate({
-        where: reviewFilter,
-        _avg: { starRating: true },
       }),
       this.prisma.review.findMany({
         where: reviewFilter,
@@ -1920,16 +1911,18 @@ export class GbpSyncService {
           .starRating ?? 0,
     }));
 
+    const totalReviews = ratingDistribution.reduce((sum, row) => sum + row.count, 0);
+    const averageRating = totalReviews
+      ? Number((ratingDistribution.reduce((sum, row) => sum + row.rating * row.count, 0) / totalReviews).toFixed(2))
+      : null;
+
     return {
       connectedGoogleConnections: connectionsCount,
       connectedGoogleAccounts: accountsCount,
       totalLocations: locations.length,
       totalReviews,
       unansweredReviews,
-      averageRating:
-        ratingAgg._avg.starRating !== null
-          ? Number(ratingAgg._avg.starRating.toFixed(2))
-          : null,
+      averageRating,
       recentReviews,
       locations,
       ratingDistribution,

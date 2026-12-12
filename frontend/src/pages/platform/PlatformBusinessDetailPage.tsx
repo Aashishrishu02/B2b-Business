@@ -1,3 +1,5 @@
+import {MediaStudio} from './MediaStudio';
+import {PostsStudio} from './PostsStudio';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   Activity,
@@ -122,8 +124,10 @@ const metricNames: Record<UsageMetricType, string> = {
 
 export function PlatformBusinessDetailPage({
   forcedBusinessId,
+  forcedTab,
 }: {
   forcedBusinessId?: string;
+  forcedTab?: BusinessTabId;
 } = {}) {
   const { businessId: paramBusinessId } = useParams<{ businessId: string }>();
   const businessId = forcedBusinessId ?? paramBusinessId;
@@ -152,7 +156,7 @@ export function PlatformBusinessDetailPage({
     PERMISSION_KEYS.BILLING_MANAGE_SUBSCRIPTION,
   );
 
-  const rawTab = searchParams.get('tab') as BusinessTabId | null;
+  const rawTab = forcedTab ?? searchParams.get('tab') as BusinessTabId | null;
   const activeTab: BusinessTabId = TABS.some((t) => t.id === rawTab)
     ? (rawTab as BusinessTabId)
     : 'overview';
@@ -179,8 +183,6 @@ export function PlatformBusinessDetailPage({
   const [revSearch, setRevSearch] = useState('');
   const [revRating, setRevRating] = useState('');
   const [revUnanswered, setRevUnanswered] = useState(false);
-  const [postsPage, setPostsPage] = useState(1);
-  const [mediaPage, setMediaPage] = useState(1);
   const [activityPage, setActivityPage] = useState(1);
   const [analyticsDatePreset, setAnalyticsDatePreset] =
     useState<PlatformDatePreset>('30d');
@@ -240,32 +242,6 @@ export function PlatformBusinessDetailPage({
       activeTab,
     ],
     { enabled: Boolean(businessId) && activeTab === 'reviews' },
-  );
-
-  const postsQuery = useAsyncQuery(
-    async () => {
-      if (!businessId) return { items: [] };
-      return platformApiService.listBusinessPosts(businessId, {
-        page: postsPage,
-        limit: 15,
-        ...(activeLocationId ? { locationId: activeLocationId } : {}),
-      });
-    },
-    [businessId, postsPage, activeLocationId, activeTab],
-    { enabled: Boolean(businessId) && activeTab === 'posts' },
-  );
-
-  const mediaQuery = useAsyncQuery(
-    async () => {
-      if (!businessId) return { items: [] };
-      return platformApiService.listBusinessMedia(businessId, {
-        page: mediaPage,
-        limit: 16,
-        ...(activeLocationId ? { locationId: activeLocationId } : {}),
-      });
-    },
-    [businessId, mediaPage, activeLocationId, activeTab],
-    { enabled: Boolean(businessId) && activeTab === 'media' },
   );
 
   const analyticsQuery = useAsyncQuery(
@@ -827,11 +803,11 @@ export function PlatformBusinessDetailPage({
             )}
             {reviewsQuery.loading && !reviewsQuery.data ? (
               <LoadingState label="Loading reviews..." />
-            ) : (reviewsQuery.data?.items ?? []).length === 0 ? (
+            ) : reviewsQuery.error && !reviewsQuery.data ? null : (reviewsQuery.data?.items ?? []).length === 0 ? (
               <EmptyState
                 icon={MessageSquareText}
-                title="No reviews stored yet"
-                description="Synced GBP customer reviews for this business will appear here."
+                title={activeLocationId ? "No stored reviews for this location" : "No stored reviews for this business"}
+                description="Check the selected business and location. Sync Now fetches reviews in the background; synchronization failures are shown in sync status."
               />
             ) : (
               <div className="space-y-3">
@@ -857,6 +833,11 @@ export function PlatformBusinessDetailPage({
                         {rev.publishedReply ? 'REPLIED' : rev.status}
                       </Badge>
                     </div>
+                    {rev.googleCreatedAt && (
+                      <time dateTime={rev.googleCreatedAt} className="mt-1 block text-[11px] text-[#6B7280]">
+                        {new Date(rev.googleCreatedAt).toLocaleDateString()}
+                      </time>
+                    )}
                     {rev.comment && (
                       <p className="mt-2 text-[#374151]">{rev.comment}</p>
                     )}
@@ -879,166 +860,10 @@ export function PlatformBusinessDetailPage({
       )}
 
       {/* TAB 4: POSTS */}
-      {activeTab === 'posts' && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Google Business Posts</CardTitle>
-            <CardDescription>
-              Local posts synchronized for {org.name}.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {postsQuery.error && <Alert tone="error">{postsQuery.error}</Alert>}
-            {postsQuery.loading && !postsQuery.data ? (
-              <LoadingState label="Loading posts..." />
-            ) : (postsQuery.data?.items ?? []).length === 0 ? (
-              <EmptyState
-                icon={FileText}
-                title="No GBP posts stored yet"
-                description="Local posts synced from Google Business Profile will appear here."
-              />
-            ) : (
-              <div className="grid gap-3 md:grid-cols-2">
-                {(postsQuery.data?.items ?? []).map((post) => (
-                  <div
-                    key={post.id}
-                    className="rounded-lg border border-[#ECEEF1] p-3.5 text-xs"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[#17181C]">
-                        {post.location?.name ?? 'Location'}
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        {post.topicType && (
-                          <Badge tone="neutral">{post.topicType}</Badge>
-                        )}
-                        {post.state && <Badge tone="info">{post.state}</Badge>}
-                      </div>
-                    </div>
-                    <p className="mt-2 text-[#374151]">
-                      {post.summary ?? '(No summary text)'}
-                    </p>
-                    <p className="mt-2 text-[11px] text-[#6B7280]">
-                      {post.googleCreatedAt
-                        ? new Date(post.googleCreatedAt).toLocaleString()
-                        : '—'}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-            {(postsQuery.data?.meta?.totalPages ?? 1) > 1 && (
-              <div className="mt-4 flex justify-end gap-2">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={postsPage <= 1}
-                  onClick={() => setPostsPage((p) => Math.max(1, p - 1))}
-                >
-                  Prev
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={
-                    postsPage >= (postsQuery.data?.meta?.totalPages ?? 1)
-                  }
-                  onClick={() => setPostsPage((p) => p + 1)}
-                >
-                  Next
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
+      {activeTab === 'posts' && <PostsStudio businessId={businessId!} locationId={activeLocationId} />}
 
-      {/* TAB 5: MEDIA */}
-      {activeTab === 'media' && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Business Media Library</CardTitle>
-            <CardDescription>
-              Media assets synced from GBP locations for {org.name}.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {mediaQuery.error && <Alert tone="error">{mediaQuery.error}</Alert>}
-            {mediaQuery.loading && !mediaQuery.data ? (
-              <LoadingState label="Loading media items..." />
-            ) : (mediaQuery.data?.items ?? []).length === 0 ? (
-              <EmptyState
-                icon={Image}
-                title="No media items synced yet"
-                description="Business photos and media cached from GBP will appear here."
-              />
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {(mediaQuery.data?.items ?? []).map((item) => (
-                  <div
-                    key={item.id}
-                    className="overflow-hidden rounded-lg border border-[#ECEEF1] bg-white text-xs"
-                  >
-                    {item.thumbnailUrl || item.googleUrl ? (
-                      <img
-                        src={item.thumbnailUrl ?? item.googleUrl ?? ''}
-                        alt={item.description ?? item.mediaFormat}
-                        className="h-36 w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-36 items-center justify-center bg-[#F7F8FA] text-[#9CA3AF]">
-                        <Image className="h-6 w-6" />
-                      </div>
-                    )}
-                    <div className="p-2.5">
-                      <div className="flex items-center justify-between gap-1">
-                        <Badge tone="neutral">{item.mediaFormat}</Badge>
-                        {item.category && (
-                          <span className="truncate text-[11px] text-[#6B7280]">
-                            {item.category}
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 truncate font-medium text-[#17181C]">
-                        {item.location?.name ?? 'Location'}
-                      </p>
-                      {item.description && (
-                        <p className="mt-0.5 truncate text-[11px] text-[#6B7280]">
-                          {item.description}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-            {(mediaQuery.data?.meta?.totalPages ?? 1) > 1 && (
-              <div className="mt-4 flex justify-end gap-2">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={mediaPage <= 1}
-                  onClick={() => setMediaPage((p) => Math.max(1, p - 1))}
-                >
-                  Prev
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={
-                    mediaPage >= (mediaQuery.data?.meta?.totalPages ?? 1)
-                  }
-                  onClick={() => setMediaPage((p) => p + 1)}
-                >
-                  Next
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
+      {activeTab === 'media' && <MediaStudio businessId={businessId!} locationId={activeLocationId} />}
 
-      {/* TAB 6: ANALYTICS */}
       {activeTab === 'analytics' && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs">
@@ -1189,8 +1014,8 @@ export function PlatformBusinessDetailPage({
           <CardHeader>
             <CardTitle>Team Members & Workspace Access</CardTitle>
             <CardDescription>
-              Users assigned to {org.name}. Multi-business user provisioning &
-              custom permissions are managed in Phase 3.
+              Users assigned to {org.name}. Manage business assignments and
+              custom permissions in User Management.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -1203,7 +1028,7 @@ export function PlatformBusinessDetailPage({
                   <EmptyState
                     icon={Users}
                     title="No team members assigned yet"
-                    description="Create and assign business user accounts in Phase 3 User & Access Management."
+                    description="Create team accounts and assign businesses in User Management."
                   />
                 ) : (
                   <div className="overflow-x-auto">
@@ -1624,8 +1449,8 @@ export function PlatformBusinessDetailPage({
               <CardTitle>Location Reply & Sync Posture</CardTitle>
               <CardDescription>
                 Current database configuration for connected GBP locations.
-                Automated publishing & Auto-Pilot rule configuration belong to
-                Phase 1B.
+                Manage automation policies in Automation Settings. Live publishing
+                remains disabled until explicitly authorized.
               </CardDescription>
             </CardHeader>
             <CardContent>

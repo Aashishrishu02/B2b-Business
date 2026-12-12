@@ -378,7 +378,10 @@ describe('Module 7 Phase 4 — ReplyPublishingService & Legacy Guard', () => {
       apiClientMock,
       oauthMock,
       configMock,
-      undefined,
+      { getClient: () => {
+        let token: string;
+        return {set: vi.fn(async (_key: string, value: string) => {token=value;return 'OK';}),get:vi.fn(async()=>token),eval:vi.fn(async()=>1)};
+      } } as any,
       queueMock,
     );
   });

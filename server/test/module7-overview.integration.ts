@@ -68,6 +68,12 @@ it('overview and timeline HTTP regression with real PostgreSQL, both JWT audienc
  expect(full.body.systemHealth.googleOAuth.status).toBe('CONNECTED');expect(full.body.systemHealth.gbpSync.state).toBe('QUOTA_EXHAUSTED');
  expect(full.body.systemHealth.emergencyStop.active).toBe(true);expect(full.body.systemHealth.livePublishing.effectiveEnabled).toBe(false);
  expect(full.body.systemHealth.queues.reviewProcessing).toEqual({available:false});
+ // Additional status/queue fixtures live at the unauthorized second location.
+ for(const status of ['AI_PROCESSING','ESCALATED','PUBLISH_QUEUED','APPROVED'] as const)await prisma.review.create({data:{organizationId:orgIds[0],locationId:locs[1].id,googleReviewId:randomUUID(),starRating:5,status,createdAt:when,autoPublishEligible:status==='APPROVED'}});
+ for(const status of ['QUEUED','PUBLISHING','RETRYING','PUBLISHED','FAILED','BLOCKED','RECONCILIATION_REQUIRED'] as const)await prisma.replyPublishAttempt.create({data:{organizationId:orgIds[0],locationId:locs[1].id,reviewId:reviews[2].id,status,approvalSource:'HUMAN',idempotencyKey:randomUUID(),replyTextSnapshot:'Synthetic snapshot',reviewRevision:1,draftVersion:1,automationVersion:1,createdAt:when}});
+ const expanded=await get('/platform/automation/overview',teamToken,{...range,organizationId:orgIds[0]}).expect(200);
+ expect(expanded.body.metrics).toMatchObject({totalReviews:8,aiProcessingReviews:1,escalatedReviews:1,approvedUnpublished:2,autoPilotEligible:1,queuedPublishAttempts:3,failedAndBlockedAttempts:3,publishedReplies:1,responseRate:12.5});
+ expect(expanded.body.analytics.dailyTrends).toEqual([{date:'2026-12-05',reviews:8,pendingApproval:2,published:1,publishFailures:3}]);
  const restricted=await get('/automation/overview',tenantToken,range).expect(200);
  expect(restricted.body.metrics).toMatchObject({totalReviews:2,publishedReplies:1,approvedUnpublished:1,responseRate:50,aiResponsesGenerated:null,aiUsageScope:'UNAVAILABLE'});
  expect(restricted.body.systemHealth.queues.replyPublishing).toEqual({available:false});expect(queue.getJobCounts).not.toHaveBeenCalled();
@@ -79,6 +85,10 @@ it('overview and timeline HTTP regression with real PostgreSQL, both JWT audienc
  expect((await get('/automation/timeline',tenantToken,{from:'2027-01-01',to:'2027-01-02'}).expect(200)).body.items).toEqual([]);
  const empty=await get('/platform/automation/overview',superToken,{organizationId:orgIds[1],dateRange:'all'}).expect(200);expect(empty.body.metrics.totalReviews).toBe(0);expect(empty.body.metrics.responseRate).toBeNull();
  await get('/platform/automation/overview',tenantToken).expect(401);await get('/automation/overview',superToken).expect(401);
+ const global=await get('/platform/automation/overview',superToken,range).expect(200);expect(global.body.systemHealth.queues.reviewProcessing).toEqual({waiting:777,active:9});expect(queue.getJobCounts).toHaveBeenCalledTimes(2);
+ await prisma.locationAssignment.deleteMany({where:{membershipId:membership.id}});
+ const zero=await get('/automation/overview',tenantToken,range).expect(200);expect(zero.body.metrics.totalReviews).toBe(0);expect(zero.body.metrics.aiResponsesGenerated).toBeNull();expect((await get('/automation/timeline',tenantToken,range).expect(200)).body.items).toEqual([]);
+ await prisma.platformManagerBusinessAssignment.deleteMany({where:{platformAdminId:adminIds[1]}});expect((await get('/platform/automation/overview',teamToken,range).expect(200)).body.metrics.totalReviews).toBe(0);
  await prisma.user.update({where:{id:user.id},data:{sessionVersion:{increment:1}}});await get('/automation/overview',tenantToken).expect(401);
  console.log('HTTP overview/timeline: real JWT guards, persisted metrics, date bounds, location restrictions, audience/session rejection verified');
  }finally{if(app)await app.close();await prisma.organization.deleteMany({where:{id:{in:orgIds}}});await prisma.platformAdmin.deleteMany({where:{id:{in:adminIds}}});await prisma.user.deleteMany({where:{id:{in:userIds}}});await prisma.$disconnect();}

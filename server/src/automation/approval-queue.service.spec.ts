@@ -48,7 +48,7 @@ describe('Module 7 Phase 3 — ApprovalQueueService', () => {
   };
 
   beforeEach(() => {
-    audits = [];
+    audits = [{id:'analysis-low',reviewId:'rev-low',createdAt:new Date(),details:{sentiment:'POSITIVE',language:'English',riskLevel:'LOW',urgency:'LOW',topics:[],escalationIndicators:[],safetyWarnings:[]}}];
     reviews = new Map([
       [
         'rev-low',
@@ -182,7 +182,7 @@ describe('Module 7 Phase 3 — ApprovalQueueService', () => {
     permissionsMock = {
       resolvePlatformAccessScope: vi.fn(async (_id: string, role: PlatformRole) =>
         role === PlatformRole.SUPER_ADMIN
-          ? { unrestrictedBusinesses: true, assignedBusinessIds: null, effectivePermissions: [], overrides: [] }
+          ? { unrestrictedBusinesses: true, assignedBusinessIds: null, effectivePermissions: [PERMISSION_KEYS.REVIEWS_VIEW, PERMISSION_KEYS.REVIEWS_APPROVE], overrides: [] }
           : { unrestrictedBusinesses: false, assignedBusinessIds: ['org-1'], effectivePermissions: [PERMISSION_KEYS.REVIEWS_VIEW], overrides: [] },
       ),
       resolveTenantPermissions: vi.fn(async (userId: string) => ({
@@ -244,7 +244,7 @@ describe('Module 7 Phase 3 — ApprovalQueueService', () => {
 
   it('approves review atomically without publishing and rejects stale versions with 409', async () => {
     const approved = await service.approveReview(superActor, 'rev-low', {
-      expectedReviewRevision: 1,
+      expectedReviewRevision: 1, expectedDraftVersion: 1,
       expectedAutomationVersion: 1,
       approvalNotes: 'Looks good',
     });
@@ -255,7 +255,7 @@ describe('Module 7 Phase 3 — ApprovalQueueService', () => {
     // Concurrent/stale version -> 409 Conflict
     await expect(
       service.approveReview(superActor, 'rev-low', {
-        expectedReviewRevision: 1,
+        expectedReviewRevision: 1, expectedDraftVersion: 1,
         expectedAutomationVersion: 1,
       }),
     ).rejects.toBeInstanceOf(ConflictException);
@@ -265,14 +265,14 @@ describe('Module 7 Phase 3 — ApprovalQueueService', () => {
     await expect(
       service.editAndApproveReview(superActor, 'rev-low', {
         replyText: 'Here is a 50% discount code for your next visit!',
-        expectedReviewRevision: 1,
+        expectedReviewRevision: 1, expectedDraftVersion: 1,
         expectedAutomationVersion: 1,
       }),
     ).rejects.toThrow(/unverified promises/i);
 
     const edited = await service.editAndApproveReview(superActor, 'rev-low', {
       replyText: 'Thank you so much for dining with us, Alice!',
-      expectedReviewRevision: 1,
+      expectedReviewRevision: 1, expectedDraftVersion: 1,
       expectedAutomationVersion: 1,
     });
     expect(edited.status).toBe(ReviewStatus.APPROVED);
@@ -280,7 +280,7 @@ describe('Module 7 Phase 3 — ApprovalQueueService', () => {
 
     // Regenerating invalidates prior approval and returns to PENDING_APPROVAL
     const regen = await service.regenerateDraft(superActor, 'rev-low', {
-      expectedReviewRevision: 1,
+      expectedReviewRevision: 1, expectedDraftVersion: edited.draftVersion,
       expectedAutomationVersion: edited.automationVersion,
     });
     expect(regen.status).toBe(ReviewStatus.PENDING_APPROVAL);
@@ -291,7 +291,7 @@ describe('Module 7 Phase 3 — ApprovalQueueService', () => {
     const rejected = await service.rejectReview(superActor, 'rev-low', {
       reason: 'Tone needs manual rewrite',
       expectedReviewRevision: 1,
-      expectedAutomationVersion: regen.automationVersion,
+      expectedAutomationVersion: regen.automationVersion, expectedDraftVersion: regen.draftVersion,
     });
     expect(rejected.status).toBe(ReviewStatus.REJECTED);
     expect(rejected.autoPublishEligible).toBe(false);
@@ -301,15 +301,15 @@ describe('Module 7 Phase 3 — ApprovalQueueService', () => {
     await expect(
       service.bulkApprove(superActor, {
         confirmed: false,
-        items: [{ reviewId: 'rev-low', expectedReviewRevision: 1, expectedAutomationVersion: 1 }],
+        items: [{ reviewId: 'rev-low', expectedReviewRevision: 1, expectedDraftVersion: 1, expectedAutomationVersion: 1 }],
       }),
     ).rejects.toBeInstanceOf(BadRequestException);
 
     const res = await service.bulkApprove(superActor, {
       confirmed: true,
       items: [
-        { reviewId: 'rev-low', expectedReviewRevision: 1, expectedAutomationVersion: 1 },
-        { reviewId: 'rev-high', expectedReviewRevision: 1, expectedAutomationVersion: 1 },
+        { reviewId: 'rev-low', expectedReviewRevision: 1, expectedDraftVersion: 1, expectedAutomationVersion: 1 },
+        { reviewId: 'rev-high', expectedReviewRevision: 1, expectedDraftVersion: 1, expectedAutomationVersion: 1 },
       ],
     });
     expect(res.approvedCount).toBe(1);
@@ -341,7 +341,7 @@ describe('Module 7 Phase 3 — ApprovalQueueService', () => {
     };
     await expect(
       service.approveReview(otherOrgUser, 'rev-low', {
-        expectedReviewRevision: 1,
+        expectedReviewRevision: 1, expectedDraftVersion: 1,
         expectedAutomationVersion: 1,
       }),
     ).rejects.toBeInstanceOf(ForbiddenException);

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {NotificationBell} from '../notifications/NotificationBell';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   BarChart3,
@@ -134,14 +135,12 @@ const marketingNav: UnifiedNavItem[] = [
     label: 'Posts',
     icon: FileText,
     permission: PERMISSION_KEYS.POSTS_VIEW,
-    platformOnly: true,
   },
   {
     to: '/media',
     label: 'Media',
     icon: Image,
     permission: PERMISSION_KEYS.MEDIA_VIEW,
-    platformOnly: true,
   },
 ];
 
@@ -194,6 +193,12 @@ const statusTone: Record<
 };
 
 export function UnifiedShell() {
+  const [authorizationRejected, setAuthorizationRejected] = useState(false);
+  useEffect(() => {
+    const reject = () => setAuthorizationRejected(true);
+    window.addEventListener('authorized-data-rejected', reject);
+    return () => window.removeEventListener('authorized-data-rejected', reject);
+  }, []);
   const platformAuth = usePlatformAuth();
   const tenantAuth = useAuth();
   const isPlatformMode = Boolean(platformAuth.admin);
@@ -792,6 +797,7 @@ export function UnifiedShell() {
           </div>
 
           <div className="flex items-center gap-2">
+            <NotificationBell/>
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
@@ -821,6 +827,7 @@ export function UnifiedShell() {
         </header>
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+          {authorizationRejected ? <div role="alert">Access could not be verified. <button type="button" onClick={() => window.location.reload()}>Reload to verify access</button></div> : <Suspense fallback={<div role="status" className="animate-pulse rounded-xl bg-gray-100 p-8 text-sm text-gray-500">Loading page…</div>}>
           <Outlet
             key={
               isPlatformMode
@@ -828,6 +835,7 @@ export function UnifiedShell() {
                 : `emp-${tenantAuth.activeOrg?.organization.id ?? 'none'}`
             }
           />
+          </Suspense>}
         </main>
       </div>
 

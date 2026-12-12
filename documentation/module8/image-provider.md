@@ -1,0 +1,5 @@
+# Image provider configuration
+
+Inspection found only Gemini text configuration: `GEMINI_API_KEY`, `GEMINI_MODEL` (default gemini-2.5-flash), and optional `GEMINI_TIMEOUT_MS` (default 20000). These configure text generation, not image generation. No image endpoint, image model, image-specific key, or provider adapter is configured or implemented in this repository. Therefore there are **no environment variables that currently enable real image generation**. Setting an invented IMAGE_MODEL variable would have no effect.
+
+`ImageGenerationProvider` is the reusable injection boundary; its status/generate methods honestly return configured=false. `LocalAssetStorage` and `MediaAsset` provide reusable file storage/library persistence for Module 9. The UI retains explicitly labelled non-AI demo artwork. No paid provider was installed or called. A future approved provider adapter must define and validate its own exact credentials/model configuration and return real provider results before configured=true can be exposed.

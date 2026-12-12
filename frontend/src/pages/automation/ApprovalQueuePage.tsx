@@ -351,6 +351,7 @@ export function ApprovalQueuePage() {
         detail.id,
         {
           reason: rejectReason.trim(),
+          expectedDraftVersion: detail.draftVersion,
           expectedReviewRevision: detail.reviewRevision,
           expectedAutomationVersion: detail.automationVersion,
         },
@@ -380,6 +381,7 @@ export function ApprovalQueuePage() {
         detail.id,
         {
           expectedReviewRevision: detail.reviewRevision,
+          expectedDraftVersion: detail.draftVersion,
           expectedAutomationVersion: detail.automationVersion,
         },
         detail.organizationId,
@@ -460,6 +462,7 @@ export function ApprovalQueuePage() {
         .map((i) => ({
           reviewId: i.id,
           expectedReviewRevision: i.reviewRevision,
+          expectedDraftVersion: i.draftVersion,
           expectedAutomationVersion: i.automationVersion,
         }));
       const res = await approvalQueueApi.bulkApprove(

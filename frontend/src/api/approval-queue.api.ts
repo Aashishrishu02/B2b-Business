@@ -192,7 +192,7 @@ export const approvalQueueApi = {
     payload: {
       expectedReviewRevision: number;
       expectedAutomationVersion: number;
-      expectedDraftVersion?: number;
+      expectedDraftVersion: number;
       approvalNotes?: string;
     },
     organizationId?: string,
@@ -213,7 +213,7 @@ export const approvalQueueApi = {
       replyText: string;
       expectedReviewRevision: number;
       expectedAutomationVersion: number;
-      expectedDraftVersion?: number;
+      expectedDraftVersion: number;
       approvalNotes?: string;
     },
     organizationId?: string,
@@ -233,6 +233,7 @@ export const approvalQueueApi = {
     payload: {
       reason: string;
       expectedReviewRevision: number;
+      expectedDraftVersion: number;
       expectedAutomationVersion: number;
     },
     organizationId?: string,
@@ -250,8 +251,9 @@ export const approvalQueueApi = {
     isPlatformMode: boolean,
     reviewId: string,
     payload: {
-      expectedReviewRevision?: number;
-      expectedAutomationVersion?: number;
+      expectedReviewRevision: number;
+      expectedDraftVersion: number;
+      expectedAutomationVersion: number;
       tone?: BrandTone;
       regenerateReason?: string;
     },
@@ -292,6 +294,7 @@ export const approvalQueueApi = {
       items: Array<{
         reviewId: string;
         expectedReviewRevision: number;
+        expectedDraftVersion: number;
         expectedAutomationVersion: number;
       }>;
       approvalNotes?: string;

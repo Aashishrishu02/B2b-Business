@@ -91,7 +91,12 @@ export const ModelName = {
   PlatformManagerBusinessAssignment: 'PlatformManagerBusinessAssignment',
   PermissionChangeLog: 'PermissionChangeLog',
   AutomationPolicyHistory: 'AutomationPolicyHistory',
-  ReplyPublishAttempt: 'ReplyPublishAttempt'
+  ReplyPublishAttempt: 'ReplyPublishAttempt',
+  BusinessBrandProfile: 'BusinessBrandProfile',
+  PostAutoSettings: 'PostAutoSettings',
+  MediaAsset: 'MediaAsset',
+  NotificationPreference: 'NotificationPreference',
+  NotificationProjectionCursor: 'NotificationProjectionCursor'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -433,9 +438,18 @@ export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typ
 
 
 export const NotificationScalarFieldEnum = {
+  category: 'category',
+  severity: 'severity',
+  locationId: 'locationId',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  actionUrl: 'actionUrl',
+  deduplicationKey: 'deduplicationKey',
+  archivedAt: 'archivedAt',
   id: 'id',
   organizationId: 'organizationId',
   userId: 'userId',
+  platformAdminId: 'platformAdminId',
   channel: 'channel',
   status: 'status',
   type: 'type',
@@ -662,6 +676,9 @@ export type BusinessMediaScalarFieldEnum = (typeof BusinessMediaScalarFieldEnum)
 
 
 export const BusinessPostScalarFieldEnum = {
+  studioData: 'studioData',
+  scheduledAt: 'scheduledAt',
+  demoPublished: 'demoPublished',
   id: 'id',
   organizationId: 'organizationId',
   locationId: 'locationId',
@@ -974,6 +991,62 @@ export const ReplyPublishAttemptScalarFieldEnum = {
 } as const
 
 export type ReplyPublishAttemptScalarFieldEnum = (typeof ReplyPublishAttemptScalarFieldEnum)[keyof typeof ReplyPublishAttemptScalarFieldEnum]
+
+
+export const BusinessBrandProfileScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  data: 'data',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BusinessBrandProfileScalarFieldEnum = (typeof BusinessBrandProfileScalarFieldEnum)[keyof typeof BusinessBrandProfileScalarFieldEnum]
+
+
+export const PostAutoSettingsScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  locationId: 'locationId',
+  data: 'data',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PostAutoSettingsScalarFieldEnum = (typeof PostAutoSettingsScalarFieldEnum)[keyof typeof PostAutoSettingsScalarFieldEnum]
+
+
+export const MediaAssetScalarFieldEnum = {
+  metadata: 'metadata',
+  checksum: 'checksum',
+  id: 'id',
+  organizationId: 'organizationId',
+  locationId: 'locationId',
+  filename: 'filename',
+  mimeType: 'mimeType',
+  size: 'size',
+  storageKey: 'storageKey',
+  createdAt: 'createdAt'
+} as const
+
+export type MediaAssetScalarFieldEnum = (typeof MediaAssetScalarFieldEnum)[keyof typeof MediaAssetScalarFieldEnum]
+
+
+export const NotificationPreferenceScalarFieldEnum = {
+  id: 'id',
+  ownerKey: 'ownerKey',
+  settings: 'settings',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NotificationPreferenceScalarFieldEnum = (typeof NotificationPreferenceScalarFieldEnum)[keyof typeof NotificationPreferenceScalarFieldEnum]
+
+
+export const NotificationProjectionCursorScalarFieldEnum = {
+  source: 'source',
+  since: 'since',
+  lastId: 'lastId'
+} as const
+
+export type NotificationProjectionCursorScalarFieldEnum = (typeof NotificationProjectionCursorScalarFieldEnum)[keyof typeof NotificationProjectionCursorScalarFieldEnum]
 
 
 export const SortOrder = {

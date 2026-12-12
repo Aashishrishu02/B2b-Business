@@ -92,5 +92,6 @@ export function useAsyncQuery<T>(
 
   const reload = useCallback(() => execute(false), [execute]);
 
-  return { data, loading, error, reload };
+  // Existing data for this exact dependency key remains visible during refresh.
+  return { data, loading: loading && data === null, error, reload };
 }

@@ -111,11 +111,10 @@ export class ApproveReplyDto {
   @Min(0)
   expectedAutomationVersion!: number;
 
-  @ApiPropertyOptional()
-  @IsOptional()
+  @ApiProperty()
   @IsInt()
   @Min(0)
-  expectedDraftVersion?: number;
+  expectedDraftVersion!: number;
 
   @ApiPropertyOptional({ maxLength: 500 })
   @IsOptional()
@@ -135,6 +134,11 @@ export class EditAndApproveReplyDto extends ApproveReplyDto {
 export class RejectReplyDto {
   @ApiProperty()
   @IsInt()
+  @Min(0)
+  expectedDraftVersion!: number;
+
+  @ApiProperty()
+  @IsInt()
   @Min(1)
   expectedReviewRevision!: number;
 
@@ -151,17 +155,19 @@ export class RejectReplyDto {
 }
 
 export class RegenerateQueueDraftDto {
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  expectedReviewRevision?: number;
-
-  @ApiPropertyOptional()
-  @IsOptional()
+  @ApiProperty()
   @IsInt()
   @Min(0)
-  expectedAutomationVersion?: number;
+  expectedDraftVersion!: number;
+  @ApiProperty()
+  @IsInt()
+  @Min(1)
+  expectedReviewRevision!: number;
+
+  @ApiProperty()
+  @IsInt()
+  @Min(0)
+  expectedAutomationVersion!: number;
 
   @ApiPropertyOptional({ enum: BRAND_TONES })
   @IsOptional()
@@ -199,6 +205,11 @@ export class AssignReviewerDto {
 }
 
 export class BulkApproveItemDto {
+  @ApiProperty()
+  @IsInt()
+  @Min(0)
+  expectedDraftVersion!: number;
+
   @ApiProperty({ format: 'uuid' })
   @IsUUID()
   reviewId!: string;

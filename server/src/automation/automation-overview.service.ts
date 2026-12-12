@@ -1,9 +1,5 @@
 import { InjectQueue } from '@nestjs/bullmq';
-import {
-  ForbiddenException,
-  Injectable,
-  Optional,
-} from '@nestjs/common';
+import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Queue } from 'bullmq';
 import { TenantAccessPolicyService } from '../agency/tenant-access-policy.service.js';
@@ -132,7 +128,10 @@ export class AutomationOverviewService {
       locationIds = requestedLocationId ? [requestedLocationId] : allowed;
     } else if (requestedLocationId) {
       const loc = await this.prisma.location.findFirst({
-        where: { id: requestedLocationId, organizationId: actor.organizationId },
+        where: {
+          id: requestedLocationId,
+          organizationId: actor.organizationId,
+        },
         select: { id: true },
       });
       if (!loc) {
@@ -162,10 +161,7 @@ export class AutomationOverviewService {
     };
   }
 
-  async getOverview(
-    actor: AutomationActor,
-    query: QueryAutomationOverviewDto,
-  ) {
+  async getOverview(actor: AutomationActor, query: QueryAutomationOverviewDto) {
     const scope = await this.resolveAuthorizedScope(
       actor,
       query.organizationId,
@@ -192,9 +188,7 @@ export class AutomationOverviewService {
       ...(scope.organizationIds !== null
         ? { organizationId: { in: scope.organizationIds } }
         : {}),
-      ...(scope.locationIds !== null
-        ? { id: { in: scope.locationIds } }
-        : {}),
+      ...(scope.locationIds !== null ? { id: { in: scope.locationIds } } : {}),
     };
 
     const [
@@ -324,14 +318,19 @@ export class AutomationOverviewService {
           createdAt: true,
         },
       }),
-      scope.locationIds !== null ? Promise.resolve(null) : this.prisma.usageRecord.aggregate({
-        where: {
-          ...orgFilter,
-          metricType: UsageMetricType.AI_RESPONSES_GENERATED,
-          periodStart: { ...(startDate ? { gte: startDate } : {}), lte: endDate },
-        },
-        _sum: { quantity: true },
-      }),
+      scope.locationIds !== null
+        ? Promise.resolve(null)
+        : this.prisma.usageRecord.aggregate({
+            where: {
+              ...orgFilter,
+              metricType: UsageMetricType.AI_RESPONSES_GENERATED,
+              periodStart: {
+                ...(startDate ? { gte: startDate } : {}),
+                lte: endDate,
+              },
+            },
+            _sum: { quantity: true },
+          }),
     ]);
 
     const statusMap = new Map<ReviewStatus, number>();
@@ -360,8 +359,7 @@ export class AutomationOverviewService {
 
     const ratingDistribution = [5, 4, 3, 2, 1].map((stars) => ({
       stars,
-      count:
-        ratingGroups.find((g) => g.starRating === stars)?._count._all ?? 0,
+      count: ratingGroups.find((g) => g.starRating === stars)?._count._all ?? 0,
     }));
 
     const sentimentBreakdown = {
@@ -380,8 +378,9 @@ export class AutomationOverviewService {
     };
 
     const humanApprovedCount =
-      approvalSourceGroups.find((g) => g.approvalSource === ApprovalSource.HUMAN)
-        ?._count._all ?? 0;
+      approvalSourceGroups.find(
+        (g) => g.approvalSource === ApprovalSource.HUMAN,
+      )?._count._all ?? 0;
     const autoApprovedCount =
       approvalSourceGroups.find(
         (g) => g.approvalSource === ApprovalSource.AUTOMATION,
@@ -393,13 +392,11 @@ export class AutomationOverviewService {
         where: reviewWhere,
         select: { createdAt: true, status: true, publishedAt: true },
         orderBy: { createdAt: 'asc' },
-        
       }),
       this.prisma.replyPublishAttempt.findMany({
         where: attemptWhere,
         select: { createdAt: true, status: true },
         orderBy: { createdAt: 'asc' },
-        
       }),
     ]);
 
@@ -506,7 +503,7 @@ export class AutomationOverviewService {
       null;
     const quotaExhausted = Boolean(
       syncErrorMsg &&
-        /quota|limit 0|resource_exhausted|rate_limit/i.test(syncErrorMsg),
+      /quota|limit 0|resource_exhausted|rate_limit/i.test(syncErrorMsg),
     );
 
     let gbpSyncState:
@@ -537,13 +534,17 @@ export class AutomationOverviewService {
     }
 
     const [reviewQueueCounts, publishQueueCounts] = await Promise.all([
-      scope.organizationIds === null && scope.locationIds === null ? this.reviewQueue?.getJobCounts().catch(() => null) ?? null : null,
-      scope.organizationIds === null && scope.locationIds === null ? this.publishQueue?.getJobCounts().catch(() => null) ?? null : null,
+      scope.organizationIds === null && scope.locationIds === null
+        ? (this.reviewQueue?.getJobCounts().catch(() => null) ?? null)
+        : null,
+      scope.organizationIds === null && scope.locationIds === null
+        ? (this.publishQueue?.getJobCounts().catch(() => null) ?? null)
+        : null,
     ]);
 
     const geminiConfigured = Boolean(
       this.configService?.get<string>('GEMINI_API_KEY')?.trim() ||
-        process.env.GEMINI_API_KEY?.trim(),
+      process.env.GEMINI_API_KEY?.trim(),
     );
 
     return {
@@ -561,8 +562,10 @@ export class AutomationOverviewService {
         queuedPublishAttempts,
         publishedReplies: publishedCount,
         failedAndBlockedAttempts,
-        aiResponsesGenerated: usageAgg === null ? null : usageAgg._sum.quantity ?? 0,
-        aiUsageScope: scope.locationIds !== null ? 'UNAVAILABLE' : 'ORGANIZATION',
+        aiResponsesGenerated:
+          usageAgg === null ? null : (usageAgg._sum.quantity ?? 0),
+        aiUsageScope:
+          scope.locationIds !== null ? 'UNAVAILABLE' : 'ORGANIZATION',
         responseRate,
       },
       analytics: {
@@ -610,10 +613,7 @@ export class AutomationOverviewService {
     };
   }
 
-  async getTimeline(
-    actor: AutomationActor,
-    query: QueryAutomationTimelineDto,
-  ) {
+  async getTimeline(actor: AutomationActor, query: QueryAutomationTimelineDto) {
     const scope = await this.resolveAuthorizedScope(
       actor,
       query.organizationId,
@@ -690,10 +690,8 @@ export class AutomationOverviewService {
         organizationName: a.review.organization?.name ?? null,
         locationId: a.review.location?.id ?? null,
         locationName: a.review.location?.name ?? null,
-        actorName:
-          a.actorPlatformAdmin?.name ?? a.actor?.name ?? 'Automation',
-        actorEmail:
-          a.actorPlatformAdmin?.email ?? a.actor?.email ?? null,
+        actorName: a.actorPlatformAdmin?.name ?? a.actor?.name ?? 'Automation',
+        actorEmail: a.actorPlatformAdmin?.email ?? a.actor?.email ?? null,
         createdAt: a.createdAt.toISOString(),
       })),
       ...policyChanges.map((p) => ({

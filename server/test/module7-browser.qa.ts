@@ -12,6 +12,7 @@ import {PrismaService} from '../src/prisma/prisma.service.js';
 import {GbpApiClientService} from '../src/google/gbp-api-client.service.js';
 import {GeminiService} from '../src/ai/gemini.service.js';
 import {JWT_ISSUER,JWT_PLATFORM_AUDIENCE,JWT_USER_AUDIENCE} from '../src/common/constants/api.constants.js';
+import {hashPassword} from '../src/common/utils/crypto.util.js';
 import {assertIsolatedQaEnvironment} from '../src/common/utils/qa-isolation.guard.js';
 
 it('authenticated browser route/viewport matrix against isolated local backend',async()=>{
@@ -29,6 +30,7 @@ it('authenticated browser route/viewport matrix against isolated local backend',
  const originalFetch=globalThis.fetch;
  globalThis.fetch=(input:any,options:any)=>{const host=new URL(typeof input==='string'?input:input.url??input).hostname;if(!['localhost','127.0.0.1','::1'].includes(host))throw Error('QA_EXTERNAL_FETCH_BLOCKED');return originalFetch(input,options);};
  let app:any,vite:any,chrome:any,ws:WebSocket|undefined,prisma:PrismaService|undefined;
+ let otherOrgId:string|undefined;
  let orgId:string|undefined,adminId:string|undefined,userId:string|undefined;
  const evidence='../documentation/module7-phase7/browser';await mkdir(evidence,{recursive:true});
  const checks:any[]=[];const errors:any[]=[];const failures:any[]=[];
@@ -36,13 +38,15 @@ it('authenticated browser route/viewport matrix against isolated local backend',
  try{
  const {AppModule}=await import('../src/app.module.js');const {configureApp}=await import('../src/app-setup.js');
  const blockedExternal={listReviews:async()=>{throw Error('QA external Google disabled');},getReview:async()=>{throw Error('QA external Google disabled');},replyToReview:async()=>{throw Error('QA external publishing disabled');}};
- const module=await Test.createTestingModule({imports:[AppModule]}).overrideProvider(GbpApiClientService).useValue(blockedExternal).overrideProvider(GeminiService).useValue({generateReplyDraft:async()=>{throw Error('QA external Gemini disabled');}}).compile();
+ const module=await Test.createTestingModule({imports:[AppModule]}).overrideProvider(GbpApiClientService).useValue(blockedExternal).overrideProvider(GeminiService).useValue({getConfigurationStatus:()=>({configured:false,model:'mock-disabled'}),generateReplyDraft:async()=>{throw Error('QA external Gemini disabled');}}).compile();
  app=module.createNestApplication({bodyParser:false});configureApp(app);await app.listen(0,'127.0.0.1');prisma=app.get(PrismaService);
  const tag=randomUUID();const org=await prisma!.organization.create({data:{name:'Browser QA business',slug:'browser-'+tag}});orgId=org.id;
  const account=await prisma!.googleAccount.create({data:{organizationId:org.id,accountResourceName:'accounts/'+tag,scopes:[]}});
  const loc=await prisma!.location.create({data:{organizationId:org.id,googleAccountId:account.id,googleLocationId:tag,googleResourceName:'accounts/'+tag+'/locations/'+tag,name:'Browser QA location',additionalPhones:[]}});
  const admin=await prisma!.platformAdmin.create({data:{email:tag+'@example.test',name:'Browser QA Super',passwordHash:'not-a-login-credential',role:'SUPER_ADMIN'}});adminId=admin.id;
- const user=await prisma!.user.create({data:{email:'team-'+tag+'@example.test',name:'Browser QA restricted',passwordHash:'not-a-login-credential',status:'ACTIVE',isEmailVerified:true}});userId=user.id;
+ const teamPassword=randomUUID()+'aA1!';
+ const user=await prisma!.user.create({data:{email:'team-'+tag+'@example.test',name:'Browser QA restricted',passwordHash:await hashPassword(teamPassword),status:'ACTIVE',isEmailVerified:true}});userId=user.id;
+ const otherOrg=await prisma!.organization.create({data:{name:'Browser QA other business',slug:'browser-other-'+tag}});otherOrgId=otherOrg.id;
  const membership=await prisma!.organizationMembership.create({data:{organizationId:org.id,userId:user.id,role:'BUSINESS_VIEWER',status:'ACTIVE',locationAccessMode:'SELECTED_LOCATIONS'}});
  await prisma!.locationAssignment.create({data:{organizationId:org.id,locationId:loc.id,membershipId:membership.id,canView:true}});
  const jwt=app.get(JwtService);const token=(sub:string,platform:boolean)=>jwt.signAsync({sub,email:'qa@example.test',role:platform?'SUPER_ADMIN':undefined,tokenType:'access',scope:platform?'platform':'user',sv:1,jti:randomUUID()},{secret:process.env.JWT_ACCESS_SECRET,issuer:JWT_ISSUER,audience:platform?JWT_PLATFORM_AUDIENCE:JWT_USER_AUDIENCE,expiresIn:'10m'});
@@ -73,12 +77,26 @@ it('authenticated browser route/viewport matrix against isolated local backend',
   }
  }
  await ev('localStorage.clear()');for(const path of ['/','/team-login']){current={role:'public',path};await navigate(path);checks.push({...current,...await ev('({text:document.body.innerText.slice(0,1200),overflow:document.documentElement.scrollWidth>innerWidth})')});}
+ // Actual Team Sign In with an ephemeral randomly generated assigned password.
+ current={role:'public',path:'/team-login',scenario:'password-login'};await navigate('/team-login');
+ await ev(`(()=>{const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;for(const [id,value] of [['team-email',${JSON.stringify(user.email)}],['team-password',${JSON.stringify(teamPassword)}]]){const input=document.getElementById(id);set.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));}})()`);
+ await pause(100);await ev("document.querySelector('form').requestSubmit()");
+ for(let i=0;i<40;i++){if(await ev("location.pathname==='/dashboard'"))break;await pause(100);}
+ expect(await ev('location.pathname')).toBe('/dashboard');expect(await ev("document.body.innerText.includes('Change your password')")).toBe(false);
+ checks.push({...current,...await ev('({url:location.pathname,text:document.body.innerText.slice(0,800),overflow:document.documentElement.scrollWidth>innerWidth})')});
+ // Rapid switch on the shared selector: latest selected business must remain authoritative.
+ await ev(`localStorage.clear();localStorage.setItem('meridian_platform_access_token',${JSON.stringify(tokens.super)});localStorage.setItem('meridian_platform_active_business_id',${JSON.stringify(org.id)});`);await navigate('/dashboard');
+ current={role:'super',path:'/dashboard',scenario:'rapid-business-switch'};
+ const select=async(name:string)=>{await ev(`document.querySelector('[aria-label="Business and Location Switcher"]').click()`);await pause(50);return ev(`(()=>{const item=Array.from(document.querySelectorAll('button')).find(b=>b.querySelector('p')?.textContent.trim()===${JSON.stringify(name)});if(!item)return false;item.click();return true;})()`);};
+ expect(await select('Browser QA other business')).toBe(true);await pause(40);expect(await select('Browser QA business')).toBe(true);await pause(500);
+ expect(await ev("localStorage.getItem('meridian_platform_active_business_id')")).toBe(org.id);
+ checks.push({...current,...await ev('({url:location.pathname,text:document.body.innerText.slice(0,800),overflow:document.documentElement.scrollWidth>innerWidth})')});
  await writeFile(evidence+'/results.json',JSON.stringify({checks,errors,failures},null,2));
  expect(checks.filter(c=>c.overflow)).toEqual([]);expect(errors).toEqual([]);expect(failures).toEqual([]);
  }finally{
  if(checks.length)await writeFile(evidence+'/results.json',JSON.stringify({checks,errors,failures},null,2));
  ws?.close();chrome?.kill('SIGTERM');if(vite)await vite.close();
- if(prisma){if(orgId)await prisma.organization.delete({where:{id:orgId}});if(adminId)await prisma.platformAdmin.delete({where:{id:adminId}});if(userId)await prisma.user.delete({where:{id:userId}});}
+ if(prisma){if(otherOrgId)await prisma.organization.delete({where:{id:otherOrgId}});if(orgId)await prisma.organization.delete({where:{id:orgId}});if(adminId)await prisma.platformAdmin.delete({where:{id:adminId}});if(userId)await prisma.user.delete({where:{id:userId}});}
  if(app)await app.close();globalThis.fetch=originalFetch;for(const restore of restores)restore();
  }
 },300000);

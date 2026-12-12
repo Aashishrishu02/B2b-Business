@@ -2638,6 +2638,13 @@ export class PlatformAdminService {
       returnPath = '/dashboard';
     }
 
+    const timingStarted = performance.now();
+    let timingPrevious = timingStarted;
+    const timing = (stage: string) => {
+      const now = performance.now();
+      this.logger.log(JSON.stringify({ event: 'google_login_timing', stage, durationMs: Math.round(now - timingPrevious), elapsedMs: Math.round(now - timingStarted) }));
+      timingPrevious = now;
+    };
     const oauth2Client = new google.auth.OAuth2(
       clientId,
       clientSecret,
@@ -2654,6 +2661,7 @@ export class PlatformAdminService {
     try {
       const tokenRes = await oauth2Client.getToken(code);
       tokens = tokenRes.tokens;
+      timing('token_exchange');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Token exchange failed';
       this.logger.warn(`Super Admin Google token exchange failed: ${msg}`);
@@ -2692,6 +2700,7 @@ export class PlatformAdminService {
       throw new UnauthorizedException('Invalid Google identity token');
     }
 
+    timing('identity_verification');
     // Strict Super Admin authorization check
     const allowedEmails =
       this.configService.get<string[]>('google.superAdminEmails') ?? [];
@@ -2727,9 +2736,11 @@ export class PlatformAdminService {
       );
     }
 
+    timing('admin_lookup');
     // Bind / verify stable Google subject identifier in PlatformConfig atomically
     await this.ensureSuperAdminGoogleSubjectBound(admin.id, email, subjectId);
 
+    timing('subject_binding');
     const updatedAdmin = await this.prisma.platformAdmin.update({
       where: { id: admin.id },
       data: { lastLoginAt: new Date() },
@@ -2767,6 +2778,7 @@ export class PlatformAdminService {
       metadata: { email, googleSubjectId: subjectId },
     });
 
+    timing('session_and_audit');
     // Logically distinct GBP authorization + idempotent sync initiation
     const grantedScopes = (tokens.scope ?? '')
       .split(/\s+/)
@@ -2776,7 +2788,7 @@ export class PlatformAdminService {
 
     let gbpAuthorization: {
       granted: boolean;
-      status: 'SYNC_QUEUED' | 'SCOPE_DECLINED' | 'SYNC_QUEUE_ERROR';
+      status: 'SYNC_QUEUED' | 'SCOPE_DECLINED' | 'SYNC_QUEUE_ERROR' | 'UP_TO_DATE';
       connectionId?: string;
       syncJobId?: string;
       message: string;
@@ -2805,7 +2817,18 @@ export class PlatformAdminService {
           userAgent: meta.userAgent,
         });
 
+      timing('connection_persistence');
       try {
+        const recentSync = await this.prisma.syncJob.findFirst({
+          where: { organizationId: internalOrg.id, googleConnectionId: persisted.connection.id,
+            jobType: SyncJobType.FULL_SYNC, status: SyncJobStatus.COMPLETED,
+            completedAt: { gte: new Date(Date.now() - 15 * 60_000) } },
+          select: { id: true },
+        });
+        if (recentSync) {
+          gbpAuthorization = { granted: true, status: 'UP_TO_DATE', connectionId: persisted.connection.id,
+            message: 'Showing recently synchronized Google Business Profile data. Sync Now remains available.' };
+        } else {
         const queued = await this.gbpSyncQueueService.enqueueSyncJob({
           organizationId: internalOrg.id,
           jobType: SyncJobType.FULL_SYNC,
@@ -2821,6 +2844,7 @@ export class PlatformAdminService {
               ? 'Google Business Profile synchronization is already in progress.'
               : 'Google Business Profile synchronization queued automatically.',
         };
+        }
       } catch (err) {
         const msg =
           err instanceof Error ? err.message : 'Failed to queue GBP sync';
@@ -2837,6 +2861,7 @@ export class PlatformAdminService {
       }
     }
 
+    timing('sync_enqueue');
     const exchangeCode = generateOpaqueToken(32);
     await redis.set(
       `${PLATFORM_GOOGLE_LOGIN_EXCHANGE_PREFIX}${exchangeCode}`,
@@ -2855,6 +2880,7 @@ export class PlatformAdminService {
       PLATFORM_GOOGLE_EXCHANGE_TTL_SECONDS,
     );
 
+    timing('exchange_persistence');
     return { exchangeCode, returnPath };
   }
 
@@ -2889,7 +2915,7 @@ export class PlatformAdminService {
       };
       gbpAuthorization: {
         granted: boolean;
-        status: 'SYNC_QUEUED' | 'SCOPE_DECLINED' | 'SYNC_QUEUE_ERROR';
+        status: 'SYNC_QUEUED' | 'SCOPE_DECLINED' | 'SYNC_QUEUE_ERROR' | 'UP_TO_DATE';
         connectionId?: string;
         syncJobId?: string;
         message: string;

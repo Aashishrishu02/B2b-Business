@@ -437,7 +437,12 @@ export const ModelName = {
   PlatformManagerBusinessAssignment: 'PlatformManagerBusinessAssignment',
   PermissionChangeLog: 'PermissionChangeLog',
   AutomationPolicyHistory: 'AutomationPolicyHistory',
-  ReplyPublishAttempt: 'ReplyPublishAttempt'
+  ReplyPublishAttempt: 'ReplyPublishAttempt',
+  BusinessBrandProfile: 'BusinessBrandProfile',
+  PostAutoSettings: 'PostAutoSettings',
+  MediaAsset: 'MediaAsset',
+  NotificationPreference: 'NotificationPreference',
+  NotificationProjectionCursor: 'NotificationProjectionCursor'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -453,7 +458,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "platformAdmin" | "platformRefreshSession" | "platformConfig" | "user" | "refreshSession" | "passwordResetToken" | "emailVerificationToken" | "organization" | "organizationMembership" | "plan" | "planLimit" | "subscription" | "paymentTransaction" | "paymentAttempt" | "paymentWebhookEvent" | "usageRecord" | "auditLog" | "notification" | "googleConnection" | "googleAccount" | "location" | "review" | "reviewReply" | "businessMedia" | "businessPost" | "locationPerformance" | "syncJob" | "reviewAudit" | "syncCheckpoint" | "outboxEvent" | "agencyClient" | "agencyClientInvitation" | "clientMembership" | "locationAssignment" | "googleRetentionAudit" | "userPermissionGrant" | "platformPermissionGrant" | "platformManagerBusinessAssignment" | "permissionChangeLog" | "automationPolicyHistory" | "replyPublishAttempt"
+    modelProps: "platformAdmin" | "platformRefreshSession" | "platformConfig" | "user" | "refreshSession" | "passwordResetToken" | "emailVerificationToken" | "organization" | "organizationMembership" | "plan" | "planLimit" | "subscription" | "paymentTransaction" | "paymentAttempt" | "paymentWebhookEvent" | "usageRecord" | "auditLog" | "notification" | "googleConnection" | "googleAccount" | "location" | "review" | "reviewReply" | "businessMedia" | "businessPost" | "locationPerformance" | "syncJob" | "reviewAudit" | "syncCheckpoint" | "outboxEvent" | "agencyClient" | "agencyClientInvitation" | "clientMembership" | "locationAssignment" | "googleRetentionAudit" | "userPermissionGrant" | "platformPermissionGrant" | "platformManagerBusinessAssignment" | "permissionChangeLog" | "automationPolicyHistory" | "replyPublishAttempt" | "businessBrandProfile" | "postAutoSettings" | "mediaAsset" | "notificationPreference" | "notificationProjectionCursor"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3491,6 +3496,376 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    BusinessBrandProfile: {
+      payload: Prisma.$BusinessBrandProfilePayload<ExtArgs>
+      fields: Prisma.BusinessBrandProfileFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BusinessBrandProfileFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessBrandProfilePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BusinessBrandProfileFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessBrandProfilePayload>
+        }
+        findFirst: {
+          args: Prisma.BusinessBrandProfileFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessBrandProfilePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BusinessBrandProfileFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessBrandProfilePayload>
+        }
+        findMany: {
+          args: Prisma.BusinessBrandProfileFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessBrandProfilePayload>[]
+        }
+        create: {
+          args: Prisma.BusinessBrandProfileCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessBrandProfilePayload>
+        }
+        createMany: {
+          args: Prisma.BusinessBrandProfileCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BusinessBrandProfileCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessBrandProfilePayload>[]
+        }
+        delete: {
+          args: Prisma.BusinessBrandProfileDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessBrandProfilePayload>
+        }
+        update: {
+          args: Prisma.BusinessBrandProfileUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessBrandProfilePayload>
+        }
+        deleteMany: {
+          args: Prisma.BusinessBrandProfileDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BusinessBrandProfileUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BusinessBrandProfileUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessBrandProfilePayload>[]
+        }
+        upsert: {
+          args: Prisma.BusinessBrandProfileUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessBrandProfilePayload>
+        }
+        aggregate: {
+          args: Prisma.BusinessBrandProfileAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBusinessBrandProfile>
+        }
+        groupBy: {
+          args: Prisma.BusinessBrandProfileGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BusinessBrandProfileGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BusinessBrandProfileCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BusinessBrandProfileCountAggregateOutputType> | number
+        }
+      }
+    }
+    PostAutoSettings: {
+      payload: Prisma.$PostAutoSettingsPayload<ExtArgs>
+      fields: Prisma.PostAutoSettingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PostAutoSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PostAutoSettingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PostAutoSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PostAutoSettingsPayload>
+        }
+        findFirst: {
+          args: Prisma.PostAutoSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PostAutoSettingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PostAutoSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PostAutoSettingsPayload>
+        }
+        findMany: {
+          args: Prisma.PostAutoSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PostAutoSettingsPayload>[]
+        }
+        create: {
+          args: Prisma.PostAutoSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PostAutoSettingsPayload>
+        }
+        createMany: {
+          args: Prisma.PostAutoSettingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PostAutoSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PostAutoSettingsPayload>[]
+        }
+        delete: {
+          args: Prisma.PostAutoSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PostAutoSettingsPayload>
+        }
+        update: {
+          args: Prisma.PostAutoSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PostAutoSettingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.PostAutoSettingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PostAutoSettingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PostAutoSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PostAutoSettingsPayload>[]
+        }
+        upsert: {
+          args: Prisma.PostAutoSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PostAutoSettingsPayload>
+        }
+        aggregate: {
+          args: Prisma.PostAutoSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePostAutoSettings>
+        }
+        groupBy: {
+          args: Prisma.PostAutoSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PostAutoSettingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PostAutoSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PostAutoSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
+    MediaAsset: {
+      payload: Prisma.$MediaAssetPayload<ExtArgs>
+      fields: Prisma.MediaAssetFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MediaAssetFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MediaAssetFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>
+        }
+        findFirst: {
+          args: Prisma.MediaAssetFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MediaAssetFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>
+        }
+        findMany: {
+          args: Prisma.MediaAssetFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>[]
+        }
+        create: {
+          args: Prisma.MediaAssetCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>
+        }
+        createMany: {
+          args: Prisma.MediaAssetCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MediaAssetCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>[]
+        }
+        delete: {
+          args: Prisma.MediaAssetDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>
+        }
+        update: {
+          args: Prisma.MediaAssetUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>
+        }
+        deleteMany: {
+          args: Prisma.MediaAssetDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MediaAssetUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MediaAssetUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>[]
+        }
+        upsert: {
+          args: Prisma.MediaAssetUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>
+        }
+        aggregate: {
+          args: Prisma.MediaAssetAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMediaAsset>
+        }
+        groupBy: {
+          args: Prisma.MediaAssetGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MediaAssetGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MediaAssetCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MediaAssetCountAggregateOutputType> | number
+        }
+      }
+    }
+    NotificationPreference: {
+      payload: Prisma.$NotificationPreferencePayload<ExtArgs>
+      fields: Prisma.NotificationPreferenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationPreferenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationPreferenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationPreferenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationPreferenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>
+        }
+        findMany: {
+          args: Prisma.NotificationPreferenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>[]
+        }
+        create: {
+          args: Prisma.NotificationPreferenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>
+        }
+        createMany: {
+          args: Prisma.NotificationPreferenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NotificationPreferenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>[]
+        }
+        delete: {
+          args: Prisma.NotificationPreferenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>
+        }
+        update: {
+          args: Prisma.NotificationPreferenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationPreferenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationPreferenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NotificationPreferenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>[]
+        }
+        upsert: {
+          args: Prisma.NotificationPreferenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencePayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationPreferenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotificationPreference>
+        }
+        groupBy: {
+          args: Prisma.NotificationPreferenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationPreferenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationPreferenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationPreferenceCountAggregateOutputType> | number
+        }
+      }
+    }
+    NotificationProjectionCursor: {
+      payload: Prisma.$NotificationProjectionCursorPayload<ExtArgs>
+      fields: Prisma.NotificationProjectionCursorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationProjectionCursorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationProjectionCursorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationProjectionCursorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationProjectionCursorPayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationProjectionCursorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationProjectionCursorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationProjectionCursorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationProjectionCursorPayload>
+        }
+        findMany: {
+          args: Prisma.NotificationProjectionCursorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationProjectionCursorPayload>[]
+        }
+        create: {
+          args: Prisma.NotificationProjectionCursorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationProjectionCursorPayload>
+        }
+        createMany: {
+          args: Prisma.NotificationProjectionCursorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NotificationProjectionCursorCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationProjectionCursorPayload>[]
+        }
+        delete: {
+          args: Prisma.NotificationProjectionCursorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationProjectionCursorPayload>
+        }
+        update: {
+          args: Prisma.NotificationProjectionCursorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationProjectionCursorPayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationProjectionCursorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationProjectionCursorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NotificationProjectionCursorUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationProjectionCursorPayload>[]
+        }
+        upsert: {
+          args: Prisma.NotificationProjectionCursorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationProjectionCursorPayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationProjectionCursorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotificationProjectionCursor>
+        }
+        groupBy: {
+          args: Prisma.NotificationProjectionCursorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationProjectionCursorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationProjectionCursorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationProjectionCursorCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3853,9 +4228,18 @@ export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typ
 
 
 export const NotificationScalarFieldEnum = {
+  category: 'category',
+  severity: 'severity',
+  locationId: 'locationId',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  actionUrl: 'actionUrl',
+  deduplicationKey: 'deduplicationKey',
+  archivedAt: 'archivedAt',
   id: 'id',
   organizationId: 'organizationId',
   userId: 'userId',
+  platformAdminId: 'platformAdminId',
   channel: 'channel',
   status: 'status',
   type: 'type',
@@ -4082,6 +4466,9 @@ export type BusinessMediaScalarFieldEnum = (typeof BusinessMediaScalarFieldEnum)
 
 
 export const BusinessPostScalarFieldEnum = {
+  studioData: 'studioData',
+  scheduledAt: 'scheduledAt',
+  demoPublished: 'demoPublished',
   id: 'id',
   organizationId: 'organizationId',
   locationId: 'locationId',
@@ -4394,6 +4781,62 @@ export const ReplyPublishAttemptScalarFieldEnum = {
 } as const
 
 export type ReplyPublishAttemptScalarFieldEnum = (typeof ReplyPublishAttemptScalarFieldEnum)[keyof typeof ReplyPublishAttemptScalarFieldEnum]
+
+
+export const BusinessBrandProfileScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  data: 'data',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BusinessBrandProfileScalarFieldEnum = (typeof BusinessBrandProfileScalarFieldEnum)[keyof typeof BusinessBrandProfileScalarFieldEnum]
+
+
+export const PostAutoSettingsScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  locationId: 'locationId',
+  data: 'data',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PostAutoSettingsScalarFieldEnum = (typeof PostAutoSettingsScalarFieldEnum)[keyof typeof PostAutoSettingsScalarFieldEnum]
+
+
+export const MediaAssetScalarFieldEnum = {
+  metadata: 'metadata',
+  checksum: 'checksum',
+  id: 'id',
+  organizationId: 'organizationId',
+  locationId: 'locationId',
+  filename: 'filename',
+  mimeType: 'mimeType',
+  size: 'size',
+  storageKey: 'storageKey',
+  createdAt: 'createdAt'
+} as const
+
+export type MediaAssetScalarFieldEnum = (typeof MediaAssetScalarFieldEnum)[keyof typeof MediaAssetScalarFieldEnum]
+
+
+export const NotificationPreferenceScalarFieldEnum = {
+  id: 'id',
+  ownerKey: 'ownerKey',
+  settings: 'settings',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NotificationPreferenceScalarFieldEnum = (typeof NotificationPreferenceScalarFieldEnum)[keyof typeof NotificationPreferenceScalarFieldEnum]
+
+
+export const NotificationProjectionCursorScalarFieldEnum = {
+  source: 'source',
+  since: 'since',
+  lastId: 'lastId'
+} as const
+
+export type NotificationProjectionCursorScalarFieldEnum = (typeof NotificationProjectionCursorScalarFieldEnum)[keyof typeof NotificationProjectionCursorScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -5208,6 +5651,11 @@ export type GlobalOmitConfig = {
   permissionChangeLog?: Prisma.PermissionChangeLogOmit
   automationPolicyHistory?: Prisma.AutomationPolicyHistoryOmit
   replyPublishAttempt?: Prisma.ReplyPublishAttemptOmit
+  businessBrandProfile?: Prisma.BusinessBrandProfileOmit
+  postAutoSettings?: Prisma.PostAutoSettingsOmit
+  mediaAsset?: Prisma.MediaAssetOmit
+  notificationPreference?: Prisma.NotificationPreferenceOmit
+  notificationProjectionCursor?: Prisma.NotificationProjectionCursorOmit
 }
 
 /* Types for Logging */

@@ -578,23 +578,7 @@ export class ApprovalQueueService {
     dto: RegenerateQueueDraftDto,
   ) {
     const review = await this.loadAndAuthorizeReview(actor, reviewId, 'DRAFT');
-    if (
-      dto.expectedReviewRevision !== undefined &&
-      dto.expectedReviewRevision !== review.reviewRevision
-    ) {
-      throw new ConflictException(
-        'Review content was updated by Google sync. Refresh and try again.',
-      );
-    }
-    if (
-      dto.expectedAutomationVersion !== undefined &&
-      dto.expectedAutomationVersion !== review.automationVersion
-    ) {
-      throw new ConflictException(
-        'Review state changed concurrently. Refresh and try again.',
-      );
-    }
-
+    this.assertOptimisticVersions(review, dto);
     if (
       review.publishedReply !== null ||
       review.status === ReviewStatus.PUBLISHED
@@ -1050,13 +1034,17 @@ export class ApprovalQueueService {
 
         if (
           review.status === ReviewStatus.ESCALATED ||
-          (review.latestRiskLevel && review.latestRiskLevel !== 'LOW')
+          review.latestRiskLevel !== 'LOW'
         ) {
           throw new ForbiddenException(
             'High-risk, medium-risk, or escalated reviews require individual human approval',
           );
         }
 
+        const detail = await this.getReviewDetail(actor, review.id);
+        if (isAnalysisUnsafeOrUncertain(detail.aiAnalysis)) {
+          throw new ForbiddenException('Missing, uncertain or safety-flagged analysis requires individual human approval');
+        }
         if (review.status !== ReviewStatus.PENDING_APPROVAL) {
           throw new ConflictException(
             `Review status ${review.status} is not eligible for bulk approval`,
@@ -1064,6 +1052,7 @@ export class ApprovalQueueService {
         }
 
         await this.approveReview(actor, item.reviewId, {
+          expectedDraftVersion: item.expectedDraftVersion,
           expectedReviewRevision: item.expectedReviewRevision,
           expectedAutomationVersion: item.expectedAutomationVersion,
           approvalNotes: dto.approvalNotes,
@@ -1115,7 +1104,7 @@ export class ApprovalQueueService {
     dto: {
       expectedReviewRevision: number;
       expectedAutomationVersion: number;
-      expectedDraftVersion?: number;
+      expectedDraftVersion: number;
     },
   ): void {
     if (review.reviewRevision !== dto.expectedReviewRevision) {
@@ -1129,7 +1118,6 @@ export class ApprovalQueueService {
       );
     }
     if (
-      dto.expectedDraftVersion !== undefined &&
       review.draftVersion !== dto.expectedDraftVersion
     ) {
       throw new ConflictException(
@@ -1205,6 +1193,10 @@ export class ApprovalQueueService {
         throw new ForbiddenException(
           'You do not have access to this business review',
         );
+      }
+      const required = mode === 'APPROVE' ? PERMISSION_KEYS.REVIEWS_APPROVE : null;
+      if (required && !scope.effectivePermissions.includes(required)) {
+        throw new ForbiddenException(`Missing ${required} permission`);
       }
     }
 

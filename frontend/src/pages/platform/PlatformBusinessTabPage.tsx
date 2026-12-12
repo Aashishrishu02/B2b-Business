@@ -51,5 +51,5 @@ export function PlatformBusinessTabPage({
     );
   }
 
-  return <PlatformBusinessDetailPage forcedBusinessId={resolvedId} />;
+  return <PlatformBusinessDetailPage forcedBusinessId={resolvedId} forcedTab={tab} />;
 }

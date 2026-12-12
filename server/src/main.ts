@@ -13,6 +13,7 @@ async function bootstrap() {
     bodyParser: false,
   });
 
+  app.enableShutdownHooks();
   configureApp(app);
 
   const configService = app.get(ConfigService);

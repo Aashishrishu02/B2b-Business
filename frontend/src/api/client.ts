@@ -16,6 +16,11 @@ const ACTIVE_ORG_KEY = 'meridian_active_organization_id';
 const PLATFORM_ACCESS_KEY = 'meridian_platform_access_token';
 const PLATFORM_REFRESH_KEY = 'meridian_platform_refresh_token';
 
+const cacheClearers = new Set<() => void>();
+export function clearAuthorizedQueryCache(): void {
+  cacheClearers.forEach(clear => clear());
+}
+
 export const tenantTokenStorage = {
   getAccessToken: (): string | null => localStorage.getItem(TENANT_ACCESS_KEY),
   getRefreshToken: (): string | null =>
@@ -25,6 +30,7 @@ export const tenantTokenStorage = {
     localStorage.setItem(TENANT_REFRESH_KEY, tokens.refreshToken);
   },
   clearTokens: (): void => {
+    clearAuthorizedQueryCache();
     localStorage.removeItem(TENANT_ACCESS_KEY);
     localStorage.removeItem(TENANT_REFRESH_KEY);
   },
@@ -49,6 +55,7 @@ export const platformTokenStorage = {
     localStorage.setItem(PLATFORM_REFRESH_KEY, tokens.refreshToken);
   },
   clearTokens: (): void => {
+    clearAuthorizedQueryCache();
     localStorage.removeItem(PLATFORM_ACCESS_KEY);
     localStorage.removeItem(PLATFORM_REFRESH_KEY);
   },
@@ -87,6 +94,43 @@ function createAuthApiClient(options: {
     timeout: 15000,
   });
 
+  // Memory only: identity and organization headers plus URL/params define scope.
+  const transport = axios.getAdapter(instance.defaults.adapter);
+  const pendingReads = new Map<string, ReturnType<typeof transport>>();
+  let generation = 0;
+  const clear = () => { generation++; pendingReads.clear(); };
+  cacheClearers.add(clear);
+  instance.defaults.adapter = (config) => {
+    if (config.method !== 'get') {
+      clearAuthorizedQueryCache();
+      return transport(config).finally(clearAuthorizedQueryCache);
+    }
+    if (config.responseType === 'blob' || /\/(auth|me)(\/|$|\?)/.test(config.url || '')) return transport(config);
+    const key = JSON.stringify([config.baseURL, config.url, config.params, config.headers.toJSON(), config.responseType]);
+    const clone = (response: Awaited<ReturnType<typeof transport>>) => ({
+      ...response, config, data: typeof response.data === 'object' ? structuredClone(response.data) : response.data,
+    });
+    const fetch = () => {
+      let pending = pendingReads.get(key);
+      if (!pending) {
+        const version = generation;
+        // Shared transport must not be cancelled by a single departing consumer.
+        pending = transport({ ...config, signal: undefined }).then(response => {
+          return response;
+        }).catch(error => {
+          if (axios.isAxiosError(error) && [401, 403].includes(error.response?.status || 0)) clearAuthorizedQueryCache();
+          throw error;
+        }).finally(() => { if (version === generation) pendingReads.delete(key); });
+        pendingReads.set(key, pending);
+      }
+      return pending;
+    };
+    // Always establish current endpoint authorization before resolving a read.
+    // A token and a recent cached response cannot establish current grants.
+
+    return fetch().then(clone);
+  };
+
   let refreshPromise: Promise<string | null> | null = null;
 
   instance.interceptors.request.use((config) => {
@@ -98,10 +142,18 @@ function createAuthApiClient(options: {
   });
 
   instance.interceptors.response.use(
-    (response) => response,
+    (response) => {
+      // Profile refreshes carry current permissions; discard previously authorized results.
+      if (/\/me(?:\?|$)/.test(response.config.url || '')) clearAuthorizedQueryCache();
+      return response;
+    },
     async (error: AxiosError) => {
       const originalRequest = error.config as RetryableRequestConfig | undefined;
       const status = error.response?.status;
+      if (status === 401 || status === 403) {
+        clearAuthorizedQueryCache();
+        window.dispatchEvent(new Event('authorized-data-rejected'));
+      }
       const requestUrl = originalRequest?.url ?? '';
 
       const isAuthEndpoint =

@@ -78,7 +78,7 @@ export function configureApp(app: INestApplication): void {
       (req as Request & { rawBody?: Buffer }).rawBody = buf;
     },
   });
-  const jsonParser = express.json();
+  const jsonParser = express.json({limit: '8mb'});
   const urlencodedParser = express.urlencoded({ extended: true });
 
   app.use((req: Request, res: Response, next: NextFunction) => {

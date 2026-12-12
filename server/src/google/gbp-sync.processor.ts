@@ -468,6 +468,7 @@ export class GbpSyncProcessor extends WorkerHost {
   constructor(
     private readonly prisma: PrismaService,
     private readonly gbpSyncService: GbpSyncService,
+    @Optional() private readonly readCacheRedis?: RedisService,
   ) {
     super();
   }
@@ -667,8 +668,7 @@ export class GbpSyncProcessor extends WorkerHost {
             const revRes = await this.gbpSyncService
               .syncLocationReviews(organizationId, loc.id, {
                 isBackgroundJob: true,
-              })
-              .catch(() => ({ totalFetched: 0 }));
+              });
             itemsProcessed += revRes.totalFetched;
             await this.gbpSyncService
               .syncLocationMedia(organizationId, loc.id, {
@@ -692,6 +692,7 @@ export class GbpSyncProcessor extends WorkerHost {
           break;
       }
 
+      await this.readCacheRedis?.getClient().incr((process.env.READ_CACHE_NAMESPACE || 'b2b:read:v1') + ':epoch').catch(() => undefined);
       await this.prisma.syncJob.update({
         where: { id: syncJobId },
         data: {
@@ -708,6 +709,8 @@ export class GbpSyncProcessor extends WorkerHost {
         },
       });
     } catch (error) {
+      // Earlier sync stages may have persisted data before a later stage failed.
+      await this.readCacheRedis?.getClient().incr((process.env.READ_CACHE_NAMESPACE || 'b2b:read:v1') + ':epoch').catch(() => undefined);
       const parsed = parseGoogleApiError(error);
       const isTransient =
         !(error instanceof QuotaExceededException) &&
