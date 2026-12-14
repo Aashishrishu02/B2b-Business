@@ -151,6 +151,11 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
     if (currentBizId) {
       const stillExists = res.items.some((b) => b.id === currentBizId);
       if (!stillExists) {
+        locationsAbort.current?.abort();
+        locationsRequest.current += 1;
+        activeBusinessIdRef.current = null;
+        activeLocationIdRef.current = null;
+        setLocationsLoading(false);
         writeStoredId(PLATFORM_ACTIVE_BUSINESS_KEY, null);
         writeStoredId(PLATFORM_ACTIVE_LOCATION_KEY, null);
         setActiveBusinessId(null);
@@ -183,10 +188,30 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
 
       setIsLoading(true);
       try {
-        const profile = await platformApiService.getMe();
+        const [profile, orgsRes] = await Promise.all([
+          platformApiService.getMe(),
+          platformApiService.listOrganizations({ page: 1, limit: 100 }),
+        ]);
         if (!active) return;
         setAdmin(profile);
-        await loadBusinesses();
+        setBusinesses(orgsRes.items);
+        const currentBizId =
+          activeBusinessIdRef.current ?? readStoredId(PLATFORM_ACTIVE_BUSINESS_KEY);
+        if (currentBizId) {
+          const stillExists = orgsRes.items.some((b) => b.id === currentBizId);
+          if (!stillExists) {
+            writeStoredId(PLATFORM_ACTIVE_BUSINESS_KEY, null);
+            writeStoredId(PLATFORM_ACTIVE_LOCATION_KEY, null);
+            setActiveBusinessId(null);
+            setActiveLocationId(null);
+            setActiveBusinessLocations([]);
+          } else {
+            if (!activeBusinessIdRef.current) {
+              setActiveBusinessId(currentBizId);
+            }
+            void loadLocationsForBusiness(currentBizId);
+          }
+        }
       } catch (err) {
         if (active) {
           clearState();
@@ -204,7 +229,7 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [clearState, loadBusinesses]);
+  }, [clearState, loadLocationsForBusiness]);
 
   const login = useCallback(
     async (payload: { email: string; password: string }) => {

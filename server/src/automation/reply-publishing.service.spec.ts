@@ -86,6 +86,7 @@ describe('Module 7 Phase 4 — ReplyPublishingService & Legacy Guard', () => {
         id: 'org-1',
         name: 'Cafe Group',
         type: 'BUSINESS',
+        status: 'ACTIVE',
       },
       location: {
         id: 'loc-1',
@@ -147,7 +148,33 @@ describe('Module 7 Phase 4 — ReplyPublishingService & Legacy Guard', () => {
         updateMany: vi.fn(async ({ where, data }: any) => {
           const r = reviews.get(where.id);
           if (!r) return { count: 0 };
-          if (where.status && r.status !== where.status) return { count: 0 };
+          if (
+            typeof where.status === 'string' &&
+            r.status !== where.status
+          ) {
+            return { count: 0 };
+          }
+
+          if (
+            Array.isArray(where.status?.in) &&
+            !where.status.in.includes(r.status)
+          ) {
+            return { count: 0 };
+          }
+
+          if (
+            where.organizationId !== undefined &&
+            r.organizationId !== where.organizationId
+          ) {
+            return { count: 0 };
+          }
+
+          if (
+            where.locationId !== undefined &&
+            r.locationId !== where.locationId
+          ) {
+            return { count: 0 };
+          }
           if (where.reviewRevision && r.reviewRevision !== where.reviewRevision) {
             return { count: 0 };
           }
@@ -157,6 +184,14 @@ describe('Module 7 Phase 4 — ReplyPublishingService & Legacy Guard', () => {
           if (where.publishedReply === null && r.publishedReply !== null) {
             return { count: 0 };
           }
+
+          if (
+            where.finalReply !== undefined &&
+            r.finalReply !== where.finalReply
+          ) {
+            return { count: 0 };
+          }
+
           Object.assign(r, {
             ...data,
             automationVersion:
@@ -226,6 +261,38 @@ describe('Module 7 Phase 4 — ReplyPublishingService & Legacy Guard', () => {
             : data.attemptCount ?? a.attemptCount;
           Object.assign(a, data, { attemptCount, updatedAt: new Date() });
           return a;
+        }),
+        updateMany: vi.fn(async ({ where, data }: any) => {
+          const a = attempts.get(where.id);
+
+          if (!a) return { count: 0 };
+
+          if (where.status?.in &&
+              !where.status.in.includes(a.status)) {
+            return { count: 0 };
+          }
+
+          if (
+            typeof where.status === 'string' &&
+            a.status !== where.status
+          ) {
+            return { count: 0 };
+          }
+
+          if (
+            where.updatedAt &&
+            new Date(a.updatedAt).getTime() !==
+              new Date(where.updatedAt).getTime()
+          ) {
+            return { count: 0 };
+          }
+
+
+          Object.assign(a, data, {
+            updatedAt: new Date(),
+          });
+
+          return { count: 1 };
         }),
         findMany: vi.fn(async () => Array.from(attempts.values())),
         count: vi.fn(async () => attempts.size),
@@ -384,6 +451,260 @@ describe('Module 7 Phase 4 — ReplyPublishingService & Legacy Guard', () => {
       } } as any,
       queueMock,
     );
+  });
+
+  async function seedPublishAttemptForReconciliation() {
+    await service.setLivePublishingEnabled(
+      'admin-super-1',
+      PlatformRole.SUPER_ADMIN,
+      true,
+    );
+
+    seedBaseReview();
+
+    return service.requestPublish(userActor, 'rev-1', {
+      confirmed: true,
+      expectedReviewRevision: 1,
+      expectedDraftVersion: 1,
+      expectedAutomationVersion: 1,
+    });
+  }
+
+  it('rejects reconciliation of a queued publishing attempt', async () => {
+    const attempt = await seedPublishAttemptForReconciliation();
+
+    await expect(
+      service.reconcileAttempt(superActor, attempt.id),
+    ).rejects.toThrow(ConflictException);
+
+    expect(apiClientMock.getReview).not.toHaveBeenCalled();
+    expect(apiClientMock.replyToReview).not.toHaveBeenCalled();
+  });
+
+  it('rejects reconciliation of an active publishing attempt', async () => {
+    const attempt = await seedPublishAttemptForReconciliation();
+
+    attempts.get(attempt.id).status =
+      PublishAttemptStatus.PUBLISHING;
+
+    await expect(
+      service.reconcileAttempt(superActor, attempt.id),
+    ).rejects.toThrow(ConflictException);
+
+    expect(apiClientMock.getReview).not.toHaveBeenCalled();
+  });
+
+  it('reconciles a failed attempt when Google has no reply', async () => {
+    const attempt = await seedPublishAttemptForReconciliation();
+
+    attempts.get(attempt.id).status =
+      PublishAttemptStatus.FAILED;
+
+    reviews.get('rev-1').status = ReviewStatus.FAILED;
+
+    await service.setLivePublishingEnabled(
+      'admin-super-1',
+      PlatformRole.SUPER_ADMIN,
+      false,
+    );
+
+    await service.reconcileAttempt(superActor, attempt.id);
+
+    expect(attempts.get(attempt.id).status)
+      .toBe(PublishAttemptStatus.FAILED);
+
+    expect(attempts.get(attempt.id).lastErrorCategory)
+      .toBe('REMOTE_NOT_PUBLISHED');
+
+    expect(reviews.get('rev-1').status)
+      .toBe(ReviewStatus.APPROVED);
+
+    expect(apiClientMock.replyToReview).not.toHaveBeenCalled();
+  });
+
+  it('reconciles a matching remote reply without another Google PUT', async () => {
+    const attempt = await seedPublishAttemptForReconciliation();
+
+    attempts.get(attempt.id).status =
+      PublishAttemptStatus.RECONCILIATION_REQUIRED;
+
+    reviews.get('rev-1').status = ReviewStatus.FAILED;
+
+    apiClientMock.getReview.mockResolvedValueOnce({
+      reviewReply: {
+        comment: 'Thank you Alice!',
+        updateTime: '2026-12-11T12:05:00Z',
+      },
+    });
+
+    await service.reconcileAttempt(superActor, attempt.id);
+
+    expect(attempts.get(attempt.id).status)
+      .toBe(PublishAttemptStatus.PUBLISHED);
+
+    expect(reviews.get('rev-1').status)
+      .toBe(ReviewStatus.PUBLISHED);
+
+    expect(apiClientMock.replyToReview).not.toHaveBeenCalled();
+  });
+
+  async function seedRecoveryScenario(
+    state: string,
+    status: PublishAttemptStatus = PublishAttemptStatus.QUEUED,
+    stale = true,
+  ) {
+    const attempt = await seedPublishAttemptForReconciliation();
+    const row = attempts.get(attempt.id);
+
+    row.status = status;
+    row.updatedAt = new Date(
+      Date.now() - (stale ? 10 * 60_000 : 1000),
+    );
+
+    const event = Array.from(outbox.values())[0];
+
+    event.status = OutboxStatus.COMPLETED;
+
+    prismaMock.replyPublishAttempt.findMany.mockImplementation(
+      async ({ where }: any) =>
+        Array.from(attempts.values())
+          .filter((a) =>
+            where.status.in.includes(a.status) &&
+            a.updatedAt < where.updatedAt.lt,
+          )
+          .map((a) => ({ ...a })),
+    );
+
+    prismaMock.outboxEvent.findMany.mockImplementation(
+      async ({ where }: any) =>
+        Array.from(outbox.values())
+          .filter((e) =>
+            e.reviewId === where.reviewId &&
+            e.eventType === where.eventType &&
+            e.payload.attemptId === where.payload.equals,
+          )
+          .sort((a, b) =>
+            b.createdAt.getTime() - a.createdAt.getTime(),
+          )
+          .slice(0, 1),
+    );
+
+    const job = {
+      id: queueMock.add.mock.calls[0][2].jobId,
+      data: {
+        ...event.payload,
+        outboxEventId: event.id,
+      },
+      getState: vi.fn(async () => state),
+    };
+
+    Object.assign(queueMock, {
+      getJob: vi.fn(async (id: string) =>
+        id === job.id ? job : undefined,
+      ),
+    });
+
+    return { attempt, row, event, job };
+  }
+
+  it.each(['failed', 'completed'])(
+    'recovers a stale attempt with a %s queue job',
+    async (state) => {
+      const { row } = await seedRecoveryScenario(state);
+
+      expect(await service.recoverStuckPublishAttempts())
+        .toBe(1);
+
+      expect(row.status)
+        .toBe(PublishAttemptStatus.RECONCILIATION_REQUIRED);
+
+      expect(row.lastErrorCategory)
+        .toBe('INTERRUPTED_PUBLICATION');
+
+      expect(apiClientMock.replyToReview)
+        .not.toHaveBeenCalled();
+
+      expect(apiClientMock.getReview)
+        .not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['active', 'waiting', 'delayed'])(
+    'does not recover a %s queue job',
+    async (state) => {
+      const { row } = await seedRecoveryScenario(state);
+
+      expect(await service.recoverStuckPublishAttempts())
+        .toBe(0);
+
+      expect(row.status)
+        .toBe(PublishAttemptStatus.QUEUED);
+
+      expect(apiClientMock.replyToReview)
+        .not.toHaveBeenCalled();
+    },
+  );
+
+  it('does not recover a missing queue job', async () => {
+    const { row } = await seedRecoveryScenario('failed');
+
+    (queueMock as any).getJob.mockResolvedValue(undefined);
+
+    expect(await service.recoverStuckPublishAttempts())
+      .toBe(0);
+
+    expect(row.status).toBe(PublishAttemptStatus.QUEUED);
+  });
+
+  it('protects already published attempts during recovery', async () => {
+    const { row } = await seedRecoveryScenario(
+      'failed',
+      PublishAttemptStatus.PUBLISHED,
+    );
+
+    expect(await service.recoverStuckPublishAttempts())
+      .toBe(0);
+
+    expect(row.status).toBe(PublishAttemptStatus.PUBLISHED);
+  });
+
+  it('does not recover a recent publishing attempt', async () => {
+    const { row } = await seedRecoveryScenario(
+      'failed',
+      PublishAttemptStatus.QUEUED,
+      false,
+    );
+
+    expect(await service.recoverStuckPublishAttempts())
+      .toBe(0);
+
+    expect(row.status).toBe(PublishAttemptStatus.QUEUED);
+  });
+
+  it('rejects an old queue job from another outbox event', async () => {
+    const { row, job } = await seedRecoveryScenario('failed');
+
+    job.data.outboxEventId = 'previous-outbox-event';
+
+    (queueMock as any).getJob.mockResolvedValue(job);
+
+    expect(await service.recoverStuckPublishAttempts())
+      .toBe(0);
+
+    expect(row.status).toBe(PublishAttemptStatus.QUEUED);
+
+    expect(apiClientMock.replyToReview)
+      .not.toHaveBeenCalled();
+  });
+
+  it('does not recover the same attempt twice', async () => {
+    await seedRecoveryScenario('failed');
+
+    expect(await service.recoverStuckPublishAttempts())
+      .toBe(1);
+
+    expect(await service.recoverStuckPublishAttempts())
+      .toBe(0);
   });
 
   it('fails closed by default when env or platform config is disabled', async () => {
@@ -609,6 +930,70 @@ describe('Module 7 Phase 4 — ReplyPublishingService & Legacy Guard', () => {
     expect(attempts.get(attempt.id).status).toBe(
       PublishAttemptStatus.RECONCILIATION_REQUIRED,
     );
+  });
+
+  it('creates a unique queue job for an explicit retry', async () => {
+    await service.setLivePublishingEnabled(
+      'admin-super-1',
+      PlatformRole.SUPER_ADMIN,
+      true,
+    );
+
+    seedBaseReview();
+
+    const attempt = await service.requestPublish(userActor, 'rev-1', {
+      confirmed: true,
+      expectedReviewRevision: 1,
+      expectedDraftVersion: 1,
+      expectedAutomationVersion: 1,
+    });
+
+    const firstJobId = queueMock.add.mock.calls[0][2].jobId;
+
+    attempts.get(attempt.id).status = PublishAttemptStatus.FAILED;
+    reviews.get('rev-1').status = ReviewStatus.APPROVED;
+
+    await service.retryAttempt(superActor, attempt.id);
+
+    expect(queueMock.add).toHaveBeenCalledTimes(2);
+
+    const secondJobId = queueMock.add.mock.calls[1][2].jobId;
+
+    expect(secondJobId).not.toBe(firstJobId);
+    expect(secondJobId).toContain(attempt.id);
+    expect(outbox.size).toBe(2);
+  });
+
+  it('allows only one concurrent retry for a failed attempt', async () => {
+    await service.setLivePublishingEnabled(
+      'admin-super-1',
+      PlatformRole.SUPER_ADMIN,
+      true,
+    );
+
+    seedBaseReview();
+
+    const attempt = await service.requestPublish(userActor, 'rev-1', {
+      confirmed: true,
+      expectedReviewRevision: 1,
+      expectedDraftVersion: 1,
+      expectedAutomationVersion: 1,
+    });
+
+    attempts.get(attempt.id).status = PublishAttemptStatus.FAILED;
+    reviews.get('rev-1').status = ReviewStatus.APPROVED;
+
+    const results = await Promise.allSettled([
+      service.retryAttempt(superActor, attempt.id),
+      service.retryAttempt(superActor, attempt.id),
+    ]);
+
+    expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1);
+    expect(results.filter(r => r.status === 'rejected')).toHaveLength(1);
+
+    expect(queueMock.add).toHaveBeenCalledTimes(2);
+    expect(outbox.size).toBe(2);
+    expect(apiClientMock.replyToReview).not.toHaveBeenCalled();
   });
 
   it('blocks legacy GbpSyncService.publishReviewReply when live gate is disabled or Emergency Stop is active', async () => {

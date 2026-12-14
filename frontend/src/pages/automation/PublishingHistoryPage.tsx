@@ -192,7 +192,18 @@ export function PublishingHistoryPage() {
   }, [loadData]);
 
   const handleToggleLivePublishing = async (nextEnabled: boolean) => {
-    if (!isSuperAdmin) return;
+    if (!isSuperAdmin || toggleBusy || !liveStatus) return;
+
+    if (nextEnabled) {
+      if (!liveStatus.envEnabled) return;
+
+      const confirmed = window.confirm(
+        'Enable live Google reply publishing globally? Eligible publishing jobs may send real replies to Google Business Profiles. This does not change Auto-Pilot settings.'
+      );
+
+      if (!confirmed) return;
+    }
+
     setToggleBusy(true);
     setError(null);
     setFeedback(null);
@@ -311,6 +322,14 @@ export function PublishingHistoryPage() {
                     {liveStatus.effectiveEnabled ? 'ENABLED' : 'FAIL-CLOSED (DISABLED)'}
                   </Badge>
                 </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <Badge tone={liveStatus.envEnabled ? 'success' : 'neutral'}>
+                    Environment: {liveStatus.envEnabled ? 'ON' : 'OFF'}
+                  </Badge>
+                  <Badge tone={liveStatus.configEnabled ? 'success' : 'neutral'}>
+                    Platform: {liveStatus.configEnabled ? 'ON' : 'OFF'}
+                  </Badge>
+                </div>
                 <p className="mt-1 text-xs text-slate-500">
                   {liveStatus.reason ||
                     (liveStatus.effectiveEnabled
@@ -324,7 +343,10 @@ export function PublishingHistoryPage() {
                 <Button
                   variant={liveStatus.configEnabled ? 'danger' : 'primary'}
                   size="sm"
-                  disabled={toggleBusy || !liveStatus.envEnabled}
+                  disabled={
+                    toggleBusy ||
+                    (!liveStatus.configEnabled && !liveStatus.envEnabled)
+                  }
                   onClick={() =>
                     void handleToggleLivePublishing(!liveStatus.configEnabled)
                   }

@@ -13,6 +13,7 @@ import {
 import type { mybusinessbusinessinformation_v1 } from 'googleapis';
 import { TenantAccessPolicyService } from '../agency/tenant-access-policy.service.js';
 import { parseReviewAiAnalysisFromAudit } from '../ai/ai-review.service.js';
+import { invalidateAnalyticsCache } from '../analytics/analytics-cache.util.js';
 import { AuditService } from '../audit/audit.service.js';
 import { EmergencyStopService } from '../automation/emergency-stop.service.js';
 import { ReplyPublishingService } from '../automation/reply-publishing.service.js';
@@ -1031,6 +1032,8 @@ export class GbpSyncService {
           });
       }
 
+      await invalidateAnalyticsCache(this.redisService);
+
       return {
         locationId: location.id,
         totalFetched,
@@ -1124,6 +1127,8 @@ export class GbpSyncService {
         synced++;
       }
 
+      await invalidateAnalyticsCache(this.redisService);
+
       return { locationId: location.id, mediaSynced: synced };
     } catch (error) {
       throw await this.handleGoogleSyncError(error, {
@@ -1210,6 +1215,8 @@ export class GbpSyncService {
         synced++;
       }
 
+      await invalidateAnalyticsCache(this.redisService);
+
       return { locationId: location.id, postsSynced: synced };
     } catch (error) {
       throw await this.handleGoogleSyncError(error, {
@@ -1260,49 +1267,79 @@ export class GbpSyncService {
       let rowsUpserted = 0;
       const cachedAt = new Date();
       const retentionExpiresAt = computeRetentionExpiry(cachedAt);
-      for (const multi of response.multiDailyMetricTimeSeries ?? []) {
-        for (const series of multi.dailyMetricTimeSeries ?? []) {
-          const metricName = series.dailyMetric;
-          if (!metricName || !VALID_PERFORMANCE_METRICS.has(metricName)) {
-            continue;
-          }
-          const metricType = metricName as PerformanceMetricType;
+      const upsertPerformanceSeries = async (
+        perfData: Awaited<
+          ReturnType<GbpApiClientService['fetchDailyPerformanceMetrics']>
+        >,
+      ) => {
+        for (const multi of perfData?.multiDailyMetricTimeSeries ?? []) {
+          for (const series of multi.dailyMetricTimeSeries ?? []) {
+            const metricName = series.dailyMetric;
+            if (!metricName || !VALID_PERFORMANCE_METRICS.has(metricName)) {
+              continue;
+            }
+            const metricType = metricName as PerformanceMetricType;
 
-          for (const dv of series.timeSeries?.datedValues ?? []) {
-            const d = dv.date;
-            if (!d?.year || !d?.month || !d?.day) continue;
-            const metricDate = new Date(
-              Date.UTC(d.year, d.month - 1, d.day, 0, 0, 0, 0),
-            );
-            const value = Number(dv.value ?? 0);
+            for (const dv of series.timeSeries?.datedValues ?? []) {
+              const d = dv.date;
+              if (!d?.year || !d?.month || !d?.day) continue;
+              const metricDate = new Date(
+                Date.UTC(d.year, d.month - 1, d.day, 0, 0, 0, 0),
+              );
+              const value = Number(dv.value ?? 0);
 
-            await this.prisma.locationPerformance.upsert({
-              where: {
-                locationId_metricType_metricDate: {
+              await this.prisma.locationPerformance.upsert({
+                where: {
+                  locationId_metricType_metricDate: {
+                    locationId: location.id,
+                    metricType,
+                    metricDate,
+                  },
+                },
+                create: {
+                  organizationId,
                   locationId: location.id,
                   metricType,
                   metricDate,
+                  value,
+                  contentCachedAt: cachedAt,
+                  retentionExpiresAt,
                 },
-              },
-              create: {
-                organizationId,
-                locationId: location.id,
-                metricType,
-                metricDate,
-                value,
-                contentCachedAt: cachedAt,
-                retentionExpiresAt,
-              },
-              update: {
-                value,
-                contentCachedAt: cachedAt,
-                retentionExpiresAt,
-              },
-            });
-            rowsUpserted++;
+                update: {
+                  value,
+                  contentCachedAt: cachedAt,
+                  retentionExpiresAt,
+                },
+              });
+              rowsUpserted++;
+            }
           }
         }
+      };
+
+      await upsertPerformanceSeries(response);
+
+      if (typeof this.apiClient.fetchOptionalDailyPerformanceMetrics === 'function') {
+        try {
+          const optionalResponse =
+            await this.apiClient.fetchOptionalDailyPerformanceMetrics(
+              auth,
+              location.googleResourceName,
+              startDate,
+              endDate,
+              ['BUSINESS_BOOKINGS'],
+            );
+          await upsertPerformanceSeries(optionalResponse);
+        } catch (optionalErr) {
+          this.logger.debug(
+            `Optional BUSINESS_BOOKINGS metric unavailable for ${location.googleResourceName}: ${
+              optionalErr instanceof Error ? optionalErr.message : 'unsupported'
+            }`,
+          );
+        }
       }
+
+      await invalidateAnalyticsCache(this.redisService);
 
       return { locationId: location.id, rowsUpserted };
     } catch (error) {

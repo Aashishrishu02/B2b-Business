@@ -1,5 +1,11 @@
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '../../lib/cn';
+
+interface TooltipCoords {
+  top: number;
+  left: number;
+}
 
 export function Tooltip({
   label,
@@ -12,27 +18,72 @@ export function Tooltip({
   disabled?: boolean;
   children: ReactNode;
 }) {
+  const triggerRef = useRef<HTMLSpanElement>(null);
+  const [coords, setCoords] = useState<TooltipCoords | null>(null);
+
+  const updatePosition = useCallback(() => {
+    const el = triggerRef.current;
+    if (!el || disabled) {
+      setCoords(null);
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    if (side === 'right') {
+      setCoords({ top: rect.top + rect.height / 2, left: rect.right + 8 });
+    } else if (side === 'bottom') {
+      setCoords({ top: rect.bottom + 6, left: rect.left + rect.width / 2 });
+    } else {
+      setCoords({ top: rect.top - 6, left: rect.left + rect.width / 2 });
+    }
+  }, [disabled, side]);
+
+  const hide = useCallback(() => setCoords(null), []);
+
+  useEffect(() => {
+    if (!coords) return;
+    const onScrollOrResize = () => setCoords(null);
+    window.addEventListener('resize', onScrollOrResize);
+    window.addEventListener('scroll', onScrollOrResize, true);
+    return () => {
+      window.removeEventListener('resize', onScrollOrResize);
+      window.removeEventListener('scroll', onScrollOrResize, true);
+    };
+  }, [coords]);
+
   if (disabled) return <>{children}</>;
 
-  const posClass =
+  const transformClass =
     side === 'right'
-      ? 'left-full top-1/2 -translate-y-1/2 ml-2'
+      ? '-translate-y-1/2'
       : side === 'bottom'
-        ? 'top-full left-1/2 -translate-x-1/2 mt-1.5'
-        : 'bottom-full left-1/2 -translate-x-1/2 mb-1.5';
+        ? '-translate-x-1/2'
+        : '-translate-x-1/2 -translate-y-full';
 
   return (
-    <span className="group/tip relative inline-flex">
+    <span
+      ref={triggerRef}
+      onMouseEnter={updatePosition}
+      onMouseLeave={hide}
+      onFocus={updatePosition}
+      onBlur={hide}
+      className="flex w-full"
+    >
       {children}
-      <span
-        role="tooltip"
-        className={cn(
-          'pointer-events-none absolute z-50 whitespace-nowrap rounded-[6px] bg-[#17181C] px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-md transition-opacity duration-100 group-hover/tip:opacity-100 group-focus-within/tip:opacity-100',
-          posClass,
+      {coords &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <span
+            role="tooltip"
+            style={{ top: coords.top, left: coords.left }}
+            className={cn(
+              'pointer-events-none fixed z-50 whitespace-nowrap rounded-[6px] bg-[#17181C] px-2 py-1 text-[11px] font-medium text-white shadow-md',
+              transformClass,
+            )}
+          >
+            {label}
+          </span>,
+          document.body,
         )}
-      >
-        {label}
-      </span>
     </span>
   );
 }

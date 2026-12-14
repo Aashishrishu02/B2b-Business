@@ -150,7 +150,7 @@ function createAuthApiClient(options: {
     async (error: AxiosError) => {
       const originalRequest = error.config as RetryableRequestConfig | undefined;
       const status = error.response?.status;
-      if (status === 401 || status === 403) {
+      if (status === 403 || (status === 401 && originalRequest?._retry)) {
         clearAuthorizedQueryCache();
         window.dispatchEvent(new Event('authorized-data-rejected'));
       }

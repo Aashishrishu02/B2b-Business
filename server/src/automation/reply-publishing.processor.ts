@@ -1,4 +1,4 @@
-import { Processor, WorkerHost } from '@nestjs/bullmq';
+import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { DelayedError, UnrecoverableError, type Job } from 'bullmq';
 import { QUEUE_NAMES } from '../queue/queue.constants.js';
@@ -16,6 +16,30 @@ export class ReplyPublishingProcessor extends WorkerHost {
 
   constructor(private readonly publishingService: ReplyPublishingService) {
     super();
+  }
+
+  @OnWorkerEvent('error')
+  onWorkerError(error: Error): void {
+    this.logger.error(
+      `Publishing worker error: ${error.name}`,
+    );
+  }
+
+  @OnWorkerEvent('failed')
+  onWorkerFailed(
+    job: Job<ReplyPublishJobPayload> | undefined,
+    error: Error,
+  ): void {
+    this.logger.warn(
+      `Publishing job ${job?.id ?? 'unknown'} failed; attempts=${job?.attemptsMade ?? 0}; type=${error.name}`,
+    );
+  }
+
+  @OnWorkerEvent('stalled')
+  onWorkerStalled(jobId: string): void {
+    this.logger.warn(
+      `Publishing job stalled: ${jobId}`,
+    );
   }
 
   async process(

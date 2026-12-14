@@ -231,6 +231,12 @@ function createAiTestHarness() {
   };
 
   const prisma: any = {
+    organization: {
+      findUnique: async ({ where }: any) =>
+        store.organizations.find(
+          (o) => o.id === where.id,
+        ) ?? null,
+    },
     location: {
       findFirst: async ({ where }: any) =>
         store.locations.find(

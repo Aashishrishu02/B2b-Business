@@ -1,41 +1,1436 @@
-import {useEffect,useState} from 'react';
-import {platformApi,tenantApi} from '../../api/client';
-import {platformApiService} from '../../api/platform.api';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { platformApi, tenantApi } from '../../api/client';
+import { platformApiService } from '../../api/platform.api';
+import { googleApi } from '../../api/google.api';
 import './posts-studio.css';
-import {googleApi} from '../../api/google.api';
-type D=Record<string,any>;
-const objectives=['Business promotion','Product promotion','Service promotion','Festival greeting','Special offer','Business announcement','Event promotion','Educational content','Customer engagement','Custom prompt'];
-const blank={type:'UPDATE',caption:'',language:'English',tone:'Professional',objective:objectives[0],cta:'NONE',ctaUrl:'',title:'',startsAt:'',endsAt:'',coupon:'',terms:'',instructions:'',image:''};
-export function PostsStudio({businessId,locationId,mediaOnly=false,tenant=false}:{businessId:string;locationId?:string|null;mediaOnly?:boolean;tenant?:boolean}){
- const [permissions,setPermissions]=useState<string[]>([]);const can=(key:string)=>permissions.includes(key);const api=tenant?tenantApi:platformApi;
- const [synced,setSynced]=useState<D[]>([]);
- const [locations,setLocations]=useState<D[]>([]),[loc,setLoc]=useState(locationId||''),[posts,setPosts]=useState<D[]>([]),[assets,setAssets]=useState<D[]>([]),[draft,setDraft]=useState<D>(blank),[editing,setEditing]=useState(''),[editor,setEditor]=useState(false),[tab,setTab]=useState(mediaOnly?'Media':'Posts'),[search,setSearch]=useState(''),[status,setStatus]=useState('ALL'),[busy,setBusy]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[brand,setBrand]=useState<D>({}),[auto,setAuto]=useState<D>({enabled:false,mode:'APPROVAL',postsPerWeek:3,days:['Monday','Wednesday','Friday'],time:'10:00',timezone:'Asia/Kolkata',categories:['Business promotion'],language:'English',tone:'Professional',generateImages:false,instructions:''}),[alternatives,setAlternatives]=useState<string[]>([]),[progress,setProgress]=useState(0),[history,setHistory]=useState<D|null>(null),[imagePrompt,setImagePrompt]=useState('');
- const base=`${tenant?'':'/platform'}/studio/${businessId}/${loc}`;
- const unwrap=(r:D)=>r.data.data;
- useEffect(()=>{setLoc(locationId||'');setPosts([]);setEditor(false);setAssets([]);let live=true;(tenant?googleApi.listLocations(businessId):platformApiService.listBusinessLocations(businessId)).then(v=>{if(live){setLocations(v);if(!locationId)setLoc(v[0]?.id||'');}}).catch(e=>setError(e.message));return()=>{live=false;};},[businessId,locationId]);
- async function load(){if(!loc)return;const r=await api.get(base);setPosts(unwrap(r)||[]);}
- useEffect(()=>{let live=true;if(!loc)return;setPosts([]);setPermissions([]);setError('');async function refresh(){const keys=unwrap(await api.get(base+'/permissions')) as string[];if(!live)return;setPermissions(keys);const [p,b,a,m]=await Promise.all([api.get(base),api.get(base+'/settings/brand'),api.get(base+'/settings/auto'),keys.includes('media.view')?api.get(base+'/assets/list'):Promise.resolve({data:{data:{assets:[],synced:[]}}})]);if(!live)return;setPosts(unwrap(p)||[]);setBrand(unwrap(b)?.data||{});if(unwrap(a))setAuto(unwrap(a).data);setAssets(unwrap(m)?.assets||[]);setSynced(unwrap(m)?.synced||[]);const chosen=JSON.parse(localStorage.getItem('studio-selected-media')||'null');if(chosen&&chosen.businessId===businessId&&chosen.locationId===loc){localStorage.removeItem('studio-selected-media');const asset=unwrap(m)?.assets?.find((x:D)=>x.id===chosen.assetId);if(asset){setDraft({...blank,assetId:asset.id});setEditing('');setEditor(true);void selectAsset(asset);}}}void refresh().catch(e=>{if(live)setError(e.response?.data?.message||e.message);});const timer=setInterval(()=>{void refresh().catch(()=>{});},10000);return()=>{live=false;clearInterval(timer);};},[base,loc,api]);
- async function run(label:string,fn:()=>Promise<unknown>){setBusy(label);setError('');setNotice('');try{await fn();}catch(e:any){setError(e.response?.data?.message||e.message);}finally{setBusy('');}}
- const update=(k:string,v:any)=>setDraft(d=>({...d,[k]:v}));
- async function save(){const r=editing?await api.patch(base+'/'+editing,draft):await api.post(base,draft);setEditing(unwrap(r).id);setNotice('Draft saved');await load();return unwrap(r).id as string;}
- async function action(id:string,a:string){await api.post(base+'/'+id+'/action',{action:a,scheduledAt:draft.scheduledAt,timezone:auto.timezone||brand.timezone||'Asia/Kolkata'});await load();setNotice('Post updated');}
- async function ai(action:string){const r=unwrap(await api.post(base+'/ai/text',{...draft,action}));update('caption',r.caption);setDraft(d=>({...d,ai:r,...(r.ctaSuggestions?.find((c:string)=>['BOOK','ORDER','SHOP','LEARN_MORE','SIGN_UP','CALL'].includes(c))?{cta:r.ctaSuggestions.find((c:string)=>['BOOK','ORDER','SHOP','LEARN_MORE','SIGN_UP','CALL'].includes(c))}:{})}));setAlternatives(r.alternatives||[]);setNotice('AI copy generated. Review all claims before saving.');}
- async function upload(file?:File){if(!file||!can('media.upload'))return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024){setError('Choose PNG, JPEG or WebP up to 5 MB');return;}await run('Uploading',async()=>{const base64=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);});const a=unwrap(await api.post(base+'/assets/upload',{filename:file.name,base64},{onUploadProgress:e=>setProgress(Math.round(e.loaded/(e.total||file.size)*100))}));setAssets(v=>[a,...v]);update('assetId',a.id);update('image',URL.createObjectURL(file));setProgress(100);});}
- async function selectAsset(a:D){await run('Loading image',async()=>{const r=await api.get(base+'/assets/'+a.id+'/file',{responseType:'blob'});update('assetId',a.id);update('image',URL.createObjectURL(r.data));});}
- const field=(label:string,key:string,type='text')=><label>{label}<input type={type} value={draft[key]||''} onChange={e=>update(key,e.target.value)}/></label>;
- const visible=posts.filter(p=>(status==='ALL'||p.state===status)&&`${p.summary} ${p.topicType}`.toLowerCase().includes(search.toLowerCase())).sort((a,b)=>tab==='Calendar'?Date.parse(a.scheduledAt||0)-Date.parse(b.scheduledAt||0):0);
- return <section className="studio"><header><div><small>CONTENT STUDIO</small><h2>{mediaOnly?'Media library':'Google Posts'}</h2><p>Create thoughtful content. Keep every location connected.</p></div><div className="studio-actions"><button disabled={!can('posts.create')} onClick={()=>{setDraft(blank);setEditing('');setEditor(true);}}>＋ Create Post</button><button className="primary" disabled={!can('posts.create')||!can('posts.generate_ai')} onClick={()=>{setDraft(blank);setEditing('');setEditor(true);setTab('Posts');}}>✦ Generate Complete Post with AI</button></div></header>
- 
- <div className="studio-stats">{['DRAFT','PENDING_APPROVAL','SCHEDULED','PUBLISHED'].map(s=><div key={s}><span>{s.replaceAll('_',' ')}</span><strong>{posts.filter(p=>p.state===s&&!p.demoPublished).length}</strong></div>)}</div>
- <div className="studio-toolbar"><select aria-label="Location" value={loc} onChange={e=>{setLoc(e.target.value);setEditor(false);}}><option value="">Select location</option>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select>{['Posts','Calendar','Approval queue','History','Media','Brand profile','Auto-Post'].map(t=><button disabled={(['Auto-Post','Brand profile'].includes(t)&&!can('posts.manage_auto'))||(t==='Media'&&!can('media.view'))} key={t} className={tab===t?'selected':''} onClick={()=>setTab(t)}>{t}</button>)}</div>
- {error&&<div role="alert" className="studio-error">{String(error)}</div>}{notice&&<div role="status" className="studio-banner">{notice}</div>}{busy&&<p role="status">{busy}… {busy==='Uploading'?`${progress}%`:''}</p>}
- {!loc?<p>Select a business location to begin.</p>:<>
- {tab==='Brand profile'?<div className="studio-panel"><h3>Business brand profile</h3><p>Shared across posts, AI and the media library.</p><div className="studio-fields">{['description','timezone','logo','primaryColor','secondaryColor','services','products','targetAudience','language','tone','website','contact','instructions'].map(k=><label key={k}>{k}<input value={brand[k]||''} onChange={e=>setBrand({...brand,[k]:e.target.value})}/></label>)}</div><button className="primary" disabled={!!busy||!can('posts.manage_auto')} onClick={()=>run('Saving brand',async()=>{await api.post(base+'/settings/brand',brand);setNotice('Brand saved');})}>Save brand profile</button></div>:
- tab==='Auto-Post'?<div className="studio-panel"><h3>AI Auto-Post</h3><p>Generation creates approval-required posts. Live automatic publishing is disabled.</p><label><input type="checkbox" checked={auto.enabled} onChange={e=>setAuto({...auto,enabled:e.target.checked})}/>Enable generation</label><div className="studio-fields"><label>Mode<select value={auto.mode} onChange={e=>setAuto({...auto,mode:e.target.value})}><option value="MANUAL">Manual</option><option value="APPROVAL">AI Generation with Approval</option><option value="AUTO_PILOT">AI Auto-Pilot (approval required)</option></select></label>{['postsPerWeek','time','timezone','language','tone','instructions'].map(k=><label key={k}>{k}<input type={k==='time'?'time':k==='postsPerWeek'?'number':'text'} min="1" max="7" value={auto[k]} onChange={e=>setAuto({...auto,[k]:e.target.value})}/></label>)}<label>Preferred days<input value={auto.days.join(', ')} onChange={e=>setAuto({...auto,days:e.target.value.split(',').map(v=>v.trim())})}/></label><label>Content categories<input value={auto.categories.join(', ')} onChange={e=>setAuto({...auto,categories:e.target.value.split(',')})}/></label></div><label><input type="checkbox" checked={auto.generateImages} onChange={e=>setAuto({...auto,generateImages:e.target.checked})}/>Automatically generate images when a provider is available</label><p>Next generation: {auto.nextGenerationAt?new Date(auto.nextGenerationAt).toLocaleString('en-IN',{timeZone:auto.timezone||'Asia/Kolkata'}):'Not scheduled'} · Last generation: {auto.lastGenerationAt?new Date(auto.lastGenerationAt).toLocaleString():'Never'} · {auto.timezone||'Asia/Kolkata'}</p>{(auto.history||[]).map((h:D,i:number)=><p key={i}>{h.at} · {h.status} {h.message}</p>)}<div className="studio-actions"><button disabled={!can('posts.manage_auto')} onClick={()=>run('Saving settings',async()=>{await api.post(base+'/settings/auto',auto);setNotice('Recurring generation enabled according to your local timezone.');})}>Save settings</button><button className="primary" disabled={!!busy||!can('posts.manage_auto')||!can('posts.generate_ai')||!can('posts.create')} onClick={()=>run('Generating approval post',async()=>{await api.post(base+'/ai/now');await load();const a=unwrap(await api.get(base+'/settings/auto'));setAuto(a.data);setNotice('Generation finished. See generation history.');})}>Generate Now</button></div></div>:
- <><div className="studio-toolbar"><input placeholder="Search posts" value={search} onChange={e=>setSearch(e.target.value)}/><select value={status} onChange={e=>setStatus(e.target.value)}>{['ALL','DRAFT','PENDING_APPROVAL','APPROVED','SCHEDULED','PUBLISHING','PUBLISHED','FAILED','CANCELLED'].map(s=><option key={s}>{s}</option>)}</select></div>
- {tab==='Media'?<div className="studio-panel"><h3>Upload and reuse images</h3><input disabled={!can('media.upload')} type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>upload(e.target.files?.[0])}/>{assets.map(a=><button key={a.id} onClick={()=>selectAsset(a)}>{a.filename}</button>)}{synced.filter(a=>a.googleUrl).map(a=><button key={a.id} onClick={()=>{update('image',a.googleUrl);update('assetId',null);}}>Google media · {a.description||a.category||'Image'}</button>)}{draft.image&&<img className="studio-image" src={draft.image}/>}</div>:<div className="studio-grid">{visible.filter(p=>tab==='Approval queue'?p.state==='PENDING_APPROVAL':tab==='Calendar'?p.state==='SCHEDULED':true).map(p=><article className="studio-panel" key={p.id}><div className="studio-toolbar"><small>{p.topicType}</small><span className="studio-pill">{p.demoPublished?'SIMULATED':p.state?.replaceAll('_',' ')}</span></div><p className="studio-copy">{p.summary}</p>{p.scheduledAt&&<p>{new Date(p.scheduledAt).toLocaleString('en-IN',{timeZone:p.studioData?.timezone||'Asia/Kolkata'})+' '+(p.studioData?.timezone||'Asia/Kolkata')}</p>}{p.demoPublished&&<small>Simulated record · not published to Google</small>}<div className="studio-actions">{p.state==='DRAFT'&&<><button disabled={!can('posts.edit')} onClick={()=>{setDraft({...blank,...p.studioData,caption:p.summary});setEditing(p.id);setEditor(true);if(p.studioData?.assetId){const asset=assets.find(a=>a.id===p.studioData.assetId);if(asset)void selectAsset(asset);}}}>Edit / Preview</button><button disabled={!can('posts.edit')} onClick={()=>run('Submitting',()=>action(p.id,'submit'))}>Submit</button><button disabled={!can('posts.delete')} onClick={()=>run('Deleting',async()=>{await api.delete(base+'/'+p.id);await load();})}>Delete</button></>}{p.state==='PENDING_APPROVAL'&&<><button disabled={!can('posts.approve')} onClick={()=>run('Approving',()=>action(p.id,'approve'))}>Approve</button><button disabled={!can('posts.approve')} onClick={()=>run('Rejecting',()=>action(p.id,'reject'))}>Reject</button></>}{['APPROVED','SCHEDULED'].includes(p.state)&&<button disabled title="Google publishing is not available yet" onClick={()=>setNotice('Google publishing is not available yet. Your post remains saved.')}>Publish Post</button>}{['APPROVED','SCHEDULED'].includes(p.state)&&<><input aria-label="Schedule time" type="datetime-local" onChange={e=>update('scheduledAt',e.target.value)}/><button disabled={!can('posts.schedule')} onClick={()=>run('Scheduling',()=>action(p.id,'schedule'))}>{p.state==='SCHEDULED'?'Reschedule':'Schedule'}</button></>}{['DRAFT','PENDING_APPROVAL','APPROVED','SCHEDULED','FAILED'].includes(p.state)&&<button disabled={!can('posts.edit')} onClick={()=>run('Cancelling',()=>action(p.id,'cancel'))}>Cancel</button>}<button disabled={!can('posts.create')} onClick={()=>run('Duplicating',()=>action(p.id,'duplicate'))}>Duplicate</button><button onClick={()=>setHistory(p)}>History</button></div></article>)}{!visible.length&&<div className="studio-panel"><h3>Your next story starts here</h3><p>Create a post with your own content and images. AI assistance is optional.</p></div>}</div>}</>}
- {history&&<div className="studio-panel"><button onClick={()=>setHistory(null)}>Close history</button><h3>Post activity</h3>{(history.studioData?.history||[]).map((h:D,i:number)=><p key={i}>{h.action} · {new Date(h.at).toLocaleString()}</p>)}</div>}
- {editor&&<div className="studio-editor"><div className="studio-panel"><div className="studio-toolbar"><h3>{editing?'Edit draft':'Create a post'}</h3><button onClick={()=>setEditor(false)}>Close</button></div><div className="studio-fields"><label>Post type<select value={draft.type} onChange={e=>update('type',e.target.value)}>{['UPDATE','OFFER','EVENT'].map(v=><option key={v}>{v}</option>)}</select></label><label>Campaign objective<select value={draft.objective} onChange={e=>update('objective',e.target.value)}>{objectives.map(v=><option key={v}>{v}</option>)}</select></label><label>Language<select value={draft.language} onChange={e=>update('language',e.target.value)}>{['English','Hindi','Hinglish'].map(v=><option key={v}>{v}</option>)}</select></label>{field('Brand tone','tone')}</div>{field('Custom instructions','instructions')}<div className="studio-actions">{['Generate caption','Generate complete post','Rewrite content','Shorten content','Change tone','Generate alternatives','Suggest CTA'].map(a=><button key={a} disabled={!!busy||!can('posts.generate_ai')} onClick={()=>run(a,()=>ai(a))}>✦ {a}</button>)}</div><label>Post content<textarea rows={7} maxLength={1500} value={draft.caption} onChange={e=>update('caption',e.target.value)}/><small>{draft.caption.length}/1500</small></label>{alternatives.map((a,i)=><button key={i} onClick={()=>update('caption',a)}>{a}</button>)}{draft.type!=='UPDATE'&&<div className="studio-fields">{field('Title','title')}{field('Starts','startsAt','datetime-local')}{field('Ends','endsAt','datetime-local')}{draft.type==='OFFER'&&<>{field('Coupon code (optional)','coupon')}{field('Offer terms','terms')}{field('Redemption URL','redemptionUrl')}</>}</div>}<div className="studio-fields"><label>Call to action<select value={draft.cta} onChange={e=>update('cta',e.target.value)}>{['NONE','BOOK','ORDER','SHOP','LEARN_MORE','SIGN_UP','CALL'].map(v=><option key={v}>{v}</option>)}</select></label>{field('CTA URL','ctaUrl')}</div><h3>Post image</h3><p>Upload a photo or select an existing asset from this location’s library.</p><div className="studio-drop" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();upload(e.dataTransfer.files[0]);}}>Drop an image here · PNG, JPEG, WebP · up to 5 MB<input disabled={!can('media.upload')} type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>upload(e.target.files?.[0])}/></div><div className="studio-actions">{assets.map(a=><button key={a.id} onClick={()=>selectAsset(a)}>{a.filename}</button>)}{synced.filter(a=>a.googleUrl).map(a=><button key={a.id} onClick={()=>{update('image',a.googleUrl);update('assetId',null);}}>Google media · {a.description||a.category||'Image'}</button>)}<button onClick={()=>setDraft(d=>({...d,image:'',assetId:null}))}>Remove image</button></div><details><summary>AI image assistance · optional</summary><button onClick={()=>{window.location.href='/media';}}>Open Media & AI Image Studio</button><textarea placeholder="Describe a promotional creative, festival banner, product or service graphic" value={imagePrompt} onChange={e=>setImagePrompt(e.target.value)}/><select aria-label="Image format"><option>Square</option><option>Landscape</option></select><button disabled={!!busy||!can('posts.generate_images')} onClick={()=>run('Checking image provider',async()=>{const r=unwrap(await api.post(base+'/ai/images',{prompt:imagePrompt,brand}));setNotice(r.message);})}>Generate / Regenerate image</button></details><p>Google publishing is not available yet. Drafts, approvals and schedules are saved to your workspace.</p><div className="studio-actions"><button disabled title="Google integration unavailable">Publish Post</button><button className="primary" disabled={!!busy||!can(editing?'posts.edit':'posts.create')} onClick={()=>run('Saving draft',save)}>Save draft</button>{<button disabled={!!busy||!can('posts.edit')||!can(editing?'posts.edit':'posts.create')} onClick={()=>run('Submitting',async()=>{const id=await save();await action(id,'submit');setEditor(false);})}>Submit for approval</button>}</div></div><aside className="studio-panel studio-preview"><small>POST PREVIEW</small><h3>{locations.find(l=>l.id===loc)?.name||'Your business'}</h3>{draft.image&&<img className="studio-image" src={draft.image}/>}<h4>{draft.title}</h4><p className="studio-copy">{draft.caption||'Your post preview appears here.'}</p>{draft.startsAt&&<p>{draft.startsAt} – {draft.endsAt}</p>}{draft.coupon&&<p>Code: {draft.coupon}</p>}{draft.cta!=='NONE'&&<button>{draft.cta.replaceAll('_',' ')}</button>}</aside></div>}
- </>}
- </section>;
+
+interface StudioHistoryEntry {
+  action?: string;
+  at: string;
+  status?: string;
+  message?: string;
+}
+
+interface StudioDraft {
+  type: string;
+  caption: string;
+  language: string;
+  tone: string;
+  objective: string;
+  cta: string;
+  ctaUrl: string;
+  title: string;
+  startsAt: string;
+  endsAt: string;
+  coupon: string;
+  terms: string;
+  redemptionUrl: string;
+  instructions: string;
+  image: string;
+  assetId: string | null;
+  scheduledAt?: string;
+  timezone?: string;
+  ai?: unknown;
+  [key: string]: string | null | undefined | unknown;
+}
+
+interface StudioPost {
+  id: string;
+  topicType?: string;
+  state: string;
+  summary?: string;
+  demoPublished?: boolean;
+  scheduledAt?: string | null;
+  googlePostName?: string | null;
+  googleCreatedAt?: string | null;
+  createdAt: string;
+  studioData?: {
+    timezone?: string;
+    assetId?: string | null;
+    history?: StudioHistoryEntry[];
+    [key: string]: unknown;
+  };
+}
+
+interface StudioLocation {
+  id: string;
+  name: string;
+}
+
+interface StudioAsset {
+  id: string;
+  filename?: string;
+  title?: string;
+  mimeType?: string;
+  googleUrl?: string | null;
+  description?: string | null;
+  category?: string | null;
+}
+
+interface StudioAutoConfig {
+  enabled: boolean;
+  mode: string;
+  postsPerWeek: number;
+  days: string[];
+  time: string;
+  timezone: string;
+  categories: string[];
+  language: string;
+  tone: string;
+  generateImages: boolean;
+  instructions: string;
+  nextGenerationAt?: string | null;
+  lastGenerationAt?: string | null;
+  history?: StudioHistoryEntry[];
+  [key: string]: string | number | boolean | string[] | StudioHistoryEntry[] | null | undefined;
+}
+
+type StudioBrandConfig = Record<string, string | undefined>;
+
+function extractErrMsg(err: unknown): string {
+  const e = err as { response?: { data?: { message?: string } }; message?: string } | null;
+  return String(e?.response?.data?.message || e?.message || 'Request failed');
+}
+
+function unwrapRes<T>(r: { data: { data: T } }): T {
+  return r.data.data;
+}
+
+const objectives = [
+  'Business promotion',
+  'Product promotion',
+  'Service promotion',
+  'Festival greeting',
+  'Special offer',
+  'Business announcement',
+  'Event promotion',
+  'Educational content',
+  'Customer engagement',
+  'Custom prompt',
+];
+
+const blank: StudioDraft = {
+  type: 'UPDATE',
+  caption: '',
+  language: 'English',
+  tone: 'Professional',
+  objective: objectives[0],
+  cta: 'NONE',
+  ctaUrl: '',
+  title: '',
+  startsAt: '',
+  endsAt: '',
+  coupon: '',
+  terms: '',
+  redemptionUrl: '',
+  instructions: '',
+  image: '',
+  assetId: null,
+};
+
+const BRAND_FIELDS: Array<[string, string]> = [
+  ['description', 'Brand description'],
+  ['timezone', 'Timezone'],
+  ['logo', 'Logo URL'],
+  ['primaryColor', 'Primary color'],
+  ['secondaryColor', 'Secondary color'],
+  ['services', 'Services'],
+  ['products', 'Products'],
+  ['targetAudience', 'Target audience'],
+  ['language', 'Default language'],
+  ['tone', 'Brand tone'],
+  ['website', 'Website URL'],
+  ['contact', 'Contact info'],
+  ['instructions', 'Brand instructions'],
+];
+
+const AUTO_FIELDS: Array<[string, string, string?]> = [
+  ['postsPerWeek', 'Posts per week', 'number'],
+  ['time', 'Posting time', 'time'],
+  ['timezone', 'Timezone'],
+  ['language', 'Language'],
+  ['tone', 'Tone'],
+  ['instructions', 'Custom instructions'],
+];
+
+const STATUS_OPTIONS: Array<[string, string]> = [
+  ['ALL', 'All statuses'],
+  ['LIVE', 'Google Live'],
+  ['DRAFT', 'Draft'],
+  ['PENDING_APPROVAL', 'Pending Approval'],
+  ['APPROVED', 'Approved'],
+  ['SCHEDULED', 'Scheduled'],
+  ['PUBLISHING', 'Publishing'],
+  ['PUBLISHED', 'Workspace Published'],
+  ['FAILED', 'Failed'],
+  ['CANCELLED', 'Cancelled'],
+];
+
+const PAGE_SIZE = 24;
+
+function isImportedGooglePost(post: StudioPost): boolean {
+  return Boolean(post.googlePostName && !String(post.googlePostName).startsWith('local-draft/'));
+}
+
+function toLocalDateKey(iso: string | Date): string {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return '';
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function PostsStudio({
+  businessId,
+  locationId,
+  mediaOnly = false,
+  tenant = false,
+}: {
+  businessId: string;
+  locationId?: string | null;
+  mediaOnly?: boolean;
+  tenant?: boolean;
+}) {
+  const [permissions, setPermissions] = useState<string[]>([]);
+  const can = useCallback((key: string) => permissions.includes(key), [permissions]);
+  const api = tenant ? tenantApi : platformApi;
+
+  const [synced, setSynced] = useState<StudioAsset[]>([]);
+  const [locations, setLocations] = useState<StudioLocation[]>([]);
+  const [locationsLoading, setLocationsLoading] = useState(true);
+  const [loc, setLoc] = useState(locationId || '');
+  const [posts, setPosts] = useState<StudioPost[]>([]);
+  const [assets, setAssets] = useState<StudioAsset[]>([]);
+  const [draft, setDraft] = useState<StudioDraft>(blank);
+  const [editing, setEditing] = useState('');
+  const [editor, setEditor] = useState(false);
+  const [tab, setTab] = useState(mediaOnly ? 'Media' : 'Posts');
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('ALL');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [busy, setBusy] = useState('');
+  const [loadingStudio, setLoadingStudio] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [brand, setBrand] = useState<StudioBrandConfig>({});
+  const [auto, setAuto] = useState<StudioAutoConfig>({
+    enabled: false,
+    mode: 'APPROVAL',
+    postsPerWeek: 3,
+    days: ['Monday', 'Wednesday', 'Friday'],
+    time: '10:00',
+    timezone: 'Asia/Kolkata',
+    categories: ['Business promotion'],
+    language: 'English',
+    tone: 'Professional',
+    generateImages: false,
+    instructions: '',
+  });
+  const [alternatives, setAlternatives] = useState<string[]>([]);
+  const [progress, setProgress] = useState(0);
+  const [history, setHistory] = useState<StudioPost | null>(null);
+  const [imagePrompt, setImagePrompt] = useState('');
+  const [calMonth, setCalMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const [selectedDate, setSelectedDate] = useState(() => toLocalDateKey(new Date()));
+  const [scheduleInputs, setScheduleInputs] = useState<Record<string, string>>({});
+
+  const loadedKeyRef = useRef<string>('');
+  const base = `${tenant ? '' : '/platform'}/studio/${businessId}/${loc}`;
+
+  useEffect(() => {
+    let live = true;
+    const resetAndLoad = async () => {
+      setLocationsLoading(true);
+      setLoc(locationId || '');
+      setPosts([]);
+      setEditor(false);
+      setAssets([]);
+      loadedKeyRef.current = '';
+      try {
+        const v = await (tenant
+          ? googleApi.listLocations(businessId)
+          : platformApiService.listBusinessLocations(businessId));
+        if (!live) return;
+        setLocations(v || []);
+        if (!locationId) {
+          setLoc(v?.[0]?.id || '');
+        }
+      } catch (e: unknown) {
+        if (live) setError(extractErrMsg(e));
+      } finally {
+        if (live) setLocationsLoading(false);
+      }
+    };
+    void resetAndLoad();
+    return () => {
+      live = false;
+    };
+  }, [businessId, locationId, tenant]);
+
+  const loadPosts = useCallback(async () => {
+    if (!loc) return;
+    const r = await api.get(base);
+    setPosts(unwrapRes<StudioPost[]>(r) || []);
+  }, [api, base, loc]);
+
+  const selectAsset = useCallback(
+    async (a: StudioAsset) => {
+      setBusy('Loading image');
+      setError('');
+      try {
+        const r = await api.get(`${base}/assets/${a.id}/file`, {
+          responseType: 'blob',
+        });
+        setDraft((d) => ({
+          ...d,
+          assetId: a.id,
+          image: URL.createObjectURL(r.data),
+        }));
+      } catch (e: unknown) {
+        setError(extractErrMsg(e));
+      } finally {
+        setBusy('');
+      }
+    },
+    [api, base],
+  );
+
+  useEffect(() => {
+    if (!loc) return;
+    const scopeKey = `${businessId}:${loc}:${tenant ? 't' : 'p'}`;
+    let live = true;
+
+    async function loadStudioScope() {
+      if (loadedKeyRef.current !== scopeKey) {
+        setLoadingStudio(true);
+        setPosts([]);
+        setPermissions([]);
+        setError('');
+      }
+      try {
+        const keys = unwrapRes<string[]>(await api.get(`${base}/permissions`));
+        if (!live) return;
+        setPermissions(keys);
+        const [p, b, a, m] = await Promise.all([
+          api.get(base),
+          api.get(`${base}/settings/brand`),
+          api.get(`${base}/settings/auto`),
+          keys.includes('media.view')
+            ? api.get(`${base}/assets/list`)
+            : Promise.resolve({ data: { data: { assets: [], synced: [] } } }),
+        ]);
+        if (!live) return;
+        loadedKeyRef.current = scopeKey;
+        const postList = unwrapRes<StudioPost[]>(p) || [];
+        const brandPayload = unwrapRes<{ data?: StudioBrandConfig } | null>(b);
+        const autoPayload = unwrapRes<{ data?: StudioAutoConfig } | null>(a);
+        const mediaPayload = unwrapRes<{ assets?: StudioAsset[]; synced?: StudioAsset[] } | null>(m);
+        setPosts(postList);
+        setBrand(brandPayload?.data || {});
+        if (autoPayload?.data) setAuto(autoPayload.data);
+        setAssets(mediaPayload?.assets || []);
+        setSynced(mediaPayload?.synced || []);
+        const chosen = JSON.parse(
+          localStorage.getItem('studio-selected-media') || 'null',
+        ) as { assetId?: string; businessId?: string; locationId?: string } | null;
+        if (chosen && chosen.businessId === businessId && chosen.locationId === loc) {
+          localStorage.removeItem('studio-selected-media');
+          const asset = mediaPayload?.assets?.find((x) => x.id === chosen.assetId);
+          if (asset) {
+            setDraft({ ...blank, assetId: asset.id });
+            setEditing('');
+            setEditor(true);
+            void selectAsset(asset);
+          }
+        }
+      } catch (e: unknown) {
+        if (live) setError(extractErrMsg(e));
+      } finally {
+        if (live) setLoadingStudio(false);
+      }
+    }
+
+    void loadStudioScope();
+
+    const timer = setInterval(() => {
+      if (document.hidden || editor) return;
+      void loadPosts().catch(() => {});
+    }, 30000);
+
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [api, base, businessId, loc, tenant, editor, loadPosts, selectAsset]);
+
+
+  async function run(label: string, fn: () => Promise<unknown>) {
+    setBusy(label);
+    setError('');
+    setNotice('');
+    try {
+      await fn();
+    } catch (e: unknown) {
+      setError(extractErrMsg(e));
+    } finally {
+      setBusy('');
+    }
+  }
+
+  const update = (k: string, v: string | null | undefined) => setDraft((d) => ({ ...d, [k]: v }));
+
+  async function save() {
+    const r = editing
+      ? await api.patch(`${base}/${editing}`, draft)
+      : await api.post(base, draft);
+    const saved = unwrapRes<{ id: string }>(r);
+    setEditing(saved.id);
+    setNotice('Draft saved');
+    await loadPosts();
+    return saved.id;
+  }
+
+  async function action(id: string, a: string, scheduledOverride?: string) {
+    await api.post(`${base}/${id}/action`, {
+      action: a,
+      scheduledAt: scheduledOverride || scheduleInputs[id] || draft.scheduledAt,
+      timezone: auto.timezone || brand.timezone || 'Asia/Kolkata',
+    });
+    await loadPosts();
+    setNotice('Post updated');
+  }
+
+  async function ai(actionName: string, overrideDraft?: StudioDraft) {
+    const payload = overrideDraft || draft;
+    const r = unwrapRes<{ caption?: string; ctaSuggestions?: string[]; alternatives?: string[] }>(
+      await api.post(`${base}/ai/text`, { ...payload, action: actionName }),
+    );
+    const suggestedCta = r.ctaSuggestions?.find((c: string) =>
+      ['BOOK', 'ORDER', 'SHOP', 'LEARN_MORE', 'SIGN_UP', 'CALL'].includes(c),
+    );
+    setDraft((d) => ({
+      ...d,
+      caption: r.caption || d.caption,
+      ai: r,
+      ...(suggestedCta ? { cta: suggestedCta } : {}),
+    }));
+    setAlternatives(r.alternatives || []);
+    setNotice('AI copy generated. Review all claims before saving.');
+  }
+
+  async function upload(file?: File) {
+    if (!file || !can('media.upload')) return;
+    if (
+      !['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
+      file.size > 5 * 1024 * 1024
+    ) {
+      setError('Choose PNG, JPEG or WebP up to 5 MB');
+      return;
+    }
+    await run('Uploading', async () => {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      const a = unwrapRes<StudioAsset>(
+        await api.post(
+          `${base}/assets/upload`,
+          { filename: file.name, base64 },
+          {
+            onUploadProgress: (e) =>
+              setProgress(Math.round((e.loaded / (e.total || file.size)) * 100)),
+          },
+        ),
+      );
+      setAssets((v) => [a, ...v]);
+      update('assetId', a.id);
+      update('image', URL.createObjectURL(file));
+      setProgress(100);
+    });
+  }
+
+  const field = (label: string, key: string, type = 'text') => (
+    <label key={key}>
+      {label}
+      <input
+        type={type}
+        value={String(draft[key] ?? '')}
+        onChange={(e) => update(key, e.target.value)}
+      />
+    </label>
+  );
+
+  const stats = useMemo(() => {
+    const counts = {
+      DRAFT: 0,
+      PENDING_APPROVAL: 0,
+      SCHEDULED: 0,
+      PUBLISHED: 0,
+    };
+    for (const p of posts) {
+      if (p.demoPublished) continue;
+      if (p.state === 'DRAFT') counts.DRAFT += 1;
+      else if (p.state === 'PENDING_APPROVAL') counts.PENDING_APPROVAL += 1;
+      else if (p.state === 'SCHEDULED') counts.SCHEDULED += 1;
+      else if (p.state === 'PUBLISHED' || p.state === 'LIVE') counts.PUBLISHED += 1;
+    }
+    return counts;
+  }, [posts]);
+
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return posts.filter((p) => {
+      if (status !== 'ALL' && p.state !== status) return false;
+      if (!q) return true;
+      return `${p.summary || ''} ${p.topicType || ''} ${p.state || ''}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [posts, search, status]);
+
+  const tabPosts = useMemo(() => {
+    if (tab === 'Approval queue') {
+      return visible.filter((p) => p.state === 'PENDING_APPROVAL');
+    }
+    if (tab === 'History') {
+      return visible.filter(
+        (p) => (p.studioData?.history?.length || 0) > 0 || p.state !== 'DRAFT',
+      );
+    }
+    if (tab === 'Calendar') {
+      return visible
+        .filter((p) => p.state === 'SCHEDULED' && p.scheduledAt)
+        .sort((a, b) => Date.parse(a.scheduledAt || '') - Date.parse(b.scheduledAt || ''));
+    }
+    return visible;
+  }, [visible, tab]);
+
+  const calendarDays = useMemo(() => {
+    const year = calMonth.getFullYear();
+    const month = calMonth.getMonth();
+    const first = new Date(year, month, 1);
+    const startOffset = first.getDay();
+    const gridStart = new Date(year, month, 1 - startOffset);
+    const cells: Array<{ date: Date; key: string; inMonth: boolean }> = [];
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+      cells.push({
+        date: d,
+        key: toLocalDateKey(d),
+        inMonth: d.getMonth() === month,
+      });
+    }
+    return cells;
+  }, [calMonth]);
+
+  const scheduledByDay = useMemo(() => {
+    const map: Record<string, StudioPost[]> = {};
+    for (const p of posts) {
+      if (p.state !== 'SCHEDULED' || !p.scheduledAt) continue;
+      const key = toLocalDateKey(p.scheduledAt);
+      if (!key) continue;
+      map[key] = map[key] || [];
+      map[key].push(p);
+    }
+    return map;
+  }, [posts]);
+
+  const selectedDayPosts = scheduledByDay[selectedDate] || [];
+
+  const renderPostCard = (p: StudioPost) => {
+    const imported = isImportedGooglePost(p);
+    const pillClass = p.demoPublished
+      ? 'studio-pill studio-pill-sim'
+      : p.state === 'LIVE' || p.state === 'PUBLISHED'
+        ? 'studio-pill studio-pill-live'
+        : 'studio-pill';
+    return (
+      <article className="studio-panel" key={p.id}>
+        <div className="studio-toolbar">
+          <small>
+            {p.topicType || 'UPDATE'} · {imported ? 'Google' : 'Workspace'}
+          </small>
+          <span className={pillClass}>
+            {p.demoPublished ? 'SIMULATED' : p.state?.replaceAll('_', ' ')}
+          </span>
+        </div>
+        <p className="studio-copy">{p.summary}</p>
+        {p.scheduledAt && (
+          <p>
+            Scheduled:{' '}
+            {new Date(p.scheduledAt).toLocaleString('en-IN', {
+              timeZone: p.studioData?.timezone || 'Asia/Kolkata',
+            })}{' '}
+            {p.studioData?.timezone || 'Asia/Kolkata'}
+          </p>
+        )}
+        {imported && <small>Imported from Google Business Profile</small>}
+        {p.demoPublished && <small>Simulated record · not published to Google</small>}
+        {tab === 'History' && Array.isArray(p.studioData?.history) && p.studioData.history.length > 0 && (
+          <div style={{ marginTop: 8 }}>
+            {p.studioData.history.slice(-3).map((h: StudioHistoryEntry, idx: number) => (
+              <small key={idx} style={{ display: 'block' }}>
+                {h.action} · {new Date(h.at).toLocaleString()}
+              </small>
+            ))}
+          </div>
+        )}
+        <div className="studio-actions">
+          {p.state === 'DRAFT' && (
+            <>
+              <button
+                disabled={!can('posts.edit')}
+                onClick={() => {
+                  setDraft({ ...blank, ...p.studioData, type: p.topicType || 'UPDATE', caption: p.summary || '' });
+                  setEditing(p.id);
+                  setEditor(true);
+                  if (p.studioData?.assetId) {
+                    const targetAssetId = p.studioData.assetId;
+                    const asset = assets.find((a) => a.id === targetAssetId);
+                    if (asset) void selectAsset(asset);
+                  }
+                }}
+              >
+                Edit / Preview
+              </button>
+              <button
+                disabled={!can('posts.edit')}
+                onClick={() => run('Submitting', () => action(p.id, 'submit'))}
+              >
+                Submit
+              </button>
+              <button
+                disabled={!can('posts.delete')}
+                onClick={() =>
+                  run('Deleting', async () => {
+                    await api.delete(`${base}/${p.id}`);
+                    await loadPosts();
+                  })
+                }
+              >
+                Delete
+              </button>
+            </>
+          )}
+          {p.state === 'PENDING_APPROVAL' && (
+            <>
+              <button
+                disabled={!can('posts.approve')}
+                onClick={() => run('Approving', () => action(p.id, 'approve'))}
+              >
+                Approve
+              </button>
+              <button
+                disabled={!can('posts.approve')}
+                onClick={() => run('Rejecting', () => action(p.id, 'reject'))}
+              >
+                Reject
+              </button>
+            </>
+          )}
+          {['APPROVED', 'SCHEDULED'].includes(p.state) && (
+            <>
+              <button
+                disabled
+                title="Google publishing is not available yet"
+                onClick={() =>
+                  setNotice(
+                    'Google publishing is not available yet. Your post remains saved.',
+                  )
+                }
+              >
+                Publish Post
+              </button>
+              <input
+                aria-label="Schedule time"
+                type="datetime-local"
+                value={scheduleInputs[p.id] || ''}
+                onChange={(e) =>
+                  setScheduleInputs((prev) => ({ ...prev, [p.id]: e.target.value }))
+                }
+              />
+              <button
+                disabled={!can('posts.schedule')}
+                onClick={() =>
+                  run('Scheduling', () => action(p.id, 'schedule', scheduleInputs[p.id]))
+                }
+              >
+                {p.state === 'SCHEDULED' ? 'Reschedule' : 'Schedule'}
+              </button>
+            </>
+          )}
+          {['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'FAILED'].includes(
+            p.state,
+          ) && (
+            <button
+              disabled={!can('posts.edit')}
+              onClick={() => run('Cancelling', () => action(p.id, 'cancel'))}
+            >
+              Cancel
+            </button>
+          )}
+          <button
+            disabled={!can('posts.create')}
+            onClick={() => run('Duplicating', () => action(p.id, 'duplicate'))}
+          >
+            Duplicate
+          </button>
+          <button onClick={() => setHistory(p)}>History</button>
+        </div>
+      </article>
+    );
+  };
+
+  return (
+    <section className="studio">
+      <header>
+        <div>
+          <small>CONTENT STUDIO</small>
+          <h2>{mediaOnly ? 'Media library' : 'Google Posts'}</h2>
+          <p>Create thoughtful content. Keep every location connected.</p>
+        </div>
+        <div className="studio-actions">
+          <button
+            disabled={!can('posts.create') || !loc}
+            onClick={() => {
+              setDraft(blank);
+              setEditing('');
+              setAlternatives([]);
+              setEditor(true);
+            }}
+          >
+            ＋ Create Post
+          </button>
+          <button
+            className="primary"
+            disabled={!can('posts.create') || !can('posts.generate_ai') || !loc || !!busy}
+            onClick={() => {
+              const fresh = { ...blank };
+              setDraft(fresh);
+              setEditing('');
+              setAlternatives([]);
+              setEditor(true);
+              setTab('Posts');
+              void run('Generating complete post', () =>
+                ai('Generate complete post', fresh),
+              );
+            }}
+          >
+            ✦ Generate Complete Post with AI
+          </button>
+        </div>
+      </header>
+
+      <div className="studio-stats">
+        <div>
+          <span>DRAFT</span>
+          <strong>{stats.DRAFT}</strong>
+        </div>
+        <div>
+          <span>PENDING APPROVAL</span>
+          <strong>{stats.PENDING_APPROVAL}</strong>
+        </div>
+        <div>
+          <span>SCHEDULED</span>
+          <strong>{stats.SCHEDULED}</strong>
+        </div>
+        <div>
+          <span>PUBLISHED / LIVE</span>
+          <strong>{stats.PUBLISHED}</strong>
+        </div>
+      </div>
+
+      <div className="studio-toolbar">
+        <select
+          aria-label="Location"
+          value={loc}
+          onChange={(e) => {
+            setLoc(e.target.value);
+            setEditor(false);
+          }}
+        >
+          <option value="">
+            {locationsLoading ? 'Loading locations…' : 'Select location'}
+          </option>
+          {locations.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.name}
+            </option>
+          ))}
+        </select>
+        {[
+          'Posts',
+          'Calendar',
+          'Approval queue',
+          'History',
+          'Media',
+          'Brand profile',
+          'Auto-Post',
+        ].map((t) => (
+          <button
+            disabled={
+              (['Auto-Post', 'Brand profile'].includes(t) &&
+                !can('posts.manage_auto')) ||
+              (t === 'Media' && !can('media.view'))
+            }
+            key={t}
+            className={tab === t ? 'selected' : ''}
+            onClick={() => setTab(t)}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+
+      {error && (
+        <div role="alert" className="studio-error">
+          {String(error)}
+        </div>
+      )}
+      {notice && (
+        <div role="status" className="studio-banner">
+          {notice}
+        </div>
+      )}
+      {busy && (
+        <p role="status">
+          {busy}… {busy === 'Uploading' ? `${progress}%` : ''}
+        </p>
+      )}
+
+      {!loc ? (
+        <div className="studio-panel">
+          <p>
+            {locationsLoading
+              ? 'Loading business locations…'
+              : 'Select a business location to begin.'}
+          </p>
+        </div>
+      ) : loadingStudio && !posts.length ? (
+        <div className="studio-panel">
+          <p>Loading Content Studio for this location…</p>
+        </div>
+      ) : (
+        <>
+          {tab === 'Brand profile' ? (
+            <div className="studio-panel">
+              <h3>Business brand profile</h3>
+              <p>Shared across posts, AI and the media library.</p>
+              <div className="studio-fields">
+                {BRAND_FIELDS.map(([k, label]) => (
+                  <label key={k}>
+                    {label}
+                    <input
+                      value={brand[k] || ''}
+                      onChange={(e) => setBrand({ ...brand, [k]: e.target.value })}
+                    />
+                  </label>
+                ))}
+              </div>
+              <button
+                className="primary"
+                disabled={!!busy || !can('posts.manage_auto')}
+                onClick={() =>
+                  run('Saving brand', async () => {
+                    await api.post(`${base}/settings/brand`, brand);
+                    setNotice('Brand saved');
+                  })
+                }
+              >
+                Save brand profile
+              </button>
+            </div>
+          ) : tab === 'Auto-Post' ? (
+            <div className="studio-panel">
+              <h3>AI Auto-Post</h3>
+              <p>
+                Generation creates approval-required posts. Live automatic
+                publishing is disabled.
+              </p>
+              <label className="studio-check">
+                <input
+                  type="checkbox"
+                  checked={Boolean(auto.enabled)}
+                  onChange={(e) => setAuto({ ...auto, enabled: e.target.checked })}
+                />
+                Enable generation
+              </label>
+              <div className="studio-fields">
+                <label>
+                  Mode
+                  <select
+                    value={auto.mode}
+                    onChange={(e) => setAuto({ ...auto, mode: e.target.value })}
+                  >
+                    <option value="MANUAL">Manual</option>
+                    <option value="APPROVAL">AI Generation with Approval</option>
+                    <option value="AUTO_PILOT">
+                      AI Auto-Pilot (approval required)
+                    </option>
+                  </select>
+                </label>
+                {AUTO_FIELDS.map(([k, label, inputType]) => (
+                  <label key={k}>
+                    {label}
+                    <input
+                      type={inputType || 'text'}
+                      min={inputType === 'number' ? '1' : undefined}
+                      max={inputType === 'number' ? '7' : undefined}
+                      value={typeof auto[k] === 'boolean' || Array.isArray(auto[k]) ? '' : (auto[k] ?? '')}
+                      onChange={(e) => setAuto({ ...auto, [k]: e.target.value })}
+                    />
+                  </label>
+                ))}
+                <label>
+                  Preferred days
+                  <input
+                    value={(auto.days || []).join(', ')}
+                    onChange={(e) =>
+                      setAuto({
+                        ...auto,
+                        days: e.target.value.split(',').map((v) => v.trim()),
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  Content categories
+                  <input
+                    value={(auto.categories || []).join(', ')}
+                    onChange={(e) =>
+                      setAuto({ ...auto, categories: e.target.value.split(',') })
+                    }
+                  />
+                </label>
+              </div>
+              <label className="studio-check">
+                <input
+                  type="checkbox"
+                  checked={Boolean(auto.generateImages)}
+                  onChange={(e) =>
+                    setAuto({ ...auto, generateImages: e.target.checked })
+                  }
+                />
+                Automatically generate images when a provider is available
+              </label>
+              <p>
+                Next generation:{' '}
+                {auto.nextGenerationAt
+                  ? new Date(auto.nextGenerationAt).toLocaleString('en-IN', {
+                      timeZone: auto.timezone || 'Asia/Kolkata',
+                    })
+                  : 'Not scheduled'}{' '}
+                · Last generation:{' '}
+                {auto.lastGenerationAt
+                  ? new Date(auto.lastGenerationAt).toLocaleString()
+                  : 'Never'}{' '}
+                · {auto.timezone || 'Asia/Kolkata'}
+              </p>
+              {(auto.history || []).map((h: StudioHistoryEntry, i: number) => (
+                <p key={i}>
+                  {h.at} · {h.status} {h.message}
+                </p>
+              ))}
+              <div className="studio-actions">
+                <button
+                  disabled={!can('posts.manage_auto')}
+                  onClick={() =>
+                    run('Saving settings', async () => {
+                      await api.post(`${base}/settings/auto`, auto);
+                      setNotice(
+                        'Recurring generation enabled according to your local timezone.',
+                      );
+                    })
+                  }
+                >
+                  Save settings
+                </button>
+                <button
+                  className="primary"
+                  disabled={
+                    !!busy ||
+                    !can('posts.manage_auto') ||
+                    !can('posts.generate_ai') ||
+                    !can('posts.create')
+                  }
+                  onClick={() =>
+                    run('Generating approval post', async () => {
+                      await api.post(`${base}/ai/now`);
+                      await loadPosts();
+                      const a = unwrapRes<{ data: StudioAutoConfig }>(await api.get(`${base}/settings/auto`));
+                      setAuto(a.data);
+                      setNotice('Generation finished. See generation history.');
+                    })
+                  }
+                >
+                  Generate Now
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="studio-toolbar">
+                <input
+                  placeholder="Search posts"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+                <select
+                  aria-label="Filter by status"
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                >
+                  {STATUS_OPTIONS.map(([val, label]) => (
+                    <option key={val} value={val}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {tab === 'Media' ? (
+                <div className="studio-panel">
+                  <h3>Upload and reuse images</h3>
+                  <input
+                    disabled={!can('media.upload')}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(e) => upload(e.target.files?.[0])}
+                  />
+                  <div className="studio-actions">
+                    {assets.map((a) => (
+                      <button key={a.id} onClick={() => void selectAsset(a)}>
+                        {a.filename}
+                      </button>
+                    ))}
+                    {synced
+                      .filter((a) => a.googleUrl)
+                      .map((a) => (
+                        <button
+                          key={a.id}
+                          onClick={() => {
+                            update('image', a.googleUrl);
+                            update('assetId', null);
+                          }}
+                        >
+                          Google media · {a.description || a.category || 'Image'}
+                        </button>
+                      ))}
+                  </div>
+                  {draft.image && (
+                    <img className="studio-image" alt="Selected media" src={draft.image} />
+                  )}
+                </div>
+              ) : tab === 'Calendar' ? (
+                <div className="studio-panel">
+                  <div className="studio-cal-head">
+                    <h3>
+                      {calMonth.toLocaleString('en-US', {
+                        month: 'long',
+                        year: 'numeric',
+                      })}
+                    </h3>
+                    <div className="studio-actions" style={{ margin: 0 }}>
+                      <button
+                        onClick={() =>
+                          setCalMonth(
+                            (m) => new Date(m.getFullYear(), m.getMonth() - 1, 1),
+                          )
+                        }
+                      >
+                        ← Prev
+                      </button>
+                      <button
+                        onClick={() => {
+                          const now = new Date();
+                          setCalMonth(new Date(now.getFullYear(), now.getMonth(), 1));
+                          setSelectedDate(toLocalDateKey(now));
+                        }}
+                      >
+                        Today
+                      </button>
+                      <button
+                        onClick={() =>
+                          setCalMonth(
+                            (m) => new Date(m.getFullYear(), m.getMonth() + 1, 1),
+                          )
+                        }
+                      >
+                        Next →
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="studio-cal-grid">
+                    {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
+                      <div key={d} className="studio-cal-dow">
+                        {d}
+                      </div>
+                    ))}
+                    {calendarDays.map((cell) => {
+                      const dayPosts = scheduledByDay[cell.key] || [];
+                      return (
+                        <button
+                          type="button"
+                          key={cell.key}
+                          onClick={() => setSelectedDate(cell.key)}
+                          className={`studio-cal-cell${cell.inMonth ? '' : ' is-muted'}${
+                            selectedDate === cell.key ? ' is-selected' : ''
+                          }`}
+                        >
+                          <span className="studio-cal-day">
+                            {cell.date.getDate()}
+                          </span>
+                          {dayPosts.slice(0, 2).map((p) => (
+                            <span key={p.id} className="studio-cal-chip">
+                              {p.summary || p.topicType}
+                            </span>
+                          ))}
+                          {dayPosts.length > 2 && (
+                            <small>+{dayPosts.length - 2} more</small>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div style={{ marginTop: 16 }}>
+                    <h3>
+                      Scheduled on {selectedDate} ({selectedDayPosts.length})
+                    </h3>
+                    {selectedDayPosts.length > 0 ? (
+                      <div className="studio-grid">
+                        {selectedDayPosts.map(renderPostCard)}
+                      </div>
+                    ) : (
+                      <p>
+                        No posts scheduled for {selectedDate}. Total scheduled posts:{' '}
+                        {stats.SCHEDULED}.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="studio-grid">
+                    {tabPosts.slice(0, visibleCount).map(renderPostCard)}
+                    {!tabPosts.length && (
+                      <div className="studio-panel">
+                        <h3>
+                          {tab === 'Approval queue'
+                            ? 'No posts pending approval'
+                            : tab === 'History'
+                              ? 'No post history yet'
+                              : 'Your next story starts here'}
+                        </h3>
+                        <p>
+                          {tab === 'Approval queue'
+                            ? 'Drafts submitted for approval or generated by Auto-Post will appear here.'
+                            : tab === 'History'
+                              ? 'Post creation, approvals, schedules, and Google imports will appear here.'
+                              : 'Create a post with your own content and images. AI assistance is optional.'}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  {tabPosts.length > visibleCount && (
+                    <div className="studio-actions">
+                      <button onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}>
+                        Show more ({tabPosts.length - visibleCount} remaining)
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </>
+          )}
+
+          {history && (
+            <div className="studio-panel" style={{ marginTop: 16 }}>
+              <button onClick={() => setHistory(null)}>Close history</button>
+              <h3>Post activity</h3>
+              {(history.studioData?.history || []).length ? (
+                (history.studioData?.history || []).map((h: StudioHistoryEntry, i: number) => (
+                  <p key={i}>
+                    {h.action} · {new Date(h.at).toLocaleString()}
+                  </p>
+                ))
+              ) : (
+                <p>
+                  {isImportedGooglePost(history)
+                    ? `Imported from Google (${history.state}) · ${
+                        history.googleCreatedAt
+                          ? new Date(history.googleCreatedAt).toLocaleString()
+                          : new Date(history.createdAt).toLocaleString()
+                      }`
+                    : 'No activity entries recorded yet.'}
+                </p>
+              )}
+            </div>
+          )}
+
+          {editor && (
+            <div className="studio-editor">
+              <div className="studio-panel">
+                <div className="studio-toolbar">
+                  <h3>{editing ? 'Edit draft' : 'Create a post'}</h3>
+                  <button onClick={() => setEditor(false)}>Close</button>
+                </div>
+                <div className="studio-fields">
+                  <label>
+                    Post type
+                    <select
+                      value={draft.type}
+                      onChange={(e) => update('type', e.target.value)}
+                    >
+                      {['UPDATE', 'OFFER', 'EVENT'].map((v) => (
+                        <option key={v}>{v}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Campaign objective
+                    <select
+                      value={draft.objective}
+                      onChange={(e) => update('objective', e.target.value)}
+                    >
+                      {objectives.map((v) => (
+                        <option key={v}>{v}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Language
+                    <select
+                      value={draft.language}
+                      onChange={(e) => update('language', e.target.value)}
+                    >
+                      {['English', 'Hindi', 'Hinglish'].map((v) => (
+                        <option key={v}>{v}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {field('Brand tone', 'tone')}
+                </div>
+                {field('Custom instructions', 'instructions')}
+                <div className="studio-actions">
+                  {[
+                    'Generate caption',
+                    'Generate complete post',
+                    'Rewrite content',
+                    'Shorten content',
+                    'Change tone',
+                    'Generate alternatives',
+                    'Suggest CTA',
+                  ].map((a) => (
+                    <button
+                      key={a}
+                      disabled={!!busy || !can('posts.generate_ai')}
+                      onClick={() => run(a, () => ai(a))}
+                    >
+                      ✦ {a}
+                    </button>
+                  ))}
+                </div>
+                <label>
+                  Post content
+                  <textarea
+                    rows={7}
+                    maxLength={1500}
+                    value={draft.caption}
+                    onChange={(e) => update('caption', e.target.value)}
+                  />
+                  <small>{(draft.caption || '').length}/1500</small>
+                </label>
+                {alternatives.map((a, i) => (
+                  <button key={i} onClick={() => update('caption', a)}>
+                    {a}
+                  </button>
+                ))}
+                {draft.type !== 'UPDATE' && (
+                  <div className="studio-fields">
+                    {field('Title', 'title')}
+                    {field('Starts', 'startsAt', 'datetime-local')}
+                    {field('Ends', 'endsAt', 'datetime-local')}
+                    {draft.type === 'OFFER' && (
+                      <>
+                        {field('Coupon code (optional)', 'coupon')}
+                        {field('Offer terms', 'terms')}
+                        {field('Redemption URL', 'redemptionUrl')}
+                      </>
+                    )}
+                  </div>
+                )}
+                <div className="studio-fields">
+                  <label>
+                    Call to action
+                    <select
+                      value={draft.cta}
+                      onChange={(e) => update('cta', e.target.value)}
+                    >
+                      {[
+                        'NONE',
+                        'BOOK',
+                        'ORDER',
+                        'SHOP',
+                        'LEARN_MORE',
+                        'SIGN_UP',
+                        'CALL',
+                      ].map((v) => (
+                        <option key={v}>{v}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {field('CTA URL', 'ctaUrl')}
+                </div>
+                <h3>Post image</h3>
+                <p>
+                  Upload a photo or select an existing asset from this location’s
+                  library.
+                </p>
+                <div
+                  className="studio-drop"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    void upload(e.dataTransfer.files[0]);
+                  }}
+                >
+                  Drop an image here · PNG, JPEG, WebP · up to 5 MB
+                  <input
+                    disabled={!can('media.upload')}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(e) => void upload(e.target.files?.[0])}
+                  />
+                </div>
+                <div className="studio-actions">
+                  {assets.map((a) => (
+                    <button key={a.id} onClick={() => void selectAsset(a)}>
+                      {a.filename}
+                    </button>
+                  ))}
+                  {synced
+                    .filter((a) => a.googleUrl)
+                    .map((a) => (
+                      <button
+                        key={a.id}
+                        onClick={() => {
+                          update('image', a.googleUrl);
+                          update('assetId', null);
+                        }}
+                      >
+                        Google media · {a.description || a.category || 'Image'}
+                      </button>
+                    ))}
+                  <button
+                    onClick={() =>
+                      setDraft((d) => ({ ...d, image: '', assetId: null }))
+                    }
+                  >
+                    Remove image
+                  </button>
+                </div>
+                <details>
+                  <summary>AI image assistance · optional</summary>
+                  <button
+                    onClick={() => {
+                      window.location.href = '/media';
+                    }}
+                  >
+                    Open Media & AI Image Studio
+                  </button>
+                  <textarea
+                    placeholder="Describe a promotional creative, festival banner, product or service graphic"
+                    value={imagePrompt}
+                    onChange={(e) => setImagePrompt(e.target.value)}
+                  />
+                  <select aria-label="Image format">
+                    <option>Square</option>
+                    <option>Landscape</option>
+                  </select>
+                  <button
+                    disabled={!!busy || !can('posts.generate_images')}
+                    onClick={() =>
+                      run('Checking image provider', async () => {
+                        const r = unwrapRes<{ message?: string }>(
+                          await api.post(`${base}/ai/images`, {
+                            prompt: imagePrompt,
+                            brand,
+                          }),
+                        );
+                        setNotice(r.message || '');
+                      })
+                    }
+                  >
+                    Generate / Regenerate image
+                  </button>
+                </details>
+                <p>
+                  Google publishing is not available yet. Drafts, approvals and
+                  schedules are saved to your workspace.
+                </p>
+                <div className="studio-actions">
+                  <button disabled title="Google integration unavailable">
+                    Publish Post
+                  </button>
+                  <button
+                    className="primary"
+                    disabled={!!busy || !can(editing ? 'posts.edit' : 'posts.create')}
+                    onClick={() => run('Saving draft', save)}
+                  >
+                    Save draft
+                  </button>
+                  <button
+                    disabled={
+                      !!busy ||
+                      !can('posts.edit') ||
+                      !can(editing ? 'posts.edit' : 'posts.create')
+                    }
+                    onClick={() =>
+                      run('Submitting', async () => {
+                        const id = await save();
+                        await action(id, 'submit');
+                        setEditor(false);
+                      })
+                    }
+                  >
+                    Submit for approval
+                  </button>
+                </div>
+              </div>
+              <aside className="studio-panel studio-preview">
+                <small>POST PREVIEW</small>
+                <h3>
+                  {locations.find((l) => l.id === loc)?.name || 'Your business'}
+                </h3>
+                {draft.image && (
+                  <img className="studio-image" alt="Post preview" src={draft.image} />
+                )}
+                <h4>{draft.title}</h4>
+                <p className="studio-copy">
+                  {draft.caption || 'Your post preview appears here.'}
+                </p>
+                {draft.startsAt && (
+                  <p>
+                    {draft.startsAt} – {draft.endsAt}
+                  </p>
+                )}
+                {draft.coupon && <p>Code: {draft.coupon}</p>}
+                {draft.cta !== 'NONE' && (
+                  <button>{draft.cta.replaceAll('_', ' ')}</button>
+                )}
+              </aside>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
 }

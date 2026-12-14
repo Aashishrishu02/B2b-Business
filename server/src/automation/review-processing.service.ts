@@ -241,6 +241,15 @@ export class ReviewProcessingService implements OnModuleInit, OnModuleDestroy {
   ): Promise<{ outcome: string; status?: ReviewStatus; autoPublishEligible?: boolean }> {
     const releaseLock = await this.acquireReviewLock(payload.reviewId);
     try {
+      const organization = await this.prisma.organization.findUnique({
+        where: { id: payload.organizationId },
+        select: { status: true },
+      });
+
+      if (!organization || organization.status !== 'ACTIVE') {
+        return { outcome: 'SKIPPED_INACTIVE_BUSINESS' };
+      }
+
       const review = await this.prisma.review.findFirst({
         where: {
           id: payload.reviewId,

@@ -1,3 +1,4 @@
+import { invalidateAnalyticsCache } from '../analytics/analytics-cache.util.js';
 import {
   BadRequestException,
   ConflictException,
@@ -15,6 +16,10 @@ import { JwtService } from '@nestjs/jwt';
 import { isUUID } from 'class-validator';
 import { google } from 'googleapis';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import {
+  annotateSyncJobs,
+  deriveConnectionSyncHealth,
+} from '../google/google-sync-health.util.js';
 import { AuditService } from '../audit/audit.service.js';
 import { QueryAuditLogsDto } from '../audit/dto/query-audit-logs.dto.js';
 import { parseDurationToSeconds } from '../auth/duration.util.js';
@@ -727,7 +732,12 @@ export class PlatformAdminService {
         : assignedIds !== null
           ? { id: { in: assignedIds } }
           : {}),
-      ...(query.businessStatus ? { status: query.businessStatus } : {}),
+      status: {
+        not: OrganizationStatus.ARCHIVED,
+        ...(query.businessStatus
+          ? { equals: query.businessStatus }
+          : {}),
+      },
       ...(query.googleConnectionStatus
         ? {
             googleConnections: {
@@ -1193,7 +1203,9 @@ export class PlatformAdminService {
       scope.assignedBusinessIds !== null
         ? { id: { in: scope.assignedBusinessIds } }
         : {}),
-      ...(query.status ? { status: query.status } : {}),
+      status: query.status ?? {
+        not: OrganizationStatus.ARCHIVED,
+      },
       ...(query.type ? { type: query.type } : {}),
       ...(query.googleConnectionStatus
         ? {
@@ -1598,33 +1610,42 @@ export class PlatformAdminService {
     ]);
 
     const pageLocIds = locations.map((l) => l.id);
-    const pageReviews =
+    const [allReviewGroups, pendingReviewGroups] =
       pageLocIds.length > 0
-        ? await this.prisma.review.findMany({
-            where: { locationId: { in: pageLocIds } },
-            select: {
-              locationId: true,
-              starRating: true,
-              publishedReply: true,
-            },
-          })
-        : [];
+        ? await Promise.all([
+            this.prisma.review.groupBy({
+              by: ['locationId'],
+              where: { locationId: { in: pageLocIds } },
+              _count: { _all: true },
+              _sum: { starRating: true },
+            }),
+            this.prisma.review.groupBy({
+              by: ['locationId'],
+              where: {
+                locationId: { in: pageLocIds },
+                publishedReply: null,
+              },
+              _count: { _all: true },
+            }),
+          ])
+        : [[], []];
 
+    const pendingByLoc = new Map(
+      pendingReviewGroups.map((g) => [g.locationId, g._count._all]),
+    );
     const reviewAggByLoc = new Map<
       string,
       { total: number; pendingReplies: number; sum: number }
-    >();
-    for (const r of pageReviews) {
-      const entry = reviewAggByLoc.get(r.locationId) ?? {
-        total: 0,
-        pendingReplies: 0,
-        sum: 0,
-      };
-      entry.total++;
-      entry.sum += r.starRating;
-      if (r.publishedReply === null) entry.pendingReplies++;
-      reviewAggByLoc.set(r.locationId, entry);
-    }
+    >(
+      allReviewGroups.map((g) => [
+        g.locationId,
+        {
+          total: g._count._all,
+          pendingReplies: pendingByLoc.get(g.locationId) ?? 0,
+          sum: g._sum.starRating ?? 0,
+        },
+      ]),
+    );
 
     return {
       items: locations.map((loc) => {
@@ -1768,6 +1789,22 @@ export class PlatformAdminService {
       throw new NotFoundException('Business organization not found');
     }
 
+    if (
+      dto.status === OrganizationStatus.ARCHIVED ||
+      existing.status === OrganizationStatus.ARCHIVED
+    ) {
+      const actor = await this.prisma.platformAdmin.findUnique({
+        where: { id: adminId },
+        select: { role: true },
+      });
+
+      if (actor?.role !== PlatformRole.SUPER_ADMIN) {
+        throw new ForbiddenException(
+          'Only Super Admin can archive or restore a business',
+        );
+      }
+    }
+
     const updated = await this.prisma.organization.update({
       where: { id: organizationId },
       data: {
@@ -1816,6 +1853,10 @@ export class PlatformAdminService {
         newStatus: updated.status,
       },
     });
+
+    if (existing.status !== updated.status) {
+      await invalidateAnalyticsCache(this.redisService);
+    }
 
     return updated;
   }
@@ -2268,6 +2309,22 @@ export class PlatformAdminService {
       throw new NotFoundException('Organization not found');
     }
 
+    if (
+      dto.status === OrganizationStatus.ARCHIVED ||
+      existing.status === OrganizationStatus.ARCHIVED
+    ) {
+      const actor = await this.prisma.platformAdmin.findUnique({
+        where: { id: adminId },
+        select: { role: true },
+      });
+
+      if (actor?.role !== PlatformRole.SUPER_ADMIN) {
+        throw new ForbiddenException(
+          'Only Super Admin can archive or restore a business',
+        );
+      }
+    }
+
     const updated = await this.prisma.organization.update({
       where: { id: organizationId },
       data: { status: dto.status },
@@ -2284,6 +2341,10 @@ export class PlatformAdminService {
       userAgent: meta.userAgent,
       metadata: { previousStatus: existing.status, newStatus: dto.status },
     });
+
+    if (existing.status !== updated.status) {
+      await invalidateAnalyticsCache(this.redisService);
+    }
 
     return updated;
   }
@@ -2417,8 +2478,11 @@ export class PlatformAdminService {
   }
 
   private async assertOrganizationExists(organizationId: string): Promise<void> {
-    const exists = await this.prisma.organization.findUnique({
-      where: { id: organizationId },
+    const exists = await this.prisma.organization.findFirst({
+      where: {
+        id: organizationId,
+        status: { not: OrganizationStatus.ARCHIVED },
+      },
       select: { id: true },
     });
     if (!exists) {
@@ -2819,31 +2883,84 @@ export class PlatformAdminService {
 
       timing('connection_persistence');
       try {
-        const recentSync = await this.prisma.syncJob.findFirst({
-          where: { organizationId: internalOrg.id, googleConnectionId: persisted.connection.id,
-            jobType: SyncJobType.FULL_SYNC, status: SyncJobStatus.COMPLETED,
-            completedAt: { gte: new Date(Date.now() - 15 * 60_000) } },
-          select: { id: true },
-        });
-        if (recentSync) {
-          gbpAuthorization = { granted: true, status: 'UP_TO_DATE', connectionId: persisted.connection.id,
-            message: 'Showing recently synchronized Google Business Profile data. Sync Now remains available.' };
+        const freshnessMinutes = Math.max(
+          5,
+          Number(process.env.GOOGLE_LOGIN_SYNC_FRESHNESS_MINUTES) || 360,
+        );
+        const freshCutoff = new Date(Date.now() - freshnessMinutes * 60_000);
+        const [connMeta, recentOrActiveSync] = await Promise.all([
+          this.prisma.googleConnection.findUnique({
+            where: { id: persisted.connection.id },
+            select: { lastSyncedAt: true },
+          }),
+          this.prisma.syncJob.findFirst({
+            where: {
+              organizationId: internalOrg.id,
+              googleConnectionId: persisted.connection.id,
+              jobType: {
+                in: [SyncJobType.FULL_SYNC, SyncJobType.ACCOUNTS_SYNC],
+              },
+              OR: [
+                {
+                  status: {
+                    in: [SyncJobStatus.QUEUED, SyncJobStatus.RUNNING],
+                  },
+                },
+                {
+                  status: {
+                    in: [SyncJobStatus.COMPLETED, SyncJobStatus.PARTIAL],
+                  },
+                  completedAt: { gte: freshCutoff },
+                },
+              ],
+            },
+            orderBy: { createdAt: 'desc' },
+            select: { id: true, status: true },
+          }),
+        ]);
+
+        const isActiveJob =
+          recentOrActiveSync?.status === SyncJobStatus.QUEUED ||
+          recentOrActiveSync?.status === SyncJobStatus.RUNNING;
+        const isRecentlySynced =
+          Boolean(recentOrActiveSync && !isActiveJob) ||
+          Boolean(connMeta?.lastSyncedAt && connMeta.lastSyncedAt >= freshCutoff);
+
+        if (isActiveJob && recentOrActiveSync) {
+          gbpAuthorization = {
+            granted: true,
+            status: 'SYNC_QUEUED',
+            connectionId: persisted.connection.id,
+            syncJobId: recentOrActiveSync.id,
+            message:
+              recentOrActiveSync.status === SyncJobStatus.RUNNING
+                ? 'Google Business Profile synchronization is already in progress.'
+                : 'Google Business Profile synchronization is already queued.',
+          };
+        } else if (isRecentlySynced && !persisted.isNewConnection) {
+          gbpAuthorization = {
+            granted: true,
+            status: 'UP_TO_DATE',
+            connectionId: persisted.connection.id,
+            message:
+              'Showing recently synchronized Google Business Profile data. Sync Now remains available.',
+          };
         } else {
-        const queued = await this.gbpSyncQueueService.enqueueSyncJob({
-          organizationId: internalOrg.id,
-          jobType: SyncJobType.FULL_SYNC,
-          googleConnectionId: persisted.connection.id,
-        });
-        gbpAuthorization = {
-          granted: true,
-          status: 'SYNC_QUEUED',
-          connectionId: persisted.connection.id,
-          syncJobId: queued.id,
-          message:
-            queued.status === SyncJobStatus.RUNNING
-              ? 'Google Business Profile synchronization is already in progress.'
-              : 'Google Business Profile synchronization queued automatically.',
-        };
+          const queued = await this.gbpSyncQueueService.enqueueSyncJob({
+            organizationId: internalOrg.id,
+            jobType: SyncJobType.FULL_SYNC,
+            googleConnectionId: persisted.connection.id,
+          });
+          gbpAuthorization = {
+            granted: true,
+            status: 'SYNC_QUEUED',
+            connectionId: persisted.connection.id,
+            syncJobId: queued.id,
+            message:
+              queued.status === SyncJobStatus.RUNNING
+                ? 'Google Business Profile synchronization is already in progress.'
+                : 'Google Business Profile synchronization queued automatically.',
+          };
         }
       } catch (err) {
         const msg =
@@ -2937,9 +3054,14 @@ export class PlatformAdminService {
     const slugBase = 'meridian-internal';
     const existingSlug = await this.prisma.organization.findUnique({
       where: { slug: slugBase },
-      select: { id: true, name: true, slug: true },
+      select: { id: true, name: true, slug: true, status: true },
     });
     if (existingSlug) {
+      if (existingSlug.status !== OrganizationStatus.ACTIVE) {
+        throw new ForbiddenException(
+          'Internal workspace is inactive. Select or create an active business.',
+        );
+      }
       return existingSlug;
     }
 
@@ -2961,9 +3083,14 @@ export class PlatformAdminService {
       role,
     );
     const assignedIds = scope.assignedBusinessIds ?? [];
-    const whereOrg = scope.unrestrictedBusinesses
-      ? {}
-      : { organizationId: { in: assignedIds } };
+    const whereOrg = {
+      organization: {
+        status: { not: OrganizationStatus.ARCHIVED },
+      },
+      ...(scope.unrestrictedBusinesses
+        ? {}
+        : { organizationId: { in: assignedIds } }),
+    };
 
     const connections = await this.prisma.googleConnection.findMany({
       where: whereOrg,
@@ -3007,18 +3134,30 @@ export class PlatformAdminService {
         jobType: true,
         status: true,
         errorMessage: true,
+        metadata: true,
         startedAt: true,
         completedAt: true,
         createdAt: true,
       },
     });
 
+    const annotatedJobs = annotateSyncJobs(connections, recentJobs);
+
     return {
-      connections: connections.map((conn) => ({
-        ...conn,
-        accountsCount: accountCountMap.get(conn.id) ?? 0,
-      })),
-      recentJobs,
+      connections: connections.map((conn) => {
+        const health = deriveConnectionSyncHealth(conn, recentJobs);
+        return {
+          ...conn,
+          lastSyncedAt: health.lastSyncedAt,
+          lastError: health.activeError,
+          syncHealth: health.syncHealth,
+          syncHealthLabel: health.syncHealthLabel,
+          unresolvedScopes: health.unresolvedScopes,
+          succeededScopes: health.succeededScopes,
+          accountsCount: accountCountMap.get(conn.id) ?? 0,
+        };
+      }),
+      recentJobs: annotatedJobs,
     };
   }
 
@@ -3062,6 +3201,17 @@ export class PlatformAdminService {
       );
     }
 
+    const targetOrganization = await this.prisma.organization.findUnique({
+      where: { id: targetOrgId },
+      select: { status: true },
+    });
+
+    if (!targetOrganization || targetOrganization.status !== OrganizationStatus.ACTIVE) {
+      throw new ForbiddenException(
+        'Google accounts can only be connected to active businesses',
+      );
+    }
+
     return this.googleOAuthService.createAuthorizationUrl(
       targetOrgId,
       adminId,
@@ -3084,6 +3234,9 @@ export class PlatformAdminService {
     );
 
     const whereClause: Prisma.GoogleConnectionWhereInput = {
+      organization: {
+        status: OrganizationStatus.ACTIVE,
+      },
       status: GoogleConnectionStatus.ACTIVE,
       ...(connectionId ? { id: connectionId } : {}),
       ...(scope.unrestrictedBusinesses
@@ -3123,7 +3276,9 @@ export class PlatformAdminService {
           organizationId: conn.organizationId,
           googleEmail: conn.googleEmail,
           syncJobId: queued.id,
-          deduplicated: queued.status === SyncJobStatus.RUNNING,
+          deduplicated:
+            queued.status === SyncJobStatus.RUNNING ||
+            Date.now() - queued.createdAt.getTime() > 2_000,
         });
       } catch (err) {
         jobs.push({

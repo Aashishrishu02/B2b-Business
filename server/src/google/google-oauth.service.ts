@@ -717,6 +717,17 @@ export class GoogleOAuthService {
     organizationId: string,
     connectionId: string,
   ): Promise<Auth.OAuth2Client> {
+    const organization = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { status: true },
+    });
+
+    if (!organization || organization.status !== OrganizationStatus.ACTIVE) {
+      throw new ForbiddenException(
+        'Google API access is disabled for inactive businesses',
+      );
+    }
+
     const cacheKey = `${organizationId}:${connectionId}`;
     const existingRefresh = this.refreshInFlight.get(cacheKey);
     if (existingRefresh) {
@@ -1295,6 +1306,17 @@ export class GoogleOAuthService {
     ipAddress?: string;
     userAgent?: string;
   }) {
+    const organization = await this.prisma.organization.findUnique({
+      where: { id: params.organizationId },
+      select: { status: true },
+    });
+
+    if (!organization || organization.status === OrganizationStatus.ARCHIVED) {
+      throw new ForbiddenException(
+        'Cannot connect Google account to an archived business',
+      );
+    }
+
     const now = new Date();
     const existing = await this.prisma.googleConnection.findUnique({
       where: {

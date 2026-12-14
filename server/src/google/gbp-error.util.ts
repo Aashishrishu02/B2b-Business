@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   HttpException,
   HttpStatus,
+  InternalServerErrorException,
   NotFoundException,
   ServiceUnavailableException,
   UnauthorizedException,
@@ -18,6 +19,7 @@ export type GoogleApiErrorCategory =
   | 'TRANSIENT_UPSTREAM'
   | 'NOT_FOUND'
   | 'BAD_REQUEST'
+  | 'DATABASE_ERROR'
   | 'UNKNOWN';
 
 export interface ParsedGoogleApiError {
@@ -202,6 +204,15 @@ export function sanitizeGoogleErrorForLog(
   };
 }
 
+function isPrismaError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const obj = error as Record<string, unknown>;
+  return (
+    (typeof obj.name === 'string' && obj.name.startsWith('PrismaClient')) ||
+    typeof obj.clientVersion === 'string'
+  );
+}
+
 export function parseGoogleApiError(error: unknown): ParsedGoogleApiError {
   if (
     typeof error === 'object' &&
@@ -211,6 +222,20 @@ export function parseGoogleApiError(error: unknown): ParsedGoogleApiError {
     return (error as Record<symbol, ParsedGoogleApiError>)[
       PARSED_GBP_ERROR_SYMBOL
     ];
+  }
+
+  if (isPrismaError(error)) {
+    const errObj = error as { message?: string };
+    return {
+      statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+      message: errObj?.message ?? 'Internal database error',
+      category: 'DATABASE_ERROR',
+      isAuthRevoked: false,
+      isRateLimited: false,
+      isQuotaZero: false,
+      isQuotaZeroOrDisabled: false,
+      isTransient: false,
+    };
   }
 
   const errObj = error as RawGoogleErrorShape | undefined;
@@ -453,6 +478,15 @@ export function toNestGoogleException(
     return attachParsedError(
       new BadRequestException(
         `Invalid Google Business Profile API request: ${parsed.message}`,
+      ),
+      parsed,
+    );
+  }
+
+  if (parsed.category === 'DATABASE_ERROR') {
+    return attachParsedError(
+      new InternalServerErrorException(
+        `Internal database error during synchronization: ${parsed.message}`,
       ),
       parsed,
     );

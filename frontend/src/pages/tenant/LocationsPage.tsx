@@ -708,7 +708,7 @@ export function LocationsPage() {
                             ? new Date(conn.lastSyncedAt).toLocaleString()
                             : 'Never'}
                         </p>
-                        {conn.lastError && (
+                        {conn.lastError && latestJob?.status !== 'COMPLETED' && (
                           <div className="mt-1.5 ml-5 rounded-md border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1.5 text-[11px] text-[#92400E]">
                             {conn.lastError}
                           </div>

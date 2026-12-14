@@ -1,4 +1,4 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
@@ -13,6 +13,21 @@ export class PrismaService
 
     const adapter = new PrismaPg({
       connectionString,
+      max: 20,
+      idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 30_000,
+      keepAlive: true,
+    }, {
+      onPoolError: (err) => {
+        new Logger('PrismaService').warn(
+          `PostgreSQL pool error: ${err.name}`,
+        );
+      },
+      onConnectionError: (err) => {
+        new Logger('PrismaService').warn(
+          `PostgreSQL connection error: ${err.name}`,
+        );
+      },
     });
 
     super({ adapter });

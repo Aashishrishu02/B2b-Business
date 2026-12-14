@@ -207,4 +207,28 @@ describe('gbp-error.util', () => {
     expect(sanitized.category).toBe('RATE_LIMITED');
     expect(sanitized.retryAfterSeconds).toBe(12);
   });
+
+  it('classifies Prisma errors as DATABASE_ERROR (non-transient 500), never Google API unavailability', () => {
+    const prismaValidationErr = Object.assign(
+      new Error(
+        "Invalid `prisma.location.upsert()` invocation:\n\nValue 'DISABLED' not found in enum 'ReplyMode'",
+      ),
+      {
+        name: 'PrismaClientValidationError',
+        clientVersion: '7.10.1',
+      },
+    );
+
+    const parsed = parseGoogleApiError(prismaValidationErr);
+    expect(parsed.category).toBe('DATABASE_ERROR');
+    expect(parsed.isTransient).toBe(false);
+    expect(parsed.statusCode).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+
+    const ex = toNestGoogleException(prismaValidationErr, {
+      isBackgroundJob: true,
+    });
+    expect(ex.getStatus()).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+    expect(ex.message).toContain('Internal database error during synchronization');
+    expect(ex.message).not.toContain('Google Business Profile API');
+  });
 });

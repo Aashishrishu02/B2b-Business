@@ -7,6 +7,7 @@ import {
   Pencil,
   Plus,
   Power,
+  Trash2,
   RefreshCw,
   Search,
 } from 'lucide-react';
@@ -66,6 +67,12 @@ export function PlatformOrganizationsPage() {
     PERMISSION_KEYS.BUSINESSES_DEACTIVATE,
   );
 
+  const canDelete = admin?.role === 'SUPER_ADMIN';
+
+  const [deleteTarget, setDeleteTarget] =
+    useState<PlatformOrganizationItem | null>(null);
+  const [deleteConfirmation, setDeleteConfirmation] = useState('');
+
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
@@ -121,6 +128,37 @@ export function PlatformOrganizationsPage() {
         `Updated "${confirmToggleBiz.name}" status to ${nextStatus}.`,
       );
       setConfirmToggleBiz(null);
+      await Promise.all([reload(), refreshBusinesses()]);
+    } catch (err) {
+      setActionError(extractApiError(err).message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDeleteBusiness = async () => {
+    if (
+      !canDelete ||
+      !deleteTarget ||
+      busyId ||
+      deleteConfirmation !== deleteTarget.name
+    ) return;
+
+    setBusyId(deleteTarget.id);
+    setActionError(null);
+    setActionSuccess(null);
+
+    try {
+      await platformApiService.updateOrganizationStatus(
+        deleteTarget.id,
+        OrganizationStatus.ARCHIVED,
+      );
+
+      setActionSuccess(
+        `Business "${deleteTarget.name}" removed from the platform.`,
+      );
+      setDeleteTarget(null);
+      setDeleteConfirmation('');
       await Promise.all([reload(), refreshBusinesses()]);
     } catch (err) {
       setActionError(extractApiError(err).message);
@@ -368,6 +406,22 @@ export function PlatformOrganizationsPage() {
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
                         )}
+                        {canDelete && org.status !== OrganizationStatus.ARCHIVED && (
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            disabled={Boolean(busyId)}
+                            onClick={() => {
+                              setDeleteConfirmation('');
+                              setDeleteTarget(org);
+                            }}
+                            aria-label={`Delete ${org.name}`}
+                            title="Delete business"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Delete
+                          </Button>
+                        )}
                         {canDeactivate && (
                           <Button
                             variant="secondary"
@@ -492,7 +546,23 @@ export function PlatformOrganizationsPage() {
                                   <Pencil className="h-3.5 w-3.5" />
                                 </Button>
                               )}
-                              {canDeactivate && (
+                              {canDelete && org.status !== OrganizationStatus.ARCHIVED && (
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            disabled={Boolean(busyId)}
+                            onClick={() => {
+                              setDeleteConfirmation('');
+                              setDeleteTarget(org);
+                            }}
+                            aria-label={`Delete ${org.name}`}
+                            title="Delete business"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Delete
+                          </Button>
+                        )}
+                        {canDeactivate && (
                                 <Button
                                   variant="secondary"
                                   size="sm"
@@ -524,6 +594,63 @@ export function PlatformOrganizationsPage() {
           )}
         </CardContent>
       </Card>
+
+      <Modal
+        open={Boolean(deleteTarget)}
+        onClose={() => {
+          if (!busyId) {
+            setDeleteTarget(null);
+            setDeleteConfirmation('');
+          }
+        }}
+        title="Delete Business?"
+        description={`Remove "${deleteTarget?.name ?? ''}" from this platform. The original Google Business Profile will remain unchanged.`}
+      >
+        <div className="space-y-4">
+          <Alert tone="error">
+            This business will be archived rather than permanently erased.
+          </Alert>
+
+          {actionError && <Alert tone="error">{actionError}</Alert>}
+
+          <label className="block space-y-2 text-sm">
+            <span>Type {deleteTarget?.name} to confirm</span>
+            <input
+              value={deleteConfirmation}
+              onChange={(e) => setDeleteConfirmation(e.target.value)}
+              disabled={Boolean(busyId)}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2"
+              placeholder="Business name"
+            />
+          </label>
+
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="secondary"
+              disabled={Boolean(busyId)}
+              onClick={() => {
+                setDeleteTarget(null);
+                setDeleteConfirmation('');
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              disabled={
+                !canDelete ||
+                !deleteTarget ||
+                deleteConfirmation !== deleteTarget.name ||
+                Boolean(busyId)
+              }
+              isLoading={Boolean(busyId)}
+              onClick={() => void handleDeleteBusiness()}
+            >
+              Delete Business
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
       <BusinessFormModal
         open={modalOpen}

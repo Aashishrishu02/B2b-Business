@@ -129,7 +129,12 @@ export class PermissionsService {
         select: { permissionKey: true, granted: true },
       }),
       this.prisma.platformManagerBusinessAssignment.findMany({
-        where: { platformAdminId },
+        where: {
+          platformAdminId,
+          organization: {
+            status: { not: OrganizationStatus.ARCHIVED },
+          },
+        },
         select: { organizationId: true },
       }),
     ]);
@@ -153,6 +158,19 @@ export class PermissionsService {
     requiredPermissions: PermissionKey[],
     targetOrganizationId?: string,
   ): Promise<ResolvedPlatformAccessScope> {
+    if (targetOrganizationId) {
+      const organization = await this.prisma.organization.findUnique({
+        where: { id: targetOrganizationId },
+        select: { status: true },
+      });
+
+      if (!organization || organization.status === OrganizationStatus.ARCHIVED) {
+        throw new ForbiddenException(
+          'This business is no longer available on the platform',
+        );
+      }
+    }
+
     const scope = await this.resolvePlatformAccessScope(platformAdminId, role);
 
     if (

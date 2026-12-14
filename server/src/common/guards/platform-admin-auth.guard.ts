@@ -11,6 +11,7 @@ import { JwtService } from '@nestjs/jwt';
 import { isUUID } from 'class-validator';
 import { PlatformAdminStatus } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { RedisService } from '../../queue/redis.service.js';
 import {
   JWT_ISSUER,
   JWT_PLATFORM_AUDIENCE,
@@ -27,6 +28,7 @@ export class PlatformAdminAuthGuard implements CanActivate {
     private readonly configService: ConfigService,
     private readonly prisma: PrismaService,
     @Optional() private readonly reflector?: Reflector,
+    @Optional() private readonly redis?: RedisService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -67,18 +69,7 @@ export class PlatformAdminAuthGuard implements CanActivate {
       throw new UnauthorizedException('Invalid platform token scope');
     }
 
-    const admin = await this.prisma.platformAdmin.findUnique({
-      where: { id: payload.sub },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        role: true,
-        status: true,
-        mustChangePassword: true,
-        sessionVersion: true,
-      },
-    });
+    const admin = await this.loadAdmin(payload.sub);
 
     if (!admin || admin.status !== PlatformAdminStatus.ACTIVE) {
       throw new UnauthorizedException(
@@ -104,6 +95,58 @@ export class PlatformAdminAuthGuard implements CanActivate {
     };
 
     return true;
+  }
+
+  private async loadAdmin(adminId: string) {
+    const client = this.redis?.getClient();
+    const canCache =
+      process.env.READ_CACHE_ENABLED !== 'false' &&
+      client &&
+      client.status === 'ready';
+    const prefix = process.env.READ_CACHE_NAMESPACE || 'b2b:read:v1';
+
+    let cacheKey: string | null = null;
+    if (canCache) {
+      try {
+        const epoch = (await client.get(`${prefix}:epoch`)) ?? '0';
+        cacheKey = `${prefix}:admin:${epoch}:${adminId}`;
+        const cached = await client.get(cacheKey);
+        if (cached) {
+          return JSON.parse(cached) as {
+            id: string;
+            email: string;
+            name: string;
+            role: any;
+            status: PlatformAdminStatus;
+            mustChangePassword: boolean;
+            sessionVersion: number;
+          };
+        }
+      } catch {
+        cacheKey = null;
+      }
+    }
+
+    const admin = await this.prisma.platformAdmin.findUnique({
+      where: { id: adminId },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        status: true,
+        mustChangePassword: true,
+        sessionVersion: true,
+      },
+    });
+
+    if (admin && cacheKey && client) {
+      await client
+        .set(cacheKey, JSON.stringify(admin), 'EX', 120)
+        .catch(() => undefined);
+    }
+
+    return admin;
   }
 
   private extractBearerToken(request: RequestWithContext): string | null {

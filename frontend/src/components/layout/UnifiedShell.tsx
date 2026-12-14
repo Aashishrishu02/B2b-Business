@@ -24,7 +24,6 @@ import {
   Search,
   Send,
   Settings,
-  Shield,
   ShieldCheck,
   SlidersHorizontal,
   Users,
@@ -162,13 +161,6 @@ const managementNav: UnifiedNavItem[] = [
     platformOnly: true,
   },
   {
-    to: '/roles',
-    label: 'Roles and Permissions',
-    icon: Shield,
-    permission: PERMISSION_KEYS.TEAM_EDIT_PERMISSIONS,
-    platformOnly: true,
-  },
-  {
     to: '/activity',
     label: 'Activity Logs',
     icon: Activity,
@@ -219,6 +211,7 @@ export function UnifiedShell() {
   const [switcherQuery, setSwitcherQuery] = useState('');
   const [cmdOpen, setCmdOpen] = useState(false);
   const switcherRef = useRef<HTMLDivElement>(null);
+  const mainScrollRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     try {
@@ -303,6 +296,15 @@ export function UnifiedShell() {
 
   const currentTab = searchParams.get('tab') ?? 'overview';
   const onBusinessDetailRoute = location.pathname.startsWith('/businesses/');
+  const outletScopeKey = isPlatformMode
+    ? `platform-${platformAuth.activeBusinessId ?? 'all'}`
+    : `emp-${tenantAuth.activeOrg?.organization.id ?? 'none'}`;
+
+  useEffect(() => {
+    if (mainScrollRef.current) {
+      mainScrollRef.current.scrollTop = 0;
+    }
+  }, [location.pathname, currentTab, outletScopeKey]);
 
   const handleSelectBusiness = useCallback(
     (businessId: string | null, locationId?: string | null) => {
@@ -343,6 +345,8 @@ export function UnifiedShell() {
       ...insightsNav,
       ...managementNav,
     ];
+    if (location.pathname === '/notifications') return 'Notifications';
+    if (location.pathname === '/settings/notifications') return 'Notification Preferences';
     const found = all.find((n) => location.pathname === n.to || location.pathname.startsWith(`${n.to}/`));
     return found?.label ?? 'Dashboard';
   }, [onBusinessDetailRoute, platformAuth.activeBusiness?.name, currentTab, location.pathname]);
@@ -467,7 +471,7 @@ export function UnifiedShell() {
     const compact = collapsed && !isMobileDrawer;
 
     return (
-      <div className="flex h-full flex-col border-r border-[#E5E7EB] bg-[#F5F6F8] text-[#17181C]">
+      <div className="flex h-full min-h-0 flex-col border-r border-[#E5E7EB] bg-[#F5F6F8] text-[#17181C]">
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#E5E7EB] px-3.5">
           <Link
             to="/dashboard"
@@ -513,7 +517,10 @@ export function UnifiedShell() {
           )}
         </div>
 
-        <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-3.5">
+        <nav
+          aria-label={isMobileDrawer ? 'Mobile navigation' : 'Sidebar navigation'}
+          className="min-h-0 flex-1 space-y-4 overflow-y-auto px-2.5 py-3.5"
+        >
           {renderSection('Workspace', visibleWorkspace, compact)}
           {renderSection('Reputation', visibleReputation, compact)}
           {renderSection('Marketing', visibleMarketing, compact)}
@@ -535,10 +542,10 @@ export function UnifiedShell() {
     : tenantAuth.activeOrg?.membership.role ?? 'TEAM';
 
   return (
-    <div className="flex min-h-screen bg-[#F7F8FA]">
+    <div className="flex h-dvh w-full overflow-hidden bg-[#F7F8FA]">
       <aside
         className={cn(
-          'hidden shrink-0 transition-all duration-200 lg:sticky lg:top-0 lg:block lg:h-screen',
+          'hidden h-full min-h-0 shrink-0 transition-all duration-200 lg:block',
           collapsed ? 'w-[60px]' : 'w-60',
         )}
       >
@@ -550,19 +557,20 @@ export function UnifiedShell() {
           className="fixed inset-0 z-50 flex lg:hidden"
           role="dialog"
           aria-modal="true"
+          aria-label="Navigation menu"
         >
           <div
             className="fixed inset-0 bg-[#17181C]/35 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative z-10 h-full w-64 max-w-[82vw]">
+          <div className="relative z-10 h-full min-h-0 w-64 max-w-[82vw]">
             {renderSidebar(true)}
           </div>
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white/95 px-4 py-2 backdrop-blur-xs sm:px-6">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="relative z-30 flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[#E5E7EB] bg-white/95 px-4 py-2 backdrop-blur-xs sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
@@ -573,7 +581,7 @@ export function UnifiedShell() {
               <Menu className="h-4 w-4" />
             </button>
 
-            <div className="hidden items-center gap-1.5 text-xs sm:flex">
+            <div className="hidden items-center gap-1.5 text-xs xl:flex">
               <span className="font-medium text-[#6B7280]">Meridian</span>
               <ChevronRight className="h-3.5 w-3.5 text-[#9CA3AF]" />
               <span className="max-w-[220px] truncate font-medium text-[#17181C]">
@@ -614,7 +622,7 @@ export function UnifiedShell() {
                 </button>
 
                 {switcherOpen && (
-                  <div className="absolute left-0 mt-1.5 w-80 max-w-[92vw] rounded-[10px] border border-[#E5E7EB] bg-white p-2 shadow-[0_12px_36px_rgba(23,24,28,0.12)] sm:w-96">
+                  <div className="absolute left-0 mt-1.5 max-h-[calc(100dvh-5rem)] w-80 max-w-[calc(100vw-4.5rem)] overflow-y-auto rounded-[10px] border border-[#E5E7EB] bg-white p-2 shadow-[0_12px_36px_rgba(23,24,28,0.12)] sm:w-96 sm:max-w-[92vw]">
                     <div className="relative mb-2">
                       <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#9CA3AF]" />
                       <input
@@ -763,7 +771,7 @@ export function UnifiedShell() {
                     <ChevronDown className="h-3.5 w-3.5 opacity-60" />
                   </button>
                   {switcherOpen && (
-                    <div className="absolute left-0 mt-1.5 w-72 rounded-[10px] border border-[#E5E7EB] bg-white p-1.5 shadow-[0_12px_36px_rgba(23,24,28,0.12)]">
+                    <div className="absolute left-0 mt-1.5 max-h-[calc(100dvh-5rem)] w-72 max-w-[calc(100vw-4.5rem)] overflow-y-auto rounded-[10px] border border-[#E5E7EB] bg-white p-1.5 shadow-[0_12px_36px_rgba(23,24,28,0.12)]">
                       {tenantAuth.organizations.map((org) => {
                         const selected =
                           tenantAuth.activeOrg?.organization.id === org.organization.id;
@@ -796,13 +804,13 @@ export function UnifiedShell() {
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2">
             <NotificationBell/>
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
               aria-label="Open command palette"
-              className="hidden h-8 items-center gap-2 rounded-[7px] border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 text-xs text-[#6B7280] transition-colors hover:border-[#D1D5DB] hover:bg-white hover:text-[#17181C] md:inline-flex cursor-pointer"
+              className="hidden h-8 items-center gap-2 rounded-[7px] border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 text-xs text-[#6B7280] transition-colors hover:border-[#D1D5DB] hover:bg-white hover:text-[#17181C] lg:inline-flex cursor-pointer"
             >
               <Command className="h-3.5 w-3.5 text-[#9CA3AF]" />
               <span>Quick jump</span>
@@ -810,9 +818,9 @@ export function UnifiedShell() {
                 ⌘K
               </kbd>
             </button>
-            <div className="hidden text-right md:block">
-              <p className="text-xs font-medium text-[#17181C]">{identityName}</p>
-              <p className="text-[11px] text-[#6B7280]">{identityEmail}</p>
+            <div className="hidden max-w-[160px] text-right 2xl:block">
+              <p className="truncate text-xs font-medium text-[#17181C]">{identityName}</p>
+              <p className="truncate text-[11px] text-[#6B7280]">{identityEmail}</p>
             </div>
             <Badge tone="primary">{identityRole}</Badge>
             <button
@@ -826,16 +834,34 @@ export function UnifiedShell() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
-          {authorizationRejected ? <div role="alert">Access could not be verified. <button type="button" onClick={() => window.location.reload()}>Reload to verify access</button></div> : <Suspense fallback={<div role="status" className="animate-pulse rounded-xl bg-gray-100 p-8 text-sm text-gray-500">Loading page…</div>}>
-          <Outlet
-            key={
-              isPlatformMode
-                ? `platform-${platformAuth.activeBusinessId ?? 'all'}`
-                : `emp-${tenantAuth.activeOrg?.organization.id ?? 'none'}`
-            }
-          />
-          </Suspense>}
+        <main
+          ref={mainScrollRef}
+          tabIndex={-1}
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden focus:outline-none [scrollbar-gutter:stable]"
+        >
+          <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6">
+            {authorizationRejected ? (
+              <div role="alert">
+                Access could not be verified.{' '}
+                <button type="button" onClick={() => window.location.reload()}>
+                  Reload to verify access
+                </button>
+              </div>
+            ) : (
+              <Suspense
+                fallback={
+                  <div
+                    role="status"
+                    className="animate-pulse rounded-xl bg-gray-100 p-8 text-sm text-gray-500"
+                  >
+                    Loading page…
+                  </div>
+                }
+              >
+                <Outlet key={outletScopeKey} />
+              </Suspense>
+            )}
+          </div>
         </main>
       </div>
 

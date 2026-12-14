@@ -1,6 +1,6 @@
 import {MediaStudio} from './MediaStudio';
 import {PostsStudio} from './PostsStudio';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
 import {
   Activity,
   ArrowLeft,
@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import {
   Link,
+  useNavigate,
   useParams,
   useSearchParams,
 } from 'react-router-dom';
@@ -131,9 +132,11 @@ export function PlatformBusinessDetailPage({
 } = {}) {
   const { businessId: paramBusinessId } = useParams<{ businessId: string }>();
   const businessId = forcedBusinessId ?? paramBusinessId;
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const {
     admin,
+    businesses,
     activeBusinessId,
     activeBusinessLocations,
     activeLocationId,
@@ -168,6 +171,16 @@ export function PlatformBusinessDetailPage({
   }, [businessId, activeBusinessId, selectBusiness]);
 
   const setTab = (tab: BusinessTabId) => {
+    if (forcedTab) {
+      if (tab === 'locations') navigate('/locations');
+      else if (tab === 'reviews') navigate('/reviews');
+      else if (tab === 'posts') navigate('/posts');
+      else if (tab === 'media') navigate('/media');
+      else if (tab === 'analytics') navigate('/analytics');
+      else if (tab === 'settings') navigate('/settings');
+      else navigate(`/businesses/${businessId}?tab=${tab}`);
+      return;
+    }
     setSearchParams({ tab });
   };
 
@@ -201,8 +214,12 @@ export function PlatformBusinessDetailPage({
         activeLocationId ? { locationId: activeLocationId } : undefined,
       );
     },
-    [businessId, activeLocationId],
-    { enabled: Boolean(businessId) },
+    [businessId, activeLocationId, activeTab],
+    {
+      enabled:
+        Boolean(businessId) &&
+        (activeTab === 'overview' || activeTab === 'settings'),
+    },
   );
 
   const locationsQuery = useAsyncQuery(
@@ -291,7 +308,8 @@ export function PlatformBusinessDetailPage({
   );
 
   const overview = overviewQuery.data;
-  const org = overview?.organization ?? null;
+  const fallbackOrg = businesses.find((b) => b.id === businessId) ?? null;
+  const org = overview?.organization ?? fallbackOrg;
 
   const handleToggleStatus = async () => {
     if (!org) return;
@@ -348,11 +366,11 @@ export function PlatformBusinessDetailPage({
     }
   };
 
-  if (overviewQuery.loading && !overview) {
+  if (overviewQuery.loading && !org) {
     return <LoadingState label="Loading business workspace..." />;
   }
 
-  if (overviewQuery.error && !overview) {
+  if (overviewQuery.error && !org) {
     return (
       <div className="space-y-4">
         <Link
@@ -367,7 +385,7 @@ export function PlatformBusinessDetailPage({
     );
   }
 
-  if (!org || !overview) {
+  if (!org) {
     return null;
   }
 
@@ -377,7 +395,10 @@ export function PlatformBusinessDetailPage({
   const effectivePlanId = assignPlanId || activePlans[0]?.id || '';
 
   return (
-    <div className="space-y-5">
+    <div
+      className="space-y-5"
+      style={{ '--workspace-sticky-top': '56px' } as CSSProperties}
+    >
       {/* Top Breadcrumb & Action Bar */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
@@ -462,87 +483,135 @@ export function PlatformBusinessDetailPage({
       {actionSuccess && <Alert tone="success">{actionSuccess}</Alert>}
 
       {/* 9-Tab Horizontal Scrollable Bar */}
-      <div className="overflow-x-auto border-b border-[#E5E7EB]">
-        <nav className="flex min-w-max gap-1" aria-label="Business sections">
-          {TABS.map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setTab(tab.id)}
-                className={cn(
-                  'inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium whitespace-nowrap transition-colors',
-                  active
-                    ? 'border-[#5E6AD2] text-[#5E6AD2]'
-                    : 'border-transparent text-[#6B7280] hover:border-[#D1D5DB] hover:text-[#17181C]',
-                )}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </nav>
+      <div className="sticky top-0 z-20 -mx-4 border-b border-[#E5E7EB] bg-[#F7F8FA]/95 px-4 backdrop-blur-xs sm:-mx-6 sm:px-6">
+        <div className="overflow-x-auto">
+          <nav className="flex min-w-max gap-1" aria-label="Business sections">
+            {TABS.map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setTab(tab.id)}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium whitespace-nowrap transition-colors',
+                    active
+                      ? 'border-[#5E6AD2] text-[#5E6AD2]'
+                      : 'border-transparent text-[#6B7280] hover:border-[#D1D5DB] hover:text-[#17181C]',
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
       </div>
 
       {/* TAB 1: OVERVIEW */}
-      {activeTab === 'overview' && (
+      {activeTab === 'overview' && !overview && (
+        overviewQuery.error ? (
+          <Alert tone="error">{overviewQuery.error}</Alert>
+        ) : (
+          <LoadingState label="Loading business overview..." />
+        )
+      )}
+      {activeTab === 'overview' && overview && (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card>
-              <CardContent className="pt-5">
-                <span className="text-xs text-[#6B7280]">GBP Locations</span>
-                <p className="mt-1.5 text-2xl font-semibold text-[#17181C]">
-                  {overview.kpis.totalLocations}
-                </p>
-                <p className="mt-1 text-[11px] text-[#6B7280]">
-                  {overview.kpis.connectedGoogleAccounts} GBP account(s)
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-5">
-                <span className="text-xs text-[#6B7280]">Reviews</span>
-                <div className="mt-1.5 flex items-baseline gap-2">
-                  <p className="text-2xl font-semibold text-[#17181C]">
-                    {overview.kpis.totalReviews}
+            <button
+              type="button"
+              onClick={() => setTab('locations')}
+              className="text-left transition-transform hover:-translate-y-0.5 cursor-pointer"
+            >
+              <Card className="h-full hover:border-[#5E6AD2]/50">
+                <CardContent className="pt-5">
+                  <span className="text-xs text-[#6B7280]">GBP Locations</span>
+                  <p className="mt-1.5 text-2xl font-semibold text-[#17181C]">
+                    {overview.kpis.totalLocations}
                   </p>
-                  <span className="text-xs text-[#6B7280]">
-                    {overview.kpis.averageRating !== null
-                      ? `${overview.kpis.averageRating.toFixed(1)}★`
-                      : 'No ratings'}
-                  </span>
-                </div>
-                <p className="mt-1 text-[11px] text-[#6B7280]">
-                  {overview.kpis.pendingReplies} pending reply
-                </p>
-              </CardContent>
-            </Card>
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
+                    {overview.kpis.connectedGoogleAccounts} GBP account(s)
+                  </p>
+                </CardContent>
+              </Card>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('reviews')}
+              className="text-left transition-transform hover:-translate-y-0.5 cursor-pointer"
+            >
+              <Card className="h-full hover:border-[#5E6AD2]/50">
+                <CardContent className="pt-5">
+                  <span className="text-xs text-[#6B7280]">Reviews</span>
+                  <div className="mt-1.5 flex items-baseline gap-2">
+                    <p className="text-2xl font-semibold text-[#17181C]">
+                      {overview.kpis.totalReviews}
+                    </p>
+                    <span className="text-xs text-[#6B7280]">
+                      {overview.kpis.averageRating !== null
+                        ? `${overview.kpis.averageRating.toFixed(1)}★`
+                        : 'No ratings'}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
+                    {overview.kpis.pendingReplies} pending reply
+                  </p>
+                </CardContent>
+              </Card>
+            </button>
             <Card>
               <CardContent className="pt-5">
                 <span className="text-xs text-[#6B7280]">Content & Team</span>
                 <p className="mt-1.5 text-2xl font-semibold text-[#17181C]">
                   {overview.kpis.postsCount + overview.kpis.mediaCount}
                 </p>
-                <p className="mt-1 text-[11px] text-[#6B7280]">
-                  {overview.kpis.postsCount} posts · {overview.kpis.mediaCount}{' '}
-                  media · {overview.kpis.membersCount} users
-                </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setTab('posts')}
+                    className="font-medium text-[#5E6AD2] hover:underline cursor-pointer"
+                  >
+                    {overview.kpis.postsCount} posts
+                  </button>
+                  <span className="text-[#9CA3AF]">·</span>
+                  <button
+                    type="button"
+                    onClick={() => setTab('media')}
+                    className="font-medium text-[#5E6AD2] hover:underline cursor-pointer"
+                  >
+                    {overview.kpis.mediaCount} media
+                  </button>
+                  <span className="text-[#9CA3AF]">·</span>
+                  <button
+                    type="button"
+                    onClick={() => setTab('team')}
+                    className="font-medium text-[#5E6AD2] hover:underline cursor-pointer"
+                  >
+                    {overview.kpis.membersCount} users
+                  </button>
+                </div>
               </CardContent>
             </Card>
-            <Card>
-              <CardContent className="pt-5">
-                <span className="text-xs text-[#6B7280]">Subscription</span>
-                <p className="mt-1.5 truncate text-lg font-semibold text-[#17181C]">
-                  {overview.subscription?.plan.name ?? 'Unassigned'}
-                </p>
-                <p className="mt-1 text-[11px] text-[#6B7280]">
-                  {overview.subscription?.status ?? 'No active subscription'}
-                </p>
-              </CardContent>
-            </Card>
+            <button
+              type="button"
+              onClick={() => setTab('subscription')}
+              className="text-left transition-transform hover:-translate-y-0.5 cursor-pointer"
+            >
+              <Card className="h-full hover:border-[#5E6AD2]/50">
+                <CardContent className="pt-5">
+                  <span className="text-xs text-[#6B7280]">Subscription</span>
+                  <p className="mt-1.5 truncate text-lg font-semibold text-[#17181C]">
+                    {overview.subscription?.plan.name ?? 'Unassigned'}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
+                    {overview.subscription?.status ?? 'No active subscription'}
+                  </p>
+                </CardContent>
+              </Card>
+            </button>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
@@ -704,7 +773,8 @@ export function PlatformBusinessDetailPage({
                       <th className="py-2 pr-4 font-semibold">Category</th>
                       <th className="py-2 pr-4 font-semibold">Google Account</th>
                       <th className="py-2 pr-4 font-semibold">Reviews</th>
-                      <th className="py-2 font-semibold">Status</th>
+                      <th className="py-2 pr-4 font-semibold">Status</th>
+                      <th className="py-2 text-right font-semibold">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#ECEEF1]">
@@ -732,10 +802,54 @@ export function PlatformBusinessDetailPage({
                             ? `(${loc.averageRating.toFixed(1)}★)`
                             : ''}
                         </td>
-                        <td className="py-2.5">
+                        <td className="py-2.5 pr-4">
                           <Badge tone={loc.isActive ? 'success' : 'neutral'}>
                             {loc.isActive ? 'ACTIVE' : 'INACTIVE'}
                           </Badge>
+                        </td>
+                        <td className="py-2.5 text-right">
+                          <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                selectLocation(loc.id);
+                                setTab('reviews');
+                              }}
+                              className="rounded border border-[#E5E7EB] bg-white px-2 py-1 text-[11px] font-medium text-[#374151] hover:border-[#5E6AD2] hover:text-[#5E6AD2] cursor-pointer"
+                            >
+                              Reviews
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                selectLocation(loc.id);
+                                setTab('posts');
+                              }}
+                              className="rounded border border-[#E5E7EB] bg-white px-2 py-1 text-[11px] font-medium text-[#374151] hover:border-[#5E6AD2] hover:text-[#5E6AD2] cursor-pointer"
+                            >
+                              Posts
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                selectLocation(loc.id);
+                                setTab('media');
+                              }}
+                              className="rounded border border-[#E5E7EB] bg-white px-2 py-1 text-[11px] font-medium text-[#374151] hover:border-[#5E6AD2] hover:text-[#5E6AD2] cursor-pointer"
+                            >
+                              Media
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                selectLocation(loc.id);
+                                setTab('analytics');
+                              }}
+                              className="rounded border border-[#E5E7EB] bg-white px-2 py-1 text-[11px] font-medium text-[#374151] hover:border-[#5E6AD2] hover:text-[#5E6AD2] cursor-pointer"
+                            >
+                              Analytics
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -853,6 +967,33 @@ export function PlatformBusinessDetailPage({
                     )}
                   </div>
                 ))}
+                {(reviewsQuery.data?.meta?.totalPages ?? 1) > 1 && (
+                  <div className="flex items-center justify-between pt-2 text-xs text-[#6B7280]">
+                    <span>
+                      Page {reviewsQuery.data?.meta?.page ?? revPage} of{' '}
+                      {reviewsQuery.data?.meta?.totalPages ?? 1} (
+                      {reviewsQuery.data?.meta?.total ?? 0} total)
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={revPage <= 1}
+                        onClick={() => setRevPage((p) => Math.max(1, p - 1))}
+                      >
+                        Prev
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={revPage >= (reviewsQuery.data?.meta?.totalPages ?? 1)}
+                        onClick={() => setRevPage((p) => p + 1)}
+                      >
+                        Next
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </CardContent>
@@ -891,6 +1032,12 @@ export function PlatformBusinessDetailPage({
                   {preset}
                 </button>
               ))}
+              <Link
+                to={`/analytics?organizationId=${encodeURIComponent(businessId ?? '')}${activeLocationId ? `&locationId=${encodeURIComponent(activeLocationId)}` : ''}&days=${analyticsDatePreset.replace('d', '')}`}
+                className="ml-1 rounded border border-[#D4D8FA] bg-[#EEF0FF] px-2.5 py-1 text-xs font-medium text-[#3E48A8] hover:bg-[#E0E4FD]"
+              >
+                Open Full Analytics →
+              </Link>
             </div>
           </div>
           {analyticsQuery.error && (
@@ -972,20 +1119,37 @@ export function PlatformBusinessDetailPage({
 
               <Card>
                 <CardHeader>
-                  <CardTitle>GBP Performance Totals</CardTitle>
+                  <CardTitle>GBP Performance Totals ({analyticsDatePreset})</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {analyticsQuery.data.dashboard.performanceTotals.length ===
-                  0 ? (
-                    <EmptyState
-                      icon={BarChart3}
-                      title="No GBP performance metrics yet"
-                      description="Impressions, clicks, and direction request metrics appear after GBP Performance API sync."
-                    />
-                  ) : (
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                      {analyticsQuery.data.dashboard.performanceTotals.map(
-                        (metric) => (
+                  {(() => {
+                    const recent = analyticsQuery.data.recentMetrics ?? [];
+                    const grouped = new Map<string, number>();
+                    for (const row of recent) {
+                      grouped.set(
+                        row.metricType,
+                        (grouped.get(row.metricType) ?? 0) + Number(row.value ?? 0),
+                      );
+                    }
+                    const items =
+                      grouped.size > 0
+                        ? Array.from(grouped.entries()).map(([metricType, total]) => ({
+                            metricType,
+                            total,
+                          }))
+                        : activeLocationId
+                          ? []
+                          : analyticsQuery.data.dashboard.performanceTotals;
+
+                    return items.length === 0 ? (
+                      <EmptyState
+                        icon={BarChart3}
+                        title="No GBP performance metrics in this scope"
+                        description="Impressions, clicks, and direction request metrics appear after GBP Performance API sync for this date range."
+                      />
+                    ) : (
+                      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        {items.map((metric) => (
                           <div
                             key={metric.metricType}
                             className="rounded-lg border border-[#ECEEF1] bg-[#F7F8FA] p-3 text-xs"
@@ -994,13 +1158,13 @@ export function PlatformBusinessDetailPage({
                               {metric.metricType}
                             </p>
                             <p className="mt-1 text-lg font-semibold text-[#17181C]">
-                              {metric.total}
+                              {metric.total.toLocaleString()}
                             </p>
                           </div>
-                        ),
-                      )}
-                    </div>
-                  )}
+                        ))}
+                      </div>
+                    );
+                  })()}
                 </CardContent>
               </Card>
             </>

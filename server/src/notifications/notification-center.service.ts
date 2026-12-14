@@ -1,7 +1,9 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PermissionsService } from '../permissions/permissions.service.js';
 import { TenantAccessPolicyService } from '../agency/tenant-access-policy.service.js';
+import { RedisService } from '../queue/redis.service.js';
 import type { RequestWithContext } from '../common/types/auth.types.js';
 import { PERMISSION_KEYS as P, type PermissionKey } from '../common/constants/permissions.constants.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -11,7 +13,25 @@ type Settings = { inApp:boolean; email:boolean; importantOnly:boolean; categorie
 const defaults:Settings={inApp:true,email:false,importantOnly:false,categories:CATEGORIES,mutedBusinessIds:[],mutedLocationIds:[]};
 @Injectable()
 export class NotificationCenterService {
- constructor(readonly db:PrismaService,readonly permissions:PermissionsService,readonly policy:TenantAccessPolicyService){}
+ private readonly logger=new Logger(NotificationCenterService.name);
+ private readonly inFlightLists=new Map<string,Promise<{items:unknown[];total:number;page:number;limit:number;unreadCount:number}>>();
+ constructor(readonly db:PrismaService,readonly permissions:PermissionsService,readonly policy:TenantAccessPolicyService,@Optional() readonly redis?:RedisService){}
+ private isTransientDbError(err:unknown):boolean{
+  const msg=err instanceof Error?err.message:'';
+  const code=(err as {code?:string}|null)?.code;
+  return code==='P1001'||code==='P1008'||code==='P1017'||code==='P2024'||/ECONNRESET|ETIMEDOUT|EPIPE|Connection terminated unexpectedly|timeout exceeded when trying to connect/i.test(msg);
+ }
+ private async withDbRetry<T>(fn:()=>Promise<T>):Promise<T>{
+  try{return await fn();}catch(err){if(!this.isTransientDbError(err))throw err;this.logger.warn(`Transient database error on notification query; retrying once: ${err instanceof Error?err.message:'unknown'}`);await new Promise(resolve=>setTimeout(resolve,120));return fn();}
+ }
+ private async getOwnerEpoch(ownerKey:string):Promise<string>{
+  const client=this.redis?.getClient();if(!client||client.status!=='ready')return '0';
+  return (await client.get(`notif:epoch:${ownerKey}`).catch(()=>null))??'0';
+ }
+ private async bumpOwnerEpoch(ownerKey?:string):Promise<void>{
+  const client=this.redis?.getClient();if(!client||client.status!=='ready'||!ownerKey)return;
+  await client.incr(`notif:epoch:${ownerKey}`).catch(()=>undefined);
+ }
  owner(r:RequestWithContext){return r.platformAdmin?'platform:'+r.platformAdmin.id:'user:'+r.user!.id;}
  async access(r:RequestWithContext,key:PermissionKey=P.NOTIFICATIONS_VIEW){
   if(r.platformAdmin)return (await this.permissions.assertPlatformAccess(r.platformAdmin.id,r.platformAdmin.role,[key])).effectivePermissions;
@@ -22,7 +42,10 @@ export class NotificationCenterService {
   const keys=await this.access(r);const clauses:Prisma.NotificationWhereInput[]=[];
   if(r.platformAdmin){clauses.push({organizationId:null,locationId:null,category:{in:['SECURITY','TEAM','REPORTS']}});const a=r.platformAdmin;const s=await this.permissions.resolvePlatformAccessScope(a.id,a.role);
    if(keys.includes(P.NOTIFICATIONS_SYSTEM))clauses.push({organizationId:null,locationId:null});
-   if(keys.includes(P.NOTIFICATIONS_BUSINESS)){const orgs=await this.db.organization.findMany({where:{status:'ACTIVE',...(s.unrestrictedBusinesses?{}:{id:{in:s.assignedBusinessIds||[]}})},select:{id:true}});clauses.push({organizationId:{in:orgs.map(o=>o.id)}});}
+   if(keys.includes(P.NOTIFICATIONS_BUSINESS)){
+    if(s.unrestrictedBusinesses)clauses.push({organizationId:{not:null},organization:{status:'ACTIVE'}});
+    else if(s.assignedBusinessIds?.length)clauses.push({organizationId:{in:s.assignedBusinessIds},organization:{status:'ACTIVE'}});
+   }
    return {platformAdminId:a.id,OR:clauses};
   }
   const c=r.organizationContext!;
@@ -35,11 +58,35 @@ export class NotificationCenterService {
  }
  async list(r:RequestWithContext,q:Record<string,string>){
   for(const key of ['organizationId','locationId'])if(q[key]&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(q[key]))throw new BadRequestException('Invalid resource filter');
-  const scope=await this.scope(r);const page=Math.max(1,Math.min(100000,Math.floor(Number(q.page))||1));const limit=Math.max(1,Math.min(50,Math.floor(Number(q.limit))||20));
-  const filters:Prisma.NotificationWhereInput={archivedAt:null,...(q.organizationId?{organizationId:q.organizationId}:{}),...(q.locationId?{locationId:q.locationId}:{}),...(q.category?{category:q.category}:{}),...(q.filter==='unread'?{readAt:null}:{}),...(q.filter==='important'?{severity:{in:['WARNING','CRITICAL']}}:{})};
-  if(q.from||q.to){const from=q.from?new Date(q.from):undefined,to=q.to?new Date(q.to+'T23:59:59.999Z'):undefined;if(from&&!Number.isFinite(+from)||to&&!Number.isFinite(+to))throw new BadRequestException('Invalid date');filters.createdAt={gte:from,lte:to};}
-  const where={AND:[scope,filters]};const [items,total,unreadCount]=await Promise.all([this.db.notification.findMany({where,orderBy:[{createdAt:'desc'},{id:'desc'}],skip:(page-1)*limit,take:limit}),this.db.notification.count({where}),this.db.notification.count({where:{AND:[scope,{readAt:null,archivedAt:null}]}})]);
-  return {items,total,page,limit,unreadCount};
+  const scope=await this.withDbRetry(()=>this.scope(r));const page=Math.max(1,Math.min(100000,Math.floor(Number(q.page))||1));const limit=Math.max(1,Math.min(50,Math.floor(Number(q.limit))||20));
+  const ownerKey=this.owner(r);
+  const client=this.redis?.getClient();
+  const canCache=process.env.READ_CACHE_ENABLED!=='false'&&client&&client.status==='ready';
+  let cacheKey:string|null=null;
+  if(canCache){
+   const epoch=await this.getOwnerEpoch(ownerKey);
+   const queryDigest=createHash('sha256').update(JSON.stringify({q,page,limit,scope})).digest('hex');
+   cacheKey=`notif:list:${ownerKey}:${epoch}:${queryDigest}`;
+   const cached=await client.get(cacheKey).catch(()=>null);
+   if(cached){try{return JSON.parse(cached);}catch{/* fallback to DB */}}
+  }
+  const dedupeKey=cacheKey??`${ownerKey}:${page}:${limit}:${JSON.stringify(q)}`;
+  const existingFlight=this.inFlightLists.get(dedupeKey);
+  if(existingFlight)return existingFlight;
+  const work=(async()=>{
+   const filters:Prisma.NotificationWhereInput={archivedAt:null,...(q.organizationId?{organizationId:q.organizationId}:{}),...(q.locationId?{locationId:q.locationId}:{}),...(q.category?{category:q.category}:{}),...(q.filter==='unread'?{readAt:null}:{}),...(q.filter==='important'?{severity:{in:['WARNING','CRITICAL']}}:{})};
+   if(q.from||q.to){const from=q.from?new Date(q.from):undefined,to=q.to?new Date(q.to+'T23:59:59.999Z'):undefined;if(from&&!Number.isFinite(+from)||to&&!Number.isFinite(+to))throw new BadRequestException('Invalid date');filters.createdAt={gte:from,lte:to};}
+   const where={AND:[scope,filters]};
+   const items=await this.withDbRetry(()=>this.db.notification.findMany({where,orderBy:[{createdAt:'desc'},{id:'desc'}],skip:(page-1)*limit,take:limit}));
+   const hasExtraFilters=Boolean(q.organizationId||q.locationId||q.category||q.filter||q.from||q.to);
+   const total=page===1&&items.length<limit?items.length:await this.withDbRetry(()=>this.db.notification.count({where}));
+   const unreadCount=!hasExtraFilters&&page===1&&items.length===0?0:await this.withDbRetry(()=>this.db.notification.count({where:{AND:[scope,{readAt:null,archivedAt:null}]}}));
+   const payload={items,total,page,limit,unreadCount};
+   if(canCache&&cacheKey){await client.set(cacheKey,JSON.stringify(payload),'EX',10).catch(()=>undefined);}
+   return payload;
+  })();
+  this.inFlightLists.set(dedupeKey,work);
+  try{return await work;}finally{this.inFlightLists.delete(dedupeKey);}
  }
  async action(r:RequestWithContext,id:string){if(!/^[0-9a-f-]{36}$/i.test(id))throw new NotFoundException();
   const row=await this.db.notification.findFirst({where:{AND:[await this.scope(r),{id,archivedAt:null}]}});if(!row)throw new NotFoundException();
@@ -48,8 +95,8 @@ export class NotificationCenterService {
   if(r.platformAdmin)await this.permissions.assertPlatformAccess(r.platformAdmin.id,r.platformAdmin.role,[key as PermissionKey],row.organizationId||undefined);else await this.access(r,key as PermissionKey);
   const query=new URLSearchParams();if(row.organizationId)query.set('businessId',row.organizationId);if(row.locationId)query.set('locationId',row.locationId);return {url:'/'+path+(query.size?'?'+query:'') ,organizationId:row.organizationId,locationId:row.locationId};
  }
- async change(r:RequestWithContext,id:string,action:string){if(!/^[0-9a-f-]{36}$/i.test(id))throw new NotFoundException();const scope=await this.scope(r);const data=action==='archive'?{archivedAt:new Date()}:action==='read'?{readAt:new Date()}:action==='unread'?{readAt:null}:null;if(!data)throw new BadRequestException('Invalid action');const result=await this.db.notification.updateMany({where:{AND:[scope,{id,archivedAt:null}]},data});if(!result.count)throw new NotFoundException();return {updated:true};}
- async readAll(r:RequestWithContext){return this.db.notification.updateMany({where:{AND:[await this.scope(r),{readAt:null,archivedAt:null}]},data:{readAt:new Date()}});}
+ async change(r:RequestWithContext,id:string,action:string){if(!/^[0-9a-f-]{36}$/i.test(id))throw new NotFoundException();const scope=await this.scope(r);const data=action==='archive'?{archivedAt:new Date()}:action==='read'?{readAt:new Date()}:action==='unread'?{readAt:null}:null;if(!data)throw new BadRequestException('Invalid action');const result=await this.db.notification.updateMany({where:{AND:[scope,{id,archivedAt:null}]},data});if(!result.count)throw new NotFoundException();await this.bumpOwnerEpoch(this.owner(r));return {updated:true};}
+ async readAll(r:RequestWithContext){const res=await this.db.notification.updateMany({where:{AND:[await this.scope(r),{readAt:null,archivedAt:null}]},data:{readAt:new Date()}});await this.bumpOwnerEpoch(this.owner(r));return res;}
  async preferences(r:RequestWithContext){await this.access(r,P.NOTIFICATIONS_PREFERENCES);return {settings:await this.settings(this.owner(r)),email:{available:false,deliveryEnabled:false,reason:'External email delivery is disabled'}};}
  async settings(ownerKey:string):Promise<Settings>{const row=await this.db.notificationPreference.findUnique({where:{ownerKey}});return {...defaults,...(row?.settings as object||{})};}
  validateSettings(value:unknown):Settings{const d=value as Settings;if(!d||typeof d.inApp!=='boolean'||typeof d.email!=='boolean'||typeof d.importantOnly!=='boolean'||!Array.isArray(d.categories)||d.categories.some(c=>!CATEGORIES.includes(c))||!Array.isArray(d.mutedBusinessIds)||!Array.isArray(d.mutedLocationIds)||[...d.mutedBusinessIds,...d.mutedLocationIds].some(v=>typeof v!=='string'||! /^[0-9a-f-]{36}$/i.test(v)))throw new BadRequestException('Invalid preferences');return {inApp:d.inApp,email:d.email,importantOnly:d.importantOnly,categories:d.categories,mutedBusinessIds:d.mutedBusinessIds,mutedLocationIds:d.mutedLocationIds};}
@@ -76,9 +123,11 @@ export class NotificationCenterService {
   let scope:Prisma.NotificationWhereInput;try{scope=await this.scope(r);}catch(err){if(err instanceof ForbiddenException)return;throw err;}
   // Reuse the exact read-time predicate for recipient selection, including agency location policy.
   const clauses=scope.OR as Prisma.NotificationWhereInput[];const location=e.locationId||null;
-  const allowed=clauses.some(c=>{if(c.organizationId===null)return !e.organizationId&&!location&&(!c.category||c.category===e.category||typeof c.category==='object'&&(c.category as {in:string[]}).in.includes(e.category));if(!e.organizationId)return false;const ids=typeof c.organizationId==='object'?(c.organizationId as {in?:string[]}).in:undefined;const orgMatch=c.organizationId===e.organizationId||ids?.includes(e.organizationId);const locs=(c.locationId as {in?:string[]}|undefined)?.in;return orgMatch&&(!locs||!!location&&locs.includes(location));});if(!allowed)return;
+  const allowed=clauses.some(c=>{if(c.organizationId===null)return !e.organizationId&&!location&&(!c.category||c.category===e.category||typeof c.category==='object'&&(c.category as {in:string[]}).in.includes(e.category));if(!e.organizationId)return false;const ids=typeof c.organizationId==='object'?(c.organizationId as {in?:string[];not?:null}).in:undefined;const anyActiveOrg=typeof c.organizationId==='object'&&(c.organizationId as {not?:null}).not===null;const orgMatch=c.organizationId===e.organizationId||anyActiveOrg||ids?.includes(e.organizationId);const locs=(c.locationId as {in?:string[]}|undefined)?.in;return orgMatch&&(!locs||!!location&&locs.includes(location));});if(!allowed)return;
   if(location&&!await this.db.location.findFirst({where:{id:location,organizationId:e.organizationId!}}))return;
-  const settings=await this.settings(this.owner(r));const mandatory=e.category==='SECURITY';const severity=e.severity||'INFO';if(!mandatory&&(!settings.inApp||!settings.categories.includes(e.category)||settings.importantOnly&&!['WARNING','CRITICAL'].includes(severity)||!!e.organizationId&&settings.mutedBusinessIds.includes(e.organizationId)||!!location&&settings.mutedLocationIds.includes(location)))return;
-  const deduplicationKey=e.id+':'+this.owner(r);await this.db.notification.upsert({where:{deduplicationKey},update:{},create:{...recipient,organizationId:e.organizationId,locationId:location,type:e.category,category:e.category,severity,title:e.title,body:e.category==='SECURITY'?'Security activity recorded. Contact your administrator if unexpected.':'Open the related workspace to review this activity.',entityType:e.entityType,entityId:e.entityId,deduplicationKey}});
+  const ownerKey=this.owner(r);
+  const settings=await this.settings(ownerKey);const mandatory=e.category==='SECURITY';const severity=e.severity||'INFO';if(!mandatory&&(!settings.inApp||!settings.categories.includes(e.category)||settings.importantOnly&&!['WARNING','CRITICAL'].includes(severity)||!!e.organizationId&&settings.mutedBusinessIds.includes(e.organizationId)||!!location&&settings.mutedLocationIds.includes(location)))return;
+  const deduplicationKey=e.id+':'+ownerKey;await this.db.notification.upsert({where:{deduplicationKey},update:{},create:{...recipient,organizationId:e.organizationId,locationId:location,type:e.category,category:e.category,severity,title:e.title,body:e.category==='SECURITY'?'Security activity recorded. Contact your administrator if unexpected.':'Open the related workspace to review this activity.',entityType:e.entityType,entityId:e.entityId,deduplicationKey}});
+  await this.bumpOwnerEpoch(ownerKey);
  }
 }

@@ -59,6 +59,11 @@ const PlatformUserManagementPage = lazy(() =>
     default: m.PlatformUserManagementPage,
   })),
 );
+const PlatformAiAssistantPage = lazy(() =>
+  import('./pages/platform/PlatformAiAssistantPage').then((m) => ({
+    default: m.PlatformAiAssistantPage,
+  })),
+);
 const AiAssistantPage = lazy(() =>
   import('./pages/tenant/AiAssistantPage').then((m) => ({
     default: m.AiAssistantPage,
@@ -128,7 +133,7 @@ function UnifiedReviewsSwitch() {
 
 function UnifiedAiAssistantSwitch() {
   const { admin } = usePlatformAuth();
-  return admin ? <PlatformBusinessTabPage tab="reviews" /> : <AiAssistantPage />;
+  return admin ? <PlatformAiAssistantPage /> : <AiAssistantPage />;
 }
 
 function UnifiedAnalyticsSwitch(){return <AdvancedAnalyticsPage/>;}
@@ -327,7 +332,10 @@ export function App() {
                       }
                     >
                       <Route path="/users" element={<PlatformUserManagementPage />} />
-                      <Route path="/roles" element={<PlatformUserManagementPage />} />
+                      <Route
+                        path="/roles"
+                        element={<Navigate to="/users?tab=roles" replace />}
+                      />
                     </Route>
 
                     <Route

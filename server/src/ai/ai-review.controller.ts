@@ -1,9 +1,11 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   Param,
   ParseUUIDPipe,
   Post,
@@ -18,12 +20,23 @@ import {
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { CurrentOrganization } from '../common/decorators/current-organization.decorator.js';
+import { CurrentPlatformAdmin } from '../common/decorators/current-platform-admin.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { PERMISSION_KEYS } from '../common/constants/permissions.constants.js';
+import { PlatformRoute } from '../common/decorators/platform-route.decorator.js';
 import { RequirePermissions } from '../common/decorators/require-permissions.decorator.js';
 import { OrganizationMemberGuard } from '../common/guards/organization-member.guard.js';
+import { PlatformAdminAuthGuard } from '../common/guards/platform-admin-auth.guard.js';
 import { TenantPermissionsGuard } from '../permissions/permissions.guard.js';
+import { PermissionsService } from '../permissions/permissions.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import {
+  ReviewAuditAction,
+  ReviewStatus,
+} from '../generated/prisma/enums.js';
+import type { BrandTone } from './ai.types.js';
 import type {
+  AuthenticatedPlatformAdmin,
   AuthenticatedUser,
   OrganizationContext,
 } from '../common/types/auth.types.js';
@@ -161,5 +174,172 @@ export class AiReviewController {
       locationId,
       dto,
     );
+  }
+}
+
+@ApiTags('Platform AI Assistant')
+@ApiBearerAuth()
+@PlatformRoute()
+@UseGuards(PlatformAdminAuthGuard)
+@Controller('platform/google/:organizationId')
+export class PlatformAiReviewController {
+  constructor(
+    private readonly geminiService: GeminiService,
+    private readonly permissionsService: PermissionsService,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  @Get('ai/status')
+  async getAiStatus(
+    @CurrentPlatformAdmin() admin: AuthenticatedPlatformAdmin,
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+  ) {
+    await this.permissionsService.assertPlatformAccess(
+      admin.id,
+      admin.role,
+      [PERMISSION_KEYS.AI_VIEW],
+      organizationId,
+    );
+    return this.geminiService.getConfigurationStatus();
+  }
+
+  @Post('reviews/:reviewId/generate-draft')
+  async generateDraft(
+    @CurrentPlatformAdmin() admin: AuthenticatedPlatformAdmin,
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Param('reviewId', ParseUUIDPipe) reviewId: string,
+    @Body() dto: GenerateDraftDto,
+  ) {
+    await this.permissionsService.assertPlatformAccess(
+      admin.id,
+      admin.role,
+      [PERMISSION_KEYS.AI_GENERATE],
+      organizationId,
+    );
+
+    const review = await this.prisma.review.findFirst({
+      where: { id: reviewId, organizationId },
+      include: {
+        location: {
+          select: {
+            id: true,
+            name: true,
+            primaryCategory: true,
+            phoneNumber: true,
+          },
+        },
+      },
+    });
+    if (!review) {
+      throw new NotFoundException('Review not found for this business');
+    }
+
+    const tone = (dto.tone ?? 'PROFESSIONAL') as BrandTone;
+    const output = await this.geminiService.generateReplyDraft({
+      locationName: review.location.name,
+      primaryCategory: review.location.primaryCategory,
+      businessPhone: review.location.phoneNumber,
+      reviewerName: review.reviewerName ?? 'Customer',
+      starRating: review.starRating,
+      comment: review.comment ?? null,
+      tone,
+      brandVoice: dto.brandVoice,
+      regenerateReason: dto.regenerateReason,
+    });
+
+    const updated = await this.prisma.review.update({
+      where: { id: review.id },
+      data: {
+        aiDraft: output.replyDraft,
+        sentiment: output.sentiment,
+        ...(review.status === ReviewStatus.NEW
+          ? { status: ReviewStatus.PENDING_APPROVAL }
+          : {}),
+      },
+      select: {
+        id: true,
+        aiDraft: true,
+        sentiment: true,
+        status: true,
+      },
+    });
+
+    await this.prisma.reviewAudit.create({
+      data: {
+        reviewId: review.id,
+        actorPlatformAdminId: admin.id,
+        action: ReviewAuditAction.AI_DRAFT_CREATED,
+        fromStatus: review.status,
+        toStatus: updated.status,
+        details: {
+          tone,
+          sentiment: output.sentiment,
+          model: output.model,
+        },
+      },
+    });
+
+    return {
+      ...updated,
+      aiDraftModel: output.model,
+      analysis: output,
+    };
+  }
+
+  @Post('reviews/:reviewId/save-draft')
+  async saveDraft(
+    @CurrentPlatformAdmin() admin: AuthenticatedPlatformAdmin,
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Param('reviewId', ParseUUIDPipe) reviewId: string,
+    @Body() body: { draft: string; submitForApproval?: boolean },
+  ) {
+    await this.permissionsService.assertPlatformAccess(
+      admin.id,
+      admin.role,
+      [PERMISSION_KEYS.REVIEWS_REPLY],
+      organizationId,
+    );
+
+    const draft = String(body?.draft ?? '').trim();
+    if (!draft) {
+      throw new BadRequestException('Reply draft cannot be empty');
+    }
+
+    const review = await this.prisma.review.findFirst({
+      where: { id: reviewId, organizationId },
+      select: { id: true, status: true },
+    });
+    if (!review) {
+      throw new NotFoundException('Review not found for this business');
+    }
+
+    const nextStatus = body.submitForApproval
+      ? ReviewStatus.PENDING_APPROVAL
+      : review.status;
+
+    const updated = await this.prisma.review.update({
+      where: { id: review.id },
+      data: {
+        aiDraft: draft,
+        status: nextStatus,
+      },
+      select: {
+        id: true,
+        aiDraft: true,
+        status: true,
+      },
+    });
+
+    await this.prisma.reviewAudit.create({
+      data: {
+        reviewId: review.id,
+        actorPlatformAdminId: admin.id,
+        action: ReviewAuditAction.AI_DRAFT_CREATED,
+        fromStatus: review.status,
+        toStatus: updated.status,
+      },
+    });
+
+    return updated;
   }
 }

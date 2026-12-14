@@ -559,6 +559,10 @@ export const platformApiService = {
       googleSubjectId: string;
       googleEmail: string | null;
       status: 'ACTIVE' | 'REAUTH_REQUIRED' | 'DISCONNECTED';
+      syncHealth?: 'SYNCED' | 'PARTIAL' | 'CONNECTED' | 'SYNCING' | 'FAILED' | 'DISCONNECTED' | 'PERMISSION_REQUIRED';
+      syncHealthLabel?: string;
+      unresolvedScopes?: string[];
+      succeededScopes?: string[];
       lastError: string | null;
       connectedAt: string;
       lastRefreshedAt: string | null;
@@ -582,6 +586,8 @@ export const platformApiService = {
       startedAt: string | null;
       completedAt: string | null;
       createdAt: string;
+      superseded?: boolean;
+      supersededByJobId?: string | null;
     }>;
   }> {
     const res = await platformApi.get<
@@ -592,6 +598,10 @@ export const platformApiService = {
           googleSubjectId: string;
           googleEmail: string | null;
           status: 'ACTIVE' | 'REAUTH_REQUIRED' | 'DISCONNECTED';
+          syncHealth?: 'SYNCED' | 'PARTIAL' | 'CONNECTED' | 'SYNCING' | 'FAILED' | 'DISCONNECTED' | 'PERMISSION_REQUIRED';
+          syncHealthLabel?: string;
+          unresolvedScopes?: string[];
+          succeededScopes?: string[];
           lastError: string | null;
           connectedAt: string;
           lastRefreshedAt: string | null;
@@ -615,6 +625,8 @@ export const platformApiService = {
           startedAt: string | null;
           completedAt: string | null;
           createdAt: string;
+          superseded?: boolean;
+          supersededByJobId?: string | null;
         }>;
       }>
     >('/platform/google/connections');

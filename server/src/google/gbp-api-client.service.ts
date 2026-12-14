@@ -281,6 +281,28 @@ export class GbpApiClientService {
     return response.data;
   }
 
+  async fetchOptionalDailyPerformanceMetrics(
+    auth: Auth.OAuth2Client,
+    locationResourceName: string,
+    startDate: Date,
+    endDate: Date,
+    dailyMetrics: string[] = ['BUSINESS_BOOKINGS'],
+  ) {
+    const api = google.businessprofileperformance({ version: 'v1', auth });
+    const response =
+      await api.locations.fetchMultiDailyMetricsTimeSeries({
+        location: locationResourceName,
+        dailyMetrics,
+        'dailyRange.startDate.year': startDate.getUTCFullYear(),
+        'dailyRange.startDate.month': startDate.getUTCMonth() + 1,
+        'dailyRange.startDate.day': startDate.getUTCDate(),
+        'dailyRange.endDate.year': endDate.getUTCFullYear(),
+        'dailyRange.endDate.month': endDate.getUTCMonth() + 1,
+        'dailyRange.endDate.day': endDate.getUTCDate(),
+      });
+    return response.data;
+  }
+
   async getNotificationSetting(
     auth: Auth.OAuth2Client,
     accountResourceName: string,

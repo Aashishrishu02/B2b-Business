@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Building2,
   Eye,
@@ -119,6 +120,11 @@ function statusBadgeTone(
 
 export function PlatformUserManagementPage() {
   const { admin, businesses } = usePlatformAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') === 'roles' ? 'roles' : 'users';
+  const setActiveTab = (tab: 'users' | 'roles') => {
+    setSearchParams(tab === 'roles' ? { tab: 'roles' } : {}, { replace: true });
+  };
   const isSuperAdmin = admin?.role === PlatformRole.SUPER_ADMIN;
   const actorEffectivePermissions = useMemo(
     () => admin?.effectivePermissions ?? [],
@@ -129,6 +135,14 @@ export function PlatformUserManagementPage() {
   const canEdit =
     isSuperAdmin &&
     hasPlatformPermission(admin, PERMISSION_KEYS.TEAM_EDIT_PERMISSIONS);
+
+  const [selectedRolePreset, setSelectedRolePreset] = useState<{
+    kind: ManagedAccountKind;
+    role: string;
+  }>({ kind: 'PLATFORM_MANAGER', role: PlatformRole.PLATFORM_MANAGER });
+  const [roleUserId, setRoleUserId] = useState<string>('');
+  const [roleUserPerms, setRoleUserPerms] = useState<string[]>([]);
+  const [roleSaving, setRoleSaving] = useState(false);
 
   const mutationPending = useRef(false);
   const [createBaseline, setCreateBaseline] = useState('');
@@ -592,6 +606,208 @@ export function PlatformUserManagementPage() {
         </Alert>
       )}
 
+      {/* Internal Workspace Tabs */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#E5E7EB] pb-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab('users')}
+          className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            activeTab === 'users'
+              ? 'bg-[#5E6AD2] text-white'
+              : 'border border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F5F6F8]'
+          }`}
+        >
+          Users ({totalUsers})
+        </button>
+        {(canEdit || hasPlatformPermission(admin, PERMISSION_KEYS.TEAM_VIEW)) && (
+          <button
+            type="button"
+            onClick={() => setActiveTab('roles')}
+            className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              activeTab === 'roles'
+                ? 'bg-[#5E6AD2] text-white'
+                : 'border border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F5F6F8]'
+            }`}
+          >
+            Roles and Permissions
+          </button>
+        )}
+      </div>
+
+      {activeTab === 'roles' && catalog && (
+        <div className="space-y-5">
+          <div className="grid gap-4 lg:grid-cols-12">
+            <Card className="p-4 lg:col-span-4 space-y-3">
+              <div>
+                <h2 className="text-sm font-semibold text-[#17181C]">
+                  System & Business Roles
+                </h2>
+                <p className="text-xs text-[#6B7280]">
+                  Select a role to inspect its default module and action permissions.
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                  Platform Roles
+                </p>
+                {Object.entries(catalog.presets.platform).map(([roleKey, keys]) => {
+                  const selected =
+                    selectedRolePreset.kind === 'PLATFORM_MANAGER' &&
+                    selectedRolePreset.role === roleKey;
+                  return (
+                    <button
+                      key={`plat-${roleKey}`}
+                      type="button"
+                      onClick={() => {
+                        setRoleUserId('');
+                        setSelectedRolePreset({ kind: 'PLATFORM_MANAGER', role: roleKey });
+                      }}
+                      className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                        selected
+                          ? 'border-[#5E6AD2] bg-[#EEF0FF] text-[#3E48A8]'
+                          : 'border-[#ECEEF1] bg-white text-[#17181C] hover:bg-[#F7F8FA]'
+                      }`}
+                    >
+                      <span className="font-medium">{roleKey.replaceAll('_', ' ')}</span>
+                      <Badge tone="neutral">{keys.length} perms</Badge>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="space-y-1.5 pt-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                  Business Roles
+                </p>
+                {Object.entries(catalog.presets.business).map(([roleKey, keys]) => {
+                  const selected =
+                    selectedRolePreset.kind === 'BUSINESS_USER' &&
+                    selectedRolePreset.role === roleKey;
+                  return (
+                    <button
+                      key={`biz-${roleKey}`}
+                      type="button"
+                      onClick={() => {
+                        setRoleUserId('');
+                        setSelectedRolePreset({ kind: 'BUSINESS_USER', role: roleKey });
+                      }}
+                      className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                        selected
+                          ? 'border-[#5E6AD2] bg-[#EEF0FF] text-[#3E48A8]'
+                          : 'border-[#ECEEF1] bg-white text-[#17181C] hover:bg-[#F7F8FA]'
+                      }`}
+                    >
+                      <span className="font-medium">{roleKey.replaceAll('_', ' ')}</span>
+                      <Badge tone="neutral">{keys.length} perms</Badge>
+                    </button>
+                  );
+                })}
+              </div>
+            </Card>
+
+            <Card className="p-4 lg:col-span-8 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ECEEF1] pb-3">
+                <div>
+                  <h2 className="text-sm font-semibold text-[#17181C]">
+                    {roleUserId
+                      ? `Editing Permissions: ${users.find((u) => u.id === roleUserId)?.name ?? 'User'}`
+                      : `Role Blueprint: ${selectedRolePreset.role.replaceAll('_', ' ')}`}
+                  </h2>
+                  <p className="text-xs text-[#6B7280]">
+                    {roleUserId
+                      ? 'Toggle module or action permissions and save to apply immediately.'
+                      : 'Select a user below to customize and save individual permissions.'}
+                  </p>
+                </div>
+                {canEdit && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      aria-label="Select user to assign permissions"
+                      value={roleUserId}
+                      onChange={async (e) => {
+                        const uid = e.target.value;
+                        setRoleUserId(uid);
+                        if (!uid) return;
+                        const u = users.find((x) => x.id === uid);
+                        if (!u) return;
+                        try {
+                          const detail = await platformApiService.getManagedUserDetails(u.accountKind, uid);
+                          setRoleUserPerms(detail.effectivePermissions ?? []);
+                        } catch (err) {
+                          setBanner({ tone: 'error', text: extractApiError(err).message });
+                        }
+                      }}
+                      className="h-8 rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C]"
+                    >
+                      <option value="">Inspecting Role Preset (Select user to edit...)</option>
+                      {users.map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.name} ({u.role.replaceAll('_', ' ')})
+                        </option>
+                      ))}
+                    </select>
+                    {roleUserId && (
+                      <Button
+                        size="sm"
+                        disabled={roleSaving}
+                        isLoading={roleSaving}
+                        onClick={async () => {
+                          const u = users.find((x) => x.id === roleUserId);
+                          if (!u) return;
+                          setRoleSaving(true);
+                          try {
+                            await platformApiService.updateManagedUser(u.accountKind, u.id, {
+                              selectedPermissions: roleUserPerms,
+                            });
+                            setBanner({
+                              tone: 'success',
+                              text: `Saved permissions for ${u.name}.`,
+                            });
+                            await loadDirectory();
+                          } catch (err) {
+                            setBanner({ tone: 'error', text: extractApiError(err).message });
+                          } finally {
+                            setRoleSaving(false);
+                          }
+                        }}
+                      >
+                        Save Permissions
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {(() => {
+                const targetUser = users.find((u) => u.id === roleUserId);
+                const activeKind = targetUser ? targetUser.accountKind : selectedRolePreset.kind;
+                const activeRole = targetUser ? targetUser.role : selectedRolePreset.role;
+                const activePerms = targetUser
+                  ? roleUserPerms
+                  : (activeKind === 'PLATFORM_MANAGER'
+                      ? catalog.presets.platform[activeRole]
+                      : catalog.presets.business[activeRole]) ?? [];
+                return (
+                  <PermissionBuilderMatrix
+                    catalog={catalog}
+                    accountKind={activeKind}
+                    presetRole={activeRole}
+                    selectedPermissions={activePerms}
+                    onChange={(next) => {
+                      if (targetUser) setRoleUserPerms(next);
+                    }}
+                    actorIsSuperAdmin={Boolean(isSuperAdmin)}
+                    actorEffectivePermissions={actorEffectivePermissions}
+                    disabled={!targetUser || !canEdit}
+                  />
+                );
+              })()}
+            </Card>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'users' && (
+        <>
       {/* Summary Strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Card className="p-4">
@@ -949,6 +1165,8 @@ export function PlatformUserManagementPage() {
               </div>
             </div>
           )}
+        </>
+      )}
         </>
       )}
 

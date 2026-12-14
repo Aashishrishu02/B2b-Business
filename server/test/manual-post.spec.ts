@@ -1,7 +1,7 @@
 import {it,expect,vi} from 'vitest';
 import {PostsService,PostsController} from '../src/posts/posts.module.js';
 it('manual draft persists, edits, submits, approves and schedules without AI or publication',async()=>{
- let record:any;const db:any={location:{findFirst:async()=>({id:'loc'})},mediaAsset:{findFirst:async({where}:any)=>where.id==='asset'?{id:'asset'}:null},businessBrandProfile:{findUnique:async()=>null},businessPost:{create:async({data}:any)=>(record={id:'post',...data}),findFirst:async()=>record,update:async({data}:any)=>(record={...record,...data})}};
+ let record:any;const db:any={auditLog:{create:async()=>({})},location:{findFirst:async()=>({id:'loc'})},mediaAsset:{findFirst:async({where}:any)=>where.id==='asset'?{id:'asset'}:null},businessBrandProfile:{findUnique:async()=>null},businessPost:{create:async({data}:any)=>(record={id:'post',...data}),findFirst:async()=>record,findUnique:async()=>record,update:async({data}:any)=>(record={...record,...data})}};
  const queue:any={add:vi.fn()};const s=new PostsService(queue,{} as any,db,{assertPlatformAccess:async()=>{}} as any,{} as any,{} as any,{} as any);const c=new PostsController(s);const r:any={platformAdmin:{id:'admin',role:'SUPER_ADMIN'}};
  const draft={type:'UPDATE',caption:'Our updated opening hours',assetId:'asset',cta:'LEARN_MORE',ctaUrl:'https://example.org/hours'};
  await c.create(r,'org','loc',draft);expect(record.state).toBe('DRAFT');expect(record.studioData.assetId).toBe('asset');await c.edit(r,'org','loc','post',{...draft,caption:'Updated manual content'});expect(record.summary).toBe('Updated manual content');

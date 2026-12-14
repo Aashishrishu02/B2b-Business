@@ -63,10 +63,23 @@ export function evaluatePostConnectStatus(params: {
     };
   }
 
+  if (latestSyncJob?.status === 'PARTIAL') {
+    const partialError = latestSyncJob.errorMessage ?? conn?.lastError;
+    return {
+      tone: 'warning',
+      title: 'Google account connected with partial GBP synchronization',
+      message: partialError
+        ? `${accountLabel} authorized and synced available scopes, but some scopes reported errors: ${partialError}`
+        : `${accountLabel} authorized, though some Google Business Profile sync scopes could not complete.`,
+    };
+  }
+
   const syncError =
     latestSyncJob?.status === 'FAILED'
       ? (latestSyncJob.errorMessage ?? conn?.lastError)
-      : conn?.lastError;
+      : latestSyncJob?.status === 'COMPLETED'
+        ? null
+        : conn?.lastError;
 
   if (syncError) {
     return {
@@ -76,10 +89,7 @@ export function evaluatePostConnectStatus(params: {
     };
   }
 
-  if (
-    latestSyncJob &&
-    (latestSyncJob.status === 'COMPLETED' || latestSyncJob.status === 'PARTIAL')
-  ) {
+  if (latestSyncJob && latestSyncJob.status === 'COMPLETED') {
     const accountsCount =
       conn?._count?.googleAccounts ?? conn?.googleAccounts?.length ?? 0;
     const locationsCount = conn?.locationsCount ?? 0;

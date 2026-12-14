@@ -593,7 +593,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
             attempts: 5,
             removeOnComplete: { count: 500, age: 86_400 },
             removeOnFail: { count: 1_000, age: 604_800 },
-            jobId: buildReplyPublishJobId(payload.attemptId),
+            jobId: `${buildReplyPublishJobId(payload.attemptId)}-${evt.id}`,
           },
         );
         await this.prisma.outboxEvent.update({
@@ -636,7 +636,145 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
       },
     });
     const dispatched = await this.dispatchPendingPublishOutboxEvents();
+
+    const recovered = await this.recoverStuckPublishAttempts();
+
+    if (recovered > 0) {
+      this.logger.warn(
+        `Recovered ${recovered} interrupted publishing attempts; reconciliation required`,
+      );
+    }
+
     return { requeued: reset.count + dispatched };
+  }
+
+  async recoverStuckPublishAttempts(): Promise<number> {
+    if (!this.publishQueue) return 0;
+
+    const threshold = new Date(Date.now() - 5 * 60_000);
+
+    const candidates = await this.prisma.replyPublishAttempt.findMany({
+      where: {
+        status: {
+          in: [
+            PublishAttemptStatus.QUEUED,
+            PublishAttemptStatus.PUBLISHING,
+            PublishAttemptStatus.RETRYING,
+          ],
+        },
+        updatedAt: { lt: threshold },
+      },
+      orderBy: { updatedAt: 'asc' },
+      take: 50,
+    });
+
+    let recovered = 0;
+
+    for (const candidate of candidates) {
+      try {
+        const lock = await this.acquireReviewLock(candidate.reviewId);
+
+        try {
+          if (!(await lock.owned())) continue;
+
+          const current =
+            await this.prisma.replyPublishAttempt.findUnique({
+              where: { id: candidate.id },
+            });
+
+          if (
+            !current ||
+            current.status !== candidate.status ||
+            current.updatedAt.getTime() !==
+              candidate.updatedAt.getTime()
+          ) {
+            continue;
+          }
+
+          const events = await this.prisma.outboxEvent.findMany({
+            where: {
+              reviewId: current.reviewId,
+              eventType: REPLY_PUBLISHING_OUTBOX_EVENT,
+              payload: {
+                path: ['attemptId'],
+                equals: current.id,
+              },
+            },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+          });
+
+          const latestEvent = events[0];
+
+          if (
+            !latestEvent ||
+            latestEvent.status !== OutboxStatus.COMPLETED
+          ) {
+            continue;
+          }
+
+          const jobId =
+            `${buildReplyPublishJobId(current.id)}-${latestEvent.id}`;
+
+          let job = await this.publishQueue.getJob(jobId);
+
+          if (!job) {
+            job = await this.publishQueue.getJob(
+              buildReplyPublishJobId(current.id),
+            );
+          }
+
+          if (
+            !job ||
+            job.data?.attemptId !== current.id ||
+            job.data?.outboxEventId !== latestEvent.id ||
+            job.data?.reviewId !== current.reviewId ||
+            job.data?.organizationId !== current.organizationId ||
+            job.data?.locationId !== current.locationId
+          ) {
+            continue;
+          }
+
+          const state = await job.getState();
+
+          if (state !== 'failed' && state !== 'completed') {
+            continue;
+          }
+
+          if (!(await lock.owned())) continue;
+
+          const result =
+            await this.prisma.replyPublishAttempt.updateMany({
+              where: {
+                id: current.id,
+                status: current.status,
+                updatedAt: current.updatedAt,
+              },
+              data: {
+                status:
+                  PublishAttemptStatus.RECONCILIATION_REQUIRED,
+                nextRetryAt: null,
+                lastErrorCategory: 'INTERRUPTED_PUBLICATION',
+                lastErrorCode: null,
+                lastErrorMessage:
+                  'Publishing job ended without a consistent database result. Verify the reply on Google before retrying.',
+              },
+            });
+
+          recovered += result.count;
+        } finally {
+          await lock.release();
+        }
+      } catch (error) {
+        this.logger.warn(
+          `Publishing recovery skipped attempt=${candidate.id}; type=${
+            error instanceof Error ? error.name : 'unknown'
+          }`,
+        );
+      }
+    }
+
+    return recovered;
   }
 
   async executePublishJob(
@@ -647,31 +785,59 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
     reason?: string;
     retryDelayMs?: number;
   }> {
-    const attempt = await this.prisma.replyPublishAttempt.findUnique({
-      where: { id: attemptId },
-    });
-    if (!attempt) {
-      return { outcome: 'PERMANENT_FAILURE', reason: 'Publish attempt not found' };
+    const initialAttempt =
+      await this.prisma.replyPublishAttempt.findUnique({
+        where: { id: attemptId },
+      });
+
+    if (!initialAttempt) {
+      return {
+        outcome: 'PERMANENT_FAILURE',
+        reason: 'Publish attempt not found',
+      };
     }
 
-    if (
-      attempt.status === PublishAttemptStatus.PUBLISHED ||
-      attempt.status === PublishAttemptStatus.CANCELLED ||
-      attempt.status === PublishAttemptStatus.BLOCKED ||
-      attempt.status === PublishAttemptStatus.FAILED ||
-      attempt.status === PublishAttemptStatus.RECONCILIATION_REQUIRED
-    ) {
-      return { outcome: 'SKIPPED', reason: `Attempt already ${attempt.status}` };
-    }
+    const releaseLock =
+      await this.acquireReviewLock(initialAttempt.reviewId);
 
-    // A restarted worker cannot know whether an interrupted PUT reached Google.
-    // Preserve that uncertainty; only explicit reconciliation may resolve it.
-    if (attempt.status === PublishAttemptStatus.PUBLISHING) {
-      await this.prisma.replyPublishAttempt.update({where:{id:attempt.id},data:{status:PublishAttemptStatus.RECONCILIATION_REQUIRED,lastErrorCategory:'INTERRUPTED_PUBLICATION',lastErrorMessage:'Previous publication interrupted; reconcile remote state before retry.'}});
-      return {outcome:'PERMANENT_FAILURE',reason:'INTERRUPTED_PUBLICATION'};
-    }
-    const releaseLock = await this.acquireReviewLock(attempt.reviewId);
     try {
+      const attempt = await this.prisma.replyPublishAttempt.findUnique({
+        where: { id: attemptId },
+      });
+      if (!attempt) {
+        return { outcome: 'PERMANENT_FAILURE', reason: 'Publish attempt not found' };
+      }
+
+      if (
+        attempt.status === PublishAttemptStatus.PUBLISHED ||
+        attempt.status === PublishAttemptStatus.CANCELLED ||
+        attempt.status === PublishAttemptStatus.BLOCKED ||
+        attempt.status === PublishAttemptStatus.FAILED ||
+        attempt.status === PublishAttemptStatus.RECONCILIATION_REQUIRED
+      ) {
+        return { outcome: 'SKIPPED', reason: `Attempt already ${attempt.status}` };
+      }
+
+      if (attempt.status === PublishAttemptStatus.PUBLISHING) {
+        await this.prisma.replyPublishAttempt.updateMany({
+          where: {
+            id: attempt.id,
+            status: PublishAttemptStatus.PUBLISHING,
+          },
+          data: {
+            status: PublishAttemptStatus.RECONCILIATION_REQUIRED,
+            lastErrorCategory: 'INTERRUPTED_PUBLICATION',
+            lastErrorMessage:
+              'Previous publication interrupted; reconcile remote state before retry.',
+          },
+        });
+
+        return {
+          outcome: 'PERMANENT_FAILURE',
+          reason: 'INTERRUPTED_PUBLICATION',
+        };
+      }
+
       // Immediate Pre-Publish Revalidation
       const [emergency, liveStatus, review] = await Promise.all([
         this.emergencyStopService.getStatus(),
@@ -683,7 +849,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
             locationId: attempt.locationId,
           },
           include: {
-            organization: { select: { id: true, type: true } },
+            organization: { select: { id: true, type: true, status: true } },
             location: {
               include: {
                 googleAccount: {
@@ -723,6 +889,16 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
           ReviewStatus.FAILED,
         );
         return { outcome: 'PERMANENT_FAILURE', reason: 'REVIEW_NOT_FOUND' };
+      }
+
+      if (review.organization.status !== 'ACTIVE') {
+        await this.markBlocked(
+          attempt,
+          'BUSINESS_INACTIVE',
+          'Publishing is disabled for inactive businesses',
+          review.status,
+        );
+        return { outcome: 'BLOCKED', reason: 'BUSINESS_INACTIVE' };
       }
 
       if (
@@ -832,6 +1008,9 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
         );
       } catch (getErr) {
         const parsedGet = parseGoogleApiError(getErr);
+        this.logger.warn(
+          `GBP GET review failed: attempt=${attempt.id}, category=${parsedGet.category}, status=${parsedGet.statusCode ?? 'unknown'}`,
+        );
         if (
           parsedGet.statusCode === 404 ||
           parsedGet.category === 'QUOTA_ZERO' ||
@@ -909,7 +1088,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
         this.getLivePublishingStatus(),
         this.prisma.review.findFirst({
           where: { id: attempt.reviewId, organizationId: attempt.organizationId, locationId: attempt.locationId },
-          include: { organization: { select: { id: true, type: true } } },
+          include: { organization: { select: { id: true, type: true, status: true } } },
         }),
       ]);
       let currentPolicyValid = true;
@@ -923,7 +1102,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
         currentPolicyValid = await this.verifyHumanAuthorizationStillValid(currentReview, attempt);
       }
       if (!preWriteStop.verified || preWriteStop.active || !preWriteLive.effectiveEnabled ||
-          !currentPolicyValid || !currentReview || currentReview.status !== ReviewStatus.PUBLISH_QUEUED ||
+          !currentPolicyValid || !currentReview || currentReview.organization?.status !== 'ACTIVE' || currentReview.status !== ReviewStatus.PUBLISH_QUEUED ||
           currentReview.publishedReply !== null || currentReview.reviewRevision !== attempt.reviewRevision ||
           currentReview.draftVersion !== attempt.draftVersion ||
           currentReview.approvedReviewRevision !== attempt.reviewRevision ||
@@ -974,6 +1153,9 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
           return {outcome:'PERMANENT_FAILURE',reason:'POST_PUBLICATION_PERSISTENCE_FAILED'};
         }
         const parsed = parseGoogleApiError(pubErr);
+        this.logger.warn(
+          `GBP PUT reply failed: attempt=${attempt.id}, category=${parsed.category}, status=${parsed.statusCode ?? 'unknown'}`,
+        );
         if (
           parsed.category === 'QUOTA_ZERO' ||
           parsed.category === 'API_DISABLED' ||
@@ -1071,179 +1253,346 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
       );
     }
 
-    const attempt = await this.loadAndAuthorizeAttempt(
+    const initialAttempt = await this.loadAndAuthorizeAttempt(
       actor,
       attemptId,
       'PUBLISH',
     );
-    if (
-      attempt.status !== PublishAttemptStatus.FAILED &&
-      attempt.status !== PublishAttemptStatus.BLOCKED
-    ) {
-      throw new ConflictException(
-        `Only FAILED or BLOCKED attempts can be retried (current status: ${attempt.status})`,
-      );
-    }
 
-    await this.prisma.$transaction(async (tx) => {
-      await tx.replyPublishAttempt.update({
-        where: { id: attempt.id },
-        data: {
-          status: PublishAttemptStatus.QUEUED,
-          nextRetryAt: null,
-          lastErrorCategory: null,
-          lastErrorCode: null,
-          lastErrorMessage: null,
-        },
-      });
-      await tx.review.update({
-        where: { id: attempt.reviewId },
-        data: { status: ReviewStatus.PUBLISH_QUEUED },
-      });
-      await tx.outboxEvent.create({
-        data: {
-          reviewId: attempt.reviewId,
-          eventType: REPLY_PUBLISHING_OUTBOX_EVENT,
-          status: OutboxStatus.PENDING,
-          payload: {
-            attemptId: attempt.id,
+    const lock = await this.acquireReviewLock(
+      initialAttempt.reviewId,
+    );
+
+    try {
+      if (!(await lock.owned())) {
+        throw new ConflictException(
+          'Publishing lock unavailable',
+        );
+      }
+
+      await this.emergencyStopService.assertNotStopped();
+
+      if (!(await this.getLivePublishingStatus()).effectiveEnabled) {
+        throw new ServiceUnavailableException(
+          'Live Google review reply publishing is disabled',
+        );
+      }
+
+      const attempt = await this.loadAndAuthorizeAttempt(
+        actor,
+        attemptId,
+        'PUBLISH',
+      );
+      if (
+        attempt.status !== PublishAttemptStatus.FAILED &&
+        attempt.status !== PublishAttemptStatus.BLOCKED
+      ) {
+        throw new ConflictException(
+          `Only FAILED or BLOCKED attempts can be retried (current status: ${attempt.status})`,
+        );
+      }
+
+      await this.prisma.$transaction(async (tx) => {
+        const claimed = await tx.replyPublishAttempt.updateMany({
+          where: {
+            id: attempt.id,
+            status: {
+              in: [
+                PublishAttemptStatus.FAILED,
+                PublishAttemptStatus.BLOCKED,
+              ],
+            },
+          },
+          data: {
+            status: PublishAttemptStatus.QUEUED,
+            nextRetryAt: null,
+            lastErrorCategory: null,
+            lastErrorCode: null,
+            lastErrorMessage: null,
+          },
+        });
+        if (claimed.count !== 1) {
+          throw new ConflictException(
+            'Publishing attempt is no longer eligible for retry',
+          );
+        }
+
+        const updated = await tx.review.updateMany({
+          where: {
+            id: attempt.reviewId,
             organizationId: attempt.organizationId,
             locationId: attempt.locationId,
-            reviewId: attempt.reviewId,
+            status: {
+              in: [ReviewStatus.APPROVED, ReviewStatus.FAILED],
+            },
+            reviewRevision: attempt.reviewRevision,
+            draftVersion: attempt.draftVersion,
+            finalReply: attempt.replyTextSnapshot,
+            publishedReply: null,
           },
-        },
+          data: {
+            status: ReviewStatus.PUBLISH_QUEUED,
+            lastPublishError: null,
+          },
+        });
+
+        if (updated.count !== 1) {
+          throw new ConflictException(
+            'Review changed or is no longer eligible for retry',
+          );
+        }
+        await tx.outboxEvent.create({
+          data: {
+            reviewId: attempt.reviewId,
+            eventType: REPLY_PUBLISHING_OUTBOX_EVENT,
+            status: OutboxStatus.PENDING,
+            payload: {
+              attemptId: attempt.id,
+              organizationId: attempt.organizationId,
+              locationId: attempt.locationId,
+              reviewId: attempt.reviewId,
+            },
+          },
+        });
       });
-    });
+    } finally {
+      await lock.release();
+    }
 
     await this.dispatchPendingPublishOutboxEvents(
-      attempt.organizationId,
-      attempt.locationId,
+      initialAttempt.organizationId,
+      initialAttempt.locationId,
     );
-    return this.getAttemptDetail(actor, attempt.id);
+
+    return this.getAttemptDetail(actor, initialAttempt.id);
   }
 
   async cancelAttempt(actor: AutomationActor, attemptId: string) {
-    const attempt = await this.loadAndAuthorizeAttempt(
+    const initialAttempt = await this.loadAndAuthorizeAttempt(
       actor,
       attemptId,
       'PUBLISH',
     );
-    if (
-      attempt.status !== PublishAttemptStatus.QUEUED &&
-      attempt.status !== PublishAttemptStatus.RETRYING &&
-      attempt.status !== PublishAttemptStatus.BLOCKED &&
-      attempt.status !== PublishAttemptStatus.RECONCILIATION_REQUIRED
-    ) {
-      throw new ConflictException(
-        `Attempt in status ${attempt.status} cannot be cancelled`,
+
+    const lock = await this.acquireReviewLock(
+      initialAttempt.reviewId,
+    );
+
+    try {
+      if (!(await lock.owned())) {
+        throw new ConflictException(
+          'Publishing lock unavailable',
+        );
+      }
+
+      const attempt = await this.loadAndAuthorizeAttempt(
+        actor,
+        attemptId,
+        'PUBLISH',
       );
+      if (
+        attempt.status !== PublishAttemptStatus.QUEUED &&
+        attempt.status !== PublishAttemptStatus.RETRYING &&
+        attempt.status !== PublishAttemptStatus.BLOCKED
+      ) {
+        throw new ConflictException(
+          `Attempt in status ${attempt.status} cannot be cancelled`,
+        );
+      }
+
+      await this.prisma.$transaction(async (tx) => {
+        const claimed = await tx.replyPublishAttempt.updateMany({
+          where: {
+            id: attempt.id,
+            status: attempt.status,
+            updatedAt: attempt.updatedAt,
+          },
+          data: {
+            status: PublishAttemptStatus.CANCELLED,
+            cancelledAt: new Date(),
+            cancelledByUserId: actor.kind === 'USER' ? actor.userId : null,
+            cancelledByAdminId:
+              actor.kind === 'PLATFORM_ADMIN' ? actor.adminId : null,
+          },
+        });
+        if (claimed.count !== 1) {
+          throw new ConflictException(
+            'Publishing attempt changed during cancellation',
+          );
+        }
+
+        await tx.review.updateMany({
+          where: {
+            id: attempt.reviewId,
+            organizationId: attempt.organizationId,
+            locationId: attempt.locationId,
+            reviewRevision: attempt.reviewRevision,
+            draftVersion: attempt.draftVersion,
+            finalReply: attempt.replyTextSnapshot,
+            publishedReply: null,
+            status: { in: [ReviewStatus.PUBLISH_QUEUED, ReviewStatus.FAILED] },
+          },
+          data: { status: ReviewStatus.APPROVED },
+        });
+      });
+
+      return this.getAttemptDetail(actor, attempt.id);
+    } finally {
+      await lock.release();
     }
-
-    await this.prisma.$transaction(async (tx) => {
-      await tx.replyPublishAttempt.update({
-        where: { id: attempt.id },
-        data: {
-          status: PublishAttemptStatus.CANCELLED,
-          cancelledAt: new Date(),
-          cancelledByUserId: actor.kind === 'USER' ? actor.userId : null,
-          cancelledByAdminId:
-            actor.kind === 'PLATFORM_ADMIN' ? actor.adminId : null,
-        },
-      });
-      await tx.review.updateMany({
-        where: {
-          id: attempt.reviewId,
-          status: { in: [ReviewStatus.PUBLISH_QUEUED, ReviewStatus.FAILED] },
-        },
-        data: { status: ReviewStatus.APPROVED },
-      });
-    });
-
-    return this.getAttemptDetail(actor, attempt.id);
   }
 
   async reconcileAttempt(actor: AutomationActor, attemptId: string) {
-    const attempt = await this.loadAndAuthorizeAttempt(
+    const initialAttempt = await this.loadAndAuthorizeAttempt(
       actor,
       attemptId,
       'PUBLISH',
     );
-    const review = await this.prisma.review.findUnique({
-      where: { id: attempt.reviewId },
-      include: {
-        location: {
-          include: { googleAccount: { include: { googleConnection: true } } },
-        },
-      },
-    });
-    if (!review || !review.location.googleAccount.googleConnection) {
-      throw new BadRequestException('No active Google connection for location');
-    }
 
-    const auth = await this.oauthService.getAuthorizedClient(
-      attempt.organizationId,
-      review.location.googleAccount.googleConnection.id,
-    );
-    const remote = await this.apiClient.getReview(
-      auth,
-      review.location.googleAccount.accountResourceName,
-      review.location.googleLocationId,
-      review.googleReviewId,
+    const lock = await this.acquireReviewLock(
+      initialAttempt.reviewId,
     );
 
-    const remoteReply = remote.reviewReply?.comment?.trim() ?? null;
-    const remoteUpdatedAt = remote.reviewReply?.updateTime
-      ? new Date(remote.reviewReply.updateTime)
-      : new Date();
+    try {
+      if (!(await lock.owned())) {
+        throw new ConflictException(
+          'Publishing lock unavailable; reconciliation blocked',
+        );
+      }
 
-    if (remoteReply && remoteReply === attempt.replyTextSnapshot.trim()) {
-      await this.finalizePublishedSuccess(
-        attempt,
-        review,
-        remoteReply,
-        remoteUpdatedAt,
-        true,
+      const attempt = await this.loadAndAuthorizeAttempt(
+        actor,
+        attemptId,
+        'PUBLISH',
       );
-    } else if (remoteReply) {
-      await this.prisma.$transaction(async (tx) => {
-        await tx.replyPublishAttempt.update({
-          where: { id: attempt.id },
-          data: {
-            status: PublishAttemptStatus.BLOCKED,
-            lastErrorCategory: 'EXTERNAL_REPLY_EXISTS',
-            lastErrorMessage:
-              'A different reply already exists on Google; manual review required.',
-            remoteVerifiedAt: new Date(),
+
+      const eligibleStatuses: PublishAttemptStatus[] = [
+        PublishAttemptStatus.FAILED,
+        PublishAttemptStatus.BLOCKED,
+        PublishAttemptStatus.RECONCILIATION_REQUIRED,
+      ];
+
+      if (!eligibleStatuses.includes(attempt.status)) {
+        throw new ConflictException(
+          'Publishing attempt is not eligible for reconciliation',
+        );
+      }
+
+      const review = await this.prisma.review.findUnique({
+        where: { id: attempt.reviewId },
+        include: {
+          location: {
+            include: { googleAccount: { include: { googleConnection: true } } },
           },
-        });
-        await tx.review.updateMany({
-          where: { id: review.id, status: review.status, reviewRevision: attempt.reviewRevision, draftVersion: attempt.draftVersion, finalReply: attempt.replyTextSnapshot },
-          data: {
-            publishedReply: remoteReply,
-            publishedReplyUpdatedAt: remoteUpdatedAt,
-            publishedAt: remoteUpdatedAt,
-            status: ReviewStatus.PUBLISHED,
-          },
-        });
-      });
-    } else {
-      await this.prisma.replyPublishAttempt.update({
-        where: { id: attempt.id },
-        data: {
-          status: PublishAttemptStatus.FAILED,
-          remoteVerifiedAt: new Date(),
-          lastErrorCategory: 'REMOTE_NOT_PUBLISHED',
-          lastErrorMessage:
-            'Verified on Google that no reply was published yet; safe to retry.',
         },
       });
-      await this.prisma.review.updateMany({
-        where: { id: review.id, status: review.status, reviewRevision: attempt.reviewRevision, draftVersion: attempt.draftVersion, finalReply: attempt.replyTextSnapshot },
-        data: { status: ReviewStatus.APPROVED },
-      });
-    }
+      if (!review || !review.location.googleAccount.googleConnection) {
+        throw new BadRequestException('No active Google connection for location');
+      }
 
-    return this.getAttemptDetail(actor, attempt.id);
+      const auth = await this.oauthService.getAuthorizedClient(
+        attempt.organizationId,
+        review.location.googleAccount.googleConnection.id,
+      );
+      const remote = await this.apiClient.getReview(
+        auth,
+        review.location.googleAccount.accountResourceName,
+        review.location.googleLocationId,
+        review.googleReviewId,
+      );
+
+      const remoteReply = remote.reviewReply?.comment?.trim() ?? null;
+      const remoteUpdatedAt = remote.reviewReply?.updateTime
+        ? new Date(remote.reviewReply.updateTime)
+        : new Date();
+
+      if (!(await lock.owned())) {
+        throw new ConflictException(
+          'Publishing lock expired during reconciliation',
+        );
+      }
+
+      if (remoteReply && remoteReply === attempt.replyTextSnapshot.trim()) {
+        await this.finalizePublishedSuccess(
+          attempt,
+          review,
+          remoteReply,
+          remoteUpdatedAt,
+          true,
+        );
+      } else if (remoteReply) {
+        await this.prisma.$transaction(async (tx) => {
+          await tx.replyPublishAttempt.update({
+            where: { id: attempt.id },
+            data: {
+              status: PublishAttemptStatus.BLOCKED,
+              lastErrorCategory: 'EXTERNAL_REPLY_EXISTS',
+              lastErrorMessage:
+                'A different reply already exists on Google; manual review required.',
+              remoteVerifiedAt: new Date(),
+            },
+          });
+          await tx.review.updateMany({
+            where: { id: review.id, status: review.status, reviewRevision: attempt.reviewRevision, draftVersion: attempt.draftVersion, finalReply: attempt.replyTextSnapshot },
+            data: {
+              publishedReply: remoteReply,
+              publishedReplyUpdatedAt: remoteUpdatedAt,
+              publishedAt: remoteUpdatedAt,
+              status: ReviewStatus.PUBLISHED,
+            },
+          });
+        });
+      } else {
+        await this.prisma.$transaction(async (tx) => {
+          const updated = await tx.review.updateMany({
+            where: {
+              id: review.id,
+              status: review.status,
+              reviewRevision: attempt.reviewRevision,
+              draftVersion: attempt.draftVersion,
+              finalReply: attempt.replyTextSnapshot,
+              publishedReply: null,
+            },
+            data: {
+              status: ReviewStatus.APPROVED,
+              lastPublishError: null,
+            },
+          });
+
+          if (updated.count !== 1) {
+            throw new ConflictException(
+              'Review changed during reconciliation',
+            );
+          }
+
+          const claimed = await tx.replyPublishAttempt.updateMany({
+            where: {
+              id: attempt.id,
+              status: attempt.status,
+              updatedAt: attempt.updatedAt,
+            },
+            data: {
+              status: PublishAttemptStatus.FAILED,
+              remoteVerifiedAt: new Date(),
+              lastErrorCategory: 'REMOTE_NOT_PUBLISHED',
+              lastErrorCode: null,
+              lastErrorMessage:
+                'Verified on Google that no reply was published yet; safe to retry.',
+            },
+          });
+
+          if (claimed.count !== 1) {
+            throw new ConflictException(
+              'Publishing attempt changed during reconciliation',
+            );
+          }
+        });
+      }
+
+      return this.getAttemptDetail(actor, attempt.id);
+    } finally {
+      await lock.release();
+    }
   }
 
   async getPublishingStatus(actor: AutomationActor, reviewId: string) {
@@ -1740,7 +2089,11 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
 
   private async acquireReviewLock(reviewId: string): Promise<{ release: () => Promise<void>; owned: () => Promise<boolean> }> {
     const client = this.redisService?.getClient();
-    if (!client) return { release: async () => {}, owned: async () => false };
+    if (!client) {
+      throw new ConflictException(
+        'Redis publishing lock unavailable',
+      );
+    }
     const key = `review:pub-lock:${reviewId}`;
     const token = randomUUID();
     const res = await client.set(key, token, 'EX', 120, 'NX');

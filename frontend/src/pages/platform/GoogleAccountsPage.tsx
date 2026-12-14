@@ -29,8 +29,14 @@ import { SkeletonTable } from '../../components/ui/LoadingState';
 import { usePlatformAuth } from '../../contexts/platform-auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
 
-const connTone: Record<string, 'success' | 'warning' | 'neutral'> = {
+const connTone: Record<string, 'success' | 'warning' | 'danger' | 'primary' | 'neutral'> = {
+  SYNCED: 'success',
+  PARTIAL: 'warning',
+  CONNECTED: 'success',
   ACTIVE: 'success',
+  SYNCING: 'primary',
+  FAILED: 'danger',
+  PERMISSION_REQUIRED: 'warning',
   REAUTH_REQUIRED: 'warning',
   DISCONNECTED: 'neutral',
 };
@@ -114,6 +120,14 @@ export function GoogleAccountsPage() {
 
   const connections = query.data?.connections ?? [];
   const recentJobs = query.data?.recentJobs ?? [];
+  const unresolvedConnections = connections.filter(
+    (c) =>
+      (c.syncHealth === 'FAILED' ||
+        c.syncHealth === 'PARTIAL' ||
+        c.syncHealth === 'PERMISSION_REQUIRED' ||
+        c.status === 'REAUTH_REQUIRED') &&
+      Boolean(c.lastError),
+  );
 
   return (
     <div className="space-y-6">
@@ -179,6 +193,20 @@ export function GoogleAccountsPage() {
 
       {actionMessage && <Alert tone="info">{actionMessage}</Alert>}
 
+      {unresolvedConnections.length > 0 && (
+        <Alert
+          tone="warning"
+          title="Active Google synchronization or authorization issue"
+        >
+          {unresolvedConnections
+            .map(
+              (c) =>
+                `${c.googleEmail ?? c.googleSubjectId} (${c.organization.name}): ${c.lastError}`,
+            )
+            .join(' · ')}
+        </Alert>
+      )}
+
       {query.loading ? (
         <SkeletonTable rows={4} />
       ) : query.error ? (
@@ -220,19 +248,27 @@ export function GoogleAccountsPage() {
                     <p className="font-medium text-[#17181C]">
                       {conn.googleEmail ?? conn.googleSubjectId}
                     </p>
-                    {conn.lastError && (
-                      <p className="mt-0.5 flex items-center gap-1 text-[11px] text-[#DC2626]">
-                        <AlertTriangle className="h-3 w-3 shrink-0" />
-                        <span className="truncate max-w-xs">{conn.lastError}</span>
-                      </p>
-                    )}
+                    {conn.lastError &&
+                      (conn.syncHealth === 'FAILED' ||
+                        conn.syncHealth === 'PERMISSION_REQUIRED' ||
+                        conn.status === 'REAUTH_REQUIRED') && (
+                        <p className="mt-0.5 flex items-center gap-1 text-[11px] text-[#DC2626]">
+                          <AlertTriangle className="h-3 w-3 shrink-0" />
+                          <span className="max-w-xs truncate">{conn.lastError}</span>
+                        </p>
+                      )}
                   </td>
                   <td className="px-4 py-3 text-[#4B5563]">
                     {conn.organization.name}
                   </td>
                   <td className="px-4 py-3">
-                    <Badge tone={connTone[conn.status] ?? 'neutral'} dot>
-                      {conn.status}
+                    <Badge
+                      tone={
+                        connTone[conn.syncHealth ?? conn.status] ?? 'neutral'
+                      }
+                      dot
+                    >
+                      {conn.syncHealthLabel ?? conn.status}
                     </Badge>
                   </td>
                   <td className="px-4 py-3 tabular-nums text-[#17181C]">
@@ -285,36 +321,59 @@ export function GoogleAccountsPage() {
           </CardHeader>
           <CardContent className="p-0">
             <div className="divide-y divide-[#ECEEF1]">
-              {recentJobs.slice(0, 10).map((job) => (
-                <div
-                  key={job.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-xs"
-                >
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      {job.status === 'COMPLETED' ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" />
-                      ) : (
-                        <RefreshCw className="h-3.5 w-3.5 text-[#6B7280]" />
+              {recentJobs.slice(0, 10).map((job) => {
+                const isSupersededFailure =
+                  job.status === 'FAILED' && Boolean(job.superseded);
+                return (
+                  <div
+                    key={job.id}
+                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-xs"
+                  >
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {job.status === 'COMPLETED' ? (
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" />
+                        ) : isSupersededFailure ? (
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[#6B7280]" />
+                        ) : (
+                          <RefreshCw className="h-3.5 w-3.5 text-[#6B7280]" />
+                        )}
+                        <span className="font-medium text-[#17181C]">
+                          {job.jobType}
+                        </span>
+                        <Badge
+                          tone={
+                            isSupersededFailure
+                              ? 'neutral'
+                              : (jobTone[job.status] ?? 'neutral')
+                          }
+                        >
+                          {job.status}
+                        </Badge>
+                        {isSupersededFailure && (
+                          <Badge tone="neutral">
+                            Superseded by newer sync
+                          </Badge>
+                        )}
+                      </div>
+                      {job.errorMessage && (
+                        <p
+                          className={`text-[11px] ${
+                            isSupersededFailure
+                              ? 'text-[#6B7280]'
+                              : 'text-[#DC2626]'
+                          }`}
+                        >
+                          {job.errorMessage}
+                        </p>
                       )}
-                      <span className="font-medium text-[#17181C]">
-                        {job.jobType}
-                      </span>
-                      <Badge tone={jobTone[job.status] ?? 'neutral'}>
-                        {job.status}
-                      </Badge>
                     </div>
-                    {job.errorMessage && (
-                      <p className="text-[11px] text-[#DC2626]">
-                        {job.errorMessage}
-                      </p>
-                    )}
+                    <span className="text-[11px] text-[#6B7280] tabular-nums">
+                      {new Date(job.createdAt).toLocaleString()}
+                    </span>
                   </div>
-                  <span className="text-[11px] text-[#6B7280] tabular-nums">
-                    {new Date(job.createdAt).toLocaleString()}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </CardContent>
         </Card>

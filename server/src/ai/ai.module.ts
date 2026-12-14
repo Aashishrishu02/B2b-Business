@@ -5,7 +5,10 @@ import { QUEUE_NAMES } from '../queue/queue.constants.js';
 import { UsageModule } from '../usage/usage.module.js';
 import { AiReplyProcessor } from './ai-reply.processor.js';
 import { AiReservationReconciliationService } from './ai-reservation-reconciliation.service.js';
-import { AiReviewController } from './ai-review.controller.js';
+import {
+  AiReviewController,
+  PlatformAiReviewController,
+} from './ai-review.controller.js';
 import { AiReviewService } from './ai-review.service.js';
 import { GeminiService } from './gemini.service.js';
 
@@ -17,7 +20,7 @@ import { GeminiService } from './gemini.service.js';
     UsageModule,
     forwardRef(() => AgencyModule),
   ],
-  controllers: [AiReviewController],
+  controllers: [AiReviewController, PlatformAiReviewController],
   providers: [
     GeminiService,
     AiReviewService,

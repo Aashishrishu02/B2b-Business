@@ -78,6 +78,13 @@ describe('Module 7 Phase 2 — ReviewProcessingService', () => {
     };
 
     prismaMock = {
+      organization: {
+        findUnique: vi.fn(async ({ where }: any) =>
+          reviewRow && where.id === reviewRow.organizationId
+            ? { id: where.id, status: 'ACTIVE' }
+            : null,
+        ),
+      },
       review: {
         findFirst: vi.fn(async () => (reviewRow ? { ...reviewRow } : null)),
         findUnique: vi.fn(async () => (reviewRow ? { ...reviewRow } : null)),

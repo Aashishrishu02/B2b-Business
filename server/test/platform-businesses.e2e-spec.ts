@@ -34,10 +34,15 @@ process.env.JWT_REFRESH_SECRET ??=
 process.env.REDIS_HOST ??= '127.0.0.1';
 process.env.REDIS_PORT ??= '6379';
 
+const { NotificationProjector } = await import('../src/notifications/notification-projector.js');
 const { AppModule } = await import('../src/app.module.js');
 const { configureApp } = await import('../src/app-setup.js');
 
 class StubRedisService {
+  getClient() {
+    return null;
+  }
+
   async onModuleInit(): Promise<void> {}
   async onModuleDestroy(): Promise<void> {}
   async checkHealth(): Promise<{ status: 'up' | 'down'; latencyMs: number }> {
@@ -54,6 +59,13 @@ describe('Platform Business Management & Switcher Isolation (e2e)', () => {
 
   beforeEach(async () => {
     prisma = new InMemoryPrismaService();
+
+    Object.assign(prisma, {
+      postAutoSettings: {
+        findMany: async () => [],
+      },
+    });
+
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
@@ -61,6 +73,11 @@ describe('Platform Business Management & Switcher Isolation (e2e)', () => {
       .useValue(prisma)
       .overrideProvider(RedisService)
       .useValue(new StubRedisService())
+      .overrideProvider(NotificationProjector)
+      .useValue({
+        onModuleInit: async () => {},
+        onModuleDestroy: async () => {},
+      })
       .compile();
 
     app = moduleFixture.createNestApplication({ bodyParser: false });
@@ -133,6 +150,56 @@ describe('Platform Business Management & Switcher Isolation (e2e)', () => {
 
   afterEach(async () => {
     await app.close();
+  });
+
+  it('archives only the selected business and prevents unauthorized deletion', async () => {
+    const createBusiness = async (name: string) => {
+      const response = await request(app.getHttpServer())
+        .post('/api/v1/platform/organizations')
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .send({ name, type: OrganizationType.BUSINESS })
+        .expect(201);
+
+      return response.body.data.id;
+    };
+
+    const targetId = await createBusiness('Archive QA Business');
+    const protectedId = await createBusiness('Protected QA Business');
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/platform/organizations/${targetId}/status`)
+      .set('Authorization', `Bearer ${supportAdminToken}`)
+      .send({ status: OrganizationStatus.ARCHIVED })
+      .expect(403);
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/platform/organizations/${targetId}/status`)
+      .set('Authorization', `Bearer ${tenantUserToken}`)
+      .send({ status: OrganizationStatus.ARCHIVED })
+      .expect(401);
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/platform/organizations/${targetId}/status`)
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({ status: OrganizationStatus.ARCHIVED })
+      .expect(200);
+
+    expect(
+      prisma.organizations.find(o => o.id === targetId)?.status
+    ).toBe(OrganizationStatus.ARCHIVED);
+
+    expect(
+      prisma.organizations.find(o => o.id === protectedId)?.status
+    ).toBe(OrganizationStatus.ACTIVE);
+
+    const list = await request(app.getHttpServer())
+      .get('/api/v1/platform/organizations')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .expect(200);
+
+    const serialized = JSON.stringify(list.body.data);
+    expect(serialized).not.toContain(targetId);
+    expect(serialized).toContain(protectedId);
   });
 
   it('strictly separates platform auth and tenant auth across endpoints', async () => {

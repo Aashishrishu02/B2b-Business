@@ -493,6 +493,12 @@ describe('Google Business Profile Integration Services', () => {
     const bullJobs = new Map<string, { id: string; state: string }>();
 
     const mockPrisma = {
+      organization: {
+        findUnique: async ({ where }: any) =>
+          where.id === 'org-a'
+            ? { id: 'org-a', status: 'ACTIVE' }
+            : null,
+      },
       syncJob: {
         findMany: async ({ where }: any) =>
           syncJobs.filter((j) => {
@@ -750,6 +756,12 @@ describe('Google Business Profile Integration Services', () => {
     } as unknown as Queue<any>;
 
     const mockPrisma = {
+      organization: {
+        findUnique: async ({ where }: any) =>
+          where.id === 'org-a'
+            ? { id: 'org-a', status: 'ACTIVE' }
+            : null,
+      },
       syncJob: {
         findMany: async ({ where }: any) =>
           syncJobs.filter((j) => {

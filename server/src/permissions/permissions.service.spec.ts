@@ -24,15 +24,15 @@ describe('PermissionsService & Permission Guards (Phase 3)', () => {
     permissionsService = new PermissionsService(prisma as never);
   });
 
-  it('exposes all 15 modules and blocks platform-only permissions from business assignment', () => {
+  it('exposes all 16 modules and blocks platform-only permissions from business assignment', () => {
     const catalog = permissionsService.getCatalogAndPresets();
-    expect(catalog.modules).toHaveLength(15);
+    expect(catalog.modules).toHaveLength(16);
     const totalKeys = catalog.modules.reduce(
       (sum, mod) => sum + mod.actions.length,
       0,
     );
     expect(totalKeys).toBe(ALL_PERMISSION_KEYS.length);
-    expect(PERMISSION_CATALOG.length).toBe(15);
+    expect(PERMISSION_CATALOG.length).toBe(16);
     expect(catalog.platformOnlyKeys).toEqual(
       expect.arrayContaining([
         PERMISSION_KEYS.BUSINESSES_CREATE,
@@ -109,6 +109,22 @@ describe('PermissionsService & Permission Guards (Phase 3)', () => {
   });
 
   it('scopes PLATFORM_MANAGER to assigned businesses and explicit platform permission overrides', async () => {
+    for (const id of ['org-a', 'org-b']) {
+      const organization = await prisma.organization.create({
+        data: {
+          name: id,
+          slug: id,
+        },
+      });
+
+      const fixture = prisma.organizations.find(
+        (row) => row.id === organization.id,
+      );
+
+      if (!fixture) throw new Error('Missing organization fixture');
+      fixture.id = id;
+    }
+
     prisma.platformManagerBusinessAssignments.push({
       id: 'ba-1',
       platformAdminId: 'pm-1',
@@ -159,6 +175,22 @@ describe('PermissionsService & Permission Guards (Phase 3)', () => {
   });
 
   it('rejects missing platform permissions on assertPlatformAccess and lists tenant effective permissions', async () => {
+    for (const id of ['org-a', 'org-b']) {
+      const organization = await prisma.organization.create({
+        data: {
+          name: id,
+          slug: id,
+        },
+      });
+
+      const fixture = prisma.organizations.find(
+        (row) => row.id === organization.id,
+      );
+
+      if (!fixture) throw new Error('Missing organization fixture');
+      fixture.id = id;
+    }
+
     prisma.platformManagerBusinessAssignments.push({
       id: 'ba-1',
       platformAdminId: 'pm-1',

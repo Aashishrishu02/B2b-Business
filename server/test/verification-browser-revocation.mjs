@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';import pg from 'pg';import {connect} from './verification-cdp.mjs';
+const c=await connect();const db=new pg.Client({connectionString:'postgresql://module11qa@127.0.0.1:16444/b2b_review_verification_20261212'});await db.connect();const actor=await c.ev(`JSON.parse(atob(localStorage.getItem('meridian_platform_access_token').split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub`);const admin=(await db.query('select role from "PlatformAdmin" where id=$1',[actor])).rows[0];const grant=randomUUID();
+try{
+await c.cmd('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+assert.equal(await c.ev(`document.querySelectorAll('main time').length`),3);
+await db.query('update "PlatformAdmin" set role=$1 where id=$2',['PLATFORM_MANAGER',actor]);
+await db.query('insert into "PlatformPermissionGrant" (id,"platformAdminId","permissionKey",granted,"updatedAt") values ($1,$2,$3,false,CURRENT_TIMESTAMP)',[grant,actor,'reviews.view']);
+await c.ev(`(()=>{const s=document.querySelectorAll('main select')[1];Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'4');s.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+let result;for(let i=0;i<100;i++){result=await c.ev(`({rejected:document.querySelector('main')?.innerText.includes('Access could not be verified'),reviewCards:document.querySelectorAll('main time').length,header:document.querySelector('header')?.getBoundingClientRect().height>0,sidebar:document.querySelector('aside')?.getBoundingClientRect().width>0})`);if(result.rejected)break;await new Promise(r=>setTimeout(r,50));}
+assert.equal(result.rejected,true);assert.equal(result.reviewCards,0);assert.equal(result.header,true);assert.equal(result.sidebar,true);await fs.writeFile('documentation/performance/browser-revocation-verification.json',JSON.stringify(result,null,2));console.log(result);
+}finally{await db.query('delete from "PlatformPermissionGrant" where id=$1',[grant]);await db.query('update "PlatformAdmin" set role=$1 where id=$2',[admin.role,actor]);await db.end();await c.cmd('Page.reload');c.close();}

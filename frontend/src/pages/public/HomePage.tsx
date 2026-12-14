@@ -132,14 +132,19 @@ export function HomePage() {
               </div>
 
               <div className="lg:col-span-7">
-                <ProductPreviewVisual compact />
+                <ProductPreviewVisual
+                  compact
+                  onRequestGoogleLogin={() => void handleContinueWithGoogle()}
+                />
               </div>
             </div>
           </div>
         </section>
 
         <FeaturesAndSolutionsSection />
-        <WorkflowAndPreviewSection />
+        <WorkflowAndPreviewSection
+          onRequestGoogleLogin={() => void handleContinueWithGoogle()}
+        />
         <PricingFaqFooterSection />
       </main>
     </div>

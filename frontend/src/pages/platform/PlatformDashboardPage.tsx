@@ -388,6 +388,21 @@ export function PlatformDashboardPage() {
     }
   };
 
+  const analyticsLinkTo = (() => {
+    const sp = new URLSearchParams();
+    if (filterBusinessId) sp.set('organizationId', filterBusinessId);
+    if (filterLocationId) sp.set('locationId', filterLocationId);
+    if (datePreset === 'custom' && customStartDate && customEndDate) {
+      sp.set('days', 'custom');
+      sp.set('from', customStartDate);
+      sp.set('to', customEndDate);
+    } else if (datePreset !== '30d') {
+      sp.set('days', datePreset.replace('d', ''));
+    }
+    const qs = sp.toString();
+    return `/analytics${qs ? `?${qs}` : ''}`;
+  })();
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -710,98 +725,106 @@ export function PlatformDashboardPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Card>
-                <CardContent className="pt-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#6B7280]">
-                      Authorized Businesses
-                    </span>
-                    <Building2 className="h-4 w-4 text-[#5E6AD2]" />
-                  </div>
-                  <p className="mt-2 text-2xl font-semibold text-[#17181C]">
-                    {overview.businesses.total}
-                  </p>
-                  <p className="mt-1 text-[11px] text-[#6B7280]">
-                    {overview.businesses.active} active ·{' '}
-                    {overview.businesses.inactive} inactive
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="pt-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#6B7280]">
-                      Connected Locations
-                    </span>
-                    <MapPin className="h-4 w-4 text-[#5E6AD2]" />
-                  </div>
-                  <p className="mt-2 text-2xl font-semibold text-[#17181C]">
-                    {overview.locations.total}
-                  </p>
-                  <p className="mt-1 text-[11px] text-[#6B7280]">
-                    {overview.locations.verified} verified ·{' '}
-                    {overview.locations.unverified} unverified
-                    {overview.locations.verificationUnknown > 0
-                      ? ` · ${overview.locations.verificationUnknown} unknown`
-                      : ''}
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="pt-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#6B7280]">
-                      Google OAuth & Sync
-                    </span>
-                    <Link2 className="h-4 w-4 text-[#5E6AD2]" />
-                  </div>
-                  <p className="mt-2 text-2xl font-semibold text-[#17181C]">
-                    {overview.googleAccounts.connectionsActive}
-                    <span className="text-sm font-normal text-[#6B7280]">
-                      {' '}
-                      / {overview.googleAccounts.connectionsTotal} active
-                    </span>
-                  </p>
-                  <p className="mt-1 text-[11px] text-[#6B7280]">
-                    {overview.googleAccounts.total} GBP accounts ·{' '}
-                    {overview.googleAccounts.connectionsReauthRequired > 0 ? (
-                      <span className="font-medium text-[#B45309]">
-                        {overview.googleAccounts.connectionsReauthRequired}{' '}
-                        reauth required
+              <Link to="/businesses" className="block transition-transform hover:-translate-y-0.5">
+                <Card className="h-full hover:border-[#5E6AD2]/50">
+                  <CardContent className="pt-5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-[#6B7280]">
+                        Authorized Businesses
                       </span>
-                    ) : (
-                      'No reauth alerts'
-                    )}
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="pt-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#6B7280]">
-                      All-Time Reviews & Rating
-                    </span>
-                    <Star className="h-4 w-4 text-[#D97706]" />
-                  </div>
-                  <div className="mt-2 flex items-baseline gap-2">
-                    <p className="text-2xl font-semibold text-[#17181C]">
-                      {overview.reviews.averageRating !== null
-                        ? overview.reviews.averageRating.toFixed(1)
-                        : '—'}
+                      <Building2 className="h-4 w-4 text-[#5E6AD2]" />
+                    </div>
+                    <p className="mt-2 text-2xl font-semibold text-[#17181C]">
+                      {overview.businesses.total}
                     </p>
-                    <span className="text-xs text-[#6B7280]">
-                      ({overview.reviews.total.toLocaleString()} total)
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[11px] text-[#6B7280]">
-                    {overview.reviews.pendingReplies} pending replies ·{' '}
-                    {overview.reviews.repliedCount} replied
-                  </p>
-                </CardContent>
-              </Card>
+                    <p className="mt-1 text-[11px] text-[#6B7280]">
+                      {overview.businesses.active} active ·{' '}
+                      {overview.businesses.inactive} inactive
+                    </p>
+                  </CardContent>
+                </Card>
+              </Link>
+
+              <Link to="/locations" className="block transition-transform hover:-translate-y-0.5">
+                <Card className="h-full hover:border-[#5E6AD2]/50">
+                  <CardContent className="pt-5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-[#6B7280]">
+                        Connected Locations
+                      </span>
+                      <MapPin className="h-4 w-4 text-[#5E6AD2]" />
+                    </div>
+                    <p className="mt-2 text-2xl font-semibold text-[#17181C]">
+                      {overview.locations.total}
+                    </p>
+                    <p className="mt-1 text-[11px] text-[#6B7280]">
+                      {overview.locations.verified} verified ·{' '}
+                      {overview.locations.unverified} unverified
+                      {overview.locations.verificationUnknown > 0
+                        ? ` · ${overview.locations.verificationUnknown} unknown`
+                        : ''}
+                    </p>
+                  </CardContent>
+                </Card>
+              </Link>
+
+              <Link to="/google-accounts" className="block transition-transform hover:-translate-y-0.5">
+                <Card className="h-full hover:border-[#5E6AD2]/50">
+                  <CardContent className="pt-5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-[#6B7280]">
+                        Google OAuth & Sync
+                      </span>
+                      <Link2 className="h-4 w-4 text-[#5E6AD2]" />
+                    </div>
+                    <p className="mt-2 text-2xl font-semibold text-[#17181C]">
+                      {overview.googleAccounts.connectionsActive}
+                      <span className="text-sm font-normal text-[#6B7280]">
+                        {' '}
+                        / {overview.googleAccounts.connectionsTotal} active
+                      </span>
+                    </p>
+                    <p className="mt-1 text-[11px] text-[#6B7280]">
+                      {overview.googleAccounts.total} GBP accounts ·{' '}
+                      {overview.googleAccounts.connectionsReauthRequired > 0 ? (
+                        <span className="font-medium text-[#B45309]">
+                          {overview.googleAccounts.connectionsReauthRequired}{' '}
+                          reauth required
+                        </span>
+                      ) : (
+                        'No reauth alerts'
+                      )}
+                    </p>
+                  </CardContent>
+                </Card>
+              </Link>
+
+              <Link to="/reviews" className="block transition-transform hover:-translate-y-0.5">
+                <Card className="h-full hover:border-[#5E6AD2]/50">
+                  <CardContent className="pt-5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-[#6B7280]">
+                        All-Time Reviews & Rating
+                      </span>
+                      <Star className="h-4 w-4 text-[#D97706]" />
+                    </div>
+                    <div className="mt-2 flex items-baseline gap-2">
+                      <p className="text-2xl font-semibold text-[#17181C]">
+                        {overview.reviews.averageRating !== null
+                          ? overview.reviews.averageRating.toFixed(1)
+                          : '—'}
+                      </p>
+                      <span className="text-xs text-[#6B7280]">
+                        ({overview.reviews.total.toLocaleString()} total)
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-[#6B7280]">
+                      {overview.reviews.pendingReplies} pending replies ·{' '}
+                      {overview.reviews.repliedCount} replied
+                    </p>
+                  </CardContent>
+                </Card>
+              </Link>
             </div>
           </div>
 
@@ -826,79 +849,85 @@ export function PlatformDashboardPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              <Card>
-                <CardContent className="pt-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#6B7280]">
-                      Reviews in Range
-                    </span>
-                    <MessageSquareText className="h-4 w-4 text-[#5E6AD2]" />
-                  </div>
-                  <p className="mt-2 text-2xl font-semibold text-[#17181C]">
-                    {overview.dateFilteredReviews.total.toLocaleString()}
-                  </p>
-                  <p className="mt-1 text-[11px] text-[#6B7280]">
-                    {overview.dateFilteredReviews.pendingReplies} pending · avg{' '}
-                    {overview.dateFilteredReviews.averageRating !== null
-                      ? overview.dateFilteredReviews.averageRating.toFixed(1)
-                      : '—'}
-                  </p>
-                </CardContent>
-              </Card>
+              <Link to="/reviews" className="block transition-transform hover:-translate-y-0.5">
+                <Card className="h-full hover:border-[#5E6AD2]/50">
+                  <CardContent className="pt-5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-[#6B7280]">
+                        Reviews in Range
+                      </span>
+                      <MessageSquareText className="h-4 w-4 text-[#5E6AD2]" />
+                    </div>
+                    <p className="mt-2 text-2xl font-semibold text-[#17181C]">
+                      {overview.dateFilteredReviews.total.toLocaleString()}
+                    </p>
+                    <p className="mt-1 text-[11px] text-[#6B7280]">
+                      {overview.dateFilteredReviews.pendingReplies} pending · avg{' '}
+                      {overview.dateFilteredReviews.averageRating !== null
+                        ? overview.dateFilteredReviews.averageRating.toFixed(1)
+                        : '—'}
+                    </p>
+                  </CardContent>
+                </Card>
+              </Link>
 
-              <Card>
-                <CardContent className="pt-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#6B7280]">
-                      Website Clicks
-                    </span>
-                    <Globe className="h-4 w-4 text-[#5E6AD2]" />
-                  </div>
-                  <p
-                    className={`mt-2 font-semibold ${
-                      overview.performance.metricsAvailable &&
-                      overview.performance.websiteClicks !== null
-                        ? 'text-2xl text-[#17181C]'
-                        : 'text-base text-[#6B7280]'
-                    }`}
-                  >
-                    {formatMetricNumber(
-                      overview.performance.metricsAvailable,
-                      overview.performance.websiteClicks,
-                    )}
-                  </p>
-                  <p className="mt-1 text-[11px] text-[#6B7280]">
-                    GBP website click actions
-                  </p>
-                </CardContent>
-              </Card>
+              <Link to={analyticsLinkTo} className="block transition-transform hover:-translate-y-0.5">
+                <Card className="h-full hover:border-[#5E6AD2]/50">
+                  <CardContent className="pt-5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-[#6B7280]">
+                        Website Clicks
+                      </span>
+                      <Globe className="h-4 w-4 text-[#5E6AD2]" />
+                    </div>
+                    <p
+                      className={`mt-2 font-semibold ${
+                        overview.performance.metricsAvailable &&
+                        overview.performance.websiteClicks !== null
+                          ? 'text-2xl text-[#17181C]'
+                          : 'text-base text-[#6B7280]'
+                      }`}
+                    >
+                      {formatMetricNumber(
+                        overview.performance.metricsAvailable,
+                        overview.performance.websiteClicks,
+                      )}
+                    </p>
+                    <p className="mt-1 text-[11px] text-[#6B7280]">
+                      GBP website click actions
+                    </p>
+                  </CardContent>
+                </Card>
+              </Link>
 
-              <Card>
-                <CardContent className="pt-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#6B7280]">
-                      Phone Calls
-                    </span>
-                    <PhoneCall className="h-4 w-4 text-[#5E6AD2]" />
-                  </div>
-                  <p
-                    className={`mt-2 font-semibold ${
-                      overview.performance.metricsAvailable &&
-                      overview.performance.phoneCalls !== null
-                        ? 'text-2xl text-[#17181C]'
-                        : 'text-base text-[#6B7280]'
-                    }`}
-                  >
-                    {formatMetricNumber(
-                      overview.performance.metricsAvailable,
-                      overview.performance.phoneCalls,
-                    )}
-                  </p>
-                  <p className="mt-1 text-[11px] text-[#6B7280]">
-                    GBP click-to-call actions
-                  </p>
-                </CardContent>
-              </Card>
+              <Link to={analyticsLinkTo} className="block transition-transform hover:-translate-y-0.5">
+                <Card className="h-full hover:border-[#5E6AD2]/50">
+                  <CardContent className="pt-5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-[#6B7280]">
+                        Phone Calls
+                      </span>
+                      <PhoneCall className="h-4 w-4 text-[#5E6AD2]" />
+                    </div>
+                    <p
+                      className={`mt-2 font-semibold ${
+                        overview.performance.metricsAvailable &&
+                        overview.performance.phoneCalls !== null
+                          ? 'text-2xl text-[#17181C]'
+                          : 'text-base text-[#6B7280]'
+                      }`}
+                    >
+                      {formatMetricNumber(
+                        overview.performance.metricsAvailable,
+                        overview.performance.phoneCalls,
+                      )}
+                    </p>
+                    <p className="mt-1 text-[11px] text-[#6B7280]">
+                      GBP click-to-call actions
+                    </p>
+                  </CardContent>
+                </Card>
+              </Link>
 
               <Card>
                 <CardContent className="pt-5">

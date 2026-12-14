@@ -232,6 +232,17 @@ export class AiReplyProcessor extends WorkerHost {
         return { idempotentHit: true, reviewId, jobRequestId };
       }
 
+      const organization = await this.prisma.organization.findUnique({
+        where: { id: organizationId },
+        select: { status: true },
+      });
+
+      if (!organization || organization.status !== 'ACTIVE') {
+        throw new UnrecoverableError(
+          'AI processing is disabled for inactive businesses',
+        );
+      }
+
       const review = await this.prisma.review.findFirst({
         where: {
           id: reviewId,

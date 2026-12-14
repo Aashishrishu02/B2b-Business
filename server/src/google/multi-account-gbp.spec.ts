@@ -133,6 +133,12 @@ function createTestHarness() {
   } as unknown as RedisService;
 
   const prisma = {
+    organization: {
+      findUnique: async ({ where }: any) =>
+        store.organizations.find(
+          (o) => o.id === where.id,
+        ) ?? null,
+    },
     $transaction: async (input: unknown) => {
       if (Array.isArray(input)) {
         return Promise.all(input);
