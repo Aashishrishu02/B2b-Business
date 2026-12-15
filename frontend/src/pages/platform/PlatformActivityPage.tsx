@@ -29,6 +29,7 @@ export function PlatformActivityPage() {
           : {}),
       }),
     [page, resourceFilter],
+    { cacheKey: 'platform-activity-logs' },
   );
 
   const items = data?.items ?? [];

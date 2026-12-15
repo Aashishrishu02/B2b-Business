@@ -9,6 +9,7 @@ import {
 import { platformApi } from '../../api/client';
 import { extractApiError } from '../../api/errors';
 import { platformApiService } from '../../api/platform.api';
+import { replyPublishingApi } from '../../api/reply-publishing.api';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -21,12 +22,14 @@ import {
 } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { LoadingState } from '../../components/ui/LoadingState';
+import { useToast } from '../../components/ui/toast-context';
 import {
   PERMISSION_KEYS,
   hasPlatformPermission,
 } from '../../constants/permissions';
 import { usePlatformAuth } from '../../contexts/platform-auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
+import { invalidateSwrPrefix } from '../../lib/query-cache';
 import type { BrandTone, BusinessReviewItem } from '../../types/api';
 
 const TONE_OPTIONS: Array<{ label: string; value: BrandTone }> = [
@@ -54,8 +57,11 @@ export function PlatformAiAssistantPage() {
     }
   }, [activeBusinessId, resolvedBusinessId, selectBusiness]);
 
+  const toast = useToast();
+  const isSuperAdmin = admin?.role === 'SUPER_ADMIN';
   const canGenerate = hasPlatformPermission(admin, PERMISSION_KEYS.AI_GENERATE);
   const canReply = hasPlatformPermission(admin, PERMISSION_KEYS.REVIEWS_REPLY);
+  const canPublish = hasPlatformPermission(admin, PERMISSION_KEYS.REVIEWS_PUBLISH);
 
   const [search, setSearch] = useState('');
   const [ratingFilter, setRatingFilter] = useState('');
@@ -63,10 +69,19 @@ export function PlatformAiAssistantPage() {
   const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
   const [tone, setTone] = useState<BrandTone>('PROFESSIONAL');
   const [customInstructions, setCustomInstructions] = useState('');
-  const [draftText, setDraftText] = useState('');
+  const [draftsByReview, setDraftsByReview] = useState<Record<string, string>>({});
+  const [prevDraftsByReview, setPrevDraftsByReview] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const [confirmDirectPublish, setConfirmDirectPublish] = useState(false);
+  const [gateEnabling, setGateEnabling] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+
+  const controlsQuery = useAsyncQuery(
+    () => replyPublishingApi.getControls('platform'),
+    [],
+    { enabled: Boolean(resolvedBusinessId), cacheKey: 'ai-assistant-controls' },
+  );
 
   const statusQuery = useAsyncQuery(
     async () => {
@@ -77,7 +92,7 @@ export function PlatformAiAssistantPage() {
       return res.data.data;
     },
     [resolvedBusinessId],
-    { enabled: Boolean(resolvedBusinessId) },
+    { enabled: Boolean(resolvedBusinessId), cacheKey: 'platform-ai-status' },
   );
 
   const reviewsQuery = useAsyncQuery(
@@ -93,7 +108,7 @@ export function PlatformAiAssistantPage() {
       });
     },
     [resolvedBusinessId, activeLocationId, search, ratingFilter, unansweredOnly],
-    { enabled: Boolean(resolvedBusinessId) },
+    { enabled: Boolean(resolvedBusinessId), cacheKey: 'platform-ai-reviews' },
   );
 
   const reviews = useMemo(
@@ -107,14 +122,45 @@ export function PlatformAiAssistantPage() {
     [reviews, selectedReviewId],
   );
 
+  const draftText = selectedReview
+    ? draftsByReview[selectedReview.id] ??
+      selectedReview.finalReply ??
+      selectedReview.aiDraft ??
+      ''
+    : '';
+
+  const setDraftTextForSelected = (nextText: string) => {
+    if (!selectedReview) return;
+    setDraftsByReview((prev) => ({ ...prev, [selectedReview.id]: nextText }));
+  };
+
   const handleSelectReview = (rev: BusinessReviewItem) => {
     setSelectedReviewId(rev.id);
-    setDraftText(rev.aiDraft ?? rev.publishedReply ?? '');
+    setConfirmDirectPublish(false);
     setActionError(null);
+  };
+
+  const handleEnableReviewGate = async () => {
+    if (!isSuperAdmin) return;
+    setGateEnabling(true);
+    try {
+      await replyPublishingApi.setControl(
+        'reviewReplies',
+        true,
+        'Enabled manually from AI Review Assistant',
+      );
+      await controlsQuery.reload();
+      toast.success('Live Google review replies enabled');
+    } catch (err) {
+      toast.error(extractApiError(err).message);
+    } finally {
+      setGateEnabling(false);
+    }
   };
 
   const handleGenerate = async (regenerate = false) => {
     if (!resolvedBusinessId || !selectedReview) return;
+    const previous = draftText;
     setBusy(regenerate ? 'Regenerating AI reply...' : 'Generating AI reply...');
     setActionError(null);
     setActionNotice(null);
@@ -131,13 +177,18 @@ export function PlatformAiAssistantPage() {
           ...(regenerate ? { regenerateReason: 'User requested regeneration' } : {}),
         },
       );
-      setDraftText(res.data.data.aiDraft);
-      setActionNotice(
-        `AI draft generated${res.data.data.aiDraftModel ? ` (${res.data.data.aiDraftModel})` : ''}. Review before saving or submitting.`,
-      );
-      await reviewsQuery.reload();
+      if (previous.trim()) {
+        setPrevDraftsByReview((prev) => ({ ...prev, [selectedReview.id]: previous }));
+      }
+      setDraftTextForSelected(res.data.data.aiDraft);
+      const msg = `AI draft generated${res.data.data.aiDraftModel ? ` (${res.data.data.aiDraftModel})` : ''}. Review before saving or publishing.`;
+      setActionNotice(msg);
+      toast.success('AI draft generated');
+      void reviewsQuery.reload();
     } catch (err) {
-      setActionError(extractApiError(err).message);
+      const msg = extractApiError(err).message;
+      setActionError(msg);
+      toast.error(msg);
     } finally {
       setBusy(null);
     }
@@ -156,14 +207,78 @@ export function PlatformAiAssistantPage() {
           submitForApproval,
         },
       );
-      setActionNotice(
-        submitForApproval
-          ? 'Draft submitted to the Approval Queue.'
-          : 'Reply draft saved.',
-      );
+      const msg = submitForApproval
+        ? 'Draft submitted to the Approval Queue.'
+        : 'Reply draft saved.';
+      setActionNotice(msg);
+      toast.success(msg);
       await reviewsQuery.reload();
+      invalidateSwrPrefix('biz-reviews');
     } catch (err) {
-      setActionError(extractApiError(err).message);
+      const msg = extractApiError(err).message;
+      setActionError(msg);
+      toast.error(msg);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleDirectPublish = async () => {
+    if (!selectedReview || !draftText.trim()) return;
+    setBusy('Publishing to Google...');
+    setConfirmDirectPublish(false);
+    setActionError(null);
+    setActionNotice(null);
+    try {
+      await replyPublishingApi.directPublish(selectedReview.id, {
+        confirmed: true,
+        replyText: draftText.trim(),
+        ...(typeof selectedReview.reviewRevision === 'number'
+          ? { expectedReviewRevision: selectedReview.reviewRevision }
+          : {}),
+      });
+      let finalStatus: string | null = null;
+      let finalError: string | null = null;
+      for (let i = 0; i < 8; i += 1) {
+        const statusRes = await replyPublishingApi.getReviewPublishingStatus(
+          'platform',
+          selectedReview.id,
+        );
+        finalStatus = statusRes.review.status;
+        finalError =
+          statusRes.review.lastPublishError ??
+          statusRes.attempts[0]?.lastErrorMessage ??
+          null;
+        if (
+          finalStatus === 'PUBLISHED' ||
+          finalStatus === 'FAILED' ||
+          finalStatus === 'RECONCILIATION_REQUIRED' ||
+          statusRes.review.publishedReply
+        ) {
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 1200));
+      }
+      await reviewsQuery.reload();
+      invalidateSwrPrefix('biz-reviews');
+      invalidateSwrPrefix('analytics');
+      if (finalStatus === 'PUBLISHED') {
+        const msg = 'Reply published to Google Business Profile & remotely verified.';
+        setActionNotice(msg);
+        toast.success(msg);
+      } else if (finalStatus === 'FAILED' || finalStatus === 'RECONCILIATION_REQUIRED') {
+        const msg = finalError || 'Google reply publishing failed or requires reconciliation.';
+        setActionError(msg);
+        toast.error(msg);
+      } else {
+        const msg = 'Reply queued for Google publishing; refresh shortly for verification.';
+        setActionNotice(msg);
+        toast.info(msg);
+      }
+    } catch (err) {
+      const msg = extractApiError(err).message;
+      setActionError(msg);
+      toast.error(msg);
     } finally {
       setBusy(null);
     }
@@ -210,6 +325,36 @@ export function PlatformAiAssistantPage() {
           </Button>
         </div>
       </div>
+
+      {controlsQuery.data?.emergencyStop?.active && (
+        <Alert tone="error">
+          Global Emergency Stop is active:{' '}
+          {controlsQuery.data.emergencyStop.reason || 'Review reply publishing is paused.'}
+        </Alert>
+      )}
+
+      {!controlsQuery.data?.emergencyStop?.active &&
+        controlsQuery.data &&
+        !controlsQuery.data.gates.reviewReplies.effectiveEnabled && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-2.5 text-xs text-[#92400E]">
+            <span>
+              <strong>Live Google review reply publishing is paused</strong>
+              {controlsQuery.data.gates.reviewReplies.envEnabled === false
+                ? ' — set LIVE_GBP_PUBLISH_ENABLED=true on the backend server and restart.'
+                : ' — enable review reply publishing to publish directly to Google.'}
+            </span>
+            {isSuperAdmin &&
+              controlsQuery.data.gates.reviewReplies.envEnabled !== false && (
+                <Button
+                  size="sm"
+                  isLoading={gateEnabling}
+                  onClick={() => void handleEnableReviewGate()}
+                >
+                  Enable Live Review Replies
+                </Button>
+              )}
+          </div>
+        )}
 
       {statusQuery.data && !statusQuery.data.configured && (
         <Alert tone="warning">
@@ -387,6 +532,24 @@ export function PlatformAiAssistantPage() {
                     <RefreshCw className="h-3.5 w-3.5" />
                     Regenerate
                   </Button>
+                  {selectedReview && prevDraftsByReview[selectedReview.id] && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={Boolean(busy)}
+                      onClick={() => {
+                        const restore = prevDraftsByReview[selectedReview.id];
+                        setDraftTextForSelected(restore);
+                        setPrevDraftsByReview((prev) => {
+                          const next = { ...prev };
+                          delete next[selectedReview.id];
+                          return next;
+                        });
+                      }}
+                    >
+                      Undo
+                    </Button>
+                  )}
                 </div>
 
                 <label className="block space-y-1 text-xs font-medium text-[#374151]">
@@ -394,7 +557,7 @@ export function PlatformAiAssistantPage() {
                   <textarea
                     rows={5}
                     value={draftText}
-                    onChange={(e) => setDraftText(e.target.value)}
+                    onChange={(e) => setDraftTextForSelected(e.target.value)}
                     placeholder="Generated or manually written reply will appear here..."
                     className="w-full rounded-md border border-[#D1D5DB] bg-white p-2.5 text-xs text-[#17181C]"
                   />
@@ -410,14 +573,65 @@ export function PlatformAiAssistantPage() {
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Save Draft
                   </Button>
-                  <Button
-                    size="sm"
-                    onClick={() => void handleSaveDraft(true)}
-                    disabled={!canReply || !draftText.trim() || Boolean(busy)}
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                    Submit for Approval
-                  </Button>
+                  {isSuperAdmin && !selectedReview.publishedReply ? (
+                    confirmDirectPublish ? (
+                      <>
+                        <Button
+                          size="sm"
+                          onClick={() => void handleDirectPublish()}
+                          disabled={
+                            !canPublish ||
+                            !draftText.trim() ||
+                            !controlsQuery.data?.gates.reviewReplies.effectiveEnabled ||
+                            Boolean(controlsQuery.data?.emergencyStop?.active) ||
+                            Boolean(busy)
+                          }
+                        >
+                          <Send className="h-3.5 w-3.5" />
+                          {busy === 'Publishing to Google...' ? 'Publishing…' : 'Confirm Publish Reply'}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          disabled={Boolean(busy)}
+                          onClick={() => setConfirmDirectPublish(false)}
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    ) : (
+                      <Button
+                        size="sm"
+                        onClick={() => setConfirmDirectPublish(true)}
+                        disabled={
+                          !canPublish ||
+                          !draftText.trim() ||
+                          !controlsQuery.data?.gates.reviewReplies.effectiveEnabled ||
+                          Boolean(controlsQuery.data?.emergencyStop?.active) ||
+                          Boolean(busy)
+                        }
+                        title={
+                          controlsQuery.data?.emergencyStop?.active
+                            ? 'Emergency Stop active'
+                            : !controlsQuery.data?.gates.reviewReplies.effectiveEnabled
+                              ? 'Enable Live Review Replies above to publish directly'
+                              : 'Publish this reply directly to Google Business Profile'
+                        }
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                        Publish Reply to Google
+                      </Button>
+                    )
+                  ) : !isSuperAdmin ? (
+                    <Button
+                      size="sm"
+                      onClick={() => void handleSaveDraft(true)}
+                      disabled={!canReply || !draftText.trim() || Boolean(busy)}
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      Submit for Approval
+                    </Button>
+                  ) : null}
                 </div>
               </>
             )}

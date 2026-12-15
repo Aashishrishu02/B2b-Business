@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Building2 } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { usePlatformAuth } from '../../contexts/platform-auth-context';
@@ -18,7 +18,6 @@ export function PlatformBusinessTabPage({
     | 'settings';
 }) {
   const { businesses, activeBusinessId, selectBusiness } = usePlatformAuth();
-  const [searchParams, setSearchParams] = useSearchParams();
 
   const resolvedId = activeBusinessId ?? businesses[0]?.id ?? null;
 
@@ -27,14 +26,6 @@ export function PlatformBusinessTabPage({
       selectBusiness(resolvedId);
     }
   }, [activeBusinessId, resolvedId, selectBusiness]);
-
-  useEffect(() => {
-    if (resolvedId && searchParams.get('tab') !== tab) {
-      const next = new URLSearchParams(searchParams);
-      next.set('tab', tab);
-      setSearchParams(next, { replace: true });
-    }
-  }, [resolvedId, tab, searchParams, setSearchParams]);
 
   if (!resolvedId) {
     return (

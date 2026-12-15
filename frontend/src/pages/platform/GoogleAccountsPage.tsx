@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -58,13 +58,33 @@ export function GoogleAccountsPage() {
   const [connecting, setConnecting] = useState(false);
   const [syncingAll, setSyncingAll] = useState(false);
   const [syncingConnId, setSyncingConnId] = useState<string | null>(null);
+  const [retryingFailedId, setRetryingFailedId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   const query = useAsyncQuery(
     () => platformApiService.listGoogleConnections(),
     [],
+    { cacheKey: 'platform-google-connections' },
   );
+
+  const connections = query.data?.connections ?? [];
+  const recentJobs = query.data?.recentJobs ?? [];
+  const isAnyJobActive =
+    connections.some((c) => c.syncHealth === 'SYNCING') ||
+    recentJobs.some((j) => j.status === 'QUEUED' || j.status === 'RUNNING');
+
+  useEffect(() => {
+    if (!isAnyJobActive) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        void query.reload();
+      }
+    }, 4000);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [isAnyJobActive, query]);
 
   const handleConnectNew = async () => {
     setConnecting(true);
@@ -98,15 +118,19 @@ export function GoogleAccountsPage() {
   };
 
   const handleSync = async (connectionId?: string) => {
+    if (isAnyJobActive && !connectionId) return;
     if (connectionId) setSyncingConnId(connectionId);
     else setSyncingAll(true);
     setActionError(null);
     setActionMessage(null);
     try {
       const res = await platformApiService.syncAllGoogleConnections(connectionId);
+      const reused = res.jobs.filter((j) => j.deduplicated).length;
       setActionMessage(
         res.queuedCount > 0
-          ? `Queued GBP synchronization for ${res.queuedCount} of ${res.totalConnections} active Google account(s).`
+          ? reused === res.queuedCount
+            ? 'Synchronization is already active for the selected Google connection(s).'
+            : `Queued GBP synchronization for ${res.queuedCount} of ${res.totalConnections} active Google account(s).`
           : 'No active Google connections found to synchronize.',
       );
       await query.reload();
@@ -118,8 +142,29 @@ export function GoogleAccountsPage() {
     }
   };
 
-  const connections = query.data?.connections ?? [];
-  const recentJobs = query.data?.recentJobs ?? [];
+  const handleRetryFailed = async (connectionId?: string, jobId?: string) => {
+    const key = jobId ?? connectionId ?? 'all';
+    setRetryingFailedId(key);
+    setActionError(null);
+    setActionMessage(null);
+    try {
+      const res = await platformApiService.retryFailedGoogleSync({
+        connectionId,
+        jobId,
+      });
+      setActionMessage(
+        res.queuedCount > 0
+          ? `Queued targeted retry for failed scope(s) across ${res.queuedCount} connection(s). Previously synced data remains preserved.`
+          : 'No failed or partial scopes found to retry.',
+      );
+      await query.reload();
+    } catch (err) {
+      setActionError(extractApiError(err).message);
+    } finally {
+      setRetryingFailedId(null);
+    }
+  };
+
   const unresolvedConnections = connections.filter(
     (c) =>
       (c.syncHealth === 'FAILED' ||
@@ -141,10 +186,11 @@ export function GoogleAccountsPage() {
               size="sm"
               onClick={() => void handleSync()}
               isLoading={syncingAll}
-              disabled={connections.length === 0}
+              disabled={connections.length === 0 || isAnyJobActive}
+              title={isAnyJobActive ? 'Synchronization is already active in the background' : undefined}
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              Sync Now
+              {isAnyJobActive ? 'Sync in Progress…' : 'Sync Now'}
             </Button>
             <ContinueWithGoogleButton
               size="sm"
@@ -196,14 +242,28 @@ export function GoogleAccountsPage() {
       {unresolvedConnections.length > 0 && (
         <Alert
           tone="warning"
-          title="Active Google synchronization or authorization issue"
+          title="Partial synchronization or authorization notice"
         >
-          {unresolvedConnections
-            .map(
-              (c) =>
-                `${c.googleEmail ?? c.googleSubjectId} (${c.organization.name}): ${c.lastError}`,
-            )
-            .join(' · ')}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>
+              {unresolvedConnections
+                .map(
+                  (c) =>
+                    `${c.googleEmail ?? c.googleSubjectId} (${c.organization.name}): ${c.lastError}`,
+                )
+                .join(' · ')}
+            </span>
+            <Button
+              size="xs"
+              variant="secondary"
+              isLoading={retryingFailedId === 'all'}
+              disabled={isAnyJobActive || Boolean(retryingFailedId)}
+              onClick={() => void handleRetryFailed()}
+            >
+              <RotateCw className="h-3 w-3" />
+              Retry Failed Scopes
+            </Button>
+          </div>
         </Alert>
       )}
 
@@ -281,15 +341,29 @@ export function GoogleAccountsPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1.5">
+                      {(conn.syncHealth === 'PARTIAL' || conn.syncHealth === 'FAILED') &&
+                        conn.status === 'ACTIVE' && (
+                          <Button
+                            variant="secondary"
+                            size="xs"
+                            isLoading={retryingFailedId === conn.id}
+                            disabled={isAnyJobActive || Boolean(retryingFailedId)}
+                            onClick={() => void handleRetryFailed(conn.id)}
+                          >
+                            <RotateCw className="h-3 w-3" />
+                            Retry Failed
+                          </Button>
+                        )}
                       <Button
                         variant="secondary"
                         size="xs"
-                        isLoading={syncingConnId === conn.id}
-                        disabled={conn.status !== 'ACTIVE'}
+                        isLoading={syncingConnId === conn.id || conn.syncHealth === 'SYNCING'}
+                        disabled={conn.status !== 'ACTIVE' || conn.syncHealth === 'SYNCING'}
+                        title={conn.syncHealth === 'SYNCING' ? 'Sync already running for this connection' : undefined}
                         onClick={() => void handleSync(conn.id)}
                       >
                         <RotateCw className="h-3 w-3" />
-                        Sync
+                        {conn.syncHealth === 'SYNCING' ? 'Syncing…' : 'Sync'}
                       </Button>
                       <Button
                         variant="ghost"
@@ -355,22 +429,51 @@ export function GoogleAccountsPage() {
                             Superseded by newer sync
                           </Badge>
                         )}
+                        {job.metadata?.retryScheduled && (
+                          <Badge tone="warning">
+                            Retry #{job.metadata.attempt ?? 1}/{job.metadata.maxAttempts ?? 5}
+                            {job.metadata.retryAfterSeconds ? ` in ${job.metadata.retryAfterSeconds}s` : ''}
+                          </Badge>
+                        )}
                       </div>
+                      {job.metadata?.scopeSummary?.succeededScopes?.length ? (
+                        <p className="text-[11px] text-[#059669]">
+                          Synced: {job.metadata.scopeSummary.succeededScopes.join(', ')}
+                        </p>
+                      ) : null}
                       {job.errorMessage && (
                         <p
                           className={`text-[11px] ${
                             isSupersededFailure
                               ? 'text-[#6B7280]'
-                              : 'text-[#DC2626]'
+                              : job.metadata?.retryScheduled
+                                ? 'text-[#B45309]'
+                                : 'text-[#DC2626]'
                           }`}
                         >
                           {job.errorMessage}
                         </p>
                       )}
                     </div>
-                    <span className="text-[11px] text-[#6B7280] tabular-nums">
-                      {new Date(job.createdAt).toLocaleString()}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      {(job.status === 'PARTIAL' || job.status === 'FAILED') &&
+                        !isSupersededFailure && (
+                          <Button
+                            size="xs"
+                            variant="secondary"
+                            isLoading={retryingFailedId === job.id}
+                            disabled={isAnyJobActive || Boolean(retryingFailedId)}
+                            onClick={() =>
+                              void handleRetryFailed(job.googleConnectionId ?? undefined, job.id)
+                            }
+                          >
+                            Retry Failed
+                          </Button>
+                        )}
+                      <span className="text-[11px] text-[#6B7280] tabular-nums">
+                        {new Date(job.createdAt).toLocaleString()}
+                      </span>
+                    </div>
                   </div>
                 );
               })}

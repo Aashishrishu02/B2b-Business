@@ -15,6 +15,11 @@ import {
 } from 'class-validator';
 
 export class EnvironmentVariables {
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  GBP_AUTO_SYNC_ENABLED?: string;
+
   @IsOptional()
   @IsIn(['development', 'test', 'production', 'staging'])
   NODE_ENV: string = 'development';
@@ -178,6 +183,30 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   OBSERVE_APP_SECRET?: string;
+
+  @IsOptional()
+  @IsIn(['local', 'cloudinary', 's3', 'r2'])
+  MEDIA_STORAGE_PROVIDER?: string;
+
+  @IsOptional()
+  @IsString()
+  CLOUDINARY_CLOUD_NAME?: string;
+
+  @IsOptional()
+  @IsString()
+  CLOUDINARY_API_KEY?: string;
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  LIVE_GBP_PUBLISH_ENABLED?: string;
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  LOCAL_MANUAL_GBP_PUBLISH_ENABLED?: string;
+
+  @IsOptional()
+  @IsString()
+  CLOUDINARY_API_SECRET?: string;
 }
 
 export function validateEnv(
@@ -291,6 +320,26 @@ export function validateEnv(
     if (!razorpayKeyId.startsWith('rzp_test_')) {
       throw new Error(
         'Environment validation failed: RAZORPAY_KEY_ID must use Test Mode prefix (rzp_test_)',
+      );
+    }
+  }
+
+  const anyCloudinary = Boolean(
+    validatedConfig.CLOUDINARY_CLOUD_NAME?.trim() ||
+      validatedConfig.CLOUDINARY_API_KEY?.trim() ||
+      validatedConfig.CLOUDINARY_API_SECRET?.trim(),
+  );
+  if (
+    validatedConfig.MEDIA_STORAGE_PROVIDER === 'cloudinary' ||
+    anyCloudinary
+  ) {
+    if (
+      !validatedConfig.CLOUDINARY_CLOUD_NAME?.trim() ||
+      !validatedConfig.CLOUDINARY_API_KEY?.trim() ||
+      !validatedConfig.CLOUDINARY_API_SECRET?.trim()
+    ) {
+      throw new Error(
+        'Environment validation failed: CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET must all be configured together',
       );
     }
   }

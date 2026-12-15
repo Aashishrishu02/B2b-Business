@@ -61,7 +61,7 @@ export function SettingsPage() {
       return res.items;
     },
     [orgId, canManageOrg],
-    { enabled: Boolean(orgId && canManageOrg) },
+    { enabled: Boolean(orgId && canManageOrg), cacheKey: 'tenant-settings-audit' },
   );
 
   const profileName = profileNameDraft ?? user?.name ?? '';

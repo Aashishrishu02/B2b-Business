@@ -12,6 +12,7 @@ import {
 } from '../api/client';
 import { extractApiError } from '../api/errors';
 import { organizationsApi } from '../api/organizations.api';
+import { setAuthorizedCacheScope } from '../lib/query-cache';
 import { usersApi } from '../api/users.api';
 import {
   PERMISSION_KEYS,
@@ -43,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setOrganizations([]);
     setActiveOrgId(null);
     setInvitations([]);
+    setAuthorizedCacheScope('');
   }, []);
 
   const loadWorkspace = useCallback(async () => {
@@ -64,6 +66,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       null;
 
     const nextOrgId = verifiedOrg?.organization.id ?? null;
+    const permSig = [...(verifiedOrg?.membership.effectivePermissions ?? [])].sort().join(',');
+    setAuthorizedCacheScope(`t:${me.id}:${nextOrgId ?? 'none'}:${verifiedOrg?.membership.role ?? ''}:${permSig}`);
     setActiveOrgId(nextOrgId);
     tenantTokenStorage.setActiveOrganizationId(nextOrgId);
   }, []);
@@ -192,9 +196,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       setActiveOrgId(authorized.organization.id);
+      if (user) {
+        const permSig = [...(authorized.membership.effectivePermissions ?? [])].sort().join(',');
+        setAuthorizedCacheScope(`t:${user.id}:${authorized.organization.id}:${authorized.membership.role}:${permSig}`);
+      }
       tenantTokenStorage.setActiveOrganizationId(authorized.organization.id);
     },
-    [organizations],
+    [organizations, user],
   );
 
   const refreshWorkspace = useCallback(async () => {

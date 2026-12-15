@@ -34,7 +34,7 @@ export function useOrganizationOverview(organizationId: string | null) {
       return { details, subscription, usage };
     },
     [organizationId, canViewBusiness, canViewSubscription, canViewUsage],
-    { enabled: Boolean(organizationId) },
+    { enabled: Boolean(organizationId), cacheKey: 'org-overview' },
   );
 
   return {

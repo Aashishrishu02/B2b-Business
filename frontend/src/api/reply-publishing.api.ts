@@ -24,6 +24,34 @@ export interface LivePublishingStatus {
   reason?: string | null;
 }
 
+export type PublishingControlFeature =
+  | 'reviewReplies'
+  | 'posts'
+  | 'media'
+  | 'scheduledPosts'
+  | 'postAutoPilot';
+
+export interface PublishingControlGate {
+  feature: PublishingControlFeature;
+  configKey: string;
+  envEnabled: boolean;
+  configEnabled: boolean;
+  effectiveEnabled: boolean;
+  updatedAt: string | null;
+  updatedByAdminId: string | null;
+  reason: string | null;
+}
+
+export interface PublishingControlsState {
+  emergencyStop: {
+    active: boolean;
+    reason: string | null;
+    verified: boolean;
+  };
+  envEnabled: boolean;
+  gates: Record<PublishingControlFeature, PublishingControlGate>;
+}
+
 export interface ReplyPublishAttemptItem {
   id: string;
   organizationId: string;
@@ -124,6 +152,26 @@ export const replyPublishingApi = {
     return res.data.data;
   },
 
+  async getControls(
+    mode: 'platform' | 'tenant' = 'platform',
+  ): Promise<PublishingControlsState> {
+    const res = await getClient(mode).get<
+      ApiSuccessResponse<PublishingControlsState>
+    >(`${getPrefix(mode)}/controls`);
+    return res.data.data;
+  },
+
+  async setControl(
+    feature: PublishingControlFeature,
+    enabled: boolean,
+    reason?: string,
+  ): Promise<PublishingControlsState> {
+    const res = await platformApi.post<
+      ApiSuccessResponse<PublishingControlsState>
+    >('/platform/publishing/controls', { feature, enabled, reason });
+    return res.data.data;
+  },
+
   async requestPublish(
     mode: 'platform' | 'tenant',
     reviewId: string,
@@ -132,6 +180,16 @@ export const replyPublishingApi = {
     const res = await getClient(mode).post<
       ApiSuccessResponse<ReplyPublishAttemptItem>
     >(`${getPrefix(mode)}/reviews/${reviewId}/request`, payload);
+    return res.data.data;
+  },
+
+  async directPublish(
+    reviewId: string,
+    payload: { confirmed: boolean; replyText?: string; expectedReviewRevision?: number },
+  ): Promise<ReplyPublishAttemptItem> {
+    const res = await platformApi.post<
+      ApiSuccessResponse<ReplyPublishAttemptItem>
+    >(`/platform/publishing/reviews/${reviewId}/direct-publish`, payload);
     return res.data.data;
   },
 

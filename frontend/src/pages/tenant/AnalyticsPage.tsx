@@ -51,7 +51,7 @@ export function AnalyticsPage() {
       return googleApi.getDashboard(orgId);
     },
     [orgId],
-    { enabled: Boolean(orgId) },
+    { enabled: Boolean(orgId), cacheKey: 'tenant-analytics-gbp' },
   );
 
   if ((loading || gbpLoading) && !usage && !gbpDashboard) {

@@ -76,6 +76,8 @@ describe('Module 7 Phase 4 — ReplyPublishingService & Legacy Guard', () => {
       draftVersion: 1,
       automationVersion: 1,
       autoPublishEligible: false,
+      autoRepublishBlocked: false,
+      remoteDeletedAt: null,
       approvalSource: ApprovalSource.HUMAN,
       approvedByUserId: 'user-1',
       approvedByAdminId: null,
@@ -184,6 +186,15 @@ describe('Module 7 Phase 4 — ReplyPublishingService & Legacy Guard', () => {
           if (where.publishedReply === null && r.publishedReply !== null) {
             return { count: 0 };
           }
+          if (
+            where.autoRepublishBlocked !== undefined &&
+            r.autoRepublishBlocked !== where.autoRepublishBlocked
+          ) {
+            return { count: 0 };
+          }
+          if (where.remoteDeletedAt === null && r.remoteDeletedAt != null) {
+            return { count: 0 };
+          }
 
           if (
             where.finalReply !== undefined &&
@@ -263,36 +274,27 @@ describe('Module 7 Phase 4 — ReplyPublishingService & Legacy Guard', () => {
           return a;
         }),
         updateMany: vi.fn(async ({ where, data }: any) => {
-          const a = attempts.get(where.id);
-
-          if (!a) return { count: 0 };
-
-          if (where.status?.in &&
-              !where.status.in.includes(a.status)) {
-            return { count: 0 };
+          const candidates = where.id
+            ? [attempts.get(where.id)].filter(Boolean)
+            : Array.from(attempts.values());
+          let count = 0;
+          for (const a of candidates) {
+            if (where.reviewId && a.reviewId !== where.reviewId) continue;
+            if (where.organizationId && a.organizationId !== where.organizationId) continue;
+            if (where.locationId && a.locationId !== where.locationId) continue;
+            if (where.status?.in && !where.status.in.includes(a.status)) continue;
+            if (typeof where.status === 'string' && a.status !== where.status) continue;
+            if (
+              where.updatedAt &&
+              new Date(a.updatedAt).getTime() !==
+                new Date(where.updatedAt).getTime()
+            ) {
+              continue;
+            }
+            Object.assign(a, data, { updatedAt: new Date() });
+            count++;
           }
-
-          if (
-            typeof where.status === 'string' &&
-            a.status !== where.status
-          ) {
-            return { count: 0 };
-          }
-
-          if (
-            where.updatedAt &&
-            new Date(a.updatedAt).getTime() !==
-              new Date(where.updatedAt).getTime()
-          ) {
-            return { count: 0 };
-          }
-
-
-          Object.assign(a, data, {
-            updatedAt: new Date(),
-          });
-
-          return { count: 1 };
+          return { count };
         }),
         findMany: vi.fn(async () => Array.from(attempts.values())),
         count: vi.fn(async () => attempts.size),
@@ -798,16 +800,51 @@ describe('Module 7 Phase 4 — ReplyPublishingService & Legacy Guard', () => {
     expect(attempt.approvalSource).toBe(ApprovalSource.AUTOMATION);
     expect(reviews.get('rev-1').status).toBe(ReviewStatus.PUBLISH_QUEUED);
 
+    apiClientMock.getReview
+      .mockResolvedValueOnce({ reviewReply: null })
+      .mockResolvedValueOnce({
+        reviewReply: {
+          comment: 'Thank you Alice!',
+          updateTime: '2026-12-11T12:00:01Z',
+        },
+      });
+
     const exec = await service.executePublishJob(attempt.id, {
       attemptsMade: 0,
       maxAttempts: 5,
     });
     expect(exec.outcome).toBe('PUBLISHED');
-    expect(apiClientMock.getReview).toHaveBeenCalledTimes(1);
+    expect(apiClientMock.getReview).toHaveBeenCalledTimes(2);
     expect(apiClientMock.replyToReview).toHaveBeenCalledTimes(1);
     expect(reviews.get('rev-1').status).toBe(ReviewStatus.PUBLISHED);
     expect(reviews.get('rev-1').publishedReply).toBe('Thank you Alice!');
     expect(replies).toHaveLength(1);
+  });
+
+  it('requires reconciliation when post-write Google read-back does not confirm the reply yet', async () => {
+    await service.setLivePublishingEnabled(
+      'admin-super-1',
+      PlatformRole.SUPER_ADMIN,
+      true,
+    );
+    seedBaseReview();
+    const attempt = await service.requestPublish(userActor, 'rev-1', {
+      confirmed: true,
+      expectedReviewRevision: 1,
+      expectedDraftVersion: 1,
+      expectedAutomationVersion: 1,
+    });
+    const attemptId = attempt.id;
+
+    apiClientMock.getReview.mockResolvedValue({ reviewReply: null });
+    const exec = await service.executePublishJob(attemptId, {
+      attemptsMade: 0,
+      maxAttempts: 5,
+    });
+    expect(exec.outcome).toBe('PERMANENT_FAILURE');
+    expect(exec.reason).toBe('POST_WRITE_REPLY_UNCONFIRMED');
+    expect(attempts.get(attemptId!).status).toBe(PublishAttemptStatus.RECONCILIATION_REQUIRED);
+    expect(reviews.get('rev-1').status).toBe(ReviewStatus.PUBLISH_QUEUED);
   });
 
   it('reconciles already-published remote Google reply without calling replyToReview', async () => {
@@ -1065,5 +1102,138 @@ describe('Module 7 Phase 4 — ReplyPublishingService & Legacy Guard', () => {
       ),
     ).rejects.toThrow(ForbiddenException);
     expect(apiClientMock.replyToReview).not.toHaveBeenCalled();
+  });
+
+  it('allows SUPER_ADMIN directPublish on unreplied reviews while blocking employees and duplicates', async () => {
+    await service.setLivePublishingEnabled(
+      'admin-super-1',
+      PlatformRole.SUPER_ADMIN,
+      true,
+    );
+    seedBaseReview({
+      status: ReviewStatus.AI_DRAFT_READY,
+      aiDraft: 'Old draft',
+      finalReply: null,
+      publishedReply: null,
+    });
+
+    await expect(
+      service.directPublish(userActor, 'rev-1', {
+        confirmed: true,
+        replyText: 'Employee cannot bypass approval',
+      }),
+    ).rejects.toThrow(ForbiddenException);
+
+    await expect(
+      service.directPublish(
+        {
+          kind: 'PLATFORM_ADMIN',
+          adminId: 'admin-non-super',
+          role: PlatformRole.PLATFORM_ADMIN,
+        },
+        'rev-1',
+        {
+          confirmed: true,
+          replyText: 'Non-SUPER_ADMIN admin cannot bypass approval',
+        },
+      ),
+    ).rejects.toThrow(ForbiddenException);
+
+    const res = await service.directPublish(superActor, 'rev-1', {
+      confirmed: true,
+      replyText: 'Thank you for sharing your experience with our team!',
+    });
+
+    expect(res.reviewId).toBe('rev-1');
+    expect(res.id).toBeTruthy();
+    expect(res.approvalSource).toBe(ApprovalSource.HUMAN);
+    const updated = reviews.get('rev-1');
+    expect(updated.status).toBe(ReviewStatus.PUBLISH_QUEUED);
+    expect(updated.finalReply).toBe(
+      'Thank you for sharing your experience with our team!',
+    );
+    expect(updated.approvalSource).toBe(ApprovalSource.HUMAN);
+    expect(queueMock.add).toHaveBeenCalledTimes(1);
+
+    // Already published review cannot be published a second time
+    updated.publishedReply = 'Already on Google';
+    updated.status = ReviewStatus.PUBLISHED;
+    await expect(
+      service.directPublish(superActor, 'rev-1', {
+        confirmed: true,
+        replyText: 'Duplicate attempt',
+      }),
+    ).rejects.toThrow(ConflictException);
+  });
+
+  it('blocks queued publication after Google confirms a reply was removed', async () => {
+    const review = seedBaseReview({
+      status: ReviewStatus.PUBLISHED,
+      publishedReply: 'Thank you Alice!',
+      autoPublishEligible: true,
+    });
+    const attempt = {
+      id: 'attempt-queued',
+      reviewId: review.id,
+      organizationId: review.organizationId,
+      locationId: review.locationId,
+      status: PublishAttemptStatus.QUEUED,
+      approvalSource: ApprovalSource.AUTOMATION,
+      replyTextSnapshot: 'Thank you Alice!',
+      reviewRevision: review.reviewRevision,
+      draftVersion: review.draftVersion,
+      maxAttempts: 5,
+    };
+    attempts.set(attempt.id, attempt);
+
+    await expect(
+      service.reconcileRemoteReviewState({
+        reviewId: review.id,
+        organizationId: review.organizationId,
+        locationId: review.locationId,
+        verifyRemote: async () => ({ exists: true, hasReply: false }),
+      }),
+    ).resolves.toBe('REMOTE_REPLY_REMOVED');
+
+    expect(review.publishedReply).toBeNull();
+    expect(review.autoRepublishBlocked).toBe(true);
+    expect(review.status).toBe(ReviewStatus.NEW);
+    expect(attempt.status).toBe(PublishAttemptStatus.BLOCKED);
+
+    await expect(service.executePublishJob(attempt.id)).resolves.toMatchObject({
+      outcome: 'SKIPPED',
+    });
+    expect(apiClientMock.replyToReview).not.toHaveBeenCalled();
+    expect(
+      audits.some((entry) => entry.details?.trigger === 'REMOTE_REPLY_REMOVED'),
+    ).toBe(true);
+  });
+
+  it('prevents auto-pilot from queuing a reply after remote-removal protection is set', async () => {
+    await service.setLivePublishingEnabled(
+      'admin-super-1',
+      PlatformRole.SUPER_ADMIN,
+      true,
+    );
+    const review = seedBaseReview({
+      status: ReviewStatus.PENDING_APPROVAL,
+      autoPublishEligible: true,
+      autoRepublishBlocked: true,
+    });
+
+    await expect(
+      service.enqueueAutoPilotPublish({
+        reviewId: review.id,
+        organizationId: review.organizationId,
+        locationId: review.locationId,
+        reviewRevision: review.reviewRevision,
+        draftVersion: review.draftVersion,
+        automationVersion: review.automationVersion,
+        replyText: 'Thank you Alice!',
+      }),
+    ).resolves.toEqual({ enqueued: false });
+
+    expect(attempts.size).toBe(0);
+    expect(queueMock.add).not.toHaveBeenCalled();
   });
 });

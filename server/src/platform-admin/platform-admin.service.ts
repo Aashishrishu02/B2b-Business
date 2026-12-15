@@ -954,19 +954,50 @@ export class PlatformAdminService {
       else verificationUnknownLocations++;
     }
 
-    const [allReviewsForScope, performanceRows] =
+    const dateReviewWhere: Prisma.ReviewWhereInput = {
+      locationId: { in: matchingLocationIds },
+      OR: [
+        { googleCreatedAt: { gte: dateRange.start, lte: dateRange.end } },
+        {
+          googleCreatedAt: null,
+          createdAt: { gte: dateRange.start, lte: dateRange.end },
+        },
+      ],
+    };
+
+    const [
+      allReviewAgg,
+      pendingReplies,
+      filteredReviewAgg,
+      dateFilteredPending,
+      performanceGroups,
+    ] =
       matchingLocationIds.length > 0
         ? await Promise.all([
-            this.prisma.review.findMany({
+            this.prisma.review.aggregate({
               where: { locationId: { in: matchingLocationIds } },
-              select: {
-                starRating: true,
-                publishedReply: true,
-                googleCreatedAt: true,
-                createdAt: true,
+              _count: { _all: true },
+              _sum: { starRating: true },
+            }),
+            this.prisma.review.count({
+              where: {
+                locationId: { in: matchingLocationIds },
+                publishedReply: null,
               },
             }),
-            this.prisma.locationPerformance.findMany({
+            this.prisma.review.aggregate({
+              where: dateReviewWhere,
+              _count: { _all: true },
+              _sum: { starRating: true },
+            }),
+            this.prisma.review.count({
+              where: {
+                ...dateReviewWhere,
+                publishedReply: null,
+              },
+            }),
+            this.prisma.locationPerformance.groupBy({
+              by: ['metricType'],
               where: {
                 locationId: { in: matchingLocationIds },
                 metricDate: {
@@ -974,76 +1005,66 @@ export class PlatformAdminService {
                   lte: dateRange.end,
                 },
               },
-              select: {
-                metricType: true,
-                value: true,
-              },
+              _sum: { value: true },
+              _count: { _all: true },
             }),
           ])
-        : [[], []];
+        : [
+            { _count: { _all: 0 }, _sum: { starRating: 0 } },
+            0,
+            { _count: { _all: 0 }, _sum: { starRating: 0 } },
+            0,
+            [],
+          ];
 
-    let reviewsTotal = 0;
-    let pendingReplies = 0;
-    let repliedCount = 0;
-    let ratingSum = 0;
+    const reviewsTotal = allReviewAgg._count._all;
+    const ratingSum = allReviewAgg._sum.starRating ?? 0;
+    const repliedCount = Math.max(0, reviewsTotal - pendingReplies);
 
-    let dateFilteredTotal = 0;
-    let dateFilteredPending = 0;
-    let dateFilteredReplied = 0;
-    let dateFilteredRatingSum = 0;
-
-    for (const review of allReviewsForScope) {
-      reviewsTotal++;
-      ratingSum += review.starRating;
-      if (review.publishedReply === null) pendingReplies++;
-      else repliedCount++;
-
-      const effectiveDate = review.googleCreatedAt ?? review.createdAt;
-      if (
-        effectiveDate.getTime() >= dateRange.start.getTime() &&
-        effectiveDate.getTime() <= dateRange.end.getTime()
-      ) {
-        dateFilteredTotal++;
-        dateFilteredRatingSum += review.starRating;
-        if (review.publishedReply === null) dateFilteredPending++;
-        else dateFilteredReplied++;
-      }
-    }
+    const dateFilteredTotal = filteredReviewAgg._count._all;
+    const dateFilteredRatingSum = filteredReviewAgg._sum.starRating ?? 0;
+    const dateFilteredReplied = Math.max(
+      0,
+      dateFilteredTotal - dateFilteredPending,
+    );
 
     let websiteClicks = 0;
     let phoneCalls = 0;
     let directionRequests = 0;
     let bookings = 0;
     let totalImpressions = 0;
+    let performanceRowCount = 0;
     let hasWebsiteData = false;
     let hasCallData = false;
     let hasDirectionData = false;
     let bookingsAvailable = false;
     let hasImpressionsData = false;
 
-    for (const row of performanceRows) {
-      switch (row.metricType) {
+    for (const group of performanceGroups) {
+      const value = group._sum.value ?? 0;
+      performanceRowCount += group._count._all;
+      switch (group.metricType) {
         case PerformanceMetricType.WEBSITE_CLICKS:
-          websiteClicks += row.value;
+          websiteClicks += value;
           hasWebsiteData = true;
           break;
         case PerformanceMetricType.CALL_CLICKS:
-          phoneCalls += row.value;
+          phoneCalls += value;
           hasCallData = true;
           break;
         case PerformanceMetricType.BUSINESS_DIRECTION_REQUESTS:
-          directionRequests += row.value;
+          directionRequests += value;
           hasDirectionData = true;
           break;
         case PerformanceMetricType.BUSINESS_BOOKINGS:
-          bookings += row.value;
+          bookings += value;
           bookingsAvailable = true;
           break;
         case PerformanceMetricType.BUSINESS_IMPRESSIONS_DESKTOP_MAPS:
         case PerformanceMetricType.BUSINESS_IMPRESSIONS_DESKTOP_SEARCH:
         case PerformanceMetricType.BUSINESS_IMPRESSIONS_MOBILE_MAPS:
         case PerformanceMetricType.BUSINESS_IMPRESSIONS_MOBILE_SEARCH:
-          totalImpressions += row.value;
+          totalImpressions += value;
           hasImpressionsData = true;
           break;
         default:
@@ -1139,14 +1160,14 @@ export class PlatformAdminService {
           startDate: dateRange.startDate,
           endDate: dateRange.endDate,
         },
-        metricsAvailable: performanceRows.length > 0,
+        metricsAvailable: performanceRowCount > 0,
         websiteClicks: hasWebsiteData ? websiteClicks : null,
         phoneCalls: hasCallData ? phoneCalls : null,
         directionRequests: hasDirectionData ? directionRequests : null,
         bookings: bookingsAvailable ? bookings : null,
         bookingsAvailable,
         totalImpressions: hasImpressionsData ? totalImpressions : null,
-        rowCount: performanceRows.length,
+        rowCount: performanceRowCount,
       },
       subscriptions: {
         active: activeSubscriptions,
@@ -3286,6 +3307,83 @@ export class PlatformAdminService {
           organizationId: conn.organizationId,
           googleEmail: conn.googleEmail,
           error: err instanceof Error ? err.message : 'Failed to queue sync',
+        });
+      }
+    }
+
+    return {
+      totalConnections: connections.length,
+      queuedCount: jobs.filter((j) => Boolean(j.syncJobId)).length,
+      jobs,
+    };
+  }
+
+  async retryPlatformFailedSync(
+    adminId: string,
+    role: PlatformRole,
+    params: { connectionId?: string; jobId?: string },
+  ) {
+    const scope = await this.permissionsService.resolvePlatformAccessScope(
+      adminId,
+      role,
+    );
+
+    const whereClause = {
+      organization: {
+        status: { not: OrganizationStatus.ARCHIVED },
+      },
+      status: GoogleConnectionStatus.ACTIVE,
+      ...(params.connectionId ? { id: params.connectionId } : {}),
+      ...(scope.unrestrictedBusinesses
+        ? {}
+        : { organizationId: { in: scope.assignedBusinessIds ?? [] } }),
+    };
+
+    const connections = await this.prisma.googleConnection.findMany({
+      where: whereClause,
+      select: { id: true, organizationId: true, googleEmail: true },
+    });
+
+    if (params.connectionId && connections.length === 0) {
+      throw new NotFoundException(
+        'Active Google connection not found in authorized scope',
+      );
+    }
+
+    const jobs: Array<{
+      connectionId: string;
+      organizationId: string;
+      googleEmail: string | null;
+      syncJobId?: string;
+      deduplicated?: boolean;
+      targetScopes?: unknown;
+      error?: string;
+    }> = [];
+
+    for (const conn of connections) {
+      try {
+        const queued = await this.gbpSyncQueueService.retryFailedScopes({
+          organizationId: conn.organizationId,
+          googleConnectionId: conn.id,
+          ...(params.jobId ? { jobId: params.jobId } : {}),
+        });
+        const meta = queued.metadata as Record<string, unknown> | null;
+        jobs.push({
+          connectionId: conn.id,
+          organizationId: conn.organizationId,
+          googleEmail: conn.googleEmail,
+          syncJobId: queued.id,
+          deduplicated:
+            queued.status === SyncJobStatus.RUNNING ||
+            Date.now() - queued.createdAt.getTime() > 2_000,
+          targetScopes: meta?.targetScopes,
+        });
+      } catch (err) {
+        jobs.push({
+          connectionId: conn.id,
+          organizationId: conn.organizationId,
+          googleEmail: conn.googleEmail,
+          error: err instanceof Error ? err.message : 'Failed to queue retry',
         });
       }
     }

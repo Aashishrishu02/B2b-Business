@@ -44,7 +44,7 @@ export function SubscriptionPage() {
       return { subscription, usage, plans, billingStatus };
     },
     [orgId, canManageOrg],
-    { enabled: Boolean(orgId) },
+    { enabled: Boolean(orgId), cacheKey: 'tenant-subscription' },
   );
 
   if (loading && !data) {

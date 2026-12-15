@@ -213,12 +213,23 @@ export function LocationsPage() {
             await reload();
             return;
           }
-          if (tracked.status === 'COMPLETED' || tracked.status === 'PARTIAL') {
+          if (tracked.status === 'COMPLETED') {
             setTrackedJob(null);
             setPolledState(null);
             setActionInfo(null);
             setActionSuccess(
               `Synchronized ${tracked.itemsProcessed} Google item(s) cleanly.`,
+            );
+            await reload();
+            return;
+          }
+          if (tracked.status === 'PARTIAL') {
+            setTrackedJob(null);
+            setPolledState(null);
+            setActionInfo(null);
+            setActionError(
+              tracked.errorMessage ??
+                'Partial synchronization completed with scope errors. Existing cached data was preserved.',
             );
             await reload();
             return;
@@ -449,20 +460,41 @@ export function LocationsPage() {
   };
 
   const handleSyncLocationProfile = async (locationId: string) => {
-    if (!orgId) return;
+    if (!orgId || hasActiveSyncJobs) return;
     setSyncingProfileId(locationId);
+    setTimedOutOrgId(null);
+    setPolledState(null);
     setActionError(null);
+    setActionInfo(null);
     setActionSuccess(null);
     try {
-      await googleApi.syncLocationProfile(orgId, locationId);
-      setActionSuccess(
-        'Location profile, reviews, media, posts, and metrics synchronized.',
-      );
+      const res = await googleApi.syncLocationProfile(orgId, locationId, true);
+      if (res && typeof res === 'object' && 'id' in res && typeof res.id === 'string') {
+        setTrackedJob({ orgId, jobId: res.id });
+        setActionInfo('Background sync queued for this location (reviews, media, posts & analytics).');
+      } else {
+        setActionSuccess('Location profile, reviews, media, posts, and metrics synchronized.');
+      }
       await Promise.all([reload(), reloadDetail()]);
     } catch (err) {
       setActionError(extractApiError(err).message);
     } finally {
       setSyncingProfileId(null);
+    }
+  };
+
+  const handleRetryFailedSync = async (locationId?: string) => {
+    if (!orgId || hasActiveSyncJobs) return;
+    setActionError(null);
+    setActionInfo(null);
+    setActionSuccess(null);
+    try {
+      const job = await googleApi.retryFailedSync(orgId, { locationId });
+      setTrackedJob({ orgId, jobId: job.id });
+      setActionInfo('Queued retry for failed sync scope(s). Previously synced data remains preserved.');
+      await reload();
+    } catch (err) {
+      setActionError(extractApiError(err).message);
     }
   };
 
@@ -496,12 +528,12 @@ export function LocationsPage() {
             <Button
               variant="secondary"
               size="sm"
-              isLoading={syncingLocations}
-              disabled={accounts.length === 0}
+              isLoading={syncingLocations || hasActiveSyncJobs}
+              disabled={accounts.length === 0 || hasActiveSyncJobs}
               onClick={() => void handleSyncLocations()}
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              Sync Locations
+              {hasActiveSyncJobs ? 'Sync Running…' : 'Sync Locations'}
             </Button>
           )}
           <div className="flex flex-wrap items-center gap-2">
@@ -568,7 +600,21 @@ export function LocationsPage() {
         );
       })()}
       {(error || actionError) && (
-        <Alert tone="error">{actionError ?? error}</Alert>
+        <Alert tone="error">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>{actionError ?? error}</span>
+            {canSync && !hasActiveSyncJobs && actionError && (
+              <Button
+                size="xs"
+                variant="secondary"
+                onClick={() => void handleRetryFailedSync(selectedLocationId ?? undefined)}
+              >
+                <RefreshCw className="h-3 w-3" />
+                Retry Failed Scopes
+              </Button>
+            )}
+          </div>
+        </Alert>
       )}
       {actionInfo && <Alert tone="info">{actionInfo}</Alert>}
       {actionSuccess && <Alert tone="success">{actionSuccess}</Alert>}
@@ -1079,11 +1125,12 @@ export function LocationsPage() {
               <Button
                 size="sm"
                 variant="secondary"
-                isLoading={syncingProfileId === selectedDetail.id}
+                isLoading={syncingProfileId === selectedDetail.id || hasActiveSyncJobs}
+                disabled={hasActiveSyncJobs}
                 onClick={() => void handleSyncLocationProfile(selectedDetail.id)}
               >
                 <RefreshCw className="h-3 w-3" />
-                Sync All
+                {hasActiveSyncJobs ? 'Syncing…' : 'Sync All'}
               </Button>
             )}
           </CardHeader>

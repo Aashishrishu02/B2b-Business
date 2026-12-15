@@ -2,6 +2,9 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Pie,
+  PieChart,
+  Cell,
   Legend,
   Line,
   LineChart,
@@ -49,7 +52,7 @@ export function SingleSeriesChart({
 
   return (
     <div style={{ height, width: '100%', minWidth: 0 }}>
-      <ResponsiveContainer width="100%" height="100%">
+      <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={180} debounce={50}>
         {kind === 'line' ? (
           <LineChart data={rows} margin={{ top: 8, right: 14, left: -12, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#ECEEF1" />
@@ -122,7 +125,7 @@ export function MultiSeriesLineChart({
 
   return (
     <div style={{ height, width: '100%', minWidth: 0 }}>
-      <ResponsiveContainer width="100%" height="100%">
+      <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={180} debounce={50}>
         <LineChart data={rows} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#ECEEF1" />
           <XAxis
@@ -180,7 +183,7 @@ export function MultiSeriesBarChart({
 
   return (
     <div style={{ height, width: '100%', minWidth: 0 }}>
-      <ResponsiveContainer width="100%" height="100%">
+      <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={180} debounce={50}>
         <BarChart data={rows} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#ECEEF1" />
           <XAxis
@@ -201,6 +204,55 @@ export function MultiSeriesBarChart({
             <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} radius={[4, 4, 0, 0]} />
           ))}
         </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+
+export function DonutChart({
+  rows,
+  height = 280,
+  emptyLabel = 'No records available in this period.',
+}: {
+  rows: ChartPoint[];
+  height?: number;
+  emptyLabel?: string;
+}) {
+  const colors = ['#5E6AD2', '#0D9488', '#F59E0B', '#EF4444', '#94A3B8'];
+  const valid = rows.filter(r => Number.isFinite(r.value) && r.value > 0);
+  const total = valid.reduce((sum, row) => sum + row.value, 0);
+
+  if (!total) {
+    return (
+      <div className="flex h-44 items-center justify-center rounded-lg border border-dashed border-[#E5E7EB] px-4 text-center text-xs text-[#6B7280]">
+        {emptyLabel}
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative min-w-0" style={{ height }}>
+      <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+        <PieChart>
+          <Pie
+            data={valid}
+            dataKey="value"
+            nameKey="name"
+            cx="50%"
+            cy="45%"
+            innerRadius="53%"
+            outerRadius="78%"
+            paddingAngle={3}
+            stroke="none"
+          >
+            {valid.map((row, i) => (
+              <Cell key={row.name} fill={colors[i % colors.length]} />
+            ))}
+          </Pie>
+          <Tooltip contentStyle={tooltipStyle} />
+          <Legend wrapperStyle={{ fontSize: '12px' }} />
+        </PieChart>
       </ResponsiveContainer>
     </div>
   );

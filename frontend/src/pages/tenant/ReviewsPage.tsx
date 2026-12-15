@@ -165,7 +165,7 @@ export function ReviewsPage() {
       return { locations, reviewsRes, aiStatus, usage };
     },
     [orgId, locationId, ratingFilter, unansweredOnly, searchQuery, page, effectivePerms],
-    { enabled: Boolean(orgId) },
+    { enabled: Boolean(orgId), cacheKey: 'tenant-reviews' },
   );
 
   const aiJobIsRunning = Boolean(

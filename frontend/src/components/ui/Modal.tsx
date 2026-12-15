@@ -38,14 +38,14 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17181C]/35 backdrop-blur-[2px] p-3 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#17181C]/35 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
       onClick={onClose}
     >
       <div
-        className={`flex max-h-[90vh] w-full flex-col rounded-[12px] border border-[#E5E7EB] bg-white shadow-[0_16px_48px_rgba(23,24,28,0.14)] ${sizeClass}`}
+        className={`flex max-h-[92dvh] w-full flex-col rounded-t-[14px] border border-[#E5E7EB] bg-white shadow-[0_16px_48px_rgba(23,24,28,0.14)] sm:max-h-[90dvh] sm:rounded-[12px] ${sizeClass}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-start justify-between border-b border-[#ECEEF1] px-5 py-4">
@@ -69,7 +69,7 @@ export function Modal({
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div className="overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">{children}</div>
       </div>
     </div>
   );

@@ -1,6 +1,4 @@
-import {MediaStudio} from './MediaStudio';
-import {PostsStudio} from './PostsStudio';
-import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
+import { Suspense, lazy, useEffect, useState, type CSSProperties, type FormEvent } from 'react';
 import {
   Activity,
   ArrowLeft,
@@ -18,7 +16,9 @@ import {
   Phone,
   Power,
   RefreshCw,
+  Send,
   Settings,
+  Sparkles,
   Star,
   Users,
 } from 'lucide-react';
@@ -28,17 +28,22 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { platformApi } from '../../api/client';
 import { extractApiError } from '../../api/errors';
+
+const MediaStudio = lazy(() =>
+  import('./MediaStudio').then((m) => ({ default: m.MediaStudio })),
+);
+const PostsStudio = lazy(() =>
+  import('./PostsStudio').then((m) => ({ default: m.PostsStudio })),
+);
+const SingleSeriesChart = lazy(() =>
+  import('../tenant/AnalyticsCharts').then((m) => ({
+    default: m.SingleSeriesChart,
+  })),
+);
 import { platformApiService } from '../../api/platform.api';
+import { replyPublishingApi } from '../../api/reply-publishing.api';
 import { BusinessFormModal } from '../../components/platform/BusinessFormModal';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
@@ -58,10 +63,13 @@ import {
 } from '../../constants/permissions';
 import { LoadingState } from '../../components/ui/LoadingState';
 import { Modal } from '../../components/ui/Modal';
+import { useToast } from '../../components/ui/toast-context';
 import { usePlatformAuth } from '../../contexts/platform-auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
 import { cn } from '../../lib/cn';
+import { invalidateSwrPrefix } from '../../lib/query-cache';
 import {
+  type BrandTone,
   GoogleConnectionStatus,
   OrganizationStatus,
   SubscriptionStatus,
@@ -158,6 +166,11 @@ export function PlatformBusinessDetailPage({
     admin,
     PERMISSION_KEYS.BILLING_MANAGE_SUBSCRIPTION,
   );
+  const toast = useToast();
+  const isSuperAdmin = admin?.role === 'SUPER_ADMIN';
+  const canAiGenerate = hasPlatformPermission(admin, PERMISSION_KEYS.AI_GENERATE);
+  const canReplyReview = hasPlatformPermission(admin, PERMISSION_KEYS.REVIEWS_REPLY);
+  const canPublishReply = hasPlatformPermission(admin, PERMISSION_KEYS.REVIEWS_PUBLISH);
 
   const rawTab = forcedTab ?? searchParams.get('tab') as BusinessTabId | null;
   const activeTab: BusinessTabId = TABS.some((t) => t.id === rawTab)
@@ -165,10 +178,14 @@ export function PlatformBusinessDetailPage({
     : 'overview';
 
   useEffect(() => {
-    if (businessId && businessId !== activeBusinessId) {
+    if (
+      businessId &&
+      businessId !== activeBusinessId &&
+      businesses.some((b) => b.id === businessId)
+    ) {
       selectBusiness(businessId);
     }
-  }, [businessId, activeBusinessId, selectBusiness]);
+  }, [businessId, activeBusinessId, businesses, selectBusiness]);
 
   const setTab = (tab: BusinessTabId) => {
     if (forcedTab) {
@@ -176,9 +193,11 @@ export function PlatformBusinessDetailPage({
       else if (tab === 'reviews') navigate('/reviews');
       else if (tab === 'posts') navigate('/posts');
       else if (tab === 'media') navigate('/media');
-      else if (tab === 'analytics') navigate('/analytics');
+      else if (tab === 'analytics') {
+        if (businessId) navigate(`/businesses/${businessId}?tab=analytics`);
+      }
       else if (tab === 'settings') navigate('/settings');
-      else navigate(`/businesses/${businessId}?tab=${tab}`);
+      else if (businessId) navigate(`/businesses/${businessId}?tab=${tab}`);
       return;
     }
     setSearchParams({ tab });
@@ -189,6 +208,15 @@ export function PlatformBusinessDetailPage({
   const [statusBusy, setStatusBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+
+  // Reviews inline reply studio states
+  const [openReplyReviewId, setOpenReplyReviewId] = useState<string | null>(null);
+  const [reviewDrafts, setReviewDrafts] = useState<Record<string, string>>({});
+  const [reviewPrevDrafts, setReviewPrevDrafts] = useState<Record<string, string>>({});
+  const [reviewTones, setReviewTones] = useState<Record<string, BrandTone>>({});
+  const [busyReviewId, setBusyReviewId] = useState<string | null>(null);
+  const [confirmPublishReviewId, setConfirmPublishReviewId] = useState<string | null>(null);
+  const [gateEnabling, setGateEnabling] = useState(false);
 
   // Filter states for child tabs
   const [locSearch, setLocSearch] = useState('');
@@ -214,11 +242,12 @@ export function PlatformBusinessDetailPage({
         activeLocationId ? { locationId: activeLocationId } : undefined,
       );
     },
-    [businessId, activeLocationId, activeTab],
+    [businessId, activeLocationId],
     {
       enabled:
         Boolean(businessId) &&
         (activeTab === 'overview' || activeTab === 'settings'),
+      cacheKey: 'biz-overview',
     },
   );
 
@@ -229,11 +258,12 @@ export function PlatformBusinessDetailPage({
         ...(locSearch.trim() ? { search: locSearch.trim() } : {}),
       });
     },
-    [businessId, locSearch, activeTab],
+    [businessId, locSearch],
     {
       enabled:
         Boolean(businessId) &&
         (activeTab === 'locations' || activeTab === 'settings'),
+      cacheKey: 'biz-locations',
     },
   );
 
@@ -256,10 +286,166 @@ export function PlatformBusinessDetailPage({
       revRating,
       revUnanswered,
       activeLocationId,
-      activeTab,
     ],
-    { enabled: Boolean(businessId) && activeTab === 'reviews' },
+    { enabled: Boolean(businessId) && activeTab === 'reviews', cacheKey: 'biz-reviews' },
   );
+
+  const replyControlsQuery = useAsyncQuery(
+    () => replyPublishingApi.getControls('platform'),
+    [businessId],
+    { enabled: activeTab === 'reviews', cacheKey: 'biz-reply-controls' },
+  );
+
+  const handleEnableReviewPublishing = async () => {
+    if (!isSuperAdmin) return;
+    setGateEnabling(true);
+    try {
+      await replyPublishingApi.setControl(
+        'reviewReplies',
+        true,
+        'Enabled manually from Business Reviews',
+      );
+      await replyControlsQuery.reload();
+      toast.success('Live Google review reply publishing enabled');
+    } catch (err) {
+      toast.error(extractApiError(err).message);
+    } finally {
+      setGateEnabling(false);
+    }
+  };
+
+  const getReviewDraftValue = (rev: { id: string; finalReply?: string | null; aiDraft?: string | null }) =>
+    reviewDrafts[rev.id] ?? rev.finalReply ?? rev.aiDraft ?? '';
+
+  const handleReviewGenerateAi = async (
+    rev: { id: string; finalReply?: string | null; aiDraft?: string | null },
+    regenerate: boolean,
+  ) => {
+    if (!businessId) return;
+    const prevDraft = getReviewDraftValue(rev);
+    setBusyReviewId(rev.id);
+    setOpenReplyReviewId(rev.id);
+    try {
+      const res = await platformApi.post<{
+        data: { aiDraft: string; aiDraftModel?: string };
+      }>(`/platform/google/${businessId}/reviews/${rev.id}/generate-draft`, {
+        tone: reviewTones[rev.id] ?? 'PROFESSIONAL',
+        ...(regenerate ? { regenerateReason: 'User requested regeneration' } : {}),
+      });
+      if (prevDraft.trim()) {
+        setReviewPrevDrafts((prev) => ({ ...prev, [rev.id]: prevDraft }));
+      }
+      setReviewDrafts((prev) => ({ ...prev, [rev.id]: res.data.data.aiDraft }));
+      toast.success(
+        `AI reply generated${res.data.data.aiDraftModel ? ` (${res.data.data.aiDraftModel})` : ''}`,
+      );
+      void reviewsQuery.reload();
+    } catch (err) {
+      toast.error(extractApiError(err).message);
+    } finally {
+      setBusyReviewId((cur) => (cur === rev.id ? null : cur));
+    }
+  };
+
+  const handleReviewSaveDraft = async (
+    rev: { id: string; finalReply?: string | null; aiDraft?: string | null },
+    submitForApproval: boolean,
+  ) => {
+    if (!businessId) return;
+    const text = getReviewDraftValue(rev).trim();
+    if (!text) return;
+    setBusyReviewId(rev.id);
+    try {
+      await platformApi.post(`/platform/google/${businessId}/reviews/${rev.id}/save-draft`, {
+        draft: text,
+        submitForApproval,
+      });
+      toast.success(submitForApproval ? 'Submitted for approval' : 'Reply draft saved');
+      await reviewsQuery.reload();
+      invalidateSwrPrefix('analytics');
+    } catch (err) {
+      toast.error(extractApiError(err).message);
+    } finally {
+      setBusyReviewId((cur) => (cur === rev.id ? null : cur));
+    }
+  };
+
+  const handleReviewDirectPublish = async (rev: {
+    id: string;
+    finalReply?: string | null;
+    aiDraft?: string | null;
+    reviewRevision?: number;
+  }) => {
+    const text = getReviewDraftValue(rev).trim();
+    if (!text) {
+      toast.error('Write or generate a reply before publishing.');
+      return;
+    }
+    setBusyReviewId(rev.id);
+    setConfirmPublishReviewId(null);
+    try {
+      await replyPublishingApi.directPublish(rev.id, {
+        confirmed: true,
+        replyText: text,
+        ...(typeof rev.reviewRevision === 'number'
+          ? { expectedReviewRevision: rev.reviewRevision }
+          : {}),
+      });
+      let finalStatus: string | null = null;
+      let finalError: string | null = null;
+      for (let i = 0; i < 8; i += 1) {
+        const statusRes = await replyPublishingApi.getReviewPublishingStatus('platform', rev.id);
+        finalStatus = statusRes.review.status;
+        finalError = statusRes.review.lastPublishError ?? statusRes.attempts[0]?.lastErrorMessage ?? null;
+        if (
+          finalStatus === 'PUBLISHED' ||
+          finalStatus === 'FAILED' ||
+          finalStatus === 'RECONCILIATION_REQUIRED' ||
+          statusRes.review.publishedReply
+        ) {
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 1200));
+      }
+      await reviewsQuery.reload();
+      invalidateSwrPrefix('analytics');
+      if (finalStatus === 'PUBLISHED') {
+        toast.success('Reply published to Google Business Profile & verified');
+      } else if (finalStatus === 'FAILED' || finalStatus === 'RECONCILIATION_REQUIRED') {
+        toast.error(finalError || 'Publishing failed — check review status or reconcile');
+      } else {
+        toast.info('Reply queued for Google publishing; refresh shortly for final verification.');
+      }
+    } catch (err) {
+      toast.error(extractApiError(err).message);
+    } finally {
+      setBusyReviewId((cur) => (cur === rev.id ? null : cur));
+    }
+  };
+
+  const handleReviewEmployeePublish = async (rev: {
+    id: string;
+    reviewRevision?: number;
+    draftVersion?: number;
+    automationVersion?: number;
+  }) => {
+    setBusyReviewId(rev.id);
+    try {
+      await replyPublishingApi.requestPublish('platform', rev.id, {
+        confirmed: true,
+        expectedReviewRevision: rev.reviewRevision ?? 1,
+        expectedDraftVersion: rev.draftVersion ?? 1,
+        expectedAutomationVersion: rev.automationVersion ?? 1,
+      });
+      toast.success('Approved reply queued for Google publishing');
+      await reviewsQuery.reload();
+      invalidateSwrPrefix('analytics');
+    } catch (err) {
+      toast.error(extractApiError(err).message);
+    } finally {
+      setBusyReviewId((cur) => (cur === rev.id ? null : cur));
+    }
+  };
 
   const analyticsQuery = useAsyncQuery(
     async () => {
@@ -269,8 +455,8 @@ export function PlatformBusinessDetailPage({
         datePreset: analyticsDatePreset,
       });
     },
-    [businessId, activeLocationId, analyticsDatePreset, activeTab],
-    { enabled: Boolean(businessId) && activeTab === 'analytics' },
+    [businessId, activeLocationId, analyticsDatePreset],
+    { enabled: Boolean(businessId) && activeTab === 'analytics', cacheKey: 'biz-analytics' },
   );
 
   const teamQuery = useAsyncQuery(
@@ -278,8 +464,8 @@ export function PlatformBusinessDetailPage({
       if (!businessId) return null;
       return platformApiService.listBusinessMembers(businessId);
     },
-    [businessId, activeTab],
-    { enabled: Boolean(businessId) && activeTab === 'team' },
+    [businessId],
+    { enabled: Boolean(businessId) && activeTab === 'team', cacheKey: 'biz-team' },
   );
 
   const subscriptionQuery = useAsyncQuery(
@@ -291,8 +477,8 @@ export function PlatformBusinessDetailPage({
       ]);
       return { subDetails, plans };
     },
-    [businessId, activeTab],
-    { enabled: Boolean(businessId) && activeTab === 'subscription' },
+    [businessId],
+    { enabled: Boolean(businessId) && activeTab === 'subscription', cacheKey: 'biz-subscription' },
   );
 
   const activityQuery = useAsyncQuery(
@@ -303,8 +489,8 @@ export function PlatformBusinessDetailPage({
         limit: 20,
       });
     },
-    [businessId, activityPage, activeTab],
-    { enabled: Boolean(businessId) && activeTab === 'activity' },
+    [businessId, activityPage],
+    { enabled: Boolean(businessId) && activeTab === 'activity', cacheKey: 'biz-activity' },
   );
 
   const overview = overviewQuery.data;
@@ -911,7 +1097,35 @@ export function PlatformBusinessDetailPage({
               </label>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-3">
+            {replyControlsQuery.data?.emergencyStop?.active && (
+              <Alert tone="error">
+                Global Emergency Stop is active:{' '}
+                {replyControlsQuery.data.emergencyStop.reason || 'Review reply publishing is paused.'}
+              </Alert>
+            )}
+            {!replyControlsQuery.data?.emergencyStop?.active &&
+              replyControlsQuery.data &&
+              !replyControlsQuery.data.gates.reviewReplies.effectiveEnabled && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-xs text-[#92400E]">
+                  <span>
+                    <strong>Live Google review replies are paused</strong>
+                    {replyControlsQuery.data.gates.reviewReplies.envEnabled === false
+                      ? ' — set LIVE_GBP_PUBLISH_ENABLED=true on the backend server and restart.'
+                      : ' — enable review reply publishing to publish directly to Google.'}
+                  </span>
+                  {isSuperAdmin &&
+                    replyControlsQuery.data.gates.reviewReplies.envEnabled !== false && (
+                      <Button
+                        size="sm"
+                        isLoading={gateEnabling}
+                        onClick={() => void handleEnableReviewPublishing()}
+                      >
+                        Enable Live Review Replies
+                      </Button>
+                    )}
+                </div>
+              )}
             {reviewsQuery.error && (
               <Alert tone="error">{reviewsQuery.error}</Alert>
             )}
@@ -965,6 +1179,250 @@ export function PlatformBusinessDetailPage({
                         AI Draft: {rev.aiDraft}
                       </div>
                     )}
+                    {!rev.publishedReply && rev.lastPublishError && (
+                      <div className="mt-2 rounded border border-[#FECACA] bg-[#FEF2F2] p-2 text-[11px] text-[#991B1B]">
+                        Last publish error: {rev.lastPublishError}
+                      </div>
+                    )}
+                    {!rev.publishedReply && (() => {
+                      const isExpanded =
+                        openReplyReviewId === rev.id ||
+                        reviewDrafts[rev.id] !== undefined;
+                      const draftValue = getReviewDraftValue(rev);
+                      const revBusy = busyReviewId === rev.id;
+                      const gateEnabled = Boolean(
+                        replyControlsQuery.data?.gates.reviewReplies.effectiveEnabled &&
+                          !replyControlsQuery.data?.emergencyStop?.active,
+                      );
+                      const gateTitle = replyControlsQuery.data?.emergencyStop?.active
+                        ? 'Emergency Stop active'
+                        : !replyControlsQuery.data?.gates.reviewReplies.effectiveEnabled
+                          ? replyControlsQuery.data?.gates.reviewReplies.envEnabled === false
+                            ? 'LIVE_GBP_PUBLISH_ENABLED is false on backend'
+                            : 'Enable Live Review Replies above to publish'
+                          : 'Publish reply directly to Google Business Profile';
+
+                      return (
+                        <div className="mt-2.5 space-y-2 border-t border-[#F3F4F6] pt-2.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                              size="sm"
+                              variant={isExpanded ? 'secondary' : 'primary'}
+                              disabled={revBusy}
+                              onClick={() =>
+                                setOpenReplyReviewId((cur) => (cur === rev.id ? null : rev.id))
+                              }
+                            >
+                              <Pencil className="h-3 w-3" />
+                              {isExpanded
+                                ? 'Hide Reply Editor'
+                                : draftValue.trim()
+                                  ? 'Edit & Publish Reply'
+                                  : 'Write Reply'}
+                            </Button>
+                            {canAiGenerate && (
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                isLoading={revBusy}
+                                disabled={revBusy}
+                                onClick={() =>
+                                  void handleReviewGenerateAi(rev, Boolean(rev.aiDraft))
+                                }
+                              >
+                                <Sparkles className="h-3 w-3" />
+                                {rev.aiDraft ? 'Regenerate AI Reply' : 'Generate AI Reply'}
+                              </Button>
+                            )}
+                            {isSuperAdmin && draftValue.trim() && (
+                              confirmPublishReviewId === rev.id ? (
+                                <>
+                                  <Button
+                                    size="sm"
+                                    disabled={!canPublishReply || !gateEnabled || revBusy}
+                                    isLoading={revBusy}
+                                    onClick={() => void handleReviewDirectPublish(rev)}
+                                  >
+                                    <Send className="h-3 w-3" />
+                                    Confirm Live Publish
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    disabled={revBusy}
+                                    onClick={() => setConfirmPublishReviewId(null)}
+                                  >
+                                    Cancel
+                                  </Button>
+                                </>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  disabled={!canPublishReply || !gateEnabled || revBusy}
+                                  title={gateTitle}
+                                  onClick={() => setConfirmPublishReviewId(rev.id)}
+                                >
+                                  <Send className="h-3 w-3" />
+                                  Publish Reply
+                                </Button>
+                              )
+                            )}
+                            {!isSuperAdmin && rev.status === 'APPROVED' && canPublishReply && (
+                              <Button
+                                size="sm"
+                                disabled={!gateEnabled || revBusy}
+                                isLoading={revBusy}
+                                onClick={() => void handleReviewEmployeePublish(rev)}
+                              >
+                                <Send className="h-3 w-3" />
+                                Publish Approved Reply
+                              </Button>
+                            )}
+                          </div>
+
+                          {isExpanded && (
+                            <div className="space-y-2 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <label className="flex items-center gap-2 text-[11px] font-medium text-[#374151]">
+                                  Tone
+                                  <select
+                                    value={reviewTones[rev.id] ?? 'PROFESSIONAL'}
+                                    onChange={(e) =>
+                                      setReviewTones((prev) => ({
+                                        ...prev,
+                                        [rev.id]: e.target.value as BrandTone,
+                                      }))
+                                    }
+                                    className="h-7 rounded border border-[#D1D5DB] bg-white px-2 text-[11px]"
+                                  >
+                                    <option value="PROFESSIONAL">Professional</option>
+                                    <option value="WARM">Warm &amp; Friendly</option>
+                                    <option value="CONCISE">Concise</option>
+                                    <option value="EMPATHETIC">Empathetic</option>
+                                    <option value="APOLOGETIC">Apologetic</option>
+                                  </select>
+                                </label>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  {reviewPrevDrafts[rev.id] && (
+                                    <Button
+                                      size="sm"
+                                      variant="secondary"
+                                      disabled={revBusy}
+                                      onClick={() => {
+                                        const restore = reviewPrevDrafts[rev.id];
+                                        setReviewDrafts((prev) => ({ ...prev, [rev.id]: restore }));
+                                        setReviewPrevDrafts((prev) => {
+                                          const next = { ...prev };
+                                          delete next[rev.id];
+                                          return next;
+                                        });
+                                      }}
+                                    >
+                                      Undo
+                                    </Button>
+                                  )}
+                                  {canAiGenerate && (
+                                    <Button
+                                      size="sm"
+                                      variant="secondary"
+                                      disabled={revBusy}
+                                      onClick={() =>
+                                        void handleReviewGenerateAi(
+                                          rev,
+                                          Boolean(rev.aiDraft || draftValue.trim()),
+                                        )
+                                      }
+                                    >
+                                      <Sparkles className="h-3 w-3" />
+                                      {draftValue.trim() ? 'Regenerate' : 'Generate AI Reply'}
+                                    </Button>
+                                  )}
+                                </div>
+                              </div>
+                              <textarea
+                                rows={3}
+                                value={draftValue}
+                                onChange={(e) =>
+                                  setReviewDrafts((prev) => ({
+                                    ...prev,
+                                    [rev.id]: e.target.value,
+                                  }))
+                                }
+                                placeholder="Write a response or generate one with AI..."
+                                className="w-full rounded-md border border-[#D1D5DB] bg-white p-2 text-xs text-[#17181C]"
+                              />
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    disabled={!canReplyReview || !draftValue.trim() || revBusy}
+                                    onClick={() => void handleReviewSaveDraft(rev, false)}
+                                  >
+                                    Save Draft
+                                  </Button>
+                                  {isSuperAdmin ? (
+                                    confirmPublishReviewId === rev.id ? (
+                                      <>
+                                        <Button
+                                          size="sm"
+                                          disabled={!canPublishReply || !gateEnabled || revBusy}
+                                          isLoading={revBusy}
+                                          onClick={() => void handleReviewDirectPublish(rev)}
+                                        >
+                                          <Send className="h-3 w-3" />
+                                          Confirm Live Publish
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          variant="secondary"
+                                          disabled={revBusy}
+                                          onClick={() => setConfirmPublishReviewId(null)}
+                                        >
+                                          Cancel
+                                        </Button>
+                                      </>
+                                    ) : (
+                                      <Button
+                                        size="sm"
+                                        disabled={
+                                          !canPublishReply ||
+                                          !gateEnabled ||
+                                          !draftValue.trim() ||
+                                          revBusy
+                                        }
+                                        title={gateTitle}
+                                        onClick={() => setConfirmPublishReviewId(rev.id)}
+                                      >
+                                        <Send className="h-3 w-3" />
+                                        Publish Reply
+                                      </Button>
+                                    )
+                                  ) : (
+                                    <Button
+                                      size="sm"
+                                      disabled={!canReplyReview || !draftValue.trim() || revBusy}
+                                      onClick={() => void handleReviewSaveDraft(rev, true)}
+                                    >
+                                      <Send className="h-3 w-3" />
+                                      Submit for Approval
+                                    </Button>
+                                  )}
+                                </div>
+                                {!isSuperAdmin && (
+                                  <Link
+                                    to="/approval-queue"
+                                    className="text-[11px] font-medium text-[#5E6AD2] hover:underline"
+                                  >
+                                    Approval Queue →
+                                  </Link>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 ))}
                 {(reviewsQuery.data?.meta?.totalPages ?? 1) > 1 && (
@@ -1001,9 +1459,17 @@ export function PlatformBusinessDetailPage({
       )}
 
       {/* TAB 4: POSTS */}
-      {activeTab === 'posts' && <PostsStudio businessId={businessId!} locationId={activeLocationId} />}
+      {activeTab === 'posts' && (
+        <Suspense fallback={<LoadingState label="Loading Posts Studio..." />}>
+          <PostsStudio businessId={businessId!} locationId={activeLocationId} />
+        </Suspense>
+      )}
 
-      {activeTab === 'media' && <MediaStudio businessId={businessId!} locationId={activeLocationId} />}
+      {activeTab === 'media' && (
+        <Suspense fallback={<LoadingState label="Loading Media Studio..." />}>
+          <MediaStudio businessId={businessId!} locationId={activeLocationId} />
+        </Suspense>
+      )}
 
       {activeTab === 'analytics' && (
         <div className="space-y-6">
@@ -1041,7 +1507,11 @@ export function PlatformBusinessDetailPage({
             </div>
           </div>
           {analyticsQuery.error && (
-            <Alert tone="error">{analyticsQuery.error}</Alert>
+            <Alert tone={analyticsQuery.data ? 'warning' : 'error'}>
+              {analyticsQuery.data
+                ? `Showing last loaded analytics (refresh issue: ${analyticsQuery.error})`
+                : analyticsQuery.error}
+            </Alert>
           )}
           {analyticsQuery.loading && !analyticsQuery.data ? (
             <LoadingState label="Loading analytics..." />
@@ -1054,34 +1524,18 @@ export function PlatformBusinessDetailPage({
                   </CardHeader>
                   <CardContent>
                     {analyticsQuery.data.dashboard.totalReviews > 0 ? (
-                      <div className="h-60 w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <BarChart
-                            data={analyticsQuery.data.dashboard.ratingDistribution.map(
-                              (r) => ({
-                                rating: `${r.rating}★`,
-                                count: r.count,
-                              }),
-                            )}
-                          >
-                            <CartesianGrid
-                              strokeDasharray="3 3"
-                              stroke="#ECEEF1"
-                            />
-                            <XAxis
-                              dataKey="rating"
-                              tick={{ fill: '#6B7280', fontSize: 11 }}
-                            />
-                            <YAxis tick={{ fill: '#6B7280', fontSize: 11 }} />
-                            <Tooltip />
-                            <Bar
-                              dataKey="count"
-                              fill="#5E6AD2"
-                              radius={[4, 4, 0, 0]}
-                            />
-                          </BarChart>
-                        </ResponsiveContainer>
-                      </div>
+                      <Suspense fallback={<LoadingState label="Loading chart..." />}>
+                        <SingleSeriesChart
+                          kind="bar"
+                          height={240}
+                          rows={analyticsQuery.data.dashboard.ratingDistribution.map(
+                            (r) => ({
+                              name: `${r.rating}★`,
+                              value: r.count,
+                            }),
+                          )}
+                        />
+                      </Suspense>
                     ) : (
                       <EmptyState
                         icon={Star}

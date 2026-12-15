@@ -77,7 +77,10 @@ export class ApprovalQueueService {
     actor: AutomationActor,
     filters?: { organizationId?: string; locationId?: string },
   ) {
-    const scopeWhere = await this.buildScopedWhere(actor, filters ?? {});
+    const scopeWhere = {
+      ...(await this.buildScopedWhere(actor, filters ?? {})),
+      remoteDeletedAt: null,
+    };
 
     const [grouped, autoPilotEligible] = await Promise.all([
       this.prisma.review.groupBy({
@@ -111,10 +114,13 @@ export class ApprovalQueueService {
   }
 
   async listQueue(actor: AutomationActor, query: ListApprovalQueueDto) {
-    const scopeWhere = await this.buildScopedWhere(actor, {
-      organizationId: query.organizationId,
-      locationId: query.locationId,
-    });
+    const scopeWhere = {
+      ...(await this.buildScopedWhere(actor, {
+        organizationId: query.organizationId,
+        locationId: query.locationId,
+      })),
+      remoteDeletedAt: null,
+    };
 
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;

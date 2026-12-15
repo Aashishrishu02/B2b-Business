@@ -332,7 +332,7 @@ export class AnalyticsService {
         ? [[], [], [], [], [], null, [], [], [], [], null]
         : await Promise.all([
             this.db.review.findMany({
-              where,
+              where: { ...where, remoteDeletedAt: null },
               select: {
                 id: true,
                 locationId: true,
@@ -352,7 +352,17 @@ export class AnalyticsService {
               },
             }),
             this.db.businessPost.findMany({
-              where,
+              where: {
+                AND: [
+                  where,
+                  {
+                    OR: [
+                      { state: null },
+                      { state: { not: 'REMOTE_DELETED' } },
+                    ],
+                  },
+                ],
+              },
               select: {
                 id: true,
                 locationId: true,

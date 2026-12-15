@@ -4,6 +4,7 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios';
 import type { ApiSuccessResponse, AuthTokens } from '../types/api';
+import { clearPrivateQueryCache } from '../lib/query-cache';
 
 export const API_BASE_URL = (
   import.meta.env.VITE_API_URL || 'http://localhost:5001/api/v1'
@@ -19,6 +20,7 @@ const PLATFORM_REFRESH_KEY = 'meridian_platform_refresh_token';
 const cacheClearers = new Set<() => void>();
 export function clearAuthorizedQueryCache(): void {
   cacheClearers.forEach(clear => clear());
+  clearPrivateQueryCache();
 }
 
 export const tenantTokenStorage = {
@@ -102,8 +104,8 @@ function createAuthApiClient(options: {
   cacheClearers.add(clear);
   instance.defaults.adapter = (config) => {
     if (config.method !== 'get') {
-      clearAuthorizedQueryCache();
-      return transport(config).finally(clearAuthorizedQueryCache);
+      clear();
+      return transport(config).finally(clear);
     }
     if (config.responseType === 'blob' || /\/(auth|me)(\/|$|\?)/.test(config.url || '')) return transport(config);
     const key = JSON.stringify([config.baseURL, config.url, config.params, config.headers.toJSON(), config.responseType]);
@@ -137,6 +139,16 @@ function createAuthApiClient(options: {
     const token = options.getAccessToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+      if (typeof config.headers.delete === 'function') {
+        config.headers.delete('Content-Type');
+      } else {
+        delete config.headers['Content-Type'];
+      }
+      if (!config.timeout || config.timeout < 60_000) {
+        config.timeout = 60_000;
+      }
     }
     return config;
   });

@@ -634,6 +634,42 @@ export class GoogleController {
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-organization-id', required: true })
   @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_EDIT)
+  @Post('sync-retry-failed')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Retry only failed GBP sync scopes from a partial or failed sync job' })
+  async retryFailedSync(
+    @CurrentOrganization() org: OrganizationContext,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: { connectionId?: string; locationId?: string; jobId?: string },
+  ) {
+    if (body.locationId) {
+      await this.accessPolicy.assertLocationPermission(
+        org,
+        user.id,
+        body.locationId,
+        'canSync',
+      );
+    } else {
+      const allowed = await this.accessPolicy.canSyncClient(org, user.id, null);
+      if (!allowed) {
+        throw new ForbiddenException(
+          'You do not have permission to retry organization synchronization',
+        );
+      }
+    }
+    return this.syncQueueService.retryFailedScopes({
+      organizationId: org.organizationId,
+      googleConnectionId: body.connectionId,
+      locationId: body.locationId,
+      jobId: body.jobId,
+      triggeredByUserId: user.id,
+    });
+  }
+
+  @ApiBearerAuth()
+  @ApiHeader({ name: 'x-organization-id', required: true })
+  @UseGuards(OrganizationMemberGuard, TenantPermissionsGuard)
   @RequirePermissions(PERMISSION_KEYS.LOCATIONS_VIEW)
   @Get('locations/:locationId')
   @ApiParam({ name: 'locationId', format: 'uuid' })

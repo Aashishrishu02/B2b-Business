@@ -22,11 +22,22 @@ import {
   YAxis,
 } from 'recharts';
 import {
+  replyPublishingApi,
+  type PublishingControlFeature,
+  type PublishingControlsState,
+} from '../../api/reply-publishing.api';
+import {
   automationOverviewApi,
   type AutomationDateRange,
   type AutomationOverviewResponse,
   type AutomationTimelineItem,
 } from '../../api/automation-overview.api';
+import {
+  buildSwrKey,
+  isSwrFresh,
+  readSwrCache,
+  writeSwrCache,
+} from '../../lib/query-cache';
 import { extractApiError } from '../../api/errors';
 import { googleApi } from '../../api/google.api';
 import { platformApiService } from '../../api/platform.api';
@@ -113,6 +124,8 @@ export function AutomationOverviewPage() {
     null,
   );
   const [timeline, setTimeline] = useState<AutomationTimelineItem[]>([]);
+  const [pubControls, setPubControls] = useState<PublishingControlsState | null>(null);
+  const [togglingFeature, setTogglingFeature] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -158,36 +171,67 @@ export function AutomationOverviewPage() {
     const controller = new AbortController();
     abortRef.current = controller;
 
-    setLoading(true);
-    setError(null);
+    const swrKey = buildSwrKey('automation-overview', [
+      mode,
+      selectedOrgId,
+      effectiveLocationId,
+      dateRange,
+      canViewLogs,
+      actorSearch.trim(),
+    ]);
+    const cached = readSwrCache<{
+      overview: AutomationOverviewResponse;
+      timeline: AutomationTimelineItem[];
+    }>(swrKey);
+
+    if (cached) {
+      setOverview(cached.data.overview);
+      setTimeline(cached.data.timeline);
+      setLoading(false);
+      setError(null);
+    } else {
+      setLoading(true);
+      setError(null);
+    }
+
     try {
       const params = {
         organizationId: selectedOrgId || undefined,
         locationId: effectiveLocationId || undefined,
         dateRange,
       };
-      const [ovRes, tlRes] = await Promise.all([
-        automationOverviewApi.getOverview(mode, params, controller.signal),
-        canViewLogs
-          ? automationOverviewApi
-              .getTimeline(
-                mode,
-                {
-                  ...params,
-                  actorSearch: actorSearch.trim() || undefined,
-                  limit: 25,
-                },
-                controller.signal,
-              )
-              .catch(() => ({ items: [] }))
-          : Promise.resolve({ items: [] }),
-      ]);
+      const ctrlReq = replyPublishingApi.getControls(mode).catch(() => null);
+      const dataReq =
+        cached && isSwrFresh(cached)
+          ? Promise.resolve(null)
+          : Promise.all([
+              automationOverviewApi.getOverview(mode, params, controller.signal),
+              canViewLogs
+                ? automationOverviewApi
+                    .getTimeline(
+                      mode,
+                      {
+                        ...params,
+                        actorSearch: actorSearch.trim() || undefined,
+                        limit: 25,
+                      },
+                      controller.signal,
+                    )
+                    .catch(() => ({ items: [] as AutomationTimelineItem[] }))
+                : Promise.resolve({ items: [] as AutomationTimelineItem[] }),
+            ]);
+      const [bundle, ctrlRes] = await Promise.all([dataReq, ctrlReq]);
       if (controller.signal.aborted) return;
-      setOverview(ovRes);
-      setTimeline(tlRes.items);
+      if (bundle) {
+        const [ovRes, tlRes] = bundle;
+        writeSwrCache(swrKey, { overview: ovRes, timeline: tlRes.items });
+        setOverview(ovRes);
+        setTimeline(tlRes.items);
+      }
+      if (ctrlRes) setPubControls(ctrlRes);
     } catch (err) {
       if (controller.signal.aborted) return;
-      setError(extractApiError(err).message);
+      if (!cached) setError(extractApiError(err).message);
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
@@ -548,6 +592,73 @@ export function AutomationOverviewPage() {
               </div>
             </CardContent>
           </Card>
+
+          {pubControls && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-sm">
+                  <ShieldCheck className="h-4 w-4 text-[#5E6AD2]" />
+                  Granular Live Google Publishing Gates
+                </CardTitle>
+                <CardDescription>
+                  Fail-closed module controls (requires LIVE_GBP_PUBLISH_ENABLED=true and SUPER_ADMIN activation).
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {(
+                  [
+                    ['reviewReplies', 'Review Reply Publishing'],
+                    ['posts', 'Google Posts Publishing'],
+                    ['media', 'Google Media Upload'],
+                    ['scheduledPosts', 'Scheduled Posts'],
+                    ['postAutoPilot', 'Posts Auto-Pilot'],
+                  ] as Array<[PublishingControlFeature, string]>
+                ).map(([feature, label]) => {
+                  const gate = pubControls.gates[feature];
+                  const isSuperAdmin = isPlatformMode && platformAuth.admin?.role === 'SUPER_ADMIN';
+                  return (
+                    <div key={feature} className="rounded-lg border border-[#E5E7EB] p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-[#374151]">{label}</span>
+                        <Badge tone={gate?.effectiveEnabled ? 'success' : 'warning'}>
+                          {gate?.effectiveEnabled ? 'ENABLED' : 'DISABLED'}
+                        </Badge>
+                      </div>
+                      <p className="mt-1 text-[11px] text-[#6B7280]">
+                        Env: {gate?.envEnabled ? 'ON' : 'OFF'} · Config: {gate?.configEnabled ? 'ON' : 'OFF'}
+                      </p>
+                      {isSuperAdmin && (
+                        <div className="mt-2">
+                          <Button
+                            size="sm"
+                            variant={gate?.configEnabled ? 'secondary' : 'primary'}
+                            disabled={togglingFeature === feature}
+                            onClick={async () => {
+                              try {
+                                setTogglingFeature(feature);
+                                const next = await replyPublishingApi.setControl(
+                                  feature,
+                                  !gate?.configEnabled,
+                                  `Updated by ${platformAuth.admin?.email || 'SUPER_ADMIN'}`,
+                                );
+                                setPubControls(next);
+                              } catch (err) {
+                                setError(extractApiError(err).message);
+                              } finally {
+                                setTogglingFeature(null);
+                              }
+                            }}
+                          >
+                            {gate?.configEnabled ? 'Disable Gate' : 'Enable Gate'}
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </CardContent>
+            </Card>
+          )}
 
           {/* Review Analytics & Trends */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

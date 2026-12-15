@@ -228,7 +228,7 @@ export function PlatformUserManagementPage() {
       setCatalog(catRes);
     }
     return usersRes;
-  }, [accountKindFilter, businessFilter, page, search, statusFilter]);
+  }, [accountKindFilter, businessFilter, page, search, statusFilter], { cacheKey: 'platform-users-directory' });
 
   const users = directoryData?.items ?? [];
   const totalUsers = directoryData?.meta?.total ?? users.length;

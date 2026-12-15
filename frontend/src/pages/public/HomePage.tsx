@@ -64,7 +64,7 @@ export function HomePage() {
                   <span>Internal Multi-Business GBP Platform</span>
                 </span>
 
-                <h1 className="mt-5 text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-[#17181C] sm:text-5xl">
+                <h1 className="mt-5 text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-[#17181C] sm:text-5xl">
                   Manage every business.{' '}
                   <span className="text-[#5E6AD2]">Build every reputation.</span>
                 </h1>

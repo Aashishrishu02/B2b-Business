@@ -179,7 +179,7 @@ export function DashboardPage() {
       return googleApi.getDashboard(orgId);
     },
     [orgId],
-    { enabled: Boolean(orgId) },
+    { enabled: Boolean(orgId), cacheKey: 'tenant-dashboard-gbp' },
   );
 
   const {
@@ -196,7 +196,7 @@ export function DashboardPage() {
       return { status, connections, clients };
     },
     [orgId, isAgency, canViewLocations, canViewBusinesses],
-    { enabled: Boolean(orgId) },
+    { enabled: Boolean(orgId), cacheKey: 'tenant-dashboard-workspace' },
   );
 
   const {
@@ -209,7 +209,7 @@ export function DashboardPage() {
       return canViewLocations ? googleApi.listSyncJobs(orgId) : [];
     },
     [orgId, canViewLocations],
-    { enabled: Boolean(orgId) },
+    { enabled: Boolean(orgId), cacheKey: 'tenant-dashboard-sync-jobs' },
   );
 
   const effectiveSyncJobs =

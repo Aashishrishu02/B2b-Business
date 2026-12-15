@@ -155,7 +155,7 @@ export function AiAssistantPage() {
       };
     },
     [orgId, locationId, effectivePerms],
-    { enabled: Boolean(orgId) },
+    { enabled: Boolean(orgId), cacheKey: 'tenant-ai-assistant' },
   );
 
   const aiJobIsRunning = Boolean(activeJob && isAiJobActiveStatus(activeJob.status));

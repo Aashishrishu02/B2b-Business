@@ -43,7 +43,9 @@ import type { AutomationActor } from './automation-settings.service.js';
 import {
   ListPublishingHistoryDto,
   RequestPublishDto,
+  DirectPublishReplyDto,
   ToggleLivePublishingDto,
+  TogglePublishingControlDto,
 } from './dto/reply-publishing.dto.js';
 import { ReplyPublishingService } from './reply-publishing.service.js';
 
@@ -113,6 +115,37 @@ export class PlatformPublishingController {
     );
   }
 
+  @Get('controls')
+  @RequirePermissions(PERMISSION_KEYS.REVIEWS_VIEW)
+  @ApiOperation({ summary: 'Get granular live GBP publishing controls across modules' })
+  getControls() {
+    return this.publishingService.getAllPublishingControls();
+  }
+
+  @Post('controls')
+  @PlatformRoles(PlatformRole.SUPER_ADMIN)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Enable or disable granular live GBP publishing gate (SUPER_ADMIN only)',
+  })
+  setControl(
+    @CurrentPlatformAdmin() admin: AuthenticatedPlatformAdmin,
+    @Body() dto: TogglePublishingControlDto,
+    @Req() req: RequestWithContext,
+  ) {
+    return this.publishingService.setPublishingControl(
+      admin.id,
+      admin.role,
+      dto.feature,
+      dto.enabled,
+      dto.reason,
+      {
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+      },
+    );
+  }
+
   @Post('reviews/:reviewId/request')
   @RequirePermissions(PERMISSION_KEYS.REVIEWS_PUBLISH)
   @HttpCode(HttpStatus.OK)
@@ -125,6 +158,27 @@ export class PlatformPublishingController {
     @Req() req: RequestWithContext,
   ) {
     return this.publishingService.requestPublish(
+      toPlatformActor(admin, req),
+      reviewId,
+      dto,
+    );
+  }
+
+  @Post('reviews/:reviewId/direct-publish')
+  @PlatformRoles(PlatformRole.SUPER_ADMIN)
+  @RequirePermissions(PERMISSION_KEYS.REVIEWS_PUBLISH)
+  @HttpCode(HttpStatus.OK)
+  @ApiParam({ name: 'reviewId', format: 'uuid' })
+  @ApiOperation({
+    summary: 'Directly publish a review reply as SUPER_ADMIN without intermediate approval steps',
+  })
+  directPublish(
+    @CurrentPlatformAdmin() admin: AuthenticatedPlatformAdmin,
+    @Param('reviewId', ParseUUIDPipe) reviewId: string,
+    @Body() dto: DirectPublishReplyDto,
+    @Req() req: RequestWithContext,
+  ) {
+    return this.publishingService.directPublish(
       toPlatformActor(admin, req),
       reviewId,
       dto,
@@ -239,6 +293,13 @@ export class TenantPublishingController {
   @ApiOperation({ summary: 'Get global live GBP reply publishing activation state' })
   getLiveStatus() {
     return this.publishingService.getLivePublishingStatus();
+  }
+
+  @Get('controls')
+  @RequirePermissions(PERMISSION_KEYS.REVIEWS_VIEW)
+  @ApiOperation({ summary: 'Get granular live GBP publishing controls across modules' })
+  getControls() {
+    return this.publishingService.getAllPublishingControls();
   }
 
   @Post('reviews/:reviewId/request')

@@ -135,9 +135,15 @@ export class GbpSyncService {
     lockKey: string,
     ttlSeconds = 45,
     conflictMessage = 'A sync operation for this Google resource is already in progress. Please wait for it to complete.',
+    required = false,
   ): Promise<() => Promise<void>> {
     const client = this.redisService?.getClient();
     if (!client) {
+      if (required) {
+        throw new ConflictException(
+          'Distributed GBP synchronization lock is unavailable',
+        );
+      }
       return async () => undefined;
     }
 
@@ -221,8 +227,9 @@ export class GbpSyncService {
 
     const releaseLock = await this.acquireSyncLock(
       `gbp:sync-lock:accounts:${organizationId}:${connectionId}`,
-      45,
+      900,
       'An account sync for this Google connection is already in progress. Please wait for it to finish.',
+      options?.isBackgroundJob,
     );
 
     try {
@@ -533,6 +540,13 @@ export class GbpSyncService {
         continue;
       }
 
+      const releaseLock = await this.acquireSyncLock(
+        `gbp:sync-lock:locations:${organizationId}:${account.id}`,
+        900,
+        'A location profile sync for this Google account is already in progress.',
+        options?.isBackgroundJob,
+      );
+
       try {
         const auth = await this.oauthService.getAuthorizedClient(
           organizationId,
@@ -726,6 +740,8 @@ export class GbpSyncService {
             isBackgroundJob: options?.isBackgroundJob,
           });
         }
+      } finally {
+        await releaseLock();
       }
     }
 
@@ -742,7 +758,7 @@ export class GbpSyncService {
     options?: GbpSyncExecutionOptions,
   ) {
     const location = await this.prisma.location.findFirst({
-      where: { id: locationId, organizationId },
+      where: { id: locationId, organizationId, isActive: true },
       include: {
         googleAccount: true,
       },
@@ -762,15 +778,50 @@ export class GbpSyncService {
       organizationId,
       location.googleAccount.googleConnectionId,
     );
+    const releaseLock = await this.acquireSyncLock(
+      `gbp:sync-lock:reviews:${organizationId}:${location.id}`,
+      900,
+      'A review sync for this Google location is already in progress.',
+      options?.isBackgroundJob,
+    );
 
     let pageToken: string | undefined;
+    const seenPageTokens = new Set<string>();
+    const seenReviewIds = new Set<string>();
     let totalFetched = 0;
     let newlyInserted = 0;
     let latestAverageRating: number | null = null;
     let latestTotalCount: number | null = null;
+    let remoteDeleted = 0;
+    let remoteRepliesRemoved = 0;
+    const remoteReviews = new Map<
+      string,
+      Awaited<ReturnType<GbpApiClientService['getReview']>>
+    >();
 
     try {
+      const localReviews = await this.prisma.review.findMany({
+        where: {
+          organizationId,
+          locationId: location.id,
+          remoteDeletedAt: null,
+        },
+        select: {
+          id: true,
+          googleReviewId: true,
+          publishedReply: true,
+          status: true,
+        },
+      });
+
       do {
+        if (pageToken) {
+          if (seenPageTokens.has(pageToken)) {
+            throw new Error('Repeated Google review pagination token');
+          }
+          seenPageTokens.add(pageToken);
+        }
+
         const page = await this.apiClient.listReviews(
           auth,
           location.googleAccount.accountResourceName,
@@ -788,7 +839,13 @@ export class GbpSyncService {
         for (const rev of page.reviews ?? []) {
           const googleReviewId =
             rev.reviewId ?? (rev.name ? extractLocationId(rev.name) : null);
-          if (!googleReviewId) continue;
+          if (!googleReviewId) {
+            throw new Error('Google returned a review without an identifier');
+          }
+
+          remoteReviews.set(googleReviewId, rev);
+          if (seenReviewIds.has(googleReviewId)) continue;
+          seenReviewIds.add(googleReviewId);
 
           const starRating = STAR_RATING_MAP[rev.starRating ?? ''] ?? 0;
           const replyComment = rev.reviewReply?.comment ?? null;
@@ -979,6 +1036,54 @@ export class GbpSyncService {
         pageToken = page.nextPageToken ?? undefined;
       } while (pageToken);
 
+      for (const localReview of localReviews) {
+        const googleReviewId = localReview.googleReviewId;
+        if (!googleReviewId) continue;
+
+        const listedReview = remoteReviews.get(googleReviewId);
+        const hadPublishedReply =
+          localReview.publishedReply !== null ||
+          localReview.status === ReviewStatus.PUBLISHED;
+        if (listedReview?.reviewReply?.comment?.trim() || (!hadPublishedReply && listedReview)) {
+          continue;
+        }
+
+        if (!this.replyPublishingService) {
+          throw new Error(
+            'Reply publishing reconciliation is unavailable; refusing to mutate review state',
+          );
+        }
+
+        const result =
+          await this.replyPublishingService.reconcileRemoteReviewState({
+            reviewId: localReview.id,
+            organizationId,
+            locationId: location.id,
+            verifyRemote: async () => {
+              try {
+                const verified = await this.apiClient.getReview(
+                  auth,
+                  location.googleAccount.accountResourceName,
+                  location.googleLocationId,
+                  googleReviewId,
+                );
+                return {
+                  exists: true,
+                  hasReply: Boolean(verified.reviewReply?.comment?.trim()),
+                };
+              } catch (error) {
+                if (parseGoogleApiError(error).statusCode === 404) {
+                  return { exists: false, hasReply: false };
+                }
+                throw error;
+              }
+            },
+          });
+
+        if (result === 'REMOTE_DELETED') remoteDeleted++;
+        if (result === 'REMOTE_REPLY_REMOVED') remoteRepliesRemoved++;
+      }
+
       const now = new Date();
       await this.prisma.$transaction([
         this.prisma.location.update({
@@ -1038,6 +1143,8 @@ export class GbpSyncService {
         locationId: location.id,
         totalFetched,
         newlyInserted,
+        remoteDeleted,
+        remoteRepliesRemoved,
         averageRating: latestAverageRating,
         totalReviewCount: latestTotalCount,
       };
@@ -1054,6 +1161,8 @@ export class GbpSyncService {
         locationId: location.id,
         isBackgroundJob: options?.isBackgroundJob,
       });
+    } finally {
+      await releaseLock();
     }
   }
 
@@ -1063,7 +1172,7 @@ export class GbpSyncService {
     options?: GbpSyncExecutionOptions,
   ) {
     const location = await this.prisma.location.findFirst({
-      where: { id: locationId, organizationId },
+      where: { id: locationId, organizationId, isActive: true },
       include: { googleAccount: true },
     });
 
@@ -1077,8 +1186,15 @@ export class GbpSyncService {
       organizationId,
       location.googleAccount.googleConnectionId,
     );
+    const releaseLock = await this.acquireSyncLock(
+      `gbp:sync-lock:media:${organizationId}:${location.id}`,
+      900,
+      'A media sync for this Google location is already in progress.',
+      options?.isBackgroundJob,
+    );
 
     try {
+      const syncStartedAt = new Date();
       const mediaItems = await this.apiClient.listMedia(
         auth,
         location.googleAccount.accountResourceName,
@@ -1127,9 +1243,125 @@ export class GbpSyncService {
         synced++;
       }
 
+      let mediaReconciled = 0;
+
+      const prefix =
+        `${location.googleAccount.accountResourceName}/locations/${location.googleLocationId}/media/`;
+
+      if (mediaItems.every((item) => item.name?.startsWith(prefix))) {
+        const remoteNames = new Set(mediaItems.map((item) => item.name));
+
+        const candidates = await this.prisma.businessMedia.findMany({
+          where: {
+            organizationId,
+            locationId: location.id,
+            googleMediaName: { startsWith: prefix },
+            updatedAt: { lt: syncStartedAt },
+          },
+          select: {
+            id: true,
+            googleMediaName: true,
+            updatedAt: true,
+          },
+          orderBy: { updatedAt: 'asc' },
+        });
+
+        const missing = candidates
+          .filter((item) => !remoteNames.has(item.googleMediaName))
+          .slice(0, 10);
+
+        for (const item of missing) {
+          try {
+            await this.apiClient.getMediaItem(
+              auth,
+              item.googleMediaName,
+            );
+            continue;
+          } catch (error: unknown) {
+            const err = error as {
+              response?: { status?: number };
+            };
+
+            if (err.response?.status !== 404) throw error;
+          }
+
+          const removedCount = await this.prisma.$transaction(async (tx) => {
+            const removed = await tx.businessMedia.deleteMany({
+              where: {
+                id: item.id,
+                organizationId,
+                locationId: location.id,
+                googleMediaName: item.googleMediaName,
+                updatedAt: item.updatedAt,
+              },
+            });
+
+            if (!removed.count) return 0;
+
+            const assets = await tx.mediaAsset.findMany({
+              where: {
+                organizationId,
+                locationId: location.id,
+                metadata: {
+                  path: ['googleMediaName'],
+                  equals: item.googleMediaName,
+                },
+              },
+            });
+
+            for (const asset of assets) {
+              const meta = asset.metadata;
+
+              if (!meta || typeof meta !== 'object' ||
+                  Array.isArray(meta)) {
+                throw new Error('Invalid linked media metadata');
+              }
+
+              const history = Array.isArray(meta.history)
+                ? meta.history
+                : [];
+
+              const updated = await tx.mediaAsset.updateMany({
+                where: {
+                  id: asset.id,
+                  organizationId,
+                  locationId: location.id,
+                  metadata: { equals: meta },
+                },
+                data: {
+                  metadata: {
+                    ...meta,
+                    publishStatus: 'DELETED_FROM_GOOGLE',
+                    googleMediaName: null,
+                    googleUrl: null,
+                    thumbnailUrl: null,
+                    history: [
+                      ...history,
+                      {
+                        action: 'Remote photo deletion detected during sync',
+                        googleMediaName: item.googleMediaName,
+                        at: new Date().toISOString(),
+                      },
+                    ],
+                  },
+                },
+              });
+
+              if (updated.count !== 1) {
+                throw new Error('Media metadata changed during reconciliation');
+              }
+            }
+
+            return removed.count;
+          });
+
+          mediaReconciled += removedCount;
+        }
+      }
+
       await invalidateAnalyticsCache(this.redisService);
 
-      return { locationId: location.id, mediaSynced: synced };
+      return { locationId: location.id, mediaSynced: synced, mediaReconciled };
     } catch (error) {
       throw await this.handleGoogleSyncError(error, {
         operation: 'media.list',
@@ -1138,6 +1370,8 @@ export class GbpSyncService {
         locationId: location.id,
         isBackgroundJob: options?.isBackgroundJob,
       });
+    } finally {
+      await releaseLock();
     }
   }
 
@@ -1147,7 +1381,7 @@ export class GbpSyncService {
     options?: GbpSyncExecutionOptions,
   ) {
     const location = await this.prisma.location.findFirst({
-      where: { id: locationId, organizationId },
+      where: { id: locationId, organizationId, isActive: true },
       include: { googleAccount: true },
     });
 
@@ -1161,8 +1395,15 @@ export class GbpSyncService {
       organizationId,
       location.googleAccount.googleConnectionId,
     );
+    const releaseLock = await this.acquireSyncLock(
+      `gbp:sync-lock:posts:${organizationId}:${location.id}`,
+      900,
+      'A posts sync for this Google location is already in progress.',
+      options?.isBackgroundJob,
+    );
 
     try {
+      const syncStartedAt = new Date();
       const posts = await this.apiClient.listLocalPosts(
         auth,
         location.googleAccount.accountResourceName,
@@ -1215,9 +1456,81 @@ export class GbpSyncService {
         synced++;
       }
 
+      // Reconcile only previously known live Google posts.
+      // Never reconcile an incomplete or malformed listing.
+      let reconciled = 0;
+
+      const prefix =
+        `${location.googleAccount.accountResourceName}/locations/${location.googleLocationId}/localPosts/`;
+
+      if (posts.every((post) => post.name?.startsWith(prefix))) {
+        const remoteNames = new Set(posts.map((post) => post.name));
+
+        const candidates = await this.prisma.businessPost.findMany({
+          where: {
+            organizationId,
+            locationId: location.id,
+            state: 'LIVE',
+            demoPublished: false,
+            scheduledAt: null,
+            googlePostName: { startsWith: prefix },
+            updatedAt: { lt: syncStartedAt },
+          },
+          select: {
+            id: true,
+            googlePostName: true,
+            updatedAt: true,
+          },
+          orderBy: { updatedAt: 'asc' },
+        });
+
+        const missing = candidates
+          .filter((post) => !remoteNames.has(post.googlePostName))
+          .slice(0, 10);
+
+        for (const post of missing) {
+          try {
+            await this.apiClient.getLocalPost(
+              auth,
+              post.googlePostName,
+            );
+          } catch (error: unknown) {
+            const err = error as {
+              response?: { status?: number };
+            };
+
+            // Only an independently confirmed HTTP 404 is accepted.
+            if (err.response?.status !== 404) {
+              throw error;
+            }
+
+            const result = await this.prisma.businessPost.updateMany({
+              where: {
+                id: post.id,
+                organizationId,
+                locationId: location.id,
+                googlePostName: post.googlePostName,
+                state: 'LIVE',
+                scheduledAt: null,
+                updatedAt: post.updatedAt,
+              },
+              data: {
+                state: 'REMOTE_DELETED',
+              },
+            });
+
+            reconciled += result.count;
+          }
+        }
+      }
+
       await invalidateAnalyticsCache(this.redisService);
 
-      return { locationId: location.id, postsSynced: synced };
+      return {
+        locationId: location.id,
+        postsSynced: synced,
+        postsReconciled: reconciled,
+      };
     } catch (error) {
       throw await this.handleGoogleSyncError(error, {
         operation: 'localPosts.list',
@@ -1226,6 +1539,8 @@ export class GbpSyncService {
         locationId: location.id,
         isBackgroundJob: options?.isBackgroundJob,
       });
+    } finally {
+      await releaseLock();
     }
   }
 
@@ -1236,7 +1551,7 @@ export class GbpSyncService {
     options?: GbpSyncExecutionOptions,
   ) {
     const location = await this.prisma.location.findFirst({
-      where: { id: locationId, organizationId },
+      where: { id: locationId, organizationId, isActive: true },
       include: { googleAccount: true },
     });
 
@@ -1249,6 +1564,12 @@ export class GbpSyncService {
     const auth = await this.oauthService.getAuthorizedClient(
       organizationId,
       location.googleAccount.googleConnectionId,
+    );
+    const releaseLock = await this.acquireSyncLock(
+      `gbp:sync-lock:performance:${organizationId}:${location.id}`,
+      900,
+      'A performance sync for this Google location is already in progress.',
+      options?.isBackgroundJob,
     );
 
     const endDate = new Date();
@@ -1287,6 +1608,7 @@ export class GbpSyncService {
                 Date.UTC(d.year, d.month - 1, d.day, 0, 0, 0, 0),
               );
               const value = Number(dv.value ?? 0);
+              if (!Number.isSafeInteger(value) || value < 0) continue;
 
               await this.prisma.locationPerformance.upsert({
                 where: {
@@ -1331,6 +1653,10 @@ export class GbpSyncService {
             );
           await upsertPerformanceSeries(optionalResponse);
         } catch (optionalErr) {
+          const parsed = parseGoogleApiError(optionalErr);
+          if (parsed.statusCode !== 400 && parsed.statusCode !== 404) {
+            throw optionalErr;
+          }
           this.logger.debug(
             `Optional BUSINESS_BOOKINGS metric unavailable for ${location.googleResourceName}: ${
               optionalErr instanceof Error ? optionalErr.message : 'unsupported'
@@ -1350,6 +1676,8 @@ export class GbpSyncService {
         locationId: location.id,
         isBackgroundJob: options?.isBackgroundJob,
       });
+    } finally {
+      await releaseLock();
     }
   }
 
@@ -1619,9 +1947,16 @@ export class GbpSyncService {
         },
         _count: {
           select: {
-            reviews: true,
+            reviews: { where: { remoteDeletedAt: null } },
             mediaItems: true,
-            posts: true,
+            posts: {
+              where: {
+                OR: [
+                  { state: null },
+                  { state: { not: 'REMOTE_DELETED' } },
+                ],
+              },
+            },
           },
         },
       },
@@ -1663,6 +1998,12 @@ export class GbpSyncService {
           take: 24,
         },
         posts: {
+          where: {
+            OR: [
+              { state: null },
+              { state: { not: 'REMOTE_DELETED' } },
+            ],
+          },
           orderBy: { googleCreatedAt: 'desc' },
           take: 10,
         },
@@ -1673,9 +2014,16 @@ export class GbpSyncService {
         syncCheckpoints: true,
         _count: {
           select: {
-            reviews: true,
+            reviews: { where: { remoteDeletedAt: null } },
             mediaItems: true,
-            posts: true,
+            posts: {
+              where: {
+                OR: [
+                  { state: null },
+                  { state: { not: 'REMOTE_DELETED' } },
+                ],
+              },
+            },
           },
         },
       },
@@ -1779,6 +2127,7 @@ export class GbpSyncService {
     const { page, limit, skip, take } = this.database.buildPagination(params);
 
     const where: Prisma.ReviewWhereInput = {
+      remoteDeletedAt: null,
       location: { organizationId: params.organizationId },
       ...(params.locationId
         ? { locationId: params.locationId }
@@ -1859,6 +2208,7 @@ export class GbpSyncService {
         : {}),
     };
     const reviewFilter: Prisma.ReviewWhereInput = {
+      remoteDeletedAt: null,
       location: { organizationId },
       ...(!scope.unrestricted && scope.allowedLocationIds !== null
         ? { locationId: { in: scope.allowedLocationIds } }
@@ -1903,7 +2253,7 @@ export class GbpSyncService {
           lastProfileSyncAt: true,
           lastReviewSyncAt: true,
           _count: {
-            select: { reviews: true },
+            select: { reviews: { where: { remoteDeletedAt: null } } },
           },
         },
         orderBy: { name: 'asc' },

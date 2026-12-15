@@ -22,6 +22,12 @@ import {
 import { extractApiError } from '../../api/errors';
 import { googleApi } from '../../api/google.api';
 import { platformApiService } from '../../api/platform.api';
+import {
+  buildSwrKey,
+  isSwrFresh,
+  readSwrCache,
+  writeSwrCache,
+} from '../../lib/query-cache';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -190,23 +196,51 @@ export function AutomationSettingsPage() {
       setLoading(false);
       return;
     }
-    setLoading(true);
-    setError(null);
+    const swrKey = buildSwrKey('automation-settings', [
+      isPlatformMode,
+      selectedOrgId,
+      selectedLocationId,
+      canViewLogs,
+    ]);
+    type CachedAutoSettings = {
+      orgData: OrganizationAutomationResponse;
+      locations: Array<{ id: string; name: string }>;
+      locData: EffectiveLocationPolicy | null;
+      history: AutomationPolicyHistoryItem[];
+    };
+    const cached = readSwrCache<CachedAutoSettings>(swrKey);
+    if (cached) {
+      setOrgData(cached.data.orgData);
+      setLocations(cached.data.locations);
+      setLocData(cached.data.locData);
+      setHistory(cached.data.history);
+      if (cached.data.locData) hydrateFormFromLocation(cached.data.locData);
+      else hydrateFormFromOrg(cached.data.orgData);
+      setLoading(false);
+      setError(null);
+    } else {
+      setLoading(true);
+      setError(null);
+    }
     try {
-      const [orgSettings, emergency, locList] = await Promise.all([
+      const emergency = await automationApi.getEmergencyStop(isPlatformMode);
+      setEmergencyStop(emergency);
+      if (cached && isSwrFresh(cached)) return;
+
+      const [orgSettings, locList] = await Promise.all([
         automationApi.getOrganizationSettings(isPlatformMode, selectedOrgId),
-        automationApi.getEmergencyStop(isPlatformMode),
         isPlatformMode
           ? platformApiService.listBusinessLocations(selectedOrgId)
           : googleApi.listLocations(selectedOrgId),
       ]);
 
+      const mappedLocs = locList.map((l) => ({ id: l.id, name: l.name }));
       setOrgData(orgSettings);
-      setEmergencyStop(emergency);
-      setLocations(locList.map((l) => ({ id: l.id, name: l.name })));
+      setLocations(mappedLocs);
 
+      let locSettings: EffectiveLocationPolicy | null = null;
       if (selectedLocationId && locList.some((l) => l.id === selectedLocationId)) {
-        const locSettings = await automationApi.getLocationSettings(
+        locSettings = await automationApi.getLocationSettings(
           isPlatformMode,
           selectedOrgId,
           selectedLocationId,
@@ -219,18 +253,22 @@ export function AutomationSettingsPage() {
         hydrateFormFromOrg(orgSettings);
       }
 
-      if (canViewLogs) {
-        const logs = await automationApi.getPolicyHistory(
-          isPlatformMode,
-          selectedOrgId,
-          selectedLocationId || undefined,
-        );
-        setHistory(logs);
-      } else {
-        setHistory([]);
-      }
+      const logs = canViewLogs
+        ? await automationApi.getPolicyHistory(
+            isPlatformMode,
+            selectedOrgId,
+            selectedLocationId || undefined,
+          )
+        : [];
+      setHistory(logs);
+      writeSwrCache(swrKey, {
+        orgData: orgSettings,
+        locations: mappedLocs,
+        locData: locSettings,
+        history: logs,
+      });
     } catch (err) {
-      setError(extractApiError(err).message);
+      if (!cached) setError(extractApiError(err).message);
     } finally {
       setLoading(false);
     }

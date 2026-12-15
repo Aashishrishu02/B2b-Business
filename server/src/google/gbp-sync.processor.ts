@@ -12,6 +12,7 @@ import {
   Optional,
 } from '@nestjs/common';
 import { type Job, type Queue, UnrecoverableError } from 'bullmq';
+import { randomUUID } from 'node:crypto';
 import { invalidateAnalyticsCache } from '../analytics/analytics-cache.util.js';
 import { QuotaExceededException } from '../common/exceptions/app.exceptions.js';
 import {
@@ -32,8 +33,16 @@ import {
   sanitizeGoogleErrorForLog,
   toNestGoogleException,
 } from './gbp-error.util.js';
-import type { SyncScope } from './google-sync-health.util.js';
+import {
+  extractJobScopeOutcomes,
+  type SyncScope,
+} from './google-sync-health.util.js';
 import { GbpSyncService } from './gbp-sync.service.js';
+
+export interface GbpSyncProgressMetadata {
+  completedScopes?: SyncScope[];
+  completedLocationScopes?: Record<string, SyncScope[]>;
+}
 
 export interface GbpSyncJobPayload {
   syncJobId: string;
@@ -44,6 +53,8 @@ export interface GbpSyncJobPayload {
   locationId?: string;
   agencyClientId?: string;
   actorUserId?: string;
+  targetScopes?: SyncScope[];
+  retryOfJobId?: string;
 }
 
 const ACTIVE_BULLMQ_STATES = new Set([
@@ -56,7 +67,6 @@ const ACTIVE_BULLMQ_STATES = new Set([
 
 const STALE_UNQUEUED_GRACE_MS = 30_000;
 const STALE_MISSING_REDIS_GRACE_MS = 5_000;
-const STALE_RUNNING_TIMEOUT_MS = 15 * 60_000;
 
 function sanitizeJobIdPart(value: string): string {
   return value.replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -80,6 +90,10 @@ export function computeGbpBackoffDelayMs(
     if (parsed.retryAfterSeconds && parsed.retryAfterSeconds > 0) {
       return Math.min(300_000, Math.max(2_000, parsed.retryAfterSeconds * 1000));
     }
+    const exponent = Math.max(0, attemptsMade - 1);
+    const base = Math.min(300_000, 5_000 * Math.pow(2, exponent));
+    const jitter = Math.floor(Math.random() * Math.min(10_000, Math.floor(base * 0.3)));
+    return Math.min(300_000, base + jitter);
   }
   const exponent = Math.max(0, attemptsMade - 1);
   return Math.min(300_000, 5_000 * Math.pow(2, exponent));
@@ -116,7 +130,7 @@ export class GbpSyncQueueService implements OnModuleInit {
         ...(organizationId ? { organizationId } : {}),
         status: { in: [SyncJobStatus.QUEUED, SyncJobStatus.RUNNING] },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: 'asc' },
       take: 50,
     });
 
@@ -222,22 +236,9 @@ export class GbpSyncQueueService implements OnModuleInit {
           recovered++;
         }
       } else if (bullState === 'active') {
-        const startedMs = row.startedAt?.getTime?.() ?? referenceTime;
-        if (now - startedMs >= STALE_RUNNING_TIMEOUT_MS) {
-          await this.prisma.syncJob
-            .update({
-              where: { id: row.id },
-              data: {
-                status: SyncJobStatus.FAILED,
-                errorMessage:
-                  row.errorMessage ??
-                  'Sync job exceeded maximum execution timeout (stale RUNNING job recovered).',
-                completedAt: new Date(),
-              },
-            })
-            .catch(() => undefined);
-          recovered++;
-        }
+        // BullMQ owns active-job lease recovery. Failing this row by age alone
+        // can make a still-running job look idle and allow a duplicate enqueue.
+        continue;
       } else if (ageMs >= STALE_UNQUEUED_GRACE_MS) {
         await this.prisma.syncJob
           .update({
@@ -266,20 +267,27 @@ export class GbpSyncQueueService implements OnModuleInit {
     googleAccountId?: string;
     locationId?: string;
     agencyClientId?: string;
+    targetScopes?: SyncScope[];
+    retryOfJobId?: string;
   }) {
     const organization = await this.prisma.organization.findUnique({
       where: { id: params.organizationId },
       select: { status: true },
     });
 
-    if (!organization || organization.status === OrganizationStatus.ARCHIVED) {
+    if (!organization || organization.status !== OrganizationStatus.ACTIVE) {
       throw new ConflictException(
-        'Archived businesses cannot be synchronized',
+        'Inactive businesses cannot be synchronized',
       );
     }
 
+    const normalizedTargets = params.targetScopes?.length
+      ? Array.from(new Set(params.targetScopes))
+      : undefined;
+
     const isConnectionWideJob =
       Boolean(params.googleConnectionId) &&
+      !normalizedTargets &&
       (params.jobType === SyncJobType.ACCOUNTS_SYNC ||
         params.jobType === SyncJobType.FULL_SYNC);
 
@@ -290,20 +298,25 @@ export class GbpSyncQueueService implements OnModuleInit {
       params.googleAccountId ?? 'all',
       params.locationId ?? 'all',
       params.agencyClientId ?? 'all',
+      normalizedTargets ? normalizedTargets.join(',') : 'all',
     ].join('_');
 
     const lockClient = this.redisService?.getClient();
     const lockKey = `gbp:enqueue-lock:${dedupeKey}`;
     let lockAcquired = false;
+    const lockToken = randomUUID();
 
     if (lockClient) {
-      const ok = await lockClient.set(lockKey, '1', 'EX', 10, 'NX');
+      const ok = await lockClient.set(lockKey, lockToken, 'EX', 60, 'NX');
       lockAcquired = ok === 'OK';
       if (!lockAcquired) {
         const recent = await this.findMatchingActiveSyncJob(params);
         if (recent) {
           return recent;
         }
+        throw new ConflictException(
+          'Synchronization is being queued. Please retry shortly.',
+        );
       }
     }
 
@@ -332,6 +345,8 @@ export class GbpSyncQueueService implements OnModuleInit {
             ...(params.agencyClientId
               ? { agencyClientId: params.agencyClientId }
               : {}),
+            ...(normalizedTargets ? { targetScopes: normalizedTargets } : {}),
+            ...(params.retryOfJobId ? { retryOfJobId: params.retryOfJobId } : {}),
             maxAttempts,
             attempt: 0,
           },
@@ -353,6 +368,8 @@ export class GbpSyncQueueService implements OnModuleInit {
             locationId: params.locationId,
             agencyClientId: params.agencyClientId,
             actorUserId: params.triggeredByUserId,
+            ...(normalizedTargets ? { targetScopes: normalizedTargets } : {}),
+            ...(params.retryOfJobId ? { retryOfJobId: params.retryOfJobId } : {}),
           },
           {
             ...GBP_SYNC_JOB_OPTIONS,
@@ -384,9 +401,84 @@ export class GbpSyncQueueService implements OnModuleInit {
       });
     } finally {
       if (lockAcquired && lockClient) {
-        await lockClient.del(lockKey).catch(() => undefined);
+        await lockClient.eval(
+          "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end",
+          1,
+          lockKey,
+          lockToken,
+        ).catch(() => undefined);
       }
     }
+  }
+
+  async retryFailedScopes(params: {
+    organizationId: string;
+    googleConnectionId?: string;
+    locationId?: string;
+    jobId?: string;
+    triggeredByUserId?: string;
+  }) {
+    await this.reconcileStaleSyncJobs(params.organizationId).catch(
+      () => undefined,
+    );
+
+    const active = await this.findReusableActiveSyncJob({
+      organizationId: params.organizationId,
+      jobType: SyncJobType.FULL_SYNC,
+      googleConnectionId: params.googleConnectionId,
+      locationId: params.locationId,
+    });
+    if (active) {
+      return active;
+    }
+
+    const recentJobs = await this.prisma.syncJob.findMany({
+      where: {
+        organizationId: params.organizationId,
+        ...(params.jobId ? { id: params.jobId } : {}),
+        ...(params.googleConnectionId
+          ? { googleConnectionId: params.googleConnectionId }
+          : {}),
+        ...(params.locationId ? { locationId: params.locationId } : {}),
+        status: { in: [SyncJobStatus.PARTIAL, SyncJobStatus.FAILED] },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+    });
+
+    const targetJob = recentJobs[0];
+    if (!targetJob) {
+      return this.enqueueSyncJob({
+        organizationId: params.organizationId,
+        jobType: SyncJobType.FULL_SYNC,
+        googleConnectionId: params.googleConnectionId,
+        locationId: params.locationId,
+        triggeredByUserId: params.triggeredByUserId,
+      });
+    }
+
+    const { failedScopes } = extractJobScopeOutcomes({
+      id: targetJob.id,
+      organizationId: targetJob.organizationId,
+      googleConnectionId: targetJob.googleConnectionId,
+      jobType: targetJob.jobType,
+      status: targetJob.status,
+      errorMessage: targetJob.errorMessage,
+      startedAt: targetJob.startedAt,
+      completedAt: targetJob.completedAt,
+      createdAt: targetJob.createdAt,
+      metadata: targetJob.metadata,
+    });
+
+    return this.enqueueSyncJob({
+      organizationId: params.organizationId,
+      jobType: SyncJobType.FULL_SYNC,
+      googleConnectionId: params.googleConnectionId ?? targetJob.googleConnectionId ?? undefined,
+      locationId: params.locationId ?? targetJob.locationId ?? undefined,
+      triggeredByUserId: params.triggeredByUserId,
+      targetScopes: failedScopes.length > 0 ? failedScopes : undefined,
+      retryOfJobId: targetJob.id,
+    });
   }
 
   private async findMatchingActiveSyncJob(params: {
@@ -395,30 +487,49 @@ export class GbpSyncQueueService implements OnModuleInit {
     googleConnectionId?: string;
     googleAccountId?: string;
     locationId?: string;
+    targetScopes?: SyncScope[];
   }) {
     const overlappingJobTypes =
       params.googleConnectionId &&
       (params.jobType === SyncJobType.ACCOUNTS_SYNC ||
         params.jobType === SyncJobType.FULL_SYNC)
         ? [SyncJobType.ACCOUNTS_SYNC, SyncJobType.FULL_SYNC]
-        : [params.jobType];
+        : params.jobType === SyncJobType.FULL_SYNC
+          ? [SyncJobType.FULL_SYNC]
+          : [params.jobType, SyncJobType.FULL_SYNC];
 
     const candidates = await this.prisma.syncJob.findMany({
       where: {
         organizationId: params.organizationId,
         jobType: { in: overlappingJobTypes },
-        googleConnectionId: params.googleConnectionId ?? null,
-        locationId: params.locationId ?? null,
+        ...(params.googleConnectionId
+          ? {
+              OR: [
+                { googleConnectionId: params.googleConnectionId },
+                { googleConnectionId: null },
+              ],
+            }
+          : {}),
+        ...(params.locationId
+          ? { OR: [{ locationId: params.locationId }, { locationId: null }] }
+          : { locationId: null }),
         status: { in: [SyncJobStatus.QUEUED, SyncJobStatus.RUNNING] },
       },
       orderBy: { createdAt: 'desc' },
-      take: 5,
+      take: 10,
     });
 
     return candidates.find((candidate) => {
+      if (
+        params.jobType === SyncJobType.FULL_SYNC &&
+        !params.googleConnectionId &&
+        candidate.jobType !== SyncJobType.FULL_SYNC
+      ) {
+        return false;
+      }
       if (!params.googleAccountId) return true;
       const meta = candidate.metadata as Record<string, unknown> | null;
-      return meta?.googleAccountId === params.googleAccountId;
+      return !meta?.googleAccountId || meta.googleAccountId === params.googleAccountId;
     });
   }
 
@@ -472,6 +583,11 @@ export class GbpSyncQueueService implements OnModuleInit {
 }
 
 @Processor(QUEUE_NAMES.GBP_SYNC, {
+  concurrency: 2,
+  limiter: {
+    max: 8,
+    duration: 5_000,
+  },
   settings: {
     backoffStrategy: computeGbpBackoffDelayMs,
   },
@@ -497,6 +613,7 @@ export class GbpSyncProcessor extends WorkerHost {
       locationId,
       agencyClientId,
       actorUserId,
+      targetScopes,
     } = job.data;
 
     const organization = await this.prisma.organization.findUnique({
@@ -504,19 +621,131 @@ export class GbpSyncProcessor extends WorkerHost {
       select: { status: true },
     });
 
-    if (!organization || organization.status === OrganizationStatus.ARCHIVED) {
-      const message = 'Synchronization blocked: business archived';
-
+    const failAuthorization = async (message: string): Promise<never> => {
       await this.prisma.syncJob.updateMany({
         where: { id: syncJobId, organizationId },
         data: {
           status: SyncJobStatus.FAILED,
           errorMessage: message,
-          finishedAt: new Date(),
+          completedAt: new Date(),
+        },
+      });
+      throw new UnrecoverableError(message);
+    };
+
+    if (!organization || organization.status !== OrganizationStatus.ACTIVE) {
+      return failAuthorization(
+        'Synchronization blocked: business is not active',
+      );
+    }
+
+    const locationRequired = new Set<SyncJobType>([
+      SyncJobType.REVIEWS_SYNC,
+      SyncJobType.MEDIA_SYNC,
+      SyncJobType.POSTS_SYNC,
+      SyncJobType.PERFORMANCE_SYNC,
+    ]).has(jobType);
+    if (locationRequired && !locationId) {
+      return failAuthorization(
+        `Synchronization blocked: ${jobType} requires an authorized location`,
+      );
+    }
+    if (
+      new Set<SyncJobType>([
+        SyncJobType.ACCOUNTS_SYNC,
+        SyncJobType.LOCATIONS_SYNC,
+      ]).has(jobType) &&
+      !googleConnectionId
+    ) {
+      return failAuthorization(
+        `Synchronization blocked: ${jobType} requires an active Google connection`,
+      );
+    }
+
+    if (locationId) {
+      const location = await this.prisma.location.findFirst({
+        where: {
+          id: locationId,
+          organizationId,
+          isActive: true,
+          ...(agencyClientId ? { agencyClientId } : {}),
+          googleAccount: {
+            organizationId,
+            status: GoogleConnectionStatus.ACTIVE,
+            ...(googleAccountId ? { id: googleAccountId } : {}),
+            googleConnection: {
+              is: {
+                organizationId,
+                status: GoogleConnectionStatus.ACTIVE,
+                ...(googleConnectionId ? { id: googleConnectionId } : {}),
+              },
+            },
+          },
+        },
+        select: {
+          id: true,
+          googleAccount: {
+            select: { id: true, googleConnectionId: true },
+          },
         },
       });
 
-      throw new UnrecoverableError(message);
+      if (!location) {
+        return failAuthorization(
+          'Synchronization blocked: location, business, or Google authorization is inactive or mismatched',
+        );
+      }
+    } else if (googleConnectionId) {
+      const connection = await this.prisma.googleConnection.findFirst({
+        where: {
+          id: googleConnectionId,
+          organizationId,
+          status: GoogleConnectionStatus.ACTIVE,
+        },
+        select: { id: true },
+      });
+      if (!connection) {
+        return failAuthorization(
+          'Synchronization blocked: Google connection is inactive or belongs to another business',
+        );
+      }
+
+      if (googleAccountId) {
+        const account = await this.prisma.googleAccount.findFirst({
+          where: {
+            id: googleAccountId,
+            organizationId,
+            googleConnectionId,
+            status: GoogleConnectionStatus.ACTIVE,
+          },
+          select: { id: true },
+        });
+        if (!account) {
+          return failAuthorization(
+            'Synchronization blocked: Google account is inactive or outside the authorized connection',
+          );
+        }
+      }
+    } else if (googleAccountId) {
+      const account = await this.prisma.googleAccount.findFirst({
+        where: {
+          id: googleAccountId,
+          organizationId,
+          status: GoogleConnectionStatus.ACTIVE,
+          googleConnection: {
+            is: {
+              organizationId,
+              status: GoogleConnectionStatus.ACTIVE,
+            },
+          },
+        },
+        select: { id: true },
+      });
+      if (!account) {
+        return failAuthorization(
+          'Synchronization blocked: Google account or connection is inactive or outside the authorized business',
+        );
+      }
     }
 
     const assertBusinessAvailable = async () => {
@@ -525,9 +754,9 @@ export class GbpSyncProcessor extends WorkerHost {
         select: { status: true },
       });
 
-      if (!current || current.status === OrganizationStatus.ARCHIVED) {
+      if (!current || current.status !== OrganizationStatus.ACTIVE) {
         throw new UnrecoverableError(
-          'Synchronization stopped: business archived',
+          'Synchronization stopped: business is no longer active',
         );
       }
     };
@@ -567,6 +796,42 @@ export class GbpSyncProcessor extends WorkerHost {
       const succeededScopeSet = new Set<SyncScope>();
       const failedScopeSet = new Set<SyncScope>();
       const scopeErrors: Partial<Record<SyncScope, string>> = {};
+      const scopeTransient: Partial<Record<SyncScope, boolean>> = {};
+      let firstTransientErr: unknown = null;
+
+      const rawTargets = targetScopes?.length
+        ? targetScopes
+        : Array.isArray(baseMetadata.targetScopes)
+          ? (baseMetadata.targetScopes as SyncScope[])
+          : [];
+      const requestedTargets =
+        rawTargets.length > 0 ? new Set<SyncScope>(rawTargets) : null;
+
+      const rawProgress =
+        baseMetadata.syncProgress &&
+        typeof baseMetadata.syncProgress === 'object' &&
+        !Array.isArray(baseMetadata.syncProgress)
+          ? (baseMetadata.syncProgress as GbpSyncProgressMetadata)
+          : {};
+      const completedScopesSet = new Set<SyncScope>(
+        Array.isArray(rawProgress.completedScopes)
+          ? rawProgress.completedScopes
+          : [],
+      );
+      const completedLocationScopes: Record<string, SyncScope[]> = {};
+      if (
+        rawProgress.completedLocationScopes &&
+        typeof rawProgress.completedLocationScopes === 'object' &&
+        !Array.isArray(rawProgress.completedLocationScopes)
+      ) {
+        for (const [locKey, scopes] of Object.entries(
+          rawProgress.completedLocationScopes,
+        )) {
+          if (Array.isArray(scopes)) {
+            completedLocationScopes[locKey] = Array.from(new Set(scopes));
+          }
+        }
+      }
 
       const recordScopeFailure = (scope: SyncScope, err: unknown) => {
         if (err instanceof UnrecoverableError) {
@@ -574,6 +839,14 @@ export class GbpSyncProcessor extends WorkerHost {
         }
         failedScopeSet.add(scope);
         const parsed = parseGoogleApiError(err);
+        const retryable =
+          !(err instanceof QuotaExceededException) && parsed.isTransient;
+        if (retryable) {
+          scopeTransient[scope] = true;
+          if (!firstTransientErr) firstTransientErr = err;
+        } else {
+          scopeTransient[scope] = false;
+        }
         const msg =
           parsed.category !== 'UNKNOWN'
             ? toNestGoogleException(err, { isBackgroundJob: false }).message
@@ -679,55 +952,97 @@ export class GbpSyncProcessor extends WorkerHost {
             isActive: true,
           };
 
+          const shouldRunTopLevel =
+            (!requestedTargets ||
+              requestedTargets.has('ACCOUNTS') ||
+              requestedTargets.has('LOCATIONS')) &&
+            !completedScopesSet.has('LOCATIONS');
+
           if (locationId) {
             locationWhere = { id: locationId, organizationId, isActive: true };
-            succeededScopeSet.add('LOCATIONS');
+            if (!requestedTargets || requestedTargets.has('LOCATIONS')) {
+              completedScopesSet.add('LOCATIONS');
+              succeededScopeSet.add('LOCATIONS');
+            }
           } else if (googleConnectionId) {
-            await assertBusinessAvailable();
-            const connRes = await this.gbpSyncService.syncConnectionFull(
-              organizationId,
-              googleConnectionId,
-              { isBackgroundJob: true, actorUserId },
-            );
-            succeededScopeSet.add('ACCOUNTS');
-            succeededScopeSet.add('LOCATIONS');
-            itemsProcessed += connRes.locationsSynced;
             locationWhere = {
               organizationId,
               isActive: true,
               googleAccount: { googleConnectionId },
             };
+            if (shouldRunTopLevel) {
+              await assertBusinessAvailable();
+              try {
+                const connRes = await this.gbpSyncService.syncConnectionFull(
+                  organizationId,
+                  googleConnectionId,
+                  { isBackgroundJob: true, actorUserId },
+                );
+                completedScopesSet.add('ACCOUNTS');
+                completedScopesSet.add('LOCATIONS');
+                succeededScopeSet.add('ACCOUNTS');
+                succeededScopeSet.add('LOCATIONS');
+                itemsProcessed += connRes.locationsSynced;
+              } catch (connErr) {
+                recordScopeFailure('LOCATIONS', connErr);
+              }
+            } else if (completedScopesSet.has('LOCATIONS')) {
+              succeededScopeSet.add('ACCOUNTS');
+              succeededScopeSet.add('LOCATIONS');
+            }
           } else if (agencyClientId) {
-            await assertBusinessAvailable();
-            const clientRes = await this.gbpSyncService.syncClientConnections(
-              organizationId,
-              agencyClientId,
-              { isBackgroundJob: true, actorUserId },
-            );
-            succeededScopeSet.add('ACCOUNTS');
-            succeededScopeSet.add('LOCATIONS');
-            itemsProcessed += clientRes.locationsSynced;
             locationWhere = {
               organizationId,
               isActive: true,
               agencyClientId,
             };
+            if (shouldRunTopLevel) {
+              await assertBusinessAvailable();
+              try {
+                const clientRes = await this.gbpSyncService.syncClientConnections(
+                  organizationId,
+                  agencyClientId,
+                  { isBackgroundJob: true, actorUserId },
+                );
+                completedScopesSet.add('ACCOUNTS');
+                completedScopesSet.add('LOCATIONS');
+                succeededScopeSet.add('ACCOUNTS');
+                succeededScopeSet.add('LOCATIONS');
+                itemsProcessed += clientRes.locationsSynced;
+              } catch (clientErr) {
+                recordScopeFailure('LOCATIONS', clientErr);
+              }
+            } else if (completedScopesSet.has('LOCATIONS')) {
+              succeededScopeSet.add('ACCOUNTS');
+              succeededScopeSet.add('LOCATIONS');
+            }
           } else if (googleAccountId) {
-            await assertBusinessAvailable();
-            const locRes = await this.gbpSyncService.syncLocationsForOrganization(
-              organizationId,
-              googleAccountId,
-              { isBackgroundJob: true, actorUserId },
-            );
-            succeededScopeSet.add('ACCOUNTS');
-            succeededScopeSet.add('LOCATIONS');
-            itemsProcessed += locRes.locationsSynced;
             locationWhere = {
               organizationId,
               isActive: true,
               googleAccountId,
             };
-          } else {
+            if (shouldRunTopLevel) {
+              await assertBusinessAvailable();
+              try {
+                const locRes = await this.gbpSyncService.syncLocationsForOrganization(
+                  organizationId,
+                  googleAccountId,
+                  { isBackgroundJob: true, actorUserId },
+                );
+                completedScopesSet.add('ACCOUNTS');
+                completedScopesSet.add('LOCATIONS');
+                succeededScopeSet.add('ACCOUNTS');
+                succeededScopeSet.add('LOCATIONS');
+                itemsProcessed += locRes.locationsSynced;
+              } catch (locErr) {
+                recordScopeFailure('LOCATIONS', locErr);
+              }
+            } else if (completedScopesSet.has('LOCATIONS')) {
+              succeededScopeSet.add('ACCOUNTS');
+              succeededScopeSet.add('LOCATIONS');
+            }
+          } else if (shouldRunTopLevel) {
             // Isolate sync per active GoogleConnection so one account's failure doesn't interrupt others
             const activeConns = await this.prisma.googleConnection.findMany({
               where: {
@@ -737,7 +1052,7 @@ export class GbpSyncProcessor extends WorkerHost {
               select: { id: true },
             });
             for (const conn of activeConns) {
-            await assertBusinessAvailable();
+              await assertBusinessAvailable();
               try {
                 await assertBusinessAvailable();
                 const connRes = await this.gbpSyncService.syncConnectionFull(
@@ -745,6 +1060,8 @@ export class GbpSyncProcessor extends WorkerHost {
                   conn.id,
                   { isBackgroundJob: true, actorUserId },
                 );
+                completedScopesSet.add('ACCOUNTS');
+                completedScopesSet.add('LOCATIONS');
                 succeededScopeSet.add('ACCOUNTS');
                 succeededScopeSet.add('LOCATIONS');
                 itemsProcessed += connRes.locationsSynced;
@@ -752,6 +1069,9 @@ export class GbpSyncProcessor extends WorkerHost {
                 recordScopeFailure('LOCATIONS', connErr);
               }
             }
+          } else if (completedScopesSet.has('LOCATIONS')) {
+            succeededScopeSet.add('ACCOUNTS');
+            succeededScopeSet.add('LOCATIONS');
           }
 
           const locs = await this.prisma.location.findMany({
@@ -759,62 +1079,73 @@ export class GbpSyncProcessor extends WorkerHost {
             select: { id: true },
           });
           if (locs.length === 0 && failedScopeSet.size === 0) {
-            succeededScopeSet.add('REVIEWS');
-            succeededScopeSet.add('MEDIA');
-            succeededScopeSet.add('POSTS');
-            succeededScopeSet.add('ANALYTICS');
+            (['REVIEWS', 'MEDIA', 'POSTS', 'ANALYTICS'] as SyncScope[])
+              .filter((s) => !requestedTargets || requestedTargets.has(s))
+              .forEach((s) => succeededScopeSet.add(s));
           }
           for (const loc of locs) {
-            await assertBusinessAvailable();
-            try {
+            const locDone = new Set<SyncScope>(
+              completedLocationScopes[loc.id] ?? [],
+            );
+            const runLocScope = async (
+              scope: SyncScope,
+              fn: () => Promise<number>,
+            ) => {
+              if (locDone.has(scope)) {
+                succeededScopeSet.add(scope);
+                return;
+              }
+              if (requestedTargets && !requestedTargets.has(scope)) {
+                return;
+              }
               await assertBusinessAvailable();
+              try {
+                const count = await fn();
+                itemsProcessed += count;
+                locDone.add(scope);
+                completedLocationScopes[loc.id] = Array.from(locDone);
+                succeededScopeSet.add(scope);
+              } catch (scopeErr) {
+                recordScopeFailure(scope, scopeErr);
+              }
+            };
+
+            await runLocScope('REVIEWS', async () => {
               const revRes = await this.gbpSyncService.syncLocationReviews(
                 organizationId,
                 loc.id,
                 { isBackgroundJob: true },
               );
-              succeededScopeSet.add('REVIEWS');
-              itemsProcessed += revRes.totalFetched;
-            } catch (revErr) {
-              recordScopeFailure('REVIEWS', revErr);
-            }
+              return revRes.totalFetched;
+            });
 
-            try {
-              await assertBusinessAvailable();
+            await runLocScope('MEDIA', async () => {
               await this.gbpSyncService.syncLocationMedia(
                 organizationId,
                 loc.id,
                 { isBackgroundJob: true },
               );
-              succeededScopeSet.add('MEDIA');
-            } catch (mediaErr) {
-              recordScopeFailure('MEDIA', mediaErr);
-            }
+              return 0;
+            });
 
-            try {
-              await assertBusinessAvailable();
+            await runLocScope('POSTS', async () => {
               await this.gbpSyncService.syncLocationPosts(
                 organizationId,
                 loc.id,
                 { isBackgroundJob: true },
               );
-              succeededScopeSet.add('POSTS');
-            } catch (postsErr) {
-              recordScopeFailure('POSTS', postsErr);
-            }
+              return 0;
+            });
 
-            try {
-              await assertBusinessAvailable();
+            await runLocScope('ANALYTICS', async () => {
               await this.gbpSyncService.syncLocationPerformance(
                 organizationId,
                 loc.id,
                 30,
                 { isBackgroundJob: true },
               );
-              succeededScopeSet.add('ANALYTICS');
-            } catch (perfErr) {
-              recordScopeFailure('ANALYTICS', perfErr);
-            }
+              return 0;
+            });
           }
           break;
         }
@@ -823,13 +1154,84 @@ export class GbpSyncProcessor extends WorkerHost {
       }
 
       await assertBusinessAvailable();
-      const completedAt = new Date();
       // If a scope succeeded on one location and failed on another, keep it failed
       for (const failed of failedScopeSet) {
         succeededScopeSet.delete(failed);
       }
       const failedScopes = Array.from(failedScopeSet);
       const succeededScopes = Array.from(succeededScopeSet);
+      const syncProgress = {
+        completedScopes: Array.from(completedScopesSet),
+        completedLocationScopes,
+      };
+      const transientFailedScopes = failedScopes.filter((s) => scopeTransient[s]);
+
+      if (
+        transientFailedScopes.length > 0 &&
+        currentAttempt < maxAttempts &&
+        firstTransientErr
+      ) {
+        const parsedTransient = parseGoogleApiError(firstTransientErr);
+        const delayMs = computeGbpBackoffDelayMs(
+          currentAttempt,
+          GBP_SYNC_BACKOFF_STRATEGY,
+          firstTransientErr instanceof Error ? firstTransientErr : undefined,
+        );
+        const retryAfterSeconds =
+          parsedTransient.retryAfterSeconds ?? Math.ceil(delayMs / 1000);
+        const nextRetryAt = new Date(Date.now() + delayMs).toISOString();
+        const partialRetryMsg = `Partial sync — retrying failed scope(s) [${transientFailedScopes.join(', ')}] (attempt ${currentAttempt}/${maxAttempts}; next retry in ${retryAfterSeconds}s): ${failedScopes.map((s) => `${s}: ${scopeErrors[s] ?? 'Sync failed'}`).join(' | ')}`;
+
+        await this.prisma.syncJob.update({
+          where: { id: syncJobId },
+          data: {
+            status: SyncJobStatus.QUEUED,
+            itemsProcessed,
+            completedAt: null,
+            errorMessage: partialRetryMsg,
+            metadata: {
+              ...baseMetadata,
+              attempt: currentAttempt,
+              maxAttempts,
+              retryScheduled: true,
+              retryAfterSeconds,
+              nextRetryAt,
+              syncProgress,
+              scopeSummary: {
+                succeededScopes,
+                failedScopes,
+                scopeErrors,
+              },
+            },
+          },
+        });
+        if (googleConnectionId && succeededScopes.length > 0) {
+          await this.prisma.googleConnection
+            ?.updateMany?.({
+              where: {
+                id: googleConnectionId,
+                status: { not: 'DISCONNECTED' },
+              },
+              data: {
+                lastSyncedAt: new Date(),
+                lastError: partialRetryMsg,
+              },
+            })
+            ?.catch(() => undefined);
+        }
+        await invalidateAnalyticsCache(this.readCacheRedis);
+
+        const retryErr =
+          firstTransientErr instanceof Error
+            ? firstTransientErr
+            : new Error(partialRetryMsg);
+        (retryErr as unknown as Record<symbol, boolean>)[
+          Symbol.for('b2b.gbp.partialRetryHandled')
+        ] = true;
+        throw retryErr;
+      }
+
+      const completedAt = new Date();
       const isPartial = failedScopes.length > 0;
       const partialMessage = isPartial
         ? `Partial sync — failed scope(s) [${failedScopes.join(', ')}]: ${failedScopes.map((s) => `${s}: ${scopeErrors[s] ?? 'Sync failed'}`).join(' | ')}`
@@ -847,6 +1249,7 @@ export class GbpSyncProcessor extends WorkerHost {
             attempt: currentAttempt,
             maxAttempts,
             retryScheduled: false,
+            syncProgress,
             scopeSummary: {
               succeededScopes,
               failedScopes,
@@ -876,6 +1279,13 @@ export class GbpSyncProcessor extends WorkerHost {
       }
       await invalidateAnalyticsCache(this.readCacheRedis);
     } catch (error) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        Symbol.for('b2b.gbp.partialRetryHandled') in error
+      ) {
+        throw error;
+      }
       // Earlier sync stages may have persisted data before a later stage failed.
       const parsed = parseGoogleApiError(error);
       const isTransient =

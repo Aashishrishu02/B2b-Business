@@ -981,6 +981,9 @@ model Review {
   autoProcessedAt          DateTime?
   automationPolicyVersion  Int?
   processingReason         String?         @db.Text
+  remoteDeletedAt          DateTime?
+  remoteReplyRemovedAt     DateTime?
+  autoRepublishBlocked     Boolean @default(false)
   automationVersion        Int             @default(0)
   assignedReviewerUserId   String?         @db.Uuid
   assignedReviewerAdminId  String?         @db.Uuid

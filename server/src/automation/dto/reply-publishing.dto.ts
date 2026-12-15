@@ -39,7 +39,51 @@ export class RequestPublishDto {
   expectedAutomationVersion!: number;
 }
 
+export class DirectPublishReplyDto {
+  @ApiProperty({
+    description: 'Explicit confirmation required before publishing a reply to Google',
+  })
+  @IsBoolean()
+  confirmed!: boolean;
+
+  @ApiPropertyOptional({ maxLength: 4000 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  replyText?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  expectedReviewRevision?: number;
+}
+
 export class ToggleLivePublishingDto {
+  @ApiProperty()
+  @IsBoolean()
+  enabled!: boolean;
+
+  @ApiPropertyOptional({ maxLength: 300 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  reason?: string;
+}
+
+export class TogglePublishingControlDto {
+  @ApiProperty({
+    enum: ['reviewReplies', 'posts', 'media', 'scheduledPosts', 'postAutoPilot'],
+  })
+  @IsString()
+  feature!:
+    | 'reviewReplies'
+    | 'posts'
+    | 'media'
+    | 'scheduledPosts'
+    | 'postAutoPilot';
+
   @ApiProperty()
   @IsBoolean()
   enabled!: boolean;

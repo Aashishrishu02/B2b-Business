@@ -12,6 +12,7 @@ import {
 } from '../api/client';
 import { extractApiError } from '../api/errors';
 import { platformApiService } from '../api/platform.api';
+import { setAuthorizedCacheScope } from '../lib/query-cache';
 import type {
   PlatformAdminProfile,
   PlatformLocationPortfolioItem,
@@ -88,6 +89,7 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
     setAdmin(null);
     setBusinesses([]);
     setActiveBusinessId(null);
+    setAuthorizedCacheScope('');
     setActiveBusinessLocations([]);
     setActiveLocationId(null);
   }, []);
@@ -193,6 +195,8 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
           platformApiService.listOrganizations({ page: 1, limit: 100 }),
         ]);
         if (!active) return;
+        const permSig = [...(profile.effectivePermissions ?? [])].sort().join(',');
+        setAuthorizedCacheScope(`p:${profile.id}:${profile.role}:${permSig}`);
         setAdmin(profile);
         setBusinesses(orgsRes.items);
         const currentBizId =
@@ -238,6 +242,7 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
       try {
         const res = await platformApiService.login(payload);
         platformTokenStorage.setTokens(res.tokens);
+        setAuthorizedCacheScope(`p:${res.admin.id}:${res.admin.role}:${[...(res.admin.effectivePermissions ?? [])].sort().join(',')}`);
         setAdmin(res.admin);
         await loadBusinesses();
       } catch (err) {
@@ -262,6 +267,7 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
         performance.measure('google-session-exchange', 'google-session-exchange-start', 'google-session-exchange-end');
         platformTokenStorage.setTokens(res.tokens);
         // The exchange already returns the verified session profile.
+        setAuthorizedCacheScope(`p:${res.admin.id}:${res.admin.role}:${[...(res.admin.effectivePermissions ?? [])].sort().join(',')}`);
         setAdmin(res.admin);
         setGbpAuthNotice(res.gbpAuthorization);
         // Portfolio loading must not hold the OAuth redirect or dashboard shell.
@@ -338,6 +344,7 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
 
   const refreshSession = useCallback(async () => {
     const profile = await platformApiService.getMe();
+    setAuthorizedCacheScope(`p:${profile.id}:${profile.role}:${[...(profile.effectivePermissions ?? [])].sort().join(',')}`);
     setAdmin(profile);
     await loadBusinesses();
   }, [loadBusinesses]);

@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import {useNavigate,Link} from 'react-router-dom';
 import {useNotificationApi,type NotificationItem} from '../../hooks/useNotifications';
+import {buildSwrKey,isSwrFresh,readSwrCache,writeSwrCache} from '../../lib/query-cache';
 
 type Option={id:string;name:string;organizationId?:string};
 
@@ -23,6 +24,9 @@ export function NotificationCenterPage(){
   let timerId:number|null=null;
   let controller:AbortController|null=null;
 
+  const swrKey=buildSwrKey('notifications-center',[identity,filter,org,loc,category,from,to,page]);
+  const cached=readSwrCache<{items:NotificationItem[];total:number;unreadCount:number}>(swrKey);
+
   const schedule=(ms:number)=>{
    if(!live)return;
    if(timerId!==null)window.clearTimeout(timerId);
@@ -40,6 +44,7 @@ export function NotificationCenterPage(){
     const d=await load(currentController.signal);
     if(!live||currentController.signal.aborted)return;
     failures=0;
+    writeSwrCache(swrKey,{items:d.items,total:d.total,unreadCount:d.unreadCount});
     setLoadedKey(queryKey);
     setItems(d.items);
     setTotal(d.total);
@@ -73,9 +78,19 @@ export function NotificationCenterPage(){
    }
   };
 
-  void poll();
+  if(cached){
+   void Promise.resolve().then(()=>{
+    if(!live)return;
+    setLoadedKey(queryKey);
+    setItems(cached.data.items);
+    setTotal(cached.data.total);
+    setUnread(cached.data.unreadCount);
+    setError('');
+   });
+  }
+  if(cached&&isSwrFresh(cached))schedule(BASE_POLL_MS);else void poll();
   return()=>{live=false;if(timerId!==null)window.clearTimeout(timerId);controller?.abort();};
- },[identity,load,queryKey]);
+ },[identity,load,queryKey,filter,org,loc,category,from,to,page]);
 
  useEffect(()=>{
   if(!identity)return;

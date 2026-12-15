@@ -588,6 +588,19 @@ export const platformApiService = {
       createdAt: string;
       superseded?: boolean;
       supersededByJobId?: string | null;
+      metadata?: {
+        attempt?: number;
+        maxAttempts?: number;
+        retryScheduled?: boolean;
+        retryAfterSeconds?: number;
+        nextRetryAt?: string;
+        targetScopes?: string[];
+        scopeSummary?: {
+          succeededScopes?: string[];
+          failedScopes?: string[];
+          scopeErrors?: Record<string, string>;
+        };
+      };
     }>;
   }> {
     const res = await platformApi.get<
@@ -627,6 +640,19 @@ export const platformApiService = {
           createdAt: string;
           superseded?: boolean;
           supersededByJobId?: string | null;
+          metadata?: {
+            attempt?: number;
+            maxAttempts?: number;
+            retryScheduled?: boolean;
+            retryAfterSeconds?: number;
+            nextRetryAt?: string;
+            targetScopes?: string[];
+            scopeSummary?: {
+              succeededScopes?: string[];
+              failedScopes?: string[];
+              scopeErrors?: Record<string, string>;
+            };
+          };
         }>;
       }>
     >('/platform/google/connections');
@@ -670,6 +696,40 @@ export const platformApiService = {
         }>;
       }>
     >('/platform/google/sync-all', connectionId ? { connectionId } : {});
+    return res.data.data;
+  },
+
+  async retryFailedGoogleSync(params?: {
+    connectionId?: string;
+    jobId?: string;
+  }): Promise<{
+    totalConnections: number;
+    queuedCount: number;
+    jobs: Array<{
+      connectionId: string;
+      organizationId: string;
+      googleEmail: string | null;
+      syncJobId?: string;
+      deduplicated?: boolean;
+      targetScopes?: unknown;
+      error?: string;
+    }>;
+  }> {
+    const res = await platformApi.post<
+      ApiSuccessResponse<{
+        totalConnections: number;
+        queuedCount: number;
+        jobs: Array<{
+          connectionId: string;
+          organizationId: string;
+          googleEmail: string | null;
+          syncJobId?: string;
+          deduplicated?: boolean;
+          targetScopes?: unknown;
+          error?: string;
+        }>;
+      }>
+    >('/platform/google/sync-retry-failed', params ?? {});
     return res.data.data;
   },
 };

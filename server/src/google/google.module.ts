@@ -8,6 +8,7 @@ import { UsageModule } from '../usage/usage.module.js';
 import { GbpApiClientService } from './gbp-api-client.service.js';
 import { GbpRetentionService } from './gbp-retention.service.js';
 import { GbpSyncProcessor, GbpSyncQueueService } from './gbp-sync.processor.js';
+import { GbpAutoSyncService } from './gbp-auto-sync.service.js';
 import { GbpSyncService } from './gbp-sync.service.js';
 import { GoogleOAuthService } from './google-oauth.service.js';
 import { GoogleController } from './google.controller.js';
@@ -32,6 +33,7 @@ import { TokenEncryptionService } from './token-encryption.service.js';
     GbpSyncService,
     GbpSyncQueueService,
     GbpSyncProcessor,
+    GbpAutoSyncService,
   ],
   exports: [
     TokenEncryptionService,

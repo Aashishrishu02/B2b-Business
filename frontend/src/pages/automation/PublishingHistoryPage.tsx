@@ -14,6 +14,12 @@ import { extractApiError } from '../../api/errors';
 import { googleApi } from '../../api/google.api';
 import { platformApiService } from '../../api/platform.api';
 import {
+  buildSwrKey,
+  isSwrFresh,
+  readSwrCache,
+  writeSwrCache,
+} from '../../lib/query-cache';
+import {
   replyPublishingApi,
   type ApprovalSource,
   type LivePublishingStatus,
@@ -145,26 +151,57 @@ export function PublishingHistoryPage() {
   }, [isPlatformMode, organizationId]);
 
   const loadData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+    const swrKey = buildSwrKey('publishing-history', [
+      mode,
+      organizationId,
+      locationId,
+      approvalSource,
+      statusFilter,
+      page,
+    ]);
+    type CachedHistory = {
+      items: ReplyPublishAttemptItem[];
+      total: number;
+      totalPages: number;
+    };
+    const cached = readSwrCache<CachedHistory>(swrKey);
+    if (cached) {
+      setItems(cached.data.items);
+      setTotal(cached.data.total);
+      setTotalPages(cached.data.totalPages);
+      setLoading(false);
+      setError(null);
+    } else {
+      setLoading(true);
+      setError(null);
+    }
     try {
-      const [statusRes, historyRes] = await Promise.all([
-        replyPublishingApi.getLiveStatus(mode),
-        replyPublishingApi.listHistory(mode, {
-          organizationId: organizationId || undefined,
-          locationId: locationId || undefined,
-          approvalSource: approvalSource || undefined,
-          status: statusFilter || undefined,
-          page,
-          limit: 20,
-        }),
-      ]);
+      const statusReq = replyPublishingApi.getLiveStatus(mode);
+      const historyReq =
+        cached && isSwrFresh(cached)
+          ? Promise.resolve(null)
+          : replyPublishingApi.listHistory(mode, {
+              organizationId: organizationId || undefined,
+              locationId: locationId || undefined,
+              approvalSource: approvalSource || undefined,
+              status: statusFilter || undefined,
+              page,
+              limit: 20,
+            });
+      const [statusRes, historyRes] = await Promise.all([statusReq, historyReq]);
       setLiveStatus(statusRes);
-      setItems(historyRes.items);
-      setTotal(historyRes.pagination.total);
-      setTotalPages(historyRes.pagination.totalPages);
+      if (historyRes) {
+        writeSwrCache(swrKey, {
+          items: historyRes.items,
+          total: historyRes.pagination.total,
+          totalPages: historyRes.pagination.totalPages,
+        });
+        setItems(historyRes.items);
+        setTotal(historyRes.pagination.total);
+        setTotalPages(historyRes.pagination.totalPages);
+      }
     } catch (err) {
-      setError(extractApiError(err).message);
+      if (!cached) setError(extractApiError(err).message);
     } finally {
       setLoading(false);
     }

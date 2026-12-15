@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -40,6 +40,35 @@ import {
 } from '../../constants/permissions';
 import { usePlatformAuth } from '../../contexts/platform-auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
+
+
+import {
+  SingleSeriesChart,
+  MultiSeriesLineChart,
+  DonutChart,
+  type ChartPoint,
+} from '../tenant/AnalyticsCharts';
+import { platformApi } from '../../api/client';
+
+interface DashboardHistoricalAnalytics {
+  permissions?: string[];
+  reviews?: {
+    trends: ChartPoint[];
+    ratingDistribution: ChartPoint[];
+    sentiment: ChartPoint[];
+  };
+  performance?: {
+    available?: boolean;
+    dailyTrends?: Array<{
+      date: string;
+      totalImpressions: number;
+      searchImpressions: number;
+      mapsImpressions: number;
+    }>;
+  } | null;
+}
+
+
 import {
   GoogleConnectionStatus,
   OrganizationStatus,
@@ -120,6 +149,8 @@ export function PlatformDashboardPage() {
   );
 
   const [syncingGoogle, setSyncingGoogle] = useState(false);
+  const [hasActiveSync, setHasActiveSync] = useState(false);
+  const reloadAllRef = useRef<() => void>(() => {});
   const [connectingGoogle, setConnectingGoogle] = useState(false);
   const [quickActionBanner, setQuickActionBanner] = useState<{
     tone: 'info' | 'error';
@@ -169,7 +200,7 @@ export function PlatformDashboardPage() {
       return res.items;
     },
     [canViewLocations, filterBusinessId],
-    { enabled: canViewLocations },
+    { enabled: canViewLocations, cacheKey: 'platform-dashboard-loc-options' },
   );
 
   const locationOptions = useMemo(
@@ -240,7 +271,7 @@ export function PlatformDashboardPage() {
       customEndDate,
       customRangeReady,
     ],
-    { enabled: customRangeReady },
+    { enabled: customRangeReady, cacheKey: 'platform-dashboard-overview' },
   );
 
   // 2. Business Portfolio Query (server-paginated when browsing all businesses)
@@ -280,7 +311,7 @@ export function PlatformDashboardPage() {
       filterGoogleStatus,
       debouncedLocationSearch,
     ],
-    { enabled: canViewBusinesses },
+    { enabled: canViewBusinesses, cacheKey: 'platform-dashboard-biz-portfolio' },
   );
 
   // 3. Location Portfolio Query (server-paginated & filtered)
@@ -310,8 +341,92 @@ export function PlatformDashboardPage() {
       filterGoogleStatus,
       debouncedLocationSearch,
     ],
-    { enabled: canViewLocations },
+    { enabled: canViewLocations, cacheKey: 'platform-dashboard-loc-portfolio' },
   );
+
+
+  const historicalFiltersSupported = !filterBusinessStatus
+    && !filterGoogleStatus
+    && !debouncedLocationSearch;
+
+  const historicalAnalyticsQuery = useAsyncQuery(
+    async () => {
+      if (!customRangeReady || !historicalFiltersSupported || !admin) {
+        return null;
+      }
+
+      const response = await platformApi.get('/platform/advanced-analytics', {
+        params: {
+          organizationId: filterBusinessId || undefined,
+          locationId: filterLocationId || undefined,
+          days: datePreset === 'custom'
+            ? 'custom'
+            : String(datePreset).replace(/d$/, ''),
+          ...(datePreset === 'custom'
+            ? { from: customStartDate, to: customEndDate }
+            : {}),
+        },
+      });
+
+      return {
+        scope: JSON.stringify([
+          admin.id, filterBusinessId, filterLocationId,
+          datePreset, customStartDate, customEndDate,
+        ]),
+        analytics: response.data.data as DashboardHistoricalAnalytics,
+      };
+    },
+    [
+      admin?.id,
+      filterBusinessId,
+      filterLocationId,
+      datePreset,
+      customStartDate,
+      customEndDate,
+      customRangeReady,
+      historicalFiltersSupported,
+    ],
+    {
+      enabled: Boolean(admin && customRangeReady && historicalFiltersSupported),
+      cacheKey: 'dashboard-historical-analytics',
+    },
+  );
+
+  const historicalScope = JSON.stringify([
+    admin?.id, filterBusinessId, filterLocationId,
+    datePreset, customStartDate, customEndDate,
+  ]);
+
+  const historical =
+    historicalFiltersSupported &&
+    customRangeReady &&
+    historicalAnalyticsQuery.data?.scope === historicalScope
+      ? historicalAnalyticsQuery.data.analytics
+      : null;
+
+  const historicalPerformance =
+    historical?.permissions?.includes('analytics.google')
+      ? historical.performance
+      : null;
+
+  const historicalRows = historicalPerformance?.available
+    ? historicalPerformance.dailyTrends ?? []
+    : [];
+
+  const trafficSources = [
+    {
+      name: 'Google Search',
+      value: historicalRows.reduce(
+        (sum, row) => sum + row.searchImpressions, 0
+      ),
+    },
+    {
+      name: 'Google Maps',
+      value: historicalRows.reduce(
+        (sum, row) => sum + row.mapsImpressions, 0
+      ),
+    },
+  ];
 
   const overview = overviewQuery.data;
   const bizItems = businessPortfolioQuery.data?.items ?? [];
@@ -342,18 +457,79 @@ export function PlatformDashboardPage() {
     void overviewQuery.reload();
     if (canViewBusinesses) void businessPortfolioQuery.reload();
     if (canViewLocations) void locationPortfolioQuery.reload();
+    void historicalAnalyticsQuery.reload();
   };
 
+  useEffect(() => {
+    reloadAllRef.current = reloadAll;
+  });
+
+  // Refresh persisted dashboard data without reloading the page.
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return;
+      reloadAllRef.current();
+    };
+
+    const timer = window.setInterval(refresh, 30_000);
+
+    document.addEventListener('visibilitychange', refresh);
+
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+
+
+  useEffect(() => {
+    if (!hasActiveSync) return;
+    let active = true;
+    const poll = async () => {
+      if (document.hidden) return;
+      try {
+        const res = await platformApiService.listGoogleConnections();
+        if (!active) return;
+        const stillSyncing =
+          res.connections.some((c) => c.syncHealth === 'SYNCING') ||
+          res.recentJobs.some(
+            (j) => j.status === 'QUEUED' || j.status === 'RUNNING',
+          );
+        if (!stillSyncing) {
+          setHasActiveSync(false);
+          reloadAllRef.current();
+        }
+      } catch {
+        // Keep last state visible if transient check fails
+      }
+    };
+    const timer = window.setInterval(() => {
+      void poll();
+    }, 4000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [hasActiveSync]);
+
   const handleSyncNow = async () => {
+    if (syncingGoogle || hasActiveSync) return;
     setSyncingGoogle(true);
     setQuickActionBanner(null);
     try {
       const res = await platformApiService.syncAllGoogleConnections();
+      const allDeduped =
+        res.queuedCount > 0 && res.jobs.every((j) => Boolean(j.deduplicated));
+      if (res.queuedCount > 0) {
+        setHasActiveSync(true);
+      }
       setQuickActionBanner({
         tone: 'info',
         message:
           res.queuedCount > 0
-            ? `Queued GBP synchronization for ${res.queuedCount} active Google connection(s).`
+            ? allDeduped
+              ? 'GBP synchronization is already running in the background. Cached dashboard analytics remain visible.'
+              : `Queued GBP synchronization for ${res.queuedCount} active Google connection(s). Dashboard data updates once complete.`
             : 'No active Google connections found. Connect a Google account to start syncing.',
       });
       reloadAll();
@@ -435,10 +611,12 @@ export function PlatformDashboardPage() {
               variant="secondary"
               size="sm"
               onClick={() => void handleSyncNow()}
-              isLoading={syncingGoogle}
+              isLoading={syncingGoogle || hasActiveSync}
+              disabled={syncingGoogle || hasActiveSync}
+              title={hasActiveSync ? 'GBP synchronization is already running in the background' : undefined}
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              Sync Now
+              {hasActiveSync ? 'Syncing…' : 'Sync Now'}
             </Button>
           )}
           {canManageGoogle && (
@@ -986,6 +1164,218 @@ export function PlatformDashboardPage() {
               </Card>
             </div>
           </div>
+
+
+          {/* Interactive dashboard charts */}
+          <section className="min-w-0 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold text-[#17181C]">
+                  Dashboard Performance Insights
+                </h2>
+                <p className="mt-1 text-xs text-[#6B7280]">
+                  Interactive insights from your connected businesses.
+                </p>
+              </div>
+              <Link
+                to={analyticsLinkTo}
+                className="text-xs font-medium text-[#5E6AD2] hover:underline"
+              >
+                View detailed analytics →
+              </Link>
+            </div>
+
+            <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
+              <Card className="min-w-0 overflow-hidden">
+                <CardHeader>
+                  <CardTitle>Customer Interactions</CardTitle>
+                  <CardDescription>
+                    Google Business Profile actions in the selected period
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="min-w-0">
+                  <SingleSeriesChart
+                    height={280}
+                    barColor="#5E6AD2"
+                    rows={[
+                      {
+                        name: 'Website',
+                        value: overview.performance.metricsAvailable
+                          ? overview.performance.websiteClicks : null,
+                      },
+                      {
+                        name: 'Calls',
+                        value: overview.performance.metricsAvailable
+                          ? overview.performance.phoneCalls : null,
+                      },
+                      {
+                        name: 'Directions',
+                        value: overview.performance.metricsAvailable
+                          ? overview.performance.directionRequests : null,
+                      },
+                      {
+                        name: 'Bookings',
+                        value: overview.performance.bookingsAvailable
+                          ? overview.performance.bookings : null,
+                      },
+                    ].filter(
+                      (row): row is { name: string; value: number } =>
+                        typeof row.value === 'number' &&
+                        Number.isFinite(row.value)
+                    )}
+                    emptyLabel="No synced performance data for this period."
+                  />
+                </CardContent>
+              </Card>
+
+              <Card className="min-w-0 overflow-hidden">
+                <CardHeader>
+                  <CardTitle>Review Response Overview</CardTitle>
+                  <CardDescription>
+                    All-time review engagement for the selected businesses
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="min-w-0">
+                  <SingleSeriesChart
+                    height={280}
+                    barColor="#0D9488"
+                    rows={[
+                      { name: 'Replied', value: overview.reviews.repliedCount },
+                      { name: 'Pending', value: overview.reviews.pendingReplies },
+                    ]}
+                  />
+                </CardContent>
+              </Card>
+
+              {canViewBusinesses && (
+                <Card className="min-w-0 overflow-hidden xl:col-span-2">
+                  <CardHeader>
+                    <CardTitle>Business Portfolio Overview</CardTitle>
+                    <CardDescription>
+                      Business status across your authorized portfolio
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="min-w-0">
+                    <SingleSeriesChart
+                      height={250}
+                      barColor="#6366F1"
+                      rows={[
+                        { name: 'Active', value: overview.businesses.active },
+                        { name: 'Inactive', value: overview.businesses.inactive },
+                      ]}
+                    />
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </section>
+
+
+          {historicalFiltersSupported && (
+            <section className="min-w-0 space-y-4">
+              <div>
+                <h2 className="text-base font-semibold text-[#17181C]">
+                  Growth &amp; Reputation Analytics
+                </h2>
+                <p className="mt-1 text-xs text-[#6B7280]">
+                  Historical insights from synchronized Google data.
+                </p>
+              </div>
+
+              {historicalAnalyticsQuery.error && (
+                <Alert tone="error">
+                  {historicalAnalyticsQuery.error}
+                </Alert>
+              )}
+
+              {historicalAnalyticsQuery.loading && !historical && (
+                <LoadingState label="Loading historical analytics..." />
+              )}
+
+              {historical && (
+                <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
+
+                  {historicalPerformance && (
+                    <>
+                      <Card className="min-w-0 overflow-hidden xl:col-span-2">
+                        <CardHeader>
+                          <CardTitle>Google Visibility Trend</CardTitle>
+                          <CardDescription>
+                            Daily profile impressions across Search and Maps
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent className="min-w-0">
+                          <MultiSeriesLineChart
+                            rows={historicalRows}
+                            xKey="date"
+                            height={310}
+                            series={[
+                              { key: 'totalImpressions', label: 'Total', color: '#5E6AD2' },
+                              { key: 'searchImpressions', label: 'Search', color: '#2563EB' },
+                              { key: 'mapsImpressions', label: 'Maps', color: '#0D9488' },
+                            ]}
+                          />
+                        </CardContent>
+                      </Card>
+
+                      <Card className="min-w-0 overflow-hidden">
+                        <CardHeader>
+                          <CardTitle>Traffic Sources</CardTitle>
+                          <CardDescription>Google Search vs Google Maps</CardDescription>
+                        </CardHeader>
+                        <CardContent className="min-w-0">
+                          <DonutChart rows={trafficSources} />
+                        </CardContent>
+                      </Card>
+                    </>
+                  )}
+
+                  {historical.reviews && (
+                    <>
+                      <Card className="min-w-0 overflow-hidden">
+                        <CardHeader>
+                          <CardTitle>Rating Distribution</CardTitle>
+                          <CardDescription>Customer ratings in selected period</CardDescription>
+                        </CardHeader>
+                        <CardContent className="min-w-0">
+                          <SingleSeriesChart
+                            rows={historical.reviews.ratingDistribution ?? []}
+                            height={280}
+                            barColor="#F59E0B"
+                          />
+                        </CardContent>
+                      </Card>
+
+                      <Card className="min-w-0 overflow-hidden">
+                        <CardHeader>
+                          <CardTitle>Review Sentiment</CardTitle>
+                          <CardDescription>Analyzed customer feedback</CardDescription>
+                        </CardHeader>
+                        <CardContent className="min-w-0">
+                          <DonutChart rows={historical.reviews.sentiment ?? []} />
+                        </CardContent>
+                      </Card>
+
+                      <Card className="min-w-0 overflow-hidden">
+                        <CardHeader>
+                          <CardTitle>Review Growth</CardTitle>
+                          <CardDescription>Review activity over time</CardDescription>
+                        </CardHeader>
+                        <CardContent className="min-w-0">
+                          <SingleSeriesChart
+                            rows={historical.reviews.trends ?? []}
+                            kind="line"
+                            height={280}
+                            barColor="#0D9488"
+                          />
+                        </CardContent>
+                      </Card>
+                    </>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
 
           {/* Section C: Business Portfolio */}
           {canViewBusinesses && (

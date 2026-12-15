@@ -81,6 +81,9 @@ export type ReviewMinAggregateOutputType = {
   autoProcessedAt: Date | null
   automationPolicyVersion: number | null
   processingReason: string | null
+  remoteDeletedAt: Date | null
+  remoteReplyRemovedAt: Date | null
+  autoRepublishBlocked: boolean | null
   automationVersion: number | null
   assignedReviewerUserId: string | null
   assignedReviewerAdminId: string | null
@@ -132,6 +135,9 @@ export type ReviewMaxAggregateOutputType = {
   autoProcessedAt: Date | null
   automationPolicyVersion: number | null
   processingReason: string | null
+  remoteDeletedAt: Date | null
+  remoteReplyRemovedAt: Date | null
+  autoRepublishBlocked: boolean | null
   automationVersion: number | null
   assignedReviewerUserId: string | null
   assignedReviewerAdminId: string | null
@@ -183,6 +189,9 @@ export type ReviewCountAggregateOutputType = {
   autoProcessedAt: number
   automationPolicyVersion: number
   processingReason: number
+  remoteDeletedAt: number
+  remoteReplyRemovedAt: number
+  autoRepublishBlocked: number
   automationVersion: number
   assignedReviewerUserId: number
   assignedReviewerAdminId: number
@@ -258,6 +267,9 @@ export type ReviewMinAggregateInputType = {
   autoProcessedAt?: true
   automationPolicyVersion?: true
   processingReason?: true
+  remoteDeletedAt?: true
+  remoteReplyRemovedAt?: true
+  autoRepublishBlocked?: true
   automationVersion?: true
   assignedReviewerUserId?: true
   assignedReviewerAdminId?: true
@@ -309,6 +321,9 @@ export type ReviewMaxAggregateInputType = {
   autoProcessedAt?: true
   automationPolicyVersion?: true
   processingReason?: true
+  remoteDeletedAt?: true
+  remoteReplyRemovedAt?: true
+  autoRepublishBlocked?: true
   automationVersion?: true
   assignedReviewerUserId?: true
   assignedReviewerAdminId?: true
@@ -360,6 +375,9 @@ export type ReviewCountAggregateInputType = {
   autoProcessedAt?: true
   automationPolicyVersion?: true
   processingReason?: true
+  remoteDeletedAt?: true
+  remoteReplyRemovedAt?: true
+  autoRepublishBlocked?: true
   automationVersion?: true
   assignedReviewerUserId?: true
   assignedReviewerAdminId?: true
@@ -498,6 +516,9 @@ export type ReviewGroupByOutputType = {
   autoProcessedAt: Date | null
   automationPolicyVersion: number | null
   processingReason: string | null
+  remoteDeletedAt: Date | null
+  remoteReplyRemovedAt: Date | null
+  autoRepublishBlocked: boolean
   automationVersion: number
   assignedReviewerUserId: string | null
   assignedReviewerAdminId: string | null
@@ -572,6 +593,9 @@ export type ReviewWhereInput = {
   autoProcessedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
   automationPolicyVersion?: Prisma.IntNullableFilter<"Review"> | number | null
   processingReason?: Prisma.StringNullableFilter<"Review"> | string | null
+  remoteDeletedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  remoteReplyRemovedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFilter<"Review"> | boolean
   automationVersion?: Prisma.IntFilter<"Review"> | number
   assignedReviewerUserId?: Prisma.UuidNullableFilter<"Review"> | string | null
   assignedReviewerAdminId?: Prisma.UuidNullableFilter<"Review"> | string | null
@@ -635,6 +659,9 @@ export type ReviewOrderByWithRelationInput = {
   autoProcessedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   automationPolicyVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   processingReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  remoteDeletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  remoteReplyRemovedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoRepublishBlocked?: Prisma.SortOrder
   automationVersion?: Prisma.SortOrder
   assignedReviewerUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   assignedReviewerAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -702,6 +729,9 @@ export type ReviewWhereUniqueInput = Prisma.AtLeast<{
   autoProcessedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
   automationPolicyVersion?: Prisma.IntNullableFilter<"Review"> | number | null
   processingReason?: Prisma.StringNullableFilter<"Review"> | string | null
+  remoteDeletedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  remoteReplyRemovedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFilter<"Review"> | boolean
   automationVersion?: Prisma.IntFilter<"Review"> | number
   assignedReviewerUserId?: Prisma.UuidNullableFilter<"Review"> | string | null
   assignedReviewerAdminId?: Prisma.UuidNullableFilter<"Review"> | string | null
@@ -765,6 +795,9 @@ export type ReviewOrderByWithAggregationInput = {
   autoProcessedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   automationPolicyVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   processingReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  remoteDeletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  remoteReplyRemovedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoRepublishBlocked?: Prisma.SortOrder
   automationVersion?: Prisma.SortOrder
   assignedReviewerUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   assignedReviewerAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -824,6 +857,9 @@ export type ReviewScalarWhereWithAggregatesInput = {
   autoProcessedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Review"> | Date | string | null
   automationPolicyVersion?: Prisma.IntNullableWithAggregatesFilter<"Review"> | number | null
   processingReason?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
+  remoteDeletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Review"> | Date | string | null
+  remoteReplyRemovedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Review"> | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolWithAggregatesFilter<"Review"> | boolean
   automationVersion?: Prisma.IntWithAggregatesFilter<"Review"> | number
   assignedReviewerUserId?: Prisma.UuidNullableWithAggregatesFilter<"Review"> | string | null
   assignedReviewerAdminId?: Prisma.UuidNullableWithAggregatesFilter<"Review"> | string | null
@@ -873,6 +909,9 @@ export type ReviewCreateInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   approvalNotes?: string | null
   approvedAt?: Date | string | null
@@ -930,6 +969,9 @@ export type ReviewUncheckedCreateInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -983,6 +1025,9 @@ export type ReviewUpdateInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1040,6 +1085,9 @@ export type ReviewUncheckedUpdateInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1095,6 +1143,9 @@ export type ReviewCreateManyInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -1144,6 +1195,9 @@ export type ReviewUpdateManyMutationInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1189,6 +1243,9 @@ export type ReviewUncheckedUpdateManyInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1255,6 +1312,9 @@ export type ReviewCountOrderByAggregateInput = {
   autoProcessedAt?: Prisma.SortOrder
   automationPolicyVersion?: Prisma.SortOrder
   processingReason?: Prisma.SortOrder
+  remoteDeletedAt?: Prisma.SortOrder
+  remoteReplyRemovedAt?: Prisma.SortOrder
+  autoRepublishBlocked?: Prisma.SortOrder
   automationVersion?: Prisma.SortOrder
   assignedReviewerUserId?: Prisma.SortOrder
   assignedReviewerAdminId?: Prisma.SortOrder
@@ -1317,6 +1377,9 @@ export type ReviewMaxOrderByAggregateInput = {
   autoProcessedAt?: Prisma.SortOrder
   automationPolicyVersion?: Prisma.SortOrder
   processingReason?: Prisma.SortOrder
+  remoteDeletedAt?: Prisma.SortOrder
+  remoteReplyRemovedAt?: Prisma.SortOrder
+  autoRepublishBlocked?: Prisma.SortOrder
   automationVersion?: Prisma.SortOrder
   assignedReviewerUserId?: Prisma.SortOrder
   assignedReviewerAdminId?: Prisma.SortOrder
@@ -1368,6 +1431,9 @@ export type ReviewMinOrderByAggregateInput = {
   autoProcessedAt?: Prisma.SortOrder
   automationPolicyVersion?: Prisma.SortOrder
   processingReason?: Prisma.SortOrder
+  remoteDeletedAt?: Prisma.SortOrder
+  remoteReplyRemovedAt?: Prisma.SortOrder
+  autoRepublishBlocked?: Prisma.SortOrder
   automationVersion?: Prisma.SortOrder
   assignedReviewerUserId?: Prisma.SortOrder
   assignedReviewerAdminId?: Prisma.SortOrder
@@ -1844,6 +1910,9 @@ export type ReviewCreateWithoutAssignedReviewerAdminInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   approvalNotes?: string | null
   approvedAt?: Date | string | null
@@ -1900,6 +1969,9 @@ export type ReviewUncheckedCreateWithoutAssignedReviewerAdminInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   approvalNotes?: string | null
@@ -1962,6 +2034,9 @@ export type ReviewCreateWithoutApprovedByAdminInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   approvalNotes?: string | null
   approvedAt?: Date | string | null
@@ -2018,6 +2093,9 @@ export type ReviewUncheckedCreateWithoutApprovedByAdminInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -2080,6 +2158,9 @@ export type ReviewCreateWithoutRejectedByAdminInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   approvalNotes?: string | null
   approvedAt?: Date | string | null
@@ -2136,6 +2217,9 @@ export type ReviewUncheckedCreateWithoutRejectedByAdminInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -2219,6 +2303,9 @@ export type ReviewScalarWhereInput = {
   autoProcessedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
   automationPolicyVersion?: Prisma.IntNullableFilter<"Review"> | number | null
   processingReason?: Prisma.StringNullableFilter<"Review"> | string | null
+  remoteDeletedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  remoteReplyRemovedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFilter<"Review"> | boolean
   automationVersion?: Prisma.IntFilter<"Review"> | number
   assignedReviewerUserId?: Prisma.UuidNullableFilter<"Review"> | string | null
   assignedReviewerAdminId?: Prisma.UuidNullableFilter<"Review"> | string | null
@@ -2300,6 +2387,9 @@ export type ReviewCreateWithoutAssignedReviewerUserInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   approvalNotes?: string | null
   approvedAt?: Date | string | null
@@ -2356,6 +2446,9 @@ export type ReviewUncheckedCreateWithoutAssignedReviewerUserInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerAdminId?: string | null
   approvalNotes?: string | null
@@ -2418,6 +2511,9 @@ export type ReviewCreateWithoutApprovedByUserInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   approvalNotes?: string | null
   approvedAt?: Date | string | null
@@ -2474,6 +2570,9 @@ export type ReviewUncheckedCreateWithoutApprovedByUserInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -2536,6 +2635,9 @@ export type ReviewCreateWithoutRejectedByUserInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   approvalNotes?: string | null
   approvedAt?: Date | string | null
@@ -2592,6 +2694,9 @@ export type ReviewUncheckedCreateWithoutRejectedByUserInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -2702,6 +2807,9 @@ export type ReviewCreateWithoutOrganizationInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   approvalNotes?: string | null
   approvedAt?: Date | string | null
@@ -2757,6 +2865,9 @@ export type ReviewUncheckedCreateWithoutOrganizationInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -2836,6 +2947,9 @@ export type ReviewCreateWithoutLocationInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   approvalNotes?: string | null
   approvedAt?: Date | string | null
@@ -2891,6 +3005,9 @@ export type ReviewUncheckedCreateWithoutLocationInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -2970,6 +3087,9 @@ export type ReviewCreateWithoutRepliesInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   approvalNotes?: string | null
   approvedAt?: Date | string | null
@@ -3026,6 +3146,9 @@ export type ReviewUncheckedCreateWithoutRepliesInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -3094,6 +3217,9 @@ export type ReviewUpdateWithoutRepliesInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3150,6 +3276,9 @@ export type ReviewUncheckedUpdateWithoutRepliesInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3202,6 +3331,9 @@ export type ReviewCreateWithoutAuditsInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   approvalNotes?: string | null
   approvedAt?: Date | string | null
@@ -3258,6 +3390,9 @@ export type ReviewUncheckedCreateWithoutAuditsInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -3326,6 +3461,9 @@ export type ReviewUpdateWithoutAuditsInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3382,6 +3520,9 @@ export type ReviewUncheckedUpdateWithoutAuditsInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3434,6 +3575,9 @@ export type ReviewCreateWithoutOutboxEventsInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   approvalNotes?: string | null
   approvedAt?: Date | string | null
@@ -3490,6 +3634,9 @@ export type ReviewUncheckedCreateWithoutOutboxEventsInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -3558,6 +3705,9 @@ export type ReviewUpdateWithoutOutboxEventsInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3614,6 +3764,9 @@ export type ReviewUncheckedUpdateWithoutOutboxEventsInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3666,6 +3819,9 @@ export type ReviewCreateWithoutPublishAttemptsInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   approvalNotes?: string | null
   approvedAt?: Date | string | null
@@ -3722,6 +3878,9 @@ export type ReviewUncheckedCreateWithoutPublishAttemptsInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -3790,6 +3949,9 @@ export type ReviewUpdateWithoutPublishAttemptsInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3846,6 +4008,9 @@ export type ReviewUncheckedUpdateWithoutPublishAttemptsInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3900,6 +4065,9 @@ export type ReviewCreateManyAssignedReviewerAdminInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   approvalNotes?: string | null
@@ -3950,6 +4118,9 @@ export type ReviewCreateManyApprovedByAdminInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -4000,6 +4171,9 @@ export type ReviewCreateManyRejectedByAdminInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -4048,6 +4222,9 @@ export type ReviewUpdateWithoutAssignedReviewerAdminInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4104,6 +4281,9 @@ export type ReviewUncheckedUpdateWithoutAssignedReviewerAdminInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4158,6 +4338,9 @@ export type ReviewUncheckedUpdateManyWithoutAssignedReviewerAdminInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4206,6 +4389,9 @@ export type ReviewUpdateWithoutApprovedByAdminInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4262,6 +4448,9 @@ export type ReviewUncheckedUpdateWithoutApprovedByAdminInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4316,6 +4505,9 @@ export type ReviewUncheckedUpdateManyWithoutApprovedByAdminInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4364,6 +4556,9 @@ export type ReviewUpdateWithoutRejectedByAdminInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4420,6 +4615,9 @@ export type ReviewUncheckedUpdateWithoutRejectedByAdminInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4474,6 +4672,9 @@ export type ReviewUncheckedUpdateManyWithoutRejectedByAdminInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4524,6 +4725,9 @@ export type ReviewCreateManyAssignedReviewerUserInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerAdminId?: string | null
   approvalNotes?: string | null
@@ -4574,6 +4778,9 @@ export type ReviewCreateManyApprovedByUserInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -4624,6 +4831,9 @@ export type ReviewCreateManyRejectedByUserInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -4672,6 +4882,9 @@ export type ReviewUpdateWithoutAssignedReviewerUserInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4728,6 +4941,9 @@ export type ReviewUncheckedUpdateWithoutAssignedReviewerUserInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4782,6 +4998,9 @@ export type ReviewUncheckedUpdateManyWithoutAssignedReviewerUserInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4830,6 +5049,9 @@ export type ReviewUpdateWithoutApprovedByUserInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4886,6 +5108,9 @@ export type ReviewUncheckedUpdateWithoutApprovedByUserInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4940,6 +5165,9 @@ export type ReviewUncheckedUpdateManyWithoutApprovedByUserInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4988,6 +5216,9 @@ export type ReviewUpdateWithoutRejectedByUserInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5044,6 +5275,9 @@ export type ReviewUncheckedUpdateWithoutRejectedByUserInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5098,6 +5332,9 @@ export type ReviewUncheckedUpdateManyWithoutRejectedByUserInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5147,6 +5384,9 @@ export type ReviewCreateManyOrganizationInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -5196,6 +5436,9 @@ export type ReviewUpdateWithoutOrganizationInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5251,6 +5494,9 @@ export type ReviewUncheckedUpdateWithoutOrganizationInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5305,6 +5551,9 @@ export type ReviewUncheckedUpdateManyWithoutOrganizationInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5355,6 +5604,9 @@ export type ReviewCreateManyLocationInput = {
   autoProcessedAt?: Date | string | null
   automationPolicyVersion?: number | null
   processingReason?: string | null
+  remoteDeletedAt?: Date | string | null
+  remoteReplyRemovedAt?: Date | string | null
+  autoRepublishBlocked?: boolean
   automationVersion?: number
   assignedReviewerUserId?: string | null
   assignedReviewerAdminId?: string | null
@@ -5404,6 +5656,9 @@ export type ReviewUpdateWithoutLocationInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   approvalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5459,6 +5714,9 @@ export type ReviewUncheckedUpdateWithoutLocationInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5513,6 +5771,9 @@ export type ReviewUncheckedUpdateManyWithoutLocationInput = {
   autoProcessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   automationPolicyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   processingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteDeletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remoteReplyRemovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoRepublishBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   automationVersion?: Prisma.IntFieldUpdateOperationsInput | number
   assignedReviewerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedReviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5622,6 +5883,9 @@ export type ReviewSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   autoProcessedAt?: boolean
   automationPolicyVersion?: boolean
   processingReason?: boolean
+  remoteDeletedAt?: boolean
+  remoteReplyRemovedAt?: boolean
+  autoRepublishBlocked?: boolean
   automationVersion?: boolean
   assignedReviewerUserId?: boolean
   assignedReviewerAdminId?: boolean
@@ -5686,6 +5950,9 @@ export type ReviewSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   autoProcessedAt?: boolean
   automationPolicyVersion?: boolean
   processingReason?: boolean
+  remoteDeletedAt?: boolean
+  remoteReplyRemovedAt?: boolean
+  autoRepublishBlocked?: boolean
   automationVersion?: boolean
   assignedReviewerUserId?: boolean
   assignedReviewerAdminId?: boolean
@@ -5745,6 +6012,9 @@ export type ReviewSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   autoProcessedAt?: boolean
   automationPolicyVersion?: boolean
   processingReason?: boolean
+  remoteDeletedAt?: boolean
+  remoteReplyRemovedAt?: boolean
+  autoRepublishBlocked?: boolean
   automationVersion?: boolean
   assignedReviewerUserId?: boolean
   assignedReviewerAdminId?: boolean
@@ -5804,6 +6074,9 @@ export type ReviewSelectScalar = {
   autoProcessedAt?: boolean
   automationPolicyVersion?: boolean
   processingReason?: boolean
+  remoteDeletedAt?: boolean
+  remoteReplyRemovedAt?: boolean
+  autoRepublishBlocked?: boolean
   automationVersion?: boolean
   assignedReviewerUserId?: boolean
   assignedReviewerAdminId?: boolean
@@ -5822,7 +6095,7 @@ export type ReviewSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ReviewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "locationId" | "googleReviewId" | "googleReviewName" | "reviewerName" | "reviewerPhotoUrl" | "isAnonymous" | "starRating" | "comment" | "sentiment" | "aiDraft" | "finalReply" | "publishedReply" | "publishedReplyUpdatedAt" | "status" | "googleCreatedAt" | "googleUpdatedAt" | "publishedAt" | "consentConfirmedByUserId" | "consentConfirmedAt" | "contentCachedAt" | "retentionExpiresAt" | "lastPublishError" | "reviewRevision" | "lastProcessedRevision" | "draftVersion" | "latestRiskLevel" | "autoPublishEligible" | "autoProcessedAt" | "automationPolicyVersion" | "processingReason" | "automationVersion" | "assignedReviewerUserId" | "assignedReviewerAdminId" | "approvalNotes" | "approvedByUserId" | "approvedByAdminId" | "approvedAt" | "approvedReviewRevision" | "approvedDraftVersion" | "approvalSource" | "rejectedByUserId" | "rejectedByAdminId" | "rejectedAt" | "rejectionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["review"]>
+export type ReviewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "locationId" | "googleReviewId" | "googleReviewName" | "reviewerName" | "reviewerPhotoUrl" | "isAnonymous" | "starRating" | "comment" | "sentiment" | "aiDraft" | "finalReply" | "publishedReply" | "publishedReplyUpdatedAt" | "status" | "googleCreatedAt" | "googleUpdatedAt" | "publishedAt" | "consentConfirmedByUserId" | "consentConfirmedAt" | "contentCachedAt" | "retentionExpiresAt" | "lastPublishError" | "reviewRevision" | "lastProcessedRevision" | "draftVersion" | "latestRiskLevel" | "autoPublishEligible" | "autoProcessedAt" | "automationPolicyVersion" | "processingReason" | "remoteDeletedAt" | "remoteReplyRemovedAt" | "autoRepublishBlocked" | "automationVersion" | "assignedReviewerUserId" | "assignedReviewerAdminId" | "approvalNotes" | "approvedByUserId" | "approvedByAdminId" | "approvedAt" | "approvedReviewRevision" | "approvedDraftVersion" | "approvalSource" | "rejectedByUserId" | "rejectedByAdminId" | "rejectedAt" | "rejectionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["review"]>
 export type ReviewInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.Review$organizationArgs<ExtArgs>
   location?: boolean | Prisma.LocationDefaultArgs<ExtArgs>
@@ -5908,6 +6181,9 @@ export type $ReviewPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     autoProcessedAt: Date | null
     automationPolicyVersion: number | null
     processingReason: string | null
+    remoteDeletedAt: Date | null
+    remoteReplyRemovedAt: Date | null
+    autoRepublishBlocked: boolean
     automationVersion: number
     assignedReviewerUserId: string | null
     assignedReviewerAdminId: string | null
@@ -6391,6 +6667,9 @@ export interface ReviewFieldRefs {
   readonly autoProcessedAt: Prisma.FieldRef<"Review", 'DateTime'>
   readonly automationPolicyVersion: Prisma.FieldRef<"Review", 'Int'>
   readonly processingReason: Prisma.FieldRef<"Review", 'String'>
+  readonly remoteDeletedAt: Prisma.FieldRef<"Review", 'DateTime'>
+  readonly remoteReplyRemovedAt: Prisma.FieldRef<"Review", 'DateTime'>
+  readonly autoRepublishBlocked: Prisma.FieldRef<"Review", 'Boolean'>
   readonly automationVersion: Prisma.FieldRef<"Review", 'Int'>
   readonly assignedReviewerUserId: Prisma.FieldRef<"Review", 'String'>
   readonly assignedReviewerAdminId: Prisma.FieldRef<"Review", 'String'>

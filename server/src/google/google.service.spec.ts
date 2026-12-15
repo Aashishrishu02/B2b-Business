@@ -20,8 +20,9 @@ import {
 } from '../generated/prisma/enums.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { RedisService } from '../queue/redis.service.js';
+import { vi } from 'vitest';
 import { UsageService } from '../usage/usage.service.js';
-import type { GbpApiClientService } from './gbp-api-client.service.js';
+import { GbpApiClientService } from './gbp-api-client.service.js';
 import {
   buildSafeBullJobId,
   computeGbpBackoffDelayMs,
@@ -239,6 +240,7 @@ describe('Google Business Profile Integration Services', () => {
         },
       },
       review: {
+        findMany: async () => [],
         findUnique: async ({ where }: any) =>
           prismaRecords.reviews.find(
             (r) =>
@@ -497,6 +499,12 @@ describe('Google Business Profile Integration Services', () => {
         findUnique: async ({ where }: any) =>
           where.id === 'org-a'
             ? { id: 'org-a', status: 'ACTIVE' }
+            : null,
+      },
+      googleConnection: {
+        findFirst: async ({ where }: any) =>
+          where.id === 'conn-1' && where.organizationId === 'org-a'
+            ? { id: 'conn-1' }
             : null,
       },
       syncJob: {
@@ -825,5 +833,259 @@ describe('Google Business Profile Integration Services', () => {
       googleConnectionId: 'conn-1',
     });
     expect(overlapAttempt.id).toBe(fullJob.id);
+  });
+
+  it('retries GBP 429 and transient 5xx with bounded backoff and Retry-After while failing fast on 403', async () => {
+    const client = new GbpApiClientService();
+    const sleepSpy = vi
+      .spyOn(client as unknown as { sleep: (ms: number) => Promise<void> }, 'sleep')
+      .mockResolvedValue(undefined);
+
+    let calls = 0;
+    const result = await client.requestWithRetry('performance.test', async () => {
+      calls++;
+      if (calls === 1) {
+        throw {
+          response: {
+            status: 500,
+            headers: {},
+            data: { error: { code: 500, message: 'Internal error encountered.' } },
+          },
+        };
+      }
+      if (calls === 2) {
+        throw {
+          response: {
+            status: 429,
+            headers: { 'retry-after': '3' },
+            data: { error: { code: 429, message: 'Rate limit exceeded.' } },
+          },
+        };
+      }
+      return { ok: true };
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(calls).toBe(3);
+    const backoffSleeps = sleepSpy.mock.calls.filter(([ms]) => ms >= 1000);
+    expect(backoffSleeps).toHaveLength(2);
+    expect(backoffSleeps[0][0]).toBeGreaterThanOrEqual(1000);
+    expect(backoffSleeps[1][0]).toBeGreaterThanOrEqual(3000);
+
+    // Non-transient permission denied fails immediately without sleeping/retrying
+    sleepSpy.mockClear();
+    let forbiddenCalls = 0;
+    await expect(
+      client.requestWithRetry('forbidden.test', async () => {
+        forbiddenCalls++;
+        throw {
+          response: {
+            status: 403,
+            headers: {},
+            data: { error: { code: 403, message: 'Permission denied' } },
+          },
+        };
+      }),
+    ).rejects.toBeDefined();
+    expect(forbiddenCalls).toBe(1);
+    expect(sleepSpy.mock.calls.filter(([ms]) => ms >= 1000)).toHaveLength(0);
+  });
+
+  it('checkpoints succeeded scopes on FULL_SYNC, retries only failed scopes, and supports retryFailedScopes', async () => {
+    const syncJobs: Array<Record<string, any>> = [
+      {
+        id: 'sync-partial-1',
+        organizationId: 'org-a',
+        googleConnectionId: 'conn-1',
+        locationId: null,
+        bullmqJobId: 'bull-partial-1',
+        jobType: SyncJobType.FULL_SYNC,
+        status: SyncJobStatus.QUEUED,
+        itemsProcessed: 0,
+        errorMessage: null,
+        startedAt: null,
+        completedAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        metadata: { attempt: 0, maxAttempts: 5 },
+      },
+    ];
+    const bullJobs = new Map<string, { id: string; state: string }>([
+      ['bull-partial-1', { id: 'bull-partial-1', state: 'active' }],
+    ]);
+
+    const mockQueue = {
+      add: async (_name: string, _payload: unknown, opts?: { jobId?: string }) => {
+        const id = opts?.jobId ?? `bull-${bullJobs.size + 1}`;
+        bullJobs.set(id, { id, state: 'waiting' });
+        return { id };
+      },
+      getJob: async (id: string) => {
+        const entry = bullJobs.get(id);
+        return entry ? { id: entry.id, getState: async () => entry.state } : null;
+      },
+    } as unknown as Queue<any>;
+
+    const mockPrisma = {
+      organization: {
+        findUnique: async () => ({ status: OrganizationStatus.ACTIVE }),
+      },
+      location: {
+        findMany: async () => [{ id: 'loc-1' }],
+      },
+      googleConnection: {
+        findFirst: async () => ({ id: 'conn-1' }),
+        updateMany: async () => ({ count: 1 }),
+      },
+      syncJob: {
+        findMany: async ({ where }: any) =>
+          syncJobs.filter((j) => {
+            if (where.organizationId && j.organizationId !== where.organizationId) return false;
+            if (where.status?.in && !where.status.in.includes(j.status)) return false;
+            return true;
+          }),
+        findUnique: async ({ where }: any) =>
+          syncJobs.find((j) => j.id === where.id) ?? null,
+        create: async ({ data }: any) => {
+          const row = {
+            id: `job-${syncJobs.length + 1}`,
+            bullmqJobId: null,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            ...data,
+          };
+          syncJobs.push(row);
+          return row;
+        },
+        update: async ({ where, data }: any) => {
+          const row = syncJobs.find((j) => j.id === where.id);
+          if (row) Object.assign(row, { ...data, updatedAt: new Date() });
+          return row;
+        },
+        updateMany: async () => ({ count: 1 }),
+      },
+    } as unknown as PrismaService;
+
+    let failPosts = true;
+    let failAnalytics = true;
+    const callCounts = {
+      connectionFull: 0,
+      reviews: 0,
+      media: 0,
+      posts: 0,
+      analytics: 0,
+    };
+
+    const gbpSyncMock = {
+      syncConnectionFull: async () => {
+        callCounts.connectionFull++;
+        return { locationsSynced: 1 };
+      },
+      syncLocationReviews: async () => {
+        callCounts.reviews++;
+        return { totalFetched: 3 };
+      },
+      syncLocationMedia: async () => {
+        callCounts.media++;
+        return { mediaSynced: 2 };
+      },
+      syncLocationPosts: async () => {
+        callCounts.posts++;
+        if (failPosts) {
+          throw {
+            response: {
+              status: 429,
+              headers: { 'retry-after': '4' },
+              data: { error: { code: 429, message: 'Rate limit exceeded' } },
+            },
+          };
+        }
+        return { postsSynced: 1 };
+      },
+      syncLocationPerformance: async () => {
+        callCounts.analytics++;
+        if (failAnalytics) {
+          throw {
+            response: {
+              status: 500,
+              headers: {},
+              data: { error: { code: 500, message: 'Internal error encountered.' } },
+            },
+          };
+        }
+        return { rowsUpserted: 30 };
+      },
+    } as unknown as GbpSyncService;
+
+    const processor = new GbpSyncProcessor(mockPrisma, gbpSyncMock);
+    const payload = {
+      syncJobId: 'sync-partial-1',
+      organizationId: 'org-a',
+      jobType: SyncJobType.FULL_SYNC,
+      googleConnectionId: 'conn-1',
+    };
+
+    // Attempt 1: ACCOUNTS/LOCATIONS/REVIEWS/MEDIA succeed, POSTS & ANALYTICS fail transiently -> schedules retry
+    await expect(
+      processor.process({ data: payload, attemptsMade: 0, opts: { attempts: 5 } } as Job<any>),
+    ).rejects.toBeDefined();
+    expect(syncJobs[0].status).toBe(SyncJobStatus.QUEUED);
+    expect(syncJobs[0].metadata.retryScheduled).toBe(true);
+    expect(syncJobs[0].metadata.scopeSummary.succeededScopes).toEqual(
+      expect.arrayContaining(['ACCOUNTS', 'LOCATIONS', 'REVIEWS', 'MEDIA']),
+    );
+    expect(syncJobs[0].metadata.scopeSummary.failedScopes).toEqual(
+      expect.arrayContaining(['POSTS', 'ANALYTICS']),
+    );
+
+    // Attempt 2: POSTS recovers, ANALYTICS still fails; already-succeeded scopes MUST NOT repeat
+    failPosts = false;
+    await expect(
+      processor.process({ data: payload, attemptsMade: 1, opts: { attempts: 5 } } as Job<any>),
+    ).rejects.toBeDefined();
+    expect(callCounts.connectionFull).toBe(1);
+    expect(callCounts.reviews).toBe(1);
+    expect(callCounts.media).toBe(1);
+    expect(callCounts.posts).toBe(2);
+    expect(callCounts.analytics).toBe(2);
+
+    // Attempt 5 exhausted while ANALYTICS still fails -> marks PARTIAL (not wiping completed scopes)
+    await processor.process({
+      data: payload,
+      attemptsMade: 4,
+      opts: { attempts: 5 },
+    } as Job<any>);
+    expect(syncJobs[0].status).toBe(SyncJobStatus.PARTIAL);
+    expect(syncJobs[0].metadata.scopeSummary.failedScopes).toEqual(['ANALYTICS']);
+    expect(syncJobs[0].metadata.scopeSummary.succeededScopes).toEqual(
+      expect.arrayContaining(['ACCOUNTS', 'LOCATIONS', 'REVIEWS', 'MEDIA', 'POSTS']),
+    );
+
+    // Targeted retryFailedScopes enqueues ONLY ANALYTICS
+    bullJobs.get('bull-partial-1')!.state = 'completed';
+    const queueService = new GbpSyncQueueService(mockQueue, mockPrisma);
+    const retryJob = await queueService.retryFailedScopes({
+      organizationId: 'org-a',
+      googleConnectionId: 'conn-1',
+      jobId: 'sync-partial-1',
+    });
+    expect(retryJob.metadata.targetScopes).toEqual(['ANALYTICS']);
+
+    // Processing that targeted retry recovers ANALYTICS without calling other scopes
+    failAnalytics = false;
+    await processor.process({
+      data: {
+        syncJobId: retryJob.id,
+        organizationId: 'org-a',
+        jobType: SyncJobType.FULL_SYNC,
+        googleConnectionId: 'conn-1',
+        targetScopes: ['ANALYTICS'],
+      },
+      attemptsMade: 0,
+      opts: { attempts: 5 },
+    } as Job<any>);
+    expect(callCounts.posts).toBe(2); // skipped on attempt 5 (`locDone` had POSTS) + skipped in targeted ANALYTICS retry
+    expect(callCounts.analytics).toBe(4);
+    expect(retryJob.status).toBe(SyncJobStatus.COMPLETED);
   });
 });

@@ -46,6 +46,24 @@
     accent-color: var(--color-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid rgba(94, 106, 210, 0.4);
+    outline-offset: 1px;
+  }
+
+  @media (pointer: coarse) {
+    .studio button:not(.studio-thumb-btn):not(.media-thumb),
+    .studio select,
+    .studio input:not([type="checkbox"]) {
+      min-height: 40px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

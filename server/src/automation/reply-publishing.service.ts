@@ -1,4 +1,5 @@
 import { effectivePolicyRevision } from './automation-settings.service.js';
+import { invalidateAnalyticsCache } from '../analytics/analytics-cache.util.js';
 import { InjectQueue } from '@nestjs/bullmq';
 import {
   BadRequestException,
@@ -46,9 +47,15 @@ import {
   type AutomationActor,
 } from './automation-settings.service.js';
 import type {
+  DirectPublishReplyDto,
   ListPublishingHistoryDto,
   RequestPublishDto,
 } from './dto/reply-publishing.dto.js';
+import {
+  readAllFeaturePublishingGates,
+  setFeaturePublishingGate,
+  type PublishingControlFeature,
+} from './live-publishing-controls.util.js';
 import { EmergencyStopService } from './emergency-stop.service.js';
 
 export const LIVE_PUBLISHING_CONFIG_KEY = 'automation.live_publishing_enabled';
@@ -241,6 +248,40 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
     return this.getLivePublishingStatus();
   }
 
+  async getAllPublishingControls() {
+    const [emergencyStop, gates] = await Promise.all([
+      this.emergencyStopService.getStatus(),
+      readAllFeaturePublishingGates(this.prisma, this.configService),
+    ]);
+    return {
+      emergencyStop,
+      envEnabled: gates.reviewReplies.envEnabled,
+      gates,
+    };
+  }
+
+  async setPublishingControl(
+    actorAdminId: string,
+    actorRole: PlatformRole,
+    feature: PublishingControlFeature,
+    enabled: boolean,
+    reason?: string,
+    meta?: { ipAddress?: string; userAgent?: string },
+  ) {
+    await setFeaturePublishingGate(
+      this.prisma,
+      this.auditService,
+      actorAdminId,
+      actorRole,
+      feature,
+      enabled,
+      reason,
+      meta,
+      this.configService,
+    );
+    return this.getAllPublishingControls();
+  }
+
   async requestPublish(
     actor: AutomationActor,
     reviewId: string,
@@ -418,6 +459,184 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
     return this.getAttemptDetail(actor, attempt.id);
   }
 
+  async directPublish(
+    actor: AutomationActor,
+    reviewId: string,
+    dto: DirectPublishReplyDto,
+  ) {
+    if (actor.kind !== 'PLATFORM_ADMIN' || actor.role !== PlatformRole.SUPER_ADMIN) {
+      throw new ForbiddenException(
+        'Direct reply publishing without prior approval is restricted to SUPER_ADMIN',
+      );
+    }
+    if (!dto.confirmed) {
+      throw new BadRequestException(
+        'Explicit confirmation is required before publishing a reply to Google',
+      );
+    }
+
+    await this.emergencyStopService.assertNotStopped();
+    const liveStatus = await this.getLivePublishingStatus();
+    if (!liveStatus.effectiveEnabled) {
+      throw new ServiceUnavailableException(
+        !liveStatus.envEnabled
+          ? 'Live Google review reply publishing is disabled in server configuration (LIVE_GBP_PUBLISH_ENABLED=false)'
+          : 'Live Google review reply publishing gate is disabled; enable Review Replies Live Publishing in Publishing Controls',
+      );
+    }
+
+    const review = await this.loadAndAuthorizeReview(actor, reviewId, 'PUBLISH');
+    if (
+      review.publishedReply !== null ||
+      review.status === ReviewStatus.PUBLISHED
+    ) {
+      throw new ConflictException(
+        'This review already has a published reply on Google',
+      );
+    }
+    if (
+      dto.expectedReviewRevision !== undefined &&
+      review.reviewRevision !== dto.expectedReviewRevision
+    ) {
+      throw new ConflictException(
+        'Review content updated concurrently. Refresh and try again.',
+      );
+    }
+
+    const replyText = (
+      dto.replyText ??
+      review.finalReply ??
+      review.aiDraft ??
+      ''
+    ).trim();
+    if (!replyText) {
+      throw new BadRequestException(
+        'Enter or generate a non-empty reply before publishing to Google',
+      );
+    }
+
+    const activeAttempt = await this.prisma.replyPublishAttempt.findFirst({
+      where: {
+        reviewId: review.id,
+        status: {
+          in: [
+            PublishAttemptStatus.QUEUED,
+            PublishAttemptStatus.PUBLISHING,
+            PublishAttemptStatus.RETRYING,
+          ],
+        },
+      },
+      select: { id: true },
+    });
+    if (activeAttempt) {
+      throw new ConflictException(
+        'A publishing attempt is already active for this review',
+      );
+    }
+
+    const nextDraftVersion = review.draftVersion + 1;
+    const nextAutomationVersion = review.automationVersion + 1;
+    const idempotencyKey = `${review.id}:rev:${review.reviewRevision}:draft:${nextDraftVersion}:auto:${nextAutomationVersion}`;
+
+    const attempt = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.review.updateMany({
+        where: {
+          id: review.id,
+          reviewRevision: review.reviewRevision,
+          draftVersion: review.draftVersion,
+          automationVersion: review.automationVersion,
+          publishedReply: null,
+        },
+        data: {
+          finalReply: replyText,
+          draftVersion: nextDraftVersion,
+          automationVersion: nextAutomationVersion,
+          approvedByAdminId: actor.adminId,
+          approvedAt: new Date(),
+          approvalSource: ApprovalSource.HUMAN,
+          approvedReviewRevision: review.reviewRevision,
+          approvedDraftVersion: nextDraftVersion,
+          status: ReviewStatus.PUBLISH_QUEUED,
+          lastPublishError: null,
+        },
+      });
+      if (updated.count === 0) {
+        throw new ConflictException(
+          'Review state changed concurrently. Refresh and try again.',
+        );
+      }
+
+      const createdAttempt = await tx.replyPublishAttempt.create({
+        data: {
+          organizationId: review.organizationId!,
+          locationId: review.locationId,
+          reviewId: review.id,
+          approvalSource: ApprovalSource.HUMAN,
+          status: PublishAttemptStatus.QUEUED,
+          idempotencyKey,
+          replyTextSnapshot: replyText,
+          reviewRevision: review.reviewRevision,
+          draftVersion: nextDraftVersion,
+          automationVersion: nextAutomationVersion,
+          requestedByUserId: null,
+          requestedByAdminId: actor.adminId,
+        },
+      });
+
+      await tx.outboxEvent.create({
+        data: {
+          reviewId: review.id,
+          eventType: REPLY_PUBLISHING_OUTBOX_EVENT,
+          status: OutboxStatus.PENDING,
+          payload: {
+            attemptId: createdAttempt.id,
+            organizationId: review.organizationId!,
+            locationId: review.locationId,
+            reviewId: review.id,
+          },
+        },
+      });
+
+      await tx.reviewAudit.create({
+        data: {
+          reviewId: review.id,
+          actorUserId: null,
+          actorPlatformAdminId: actor.adminId,
+          action: ReviewAuditAction.PUBLISH_QUEUED,
+          fromStatus: review.status,
+          toStatus: ReviewStatus.PUBLISH_QUEUED,
+          details: {
+            attemptId: createdAttempt.id,
+            directPublish: true,
+            reviewRevision: review.reviewRevision,
+            draftVersion: nextDraftVersion,
+          },
+        },
+      });
+
+      await this.auditService.record(
+        {
+          actorType: AuditActorType.PLATFORM_ADMIN,
+          platformAdminId: actor.adminId,
+          organizationId: review.organizationId ?? undefined,
+          action: 'REPLY_DIRECT_PUBLISH_QUEUED',
+          resourceType: 'ReplyPublishAttempt',
+          resourceId: createdAttempt.id,
+          ipAddress: actor.ipAddress,
+          userAgent: actor.userAgent,
+          metadata: { reviewId: review.id, locationId: review.locationId },
+        },
+        tx,
+      );
+
+      return createdAttempt;
+    });
+
+    await invalidateAnalyticsCache(this.redisService);
+    await this.dispatchPendingPublishOutboxEvents(attempt.organizationId, attempt.locationId);
+    return this.getAttemptDetail(actor, attempt.id);
+  }
+
   /**
    * Called by Phase 2 ReviewProcessingService when ALL Auto-Pilot conditions
    * AND live publishing activation hold on a newly processed 4-5 star low-risk review.
@@ -455,6 +674,8 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
           draftVersion: params.draftVersion,
           automationVersion: params.automationVersion,
           autoPublishEligible: true,
+          autoRepublishBlocked: false,
+          remoteDeletedAt: null,
           publishedReply: null,
           status: ReviewStatus.PENDING_APPROVAL,
         },
@@ -540,6 +761,127 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
       params.locationId,
     );
     return { enqueued: true, attemptId: attempt.id };
+  }
+
+  async reconcileRemoteReviewState(params: {
+    reviewId: string;
+    organizationId: string;
+    locationId: string;
+    verifyRemote: () => Promise<{ exists: boolean; hasReply: boolean }>;
+  }): Promise<'UNCHANGED' | 'REMOTE_DELETED' | 'REMOTE_REPLY_REMOVED'> {
+    const lock = await this.acquireReviewLock(params.reviewId);
+
+    try {
+      if (!(await lock.owned())) {
+        throw new ConflictException(
+          'Review reconciliation lock was lost before verification',
+        );
+      }
+
+      const remote = await params.verifyRemote();
+      if (!(await lock.owned())) {
+        throw new ConflictException(
+          'Review reconciliation lock expired during verification',
+        );
+      }
+
+      if (remote.exists && remote.hasReply) return 'UNCHANGED';
+
+      const remoteDeleted = !remote.exists;
+      const now = new Date();
+      const result = await this.prisma.$transaction(async (tx) => {
+        const reviewUpdate = await tx.review.updateMany({
+          where: {
+            id: params.reviewId,
+            organizationId: params.organizationId,
+            locationId: params.locationId,
+            remoteDeletedAt: null,
+            ...(remoteDeleted
+              ? {}
+              : {
+                  OR: [
+                    { publishedReply: { not: null } },
+                    { status: ReviewStatus.PUBLISHED },
+                  ],
+                }),
+          },
+          data: remoteDeleted
+            ? {
+                remoteDeletedAt: now,
+                autoRepublishBlocked: true,
+                autoPublishEligible: false,
+                automationVersion: { increment: 1 },
+              }
+            : {
+                remoteReplyRemovedAt: now,
+                autoRepublishBlocked: true,
+                autoPublishEligible: false,
+                publishedReply: null,
+                publishedReplyUpdatedAt: null,
+                publishedAt: null,
+                status: ReviewStatus.NEW,
+                lastPublishError:
+                  'The Google reply was removed remotely; automatic republication is blocked.',
+                automationVersion: { increment: 1 },
+              },
+        });
+
+        if (reviewUpdate.count !== 1) return false;
+
+        await tx.replyPublishAttempt.updateMany({
+          where: {
+            reviewId: params.reviewId,
+            organizationId: params.organizationId,
+            locationId: params.locationId,
+            status: {
+              in: [
+                PublishAttemptStatus.QUEUED,
+                PublishAttemptStatus.PUBLISHING,
+                PublishAttemptStatus.RETRYING,
+              ],
+            },
+          },
+          data: {
+            status: PublishAttemptStatus.BLOCKED,
+            nextRetryAt: null,
+            lastErrorCategory: remoteDeleted
+              ? 'REMOTE_REVIEW_DELETED'
+              : 'REMOTE_REPLY_REMOVED',
+            lastErrorMessage: remoteDeleted
+              ? 'Google confirmed that this review no longer exists.'
+              : 'Google confirmed that the reply was removed; queued republication was blocked.',
+          },
+        });
+
+        await tx.reviewAudit.create({
+          data: {
+            reviewId: params.reviewId,
+            action: ReviewAuditAction.REVIEW_INGESTED,
+            details: {
+              trigger: remoteDeleted
+                ? 'REMOTE_REVIEW_DELETED'
+                : 'REMOTE_REPLY_REMOVED',
+              reconciledAt: now.toISOString(),
+              queuedPublishingAttemptsBlocked: true,
+            },
+          },
+        });
+
+        return true;
+      });
+
+      if (result) {
+        await invalidateAnalyticsCache(this.redisService);
+      }
+
+      return result
+        ? remoteDeleted
+          ? 'REMOTE_DELETED'
+          : 'REMOTE_REPLY_REMOVED'
+        : 'UNCHANGED';
+    } finally {
+      await lock.release();
+    }
   }
 
   async dispatchPendingPublishOutboxEvents(
@@ -902,6 +1244,19 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
       }
 
       if (
+        attempt.approvalSource === ApprovalSource.AUTOMATION &&
+        review.autoRepublishBlocked
+      ) {
+        await this.markBlocked(
+          attempt,
+          'REMOTE_REPLY_REMOVAL_BLOCK',
+          'Automatic reply republication was blocked after remote reconciliation',
+          ReviewStatus.NEW,
+        );
+        return { outcome: 'BLOCKED', reason: 'REMOTE_REPLY_REMOVAL_BLOCK' };
+      }
+
+      if (
         review.status === ReviewStatus.REJECTED ||
         review.status === ReviewStatus.PUBLISHED ||
         review.publishedReply !== null
@@ -1095,6 +1450,8 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
       if (attempt.approvalSource === ApprovalSource.AUTOMATION) {
         const currentPolicy = await this.settingsService.resolveEffectiveLocationPolicy(attempt.organizationId, attempt.locationId);
         currentPolicyValid = currentPolicy.effective.autoPublishEligible &&
+          !currentReview?.autoRepublishBlocked &&
+          !currentReview?.remoteDeletedAt &&
           currentReview?.automationPolicyVersion === effectivePolicyRevision(currentPolicy) &&
           currentReview.starRating >= currentPolicy.effective.minAutoPublishRating &&
           currentReview.starRating <= currentPolicy.effective.maxAutoPublishRating;
@@ -1137,13 +1494,76 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
         const remoteUpdatedAt = replyRes.updateTime
           ? new Date(replyRes.updateTime)
           : new Date();
+        // Phase 2 requirement: Fetch the review again from Google to verify the published reply.
+        let verifiedRemote: Awaited<ReturnType<typeof this.apiClient.getReview>> | null = null;
+        let verifyErr: unknown = null;
+        const maxVerifyReads = process.env.NODE_ENV === 'test' ? 2 : 3;
+        for (let readAttempt = 0; readAttempt < maxVerifyReads; readAttempt += 1) {
+          try {
+            const fetched = await this.apiClient.getReview(
+              auth,
+              review.location.googleAccount.accountResourceName,
+              review.location.googleLocationId,
+              review.googleReviewId,
+            );
+            if (fetched.reviewReply?.comment?.trim()) {
+              verifiedRemote = fetched;
+              break;
+            }
+          } catch (err) {
+            verifyErr = err;
+          }
+          if (readAttempt + 1 < maxVerifyReads) {
+            const verifyWaitMs = process.env.NODE_ENV === 'test' ? 5 : (readAttempt + 1) * 2000;
+            await new Promise((r) => setTimeout(r, verifyWaitMs));
+          }
+        }
+
+        const verifiedComment = verifiedRemote?.reviewReply?.comment?.trim() ?? null;
+        const expectedComment = attempt.replyTextSnapshot.trim();
+        if (!verifiedComment) {
+          await this.prisma.replyPublishAttempt.update({
+            where: { id: attempt.id },
+            data: {
+              status: PublishAttemptStatus.RECONCILIATION_REQUIRED,
+              lastErrorCategory: verifyErr ? 'POST_WRITE_VERIFICATION_FAILED' : 'POST_WRITE_REPLY_UNCONFIRMED',
+              lastErrorMessage:
+                'Reply PUT completed, but follow-up Google read-back did not confirm the reply yet. Reconcile before retrying.',
+            },
+          });
+          return {
+            outcome: 'PERMANENT_FAILURE',
+            reason: verifyErr ? 'POST_WRITE_VERIFICATION_FAILED' : 'POST_WRITE_REPLY_UNCONFIRMED',
+          };
+        }
+        if (verifiedComment !== expectedComment) {
+          await this.prisma.$transaction(async (tx) => {
+            await tx.replyPublishAttempt.update({
+              where: { id: attempt.id },
+              data: {
+                status: PublishAttemptStatus.RECONCILIATION_REQUIRED,
+                remoteVerifiedAt: new Date(),
+                lastErrorCategory: 'POST_WRITE_REPLY_MISMATCH',
+                lastErrorMessage:
+                  'Google returned a different reply text during post-write verification; manual reconciliation required.',
+              },
+            });
+          });
+          return { outcome: 'PERMANENT_FAILURE', reason: 'POST_WRITE_REPLY_MISMATCH' };
+        }
+        const verifiedUpdatedAt = verifiedRemote?.reviewReply?.updateTime
+          ? new Date(verifiedRemote.reviewReply.updateTime)
+          : remoteUpdatedAt;
         const finalized = await this.finalizePublishedSuccess(
           attempt,
           review,
-          replyRes.comment ?? attempt.replyTextSnapshot,
-          remoteUpdatedAt,
+          verifiedComment,
+          verifiedUpdatedAt,
           false,
         );
+        if (finalized) {
+          await invalidateAnalyticsCache(this.redisService);
+        }
         return finalized ? { outcome: 'PUBLISHED' } : { outcome: 'PERMANENT_FAILURE', reason: 'LOCAL_STATE_CHANGED_AFTER_REMOTE_WRITE' };
       } catch (pubErr) {
         if (remoteWriteCompleted) {
@@ -1309,6 +1729,9 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
             lastErrorCategory: null,
             lastErrorCode: null,
             lastErrorMessage: null,
+            ...(attempt.attemptCount >= attempt.maxAttempts
+              ? { maxAttempts: attempt.attemptCount + 3 }
+              : {}),
           },
         });
         if (claimed.count !== 1) {

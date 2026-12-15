@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   Get,
   HttpCode,
@@ -233,6 +234,9 @@ export class PlatformAiReviewController {
     if (!review) {
       throw new NotFoundException('Review not found for this business');
     }
+    if (review.status === ReviewStatus.PUBLISHED) {
+      throw new ConflictException('Cannot edit draft of an already published review');
+    }
 
     const tone = (dto.tone ?? 'PROFESSIONAL') as BrandTone;
     const output = await this.geminiService.generateReplyDraft({
@@ -311,6 +315,9 @@ export class PlatformAiReviewController {
     });
     if (!review) {
       throw new NotFoundException('Review not found for this business');
+    }
+    if (review.status === ReviewStatus.PUBLISHED) {
+      throw new ConflictException('Cannot edit draft of an already published review');
     }
 
     const nextStatus = body.submitForApproval

@@ -36,7 +36,7 @@ function FieldWrapper({ id, label, error, hint, children }: FieldWrapperProps) {
 }
 
 const controlBaseClass =
-  'w-full rounded-[8px] border border-[#D1D5DB] bg-white px-3 py-2 text-[13px] text-[#17181C] placeholder:text-[#9CA3AF] transition-colors duration-150 focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15 disabled:bg-[#F5F6F8] disabled:text-[#6B7280]';
+  'min-h-9 w-full rounded-[8px] border border-[#D1D5DB] bg-white px-3 py-2 text-base text-[#17181C] placeholder:text-[#9CA3AF] transition-colors duration-150 focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15 disabled:bg-[#F5F6F8] disabled:text-[#6B7280] sm:text-[13px]';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   id: string;

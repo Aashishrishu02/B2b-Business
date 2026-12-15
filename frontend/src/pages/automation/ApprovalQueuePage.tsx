@@ -25,6 +25,12 @@ import { extractApiError } from '../../api/errors';
 import { googleApi } from '../../api/google.api';
 import { platformApiService } from '../../api/platform.api';
 import {
+  buildSwrKey,
+  isSwrFresh,
+  readSwrCache,
+  writeSwrCache,
+} from '../../lib/query-cache';
+import {
   replyPublishingApi,
   type LivePublishingStatus,
   type ReplyPublishAttemptItem,
@@ -178,38 +184,79 @@ export function ApprovalQueuePage() {
   }, [businesses, effectiveOrgId, isPlatformMode]);
 
   const loadQueue = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+    const swrKey = buildSwrKey('approval-queue', [
+      isPlatformMode,
+      effectiveOrgId,
+      locationFilter,
+      statusFilter,
+      riskFilter,
+      ratingFilter,
+      sentimentFilter,
+      autoPilotOnly,
+      searchQuery.trim(),
+      page,
+    ]);
+    type CachedQueue = {
+      summary: ApprovalQueueSummary;
+      items: ApprovalQueueReviewItem[];
+      totalPages: number;
+      totalCount: number;
+    };
+    const cached = readSwrCache<CachedQueue>(swrKey);
+    if (cached) {
+      setSummary(cached.data.summary);
+      setItems(cached.data.items);
+      setTotalPages(cached.data.totalPages);
+      setTotalCount(cached.data.totalCount);
+      setLoading(false);
+      setError(null);
+    } else {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const mode = isPlatformMode ? 'platform' : 'tenant';
-      const [sumRes, listRes, liveRes] = await Promise.all([
-        approvalQueueApi.getSummary(isPlatformMode, {
-          organizationId: effectiveOrgId || undefined,
-          locationId: locationFilter || undefined,
-        }),
-        approvalQueueApi.listQueue(isPlatformMode, {
-          organizationId: effectiveOrgId || undefined,
-          locationId: locationFilter || undefined,
-          status: (statusFilter as ReviewStatus) || undefined,
-          riskLevel: (riskFilter as 'LOW' | 'MEDIUM' | 'HIGH') || undefined,
-          starRating: ratingFilter ? Number(ratingFilter) : undefined,
-          sentiment: sentimentFilter || undefined,
-          autoPublishEligible: autoPilotOnly ? true : undefined,
-          search: searchQuery.trim() || undefined,
-          page,
-          limit: 12,
-        }),
-        replyPublishingApi.getLiveStatus(mode).catch(() => null),
-      ]);
-      setSummary(sumRes);
-      setItems(listRes.items);
-      setTotalPages(listRes.pagination.totalPages);
-      setTotalCount(listRes.pagination.total);
+      const liveReq = replyPublishingApi.getLiveStatus(mode).catch(() => null);
+      const dataReq =
+        cached && isSwrFresh(cached)
+          ? Promise.resolve(null)
+          : Promise.all([
+              approvalQueueApi.getSummary(isPlatformMode, {
+                organizationId: effectiveOrgId || undefined,
+                locationId: locationFilter || undefined,
+              }),
+              approvalQueueApi.listQueue(isPlatformMode, {
+                organizationId: effectiveOrgId || undefined,
+                locationId: locationFilter || undefined,
+                status: (statusFilter as ReviewStatus) || undefined,
+                riskLevel: (riskFilter as 'LOW' | 'MEDIUM' | 'HIGH') || undefined,
+                starRating: ratingFilter ? Number(ratingFilter) : undefined,
+                sentiment: sentimentFilter || undefined,
+                autoPublishEligible: autoPilotOnly ? true : undefined,
+                search: searchQuery.trim() || undefined,
+                page,
+                limit: 12,
+              }),
+            ]);
+      const [bundle, liveRes] = await Promise.all([dataReq, liveReq]);
       setLiveStatus(liveRes);
-      setSelectedBulkIds(new Set());
-      setBulkConfirmChecked(false);
+      if (bundle) {
+        const [sumRes, listRes] = bundle;
+        writeSwrCache(swrKey, {
+          summary: sumRes,
+          items: listRes.items,
+          totalPages: listRes.pagination.totalPages,
+          totalCount: listRes.pagination.total,
+        });
+        setSummary(sumRes);
+        setItems(listRes.items);
+        setTotalPages(listRes.pagination.totalPages);
+        setTotalCount(listRes.pagination.total);
+        setSelectedBulkIds(new Set());
+        setBulkConfirmChecked(false);
+      }
     } catch (err) {
-      setError(extractApiError(err).message);
+      if (!cached) setError(extractApiError(err).message);
     } finally {
       setLoading(false);
     }

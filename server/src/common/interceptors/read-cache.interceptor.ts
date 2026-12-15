@@ -11,7 +11,10 @@ import { PermissionsService } from '../../permissions/permissions.service.js';
 import type { RequestWithContext } from '../types/auth.types.js';
 
 const ELIGIBLE_PLATFORM_GET_RE =
-  /^\/api\/v1\/platform\/(me|overview|locations|google-connections|users|audit-logs|advanced-analytics|permissions\/catalog|organizations(?:\/[^/?]+(?:\/(reviews|locations|analytics))?)?|studio\/[^/?]+\/[^/?]+(?:\/(permissions|settings\/brand|settings\/auto|assets\/list))?|media-studio\/[^/?]+\/[^/?]+(?:\/(permissions|brand\/profile|ai\/status))?|automation\/.+)(\?|$)/;
+  /^\/api\/v1\/platform\/(me|overview|locations|google-connections|users|plans|audit-logs|advanced-analytics|permissions\/catalog|organizations(?:\/[^/?]+(?:\/(reviews|locations|analytics|overview|members|subscription|audit-logs))?)?|studio\/[^/?]+\/[^/?]+(?:\/(permissions|settings\/brand|settings\/auto|assets\/list))?|media-studio\/[^/?]+\/[^/?]+(?:\/(permissions|brand\/profile|ai\/status))?|automation\/.+)(\?|$)/;
+
+const SENSITIVE_LIVE_GATE_RE =
+  /^\/api\/v1\/(?:platform\/)?(?:automation\/(?:publishing\/|emergency-stop)|(?:platform\/)?studio\/[^/?]+\/[^/?]+\/publishing\/status)/;
 
 // Deliberately limited to platform routes with controller authorization guards.
 @Injectable()
@@ -28,7 +31,9 @@ export class ReadCacheInterceptor implements NestInterceptor {
     const client = this.redis.getClient();
     const prefix = process.env.READ_CACHE_NAMESPACE || 'b2b:read:v1';
     const available = () => client.status === 'ready';
-    const eligible = ELIGIBLE_PLATFORM_GET_RE.test(r.originalUrl);
+    const eligible =
+      ELIGIBLE_PLATFORM_GET_RE.test(r.originalUrl) &&
+      !SENSITIVE_LIVE_GATE_RE.test(r.originalUrl);
 
     const isNotificationRoute =
       /^\/api\/v1\/(?:platform\/)?notifications(?:\/|\?|$)/.test(r.originalUrl);

@@ -149,6 +149,7 @@ export class AutomationOverviewService {
     endDate: Date,
   ) {
     return {
+      remoteDeletedAt: null,
       ...(scope.organizationIds !== null
         ? { organizationId: { in: scope.organizationIds } }
         : {}),

@@ -20,9 +20,22 @@ import { PERMISSION_KEYS } from './constants/permissions';
 import { AuthProvider } from './contexts/AuthProvider';
 import { PlatformAuthProvider } from './contexts/PlatformAuthProvider';
 import { usePlatformAuth } from './contexts/platform-auth-context';
-import { GoogleAuthCallbackPage } from './pages/auth/GoogleAuthCallbackPage';
-import { TeamLoginPage } from './pages/auth/TeamLoginPage';
-import { HomePage } from './pages/public/HomePage';
+
+const GoogleAuthCallbackPage = lazy(() =>
+  import('./pages/auth/GoogleAuthCallbackPage').then((m) => ({
+    default: m.GoogleAuthCallbackPage,
+  })),
+);
+const TeamLoginPage = lazy(() =>
+  import('./pages/auth/TeamLoginPage').then((m) => ({
+    default: m.TeamLoginPage,
+  })),
+);
+const HomePage = lazy(() =>
+  import('./pages/public/HomePage').then((m) => ({
+    default: m.HomePage,
+  })),
+);
 
 const GoogleAccountsPage = lazy(() =>
   import('./pages/platform/GoogleAccountsPage').then((m) => ({
@@ -140,7 +153,7 @@ function UnifiedAnalyticsSwitch(){return <AdvancedAnalyticsPage/>;}
 
 function UnifiedSettingsSwitch() {
   const { admin } = usePlatformAuth();
-  return <><div className="px-6 pt-5"><Link to="/settings/notifications" className="text-sm font-medium text-indigo-600">Notification preferences</Link></div>{admin ? <PlatformBusinessTabPage tab="settings" /> : <SettingsPage />}</>;
+  return <><div className="mb-3"><Link to="/settings/notifications" className="text-xs font-medium text-[#5E6AD2] hover:underline">Notification preferences →</Link></div>{admin ? <PlatformBusinessTabPage tab="settings" /> : <SettingsPage />}</>;
 }
 
 function NotFoundPage() {

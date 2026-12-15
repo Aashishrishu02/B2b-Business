@@ -104,6 +104,7 @@ export function PlatformOrganizationsPage() {
         ...(appliedSearch ? { search: appliedSearch } : {}),
       }),
     [page, statusFilter, typeFilter, appliedSearch],
+    { cacheKey: 'platform-orgs-list' },
   );
 
   const items = data?.items ?? [];

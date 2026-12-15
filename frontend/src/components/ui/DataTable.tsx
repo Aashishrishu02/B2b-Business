@@ -15,7 +15,7 @@ export function DataTable({
         className,
       )}
     >
-      <div className="overflow-x-auto">{children}</div>
+      <div className="overflow-x-auto overscroll-x-contain">{children}</div>
     </div>
   );
 }

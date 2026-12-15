@@ -1,7 +1,25 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { platformApi, tenantApi } from '../../api/client';
 import { platformApiService } from '../../api/platform.api';
 import { googleApi } from '../../api/google.api';
+import { replyPublishingApi } from '../../api/reply-publishing.api';
+import { PlatformAuthContext } from '../../contexts/platform-auth-context';
+import { useToast } from '../../components/ui/toast-context';
+import { uploadStudioMedia } from '../../api/media.api';
+import { compressImageToLimit, inspectImageFile } from '../../lib/image-upload';
+import { optimizeImageUrl } from '../../lib/image-url';
+import {
+  buildSwrKey,
+  getCachedImageUrl,
+  invalidateSwrPrefix,
+  isSwrFresh,
+  readSwrCache,
+  revalidateSwr,
+  setCachedImageUrl,
+  subscribeSwrInvalidation,
+  writeSwrCache,
+} from '../../lib/query-cache';
 import './posts-studio.css';
 
 interface StudioHistoryEntry {
@@ -39,6 +57,7 @@ interface StudioPost {
   topicType?: string;
   state: string;
   summary?: string;
+  searchUrl?: string | null;
   demoPublished?: boolean;
   scheduledAt?: string | null;
   googlePostName?: string | null;
@@ -47,9 +66,19 @@ interface StudioPost {
   studioData?: {
     timezone?: string;
     assetId?: string | null;
+    publishStatus?: string;
+    lastPublishError?: string | null;
+    remoteVerifiedAt?: string | null;
     history?: StudioHistoryEntry[];
     [key: string]: unknown;
   };
+}
+
+interface StudioPublishingGateStatus {
+  emergencyStop?: { active?: boolean; reason?: string | null };
+  posts?: { effectiveEnabled?: boolean; envEnabled?: boolean; configEnabled?: boolean };
+  media?: { effectiveEnabled?: boolean };
+  scheduledPosts?: { effectiveEnabled?: boolean };
 }
 
 interface StudioLocation {
@@ -65,6 +94,12 @@ interface StudioAsset {
   googleUrl?: string | null;
   description?: string | null;
   category?: string | null;
+  metadata?: {
+    publicUrl?: string | null;
+    googleUrl?: string | null;
+    publishStatus?: string | null;
+    storageProvider?: string | null;
+  } | null;
 }
 
 interface StudioAutoConfig {
@@ -192,28 +227,68 @@ export function PostsStudio({
   mediaOnly?: boolean;
   tenant?: boolean;
 }) {
+  const navigate = useNavigate();
+  const toast = useToast();
+  const platformAdmin = useContext(PlatformAuthContext)?.admin;
+  const isSuperAdmin = !tenant && platformAdmin?.role === 'SUPER_ADMIN';
   const [permissions, setPermissions] = useState<string[]>([]);
-  const can = useCallback((key: string) => permissions.includes(key), [permissions]);
+  const can = useCallback((key: string) => Array.isArray(permissions) && permissions.includes(key), [permissions]);
   const api = tenant ? tenantApi : platformApi;
 
-  const [synced, setSynced] = useState<StudioAsset[]>([]);
-  const [locations, setLocations] = useState<StudioLocation[]>([]);
-  const [locationsLoading, setLocationsLoading] = useState(true);
-  const [loc, setLoc] = useState(locationId || '');
-  const [posts, setPosts] = useState<StudioPost[]>([]);
-  const [assets, setAssets] = useState<StudioAsset[]>([]);
+  const [initialStudioBundle] = useState(() => {
+    const locCache = readSwrCache<StudioLocation[]>(
+      buildSwrKey('studio-locations', [businessId, tenant]),
+    );
+    const resolvedLoc = locationId || locCache?.data?.[0]?.id || '';
+    const studioCache = resolvedLoc
+      ? readSwrCache<{
+          posts: StudioPost[];
+          brand: StudioBrandConfig;
+          auto?: StudioAutoConfig;
+          assets: StudioAsset[];
+          synced: StudioAsset[];
+        }>(buildSwrKey('studio-data', [businessId, resolvedLoc, tenant]))
+      : null;
+    return {
+      locs: locCache?.data ?? null,
+      loc: resolvedLoc,
+      studio: studioCache?.data ?? null,
+    };
+  });
+
+  const [synced, setSynced] = useState<StudioAsset[]>(() => initialStudioBundle.studio?.synced ?? []);
+  const [locations, setLocations] = useState<StudioLocation[]>(() => initialStudioBundle.locs ?? []);
+  const [locationsLoading, setLocationsLoading] = useState(() => !initialStudioBundle.locs);
+  const [loc, setLoc] = useState(() => initialStudioBundle.loc);
+  const [posts, setPosts] = useState<StudioPost[]>(() => initialStudioBundle.studio?.posts ?? []);
+  const [assets, setAssets] = useState<StudioAsset[]>(() => initialStudioBundle.studio?.assets ?? []);
   const [draft, setDraft] = useState<StudioDraft>(blank);
   const [editing, setEditing] = useState('');
+  const [editingLive, setEditingLive] = useState(false);
+  const [confirmLiveEdit, setConfirmLiveEdit] = useState(false);
   const [editor, setEditor] = useState(false);
+  const [gateStatus, setGateStatus] = useState<StudioPublishingGateStatus | null>(null);
+  const [confirmPublishId, setConfirmPublishId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [tab, setTab] = useState(mediaOnly ? 'Media' : 'Posts');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('ALL');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [busy, setBusy] = useState('');
+  const [aiBusy, setAiBusy] = useState('');
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+  const [busyPostId, setBusyPostId] = useState<string | null>(null);
+  const [gateUpdating, setGateUpdating] = useState(false);
+  const [moreMenuId, setMoreMenuId] = useState<string | null>(null);
+  const [scheduleOpenId, setScheduleOpenId] = useState<string | null>(null);
+  const [confirmEditorPublish, setConfirmEditorPublish] = useState(false);
+  const [assetThumbUrls, setAssetThumbUrls] = useState<Record<string, string>>({});
+  const editorRef = useRef<HTMLDivElement | null>(null);
   const [loadingStudio, setLoadingStudio] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [brand, setBrand] = useState<StudioBrandConfig>({});
+  const [brand, setBrand] = useState<StudioBrandConfig>(() => initialStudioBundle.studio?.brand ?? {});
   const [auto, setAuto] = useState<StudioAutoConfig>({
     enabled: false,
     mode: 'APPROVAL',
@@ -243,24 +318,36 @@ export function PostsStudio({
 
   useEffect(() => {
     let live = true;
+    const locCacheKey = buildSwrKey('studio-locations', [businessId, tenant]);
+    const cachedLocs = readSwrCache<StudioLocation[]>(locCacheKey);
     const resetAndLoad = async () => {
-      setLocationsLoading(true);
-      setLoc(locationId || '');
-      setPosts([]);
       setEditor(false);
-      setAssets([]);
-      loadedKeyRef.current = '';
+      if (cachedLocs) {
+        setLocations(cachedLocs.data);
+        const resolved = locationId || cachedLocs.data?.[0]?.id || '';
+        setLoc(resolved);
+        setLocationsLoading(false);
+        if (isSwrFresh(cachedLocs)) return;
+      } else {
+        setLocationsLoading(true);
+        setLoc(locationId || '');
+        setPosts([]);
+        setAssets([]);
+        loadedKeyRef.current = '';
+      }
       try {
-        const v = await (tenant
-          ? googleApi.listLocations(businessId)
-          : platformApiService.listBusinessLocations(businessId));
+        const v = await revalidateSwr<StudioLocation[]>(locCacheKey, async () =>
+          tenant
+            ? ((await googleApi.listLocations(businessId)) as StudioLocation[])
+            : ((await platformApiService.listBusinessLocations(businessId)) as StudioLocation[]),
+        );
         if (!live) return;
         setLocations(v || []);
         if (!locationId) {
-          setLoc(v?.[0]?.id || '');
+          setLoc((prev) => prev || v?.[0]?.id || '');
         }
       } catch (e: unknown) {
-        if (live) setError(extractErrMsg(e));
+        if (live && !cachedLocs) setError(extractErrMsg(e));
       } finally {
         if (live) setLocationsLoading(false);
       }
@@ -271,75 +358,203 @@ export function PostsStudio({
     };
   }, [businessId, locationId, tenant]);
 
+  const studioDataKey = useMemo(
+    () => (loc ? buildSwrKey('studio-data', [businessId, loc, tenant]) : null),
+    [businessId, loc, tenant],
+  );
+
+  const syncStudioPostsCache = useCallback(
+    (nextPosts: StudioPost[], nextAssets?: StudioAsset[]) => {
+      if (!studioDataKey) return;
+      const existing = readSwrCache<{
+        posts: StudioPost[];
+        brand: StudioBrandConfig;
+        auto?: StudioAutoConfig;
+        assets: StudioAsset[];
+        synced: StudioAsset[];
+      }>(studioDataKey)?.data;
+      if (!existing) return;
+      writeSwrCache(studioDataKey, {
+        ...existing,
+        posts: nextPosts,
+        assets: nextAssets ?? existing.assets,
+      });
+    },
+    [studioDataKey],
+  );
+
   const loadPosts = useCallback(async () => {
     if (!loc) return;
     const r = await api.get(base);
-    setPosts(unwrapRes<StudioPost[]>(r) || []);
-  }, [api, base, loc]);
+    const list = unwrapRes<StudioPost[]>(r) || [];
+    setPosts(list);
+    syncStudioPostsCache(list);
+  }, [api, base, loc, syncStudioPostsCache]);
 
   const selectAsset = useCallback(
     async (a: StudioAsset) => {
-      setBusy('Loading image');
+      const externalUrl = a.metadata?.publicUrl || a.metadata?.googleUrl;
+      if (externalUrl) {
+        setDraft((d) => ({
+          ...d,
+          assetId: a.id,
+          image: externalUrl,
+        }));
+        return;
+      }
+      const cached = getCachedImageUrl(a.id);
+      if (cached) {
+        setAssetThumbUrls((prev) => ({ ...prev, [a.id]: cached }));
+        setDraft((d) => ({
+          ...d,
+          assetId: a.id,
+          image: cached,
+        }));
+        return;
+      }
       setError('');
       try {
         const r = await api.get(`${base}/assets/${a.id}/file`, {
           responseType: 'blob',
         });
+        const objUrl = URL.createObjectURL(r.data);
+        setCachedImageUrl(a.id, objUrl);
+        setAssetThumbUrls((prev) => ({ ...prev, [a.id]: objUrl }));
         setDraft((d) => ({
           ...d,
           assetId: a.id,
-          image: URL.createObjectURL(r.data),
+          image: objUrl,
         }));
       } catch (e: unknown) {
-        setError(extractErrMsg(e));
-      } finally {
-        setBusy('');
+        const msg = extractErrMsg(e);
+        setError(msg);
+        toast.error(msg);
       }
     },
-    [api, base],
+    [api, base, toast],
   );
+
+  useEffect(() => {
+    if (!editor || !assets.length) return;
+    let active = true;
+    const missing = assets
+      .slice(0, 12)
+      .filter((a) => !(a.metadata?.publicUrl || a.metadata?.googleUrl) && !getCachedImageUrl(a.id));
+    if (!missing.length) return;
+    void Promise.all(
+      missing.map(async (a) => {
+        try {
+          const r = await api.get(`${base}/assets/${a.id}/file`, { responseType: 'blob' });
+          const url = URL.createObjectURL(r.data);
+          setCachedImageUrl(a.id, url);
+          if (active) {
+            setAssetThumbUrls((prev) => ({ ...prev, [a.id]: url }));
+          }
+        } catch {
+          // Ignore thumbnail fetch failures
+        }
+      }),
+    );
+    return () => {
+      active = false;
+    };
+  }, [api, assets, base, editor]);
+
+  useEffect(() => {
+    if (editor && editorRef.current) {
+      editorRef.current.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }, [editor]);
 
   useEffect(() => {
     if (!loc) return;
     const scopeKey = `${businessId}:${loc}:${tenant ? 't' : 'p'}`;
+    const studioDataKey = buildSwrKey('studio-data', [businessId, loc, tenant]);
+    type CachedStudioData = {
+      posts: StudioPost[];
+      brand: StudioBrandConfig;
+      auto?: StudioAutoConfig;
+      assets: StudioAsset[];
+      synced: StudioAsset[];
+    };
+    const cachedStudio = readSwrCache<CachedStudioData>(studioDataKey);
     let live = true;
+    let canViewMedia = false;
 
     async function loadStudioScope() {
-      if (loadedKeyRef.current !== scopeKey) {
+      if (cachedStudio) {
+        loadedKeyRef.current = scopeKey;
+        setLoadingStudio(false);
+        setPosts(cachedStudio.data.posts);
+        setBrand(cachedStudio.data.brand);
+        if (cachedStudio.data.auto) setAuto(cachedStudio.data.auto);
+        setAssets(cachedStudio.data.assets);
+        setSynced(cachedStudio.data.synced);
+        setError('');
+      } else if (loadedKeyRef.current !== scopeKey) {
         setLoadingStudio(true);
         setPosts([]);
         setPermissions([]);
         setError('');
       }
       try {
-        const keys = unwrapRes<string[]>(await api.get(`${base}/permissions`));
-        if (!live) return;
-        setPermissions(keys);
-        const [p, b, a, m] = await Promise.all([
-          api.get(base),
-          api.get(`${base}/settings/brand`),
-          api.get(`${base}/settings/auto`),
-          keys.includes('media.view')
-            ? api.get(`${base}/assets/list`)
-            : Promise.resolve({ data: { data: { assets: [], synced: [] } } }),
+        const [keysRes, gs] = await Promise.all([
+          api.get(`${base}/permissions`),
+          api.get(`${base}/publishing/status`).catch(() => null),
         ]);
         if (!live) return;
-        loadedKeyRef.current = scopeKey;
-        const postList = unwrapRes<StudioPost[]>(p) || [];
-        const brandPayload = unwrapRes<{ data?: StudioBrandConfig } | null>(b);
-        const autoPayload = unwrapRes<{ data?: StudioAutoConfig } | null>(a);
-        const mediaPayload = unwrapRes<{ assets?: StudioAsset[]; synced?: StudioAsset[] } | null>(m);
-        setPosts(postList);
-        setBrand(brandPayload?.data || {});
-        if (autoPayload?.data) setAuto(autoPayload.data);
-        setAssets(mediaPayload?.assets || []);
-        setSynced(mediaPayload?.synced || []);
+        const keys = unwrapRes<string[]>(keysRes);
+        canViewMedia = keys.includes('media.view');
+        setPermissions(keys);
+        if (gs?.data?.data) setGateStatus(unwrapRes<StudioPublishingGateStatus>(gs));
+
         const chosen = JSON.parse(
           localStorage.getItem('studio-selected-media') || 'null',
         ) as { assetId?: string; businessId?: string; locationId?: string } | null;
+
+        let postList: StudioPost[];
+        let brandObj: StudioBrandConfig;
+        let autoObj: StudioAutoConfig | undefined;
+        let assetList: StudioAsset[];
+        let syncedList: StudioAsset[];
+
+        if (cachedStudio && isSwrFresh(cachedStudio)) {
+          ({ posts: postList, brand: brandObj, auto: autoObj, assets: assetList, synced: syncedList } =
+            cachedStudio.data);
+        } else {
+          const [p, b, a, m] = await Promise.all([
+            api.get(base),
+            api.get(`${base}/settings/brand`),
+            api.get(`${base}/settings/auto`),
+            keys.includes('media.view')
+              ? api.get(`${base}/assets/list`)
+              : Promise.resolve({ data: { data: { assets: [], synced: [] } } }),
+          ]);
+          if (!live) return;
+          postList = unwrapRes<StudioPost[]>(p) || [];
+          brandObj = unwrapRes<{ data?: StudioBrandConfig } | null>(b)?.data || {};
+          autoObj = unwrapRes<{ data?: StudioAutoConfig } | null>(a)?.data;
+          const mediaPayload = unwrapRes<{ assets?: StudioAsset[]; synced?: StudioAsset[] } | null>(m);
+          assetList = mediaPayload?.assets || [];
+          syncedList = mediaPayload?.synced || [];
+          writeSwrCache(studioDataKey, {
+            posts: postList,
+            brand: brandObj,
+            auto: autoObj,
+            assets: assetList,
+            synced: syncedList,
+          });
+        }
+
+        loadedKeyRef.current = scopeKey;
+        setPosts(postList);
+        setBrand(brandObj);
+        if (autoObj) setAuto(autoObj);
+        setAssets(assetList);
+        setSynced(syncedList);
         if (chosen && chosen.businessId === businessId && chosen.locationId === loc) {
           localStorage.removeItem('studio-selected-media');
-          const asset = mediaPayload?.assets?.find((x) => x.id === chosen.assetId);
+          const asset = assetList.find((x) => x.id === chosen.assetId);
           if (asset) {
             setDraft({ ...blank, assetId: asset.id });
             setEditing('');
@@ -348,7 +563,7 @@ export function PostsStudio({
           }
         }
       } catch (e: unknown) {
-        if (live) setError(extractErrMsg(e));
+        if (live && !cachedStudio) setError(extractErrMsg(e));
       } finally {
         if (live) setLoadingStudio(false);
       }
@@ -361,98 +576,247 @@ export function PostsStudio({
       void loadPosts().catch(() => {});
     }, 30000);
 
+    const unsubscribe = subscribeSwrInvalidation((fragment) => {
+      if (!live || (fragment !== 'studio-data' && fragment !== '')) return;
+      void Promise.all([
+        api.get(base).then((r) => unwrapRes<StudioPost[]>(r) || []),
+        canViewMedia
+          ? api.get(`${base}/assets/list`).then((r) => unwrapRes<{ assets?: StudioAsset[]; synced?: StudioAsset[] } | null>(r))
+          : Promise.resolve(null),
+      ])
+        .then(([nextPosts, mediaPayload]) => {
+          if (!live) return;
+          setPosts(nextPosts);
+          if (mediaPayload) {
+            setAssets(mediaPayload.assets || []);
+            setSynced(mediaPayload.synced || []);
+          }
+        })
+        .catch(() => undefined);
+    });
+
     return () => {
       live = false;
+      unsubscribe();
       clearInterval(timer);
     };
   }, [api, base, businessId, loc, tenant, editor, loadPosts, selectAsset]);
 
 
-  async function run(label: string, fn: () => Promise<unknown>) {
-    setBusy(label);
+  async function run(label: string, fn: () => Promise<unknown>, postId?: string) {
+    if (postId) setBusyPostId(postId);
+    else setBusy(label);
     setError('');
     setNotice('');
     try {
       await fn();
     } catch (e: unknown) {
-      setError(extractErrMsg(e));
+      const msg = extractErrMsg(e);
+      setError(msg);
+      toast.error(msg);
     } finally {
-      setBusy('');
+      if (postId) setBusyPostId((cur) => (cur === postId ? null : cur));
+      else setBusy('');
+    }
+  }
+
+  async function enablePostPublishingGate() {
+    if (!isSuperAdmin) return;
+    setGateUpdating(true);
+    setError('');
+    try {
+      await replyPublishingApi.setControl('posts', true, 'Enabled manually from Posts Studio');
+      const gs = await api.get(`${base}/publishing/status`).catch(() => null);
+      if (gs?.data?.data) setGateStatus(unwrapRes<StudioPublishingGateStatus>(gs));
+      else {
+        setGateStatus((prev) => ({
+          ...prev,
+          posts: { ...prev?.posts, configEnabled: true, effectiveEnabled: prev?.posts?.envEnabled !== false },
+        }));
+      }
+      toast.success('Live Google post publishing enabled');
+    } catch (e: unknown) {
+      const msg = extractErrMsg(e);
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setGateUpdating(false);
     }
   }
 
   const update = (k: string, v: string | null | undefined) => setDraft((d) => ({ ...d, [k]: v }));
 
   async function save() {
+    const payload = editingLive ? { ...draft, confirmed: confirmLiveEdit } : draft;
     const r = editing
-      ? await api.patch(`${base}/${editing}`, draft)
+      ? await api.patch(`${base}/${editing}`, payload)
       : await api.post(base, draft);
-    const saved = unwrapRes<{ id: string }>(r);
+    const saved = unwrapRes<StudioPost>(r);
     setEditing(saved.id);
-    setNotice('Draft saved');
-    await loadPosts();
+    const msg = editingLive ? 'Live Google post updated & verified' : 'Draft saved';
+    setNotice(msg);
+    toast.success(msg);
+    setPosts((prev) => {
+      const exists = prev.some((x) => x.id === saved.id);
+      const next = exists ? prev.map((x) => (x.id === saved.id ? saved : x)) : [saved, ...prev];
+      syncStudioPostsCache(next);
+      return next;
+    });
+    invalidateSwrPrefix('analytics');
     return saved.id;
   }
 
-  async function action(id: string, a: string, scheduledOverride?: string) {
-    await api.post(`${base}/${id}/action`, {
+  async function action(id: string, a: string, scheduledOverride?: string, extra?: Record<string, unknown>) {
+    const res = await api.post(`${base}/${id}/action`, {
       action: a,
       scheduledAt: scheduledOverride || scheduleInputs[id] || draft.scheduledAt,
       timezone: auto.timezone || brand.timezone || 'Asia/Kolkata',
+      ...(extra || {}),
     });
-    await loadPosts();
-    setNotice('Post updated');
+    const updatedPost = unwrapRes<StudioPost | null>(res);
+    setConfirmPublishId(null);
+    setConfirmEditorPublish(false);
+    setScheduleOpenId(null);
+    setMoreMenuId(null);
+    if (a === 'duplicate') {
+      if (!updatedPost?.id || updatedPost.id === id || updatedPost.state !== 'DRAFT') {
+        throw new Error('The server did not confirm a new draft');
+      }
+
+      setPosts((prev) => {
+        const next = [
+          updatedPost,
+          ...prev.filter((x) => x.id !== updatedPost.id),
+        ];
+        syncStudioPostsCache(next);
+        return next;
+      });
+
+      setSearch('');
+      setStatus('ALL');
+      setTab('Posts');
+      setDraft({
+        ...blank,
+        ...updatedPost.studioData,
+        type: updatedPost.topicType || 'UPDATE',
+        caption: updatedPost.summary || '',
+        scheduledAt: '',
+      });
+      setEditing(updatedPost.id);
+      setEditingLive(false);
+      setConfirmLiveEdit(false);
+      setConfirmEditorPublish(false);
+      setAlternatives([]);
+      setEditor(true);
+
+      if (updatedPost.studioData?.assetId) {
+        const asset = assets.find(
+          (x) => x.id === updatedPost.studioData?.assetId
+        );
+        if (asset) void selectAsset(asset);
+      }
+    } else if (updatedPost && updatedPost.id) {
+      setPosts((prev) => {
+        const next = prev.map((x) => (x.id === updatedPost.id ? updatedPost : x));
+        syncStudioPostsCache(next);
+        return next;
+      });
+    } else {
+      await loadPosts();
+    }
+    invalidateSwrPrefix('analytics');
+    const msg =
+      a === 'publish'
+        ? 'Post published to Google Business Profile & remotely verified'
+        : a === 'reconcile'
+          ? 'Post reconciled against live Google Business Profile'
+          : a === 'duplicate'
+            ? 'Post duplicated to draft'
+            : a === 'schedule'
+              ? 'Post scheduled'
+              : 'Post updated';
+    setNotice(msg);
+    toast.success(msg);
   }
 
-  async function ai(actionName: string, overrideDraft?: StudioDraft) {
-    const payload = overrideDraft || draft;
-    const r = unwrapRes<{ caption?: string; ctaSuggestions?: string[]; alternatives?: string[] }>(
-      await api.post(`${base}/ai/text`, { ...payload, action: actionName }),
-    );
-    const suggestedCta = r.ctaSuggestions?.find((c: string) =>
-      ['BOOK', 'ORDER', 'SHOP', 'LEARN_MORE', 'SIGN_UP', 'CALL'].includes(c),
-    );
-    setDraft((d) => ({
-      ...d,
-      caption: r.caption || d.caption,
-      ai: r,
-      ...(suggestedCta ? { cta: suggestedCta } : {}),
-    }));
-    setAlternatives(r.alternatives || []);
-    setNotice('AI copy generated. Review all claims before saving.');
+  async function runAiAction(actionName: string, overrideDraft?: StudioDraft) {
+    setAiBusy(actionName);
+    setError('');
+    try {
+      const payload = overrideDraft || draft;
+      const r = unwrapRes<{ caption?: string; ctaSuggestions?: string[]; alternatives?: string[] }>(
+        await api.post(`${base}/ai/text`, { ...payload, action: actionName }),
+      );
+      const suggestedCta = r.ctaSuggestions?.find((c: string) =>
+        ['BOOK', 'ORDER', 'SHOP', 'LEARN_MORE', 'SIGN_UP', 'CALL'].includes(c),
+      );
+      setDraft((d) => ({
+        ...d,
+        caption: r.caption || d.caption,
+        ai: r,
+        ...(suggestedCta ? { cta: suggestedCta } : {}),
+      }));
+      setAlternatives(r.alternatives || []);
+      const msg = 'AI copy generated. Review and edit before publishing.';
+      setNotice(msg);
+      toast.success(msg);
+    } catch (e: unknown) {
+      const msg = extractErrMsg(e);
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setAiBusy('');
+    }
   }
 
   async function upload(file?: File) {
     if (!file || !can('media.upload')) return;
-    if (
-      !['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
-      file.size > 5 * 1024 * 1024
-    ) {
-      setError('Choose PNG, JPEG or WebP up to 5 MB');
-      return;
-    }
-    await run('Uploading', async () => {
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+    setUploadingImage(true);
+    setProgress(5);
+    setError('');
+    try {
+      const check = await inspectImageFile(file);
+      let uploadFile = file;
+      if (!check.ok) {
+        if (check.oversized && check.normalizedMime) {
+          setProgress(12);
+          uploadFile = await compressImageToLimit(file, check.normalizedMime);
+        } else {
+          const msg = check.error || 'Choose PNG, JPEG or WebP up to 5 MB';
+          setError(msg);
+          toast.error(msg);
+          return;
+        }
+      }
+      setProgress(15);
+      const a = await uploadStudioMedia<StudioAsset>(api, `${base}/assets/upload`, {
+          file: uploadFile,
+          filename: uploadFile.name,
+          onProgress: (pct) => setProgress(pct >= 90 ? 94 : Math.max(15, pct)),
+        });
+      const objUrl = URL.createObjectURL(uploadFile);
+      setCachedImageUrl(a.id, objUrl);
+      setAssetThumbUrls((prev) => ({ ...prev, [a.id]: objUrl }));
+      const previewUrl = a.metadata?.publicUrl || a.metadata?.googleUrl || objUrl;
+      setAssets((v) => {
+        const nextAssets = [a, ...v.filter((x) => x.id !== a.id)];
+        syncStudioPostsCache(posts, nextAssets);
+        return nextAssets;
       });
-      const a = unwrapRes<StudioAsset>(
-        await api.post(
-          `${base}/assets/upload`,
-          { filename: file.name, base64 },
-          {
-            onUploadProgress: (e) =>
-              setProgress(Math.round((e.loaded / (e.total || file.size)) * 100)),
-          },
-        ),
-      );
-      setAssets((v) => [a, ...v]);
+      invalidateSwrPrefix('media-library');
+      invalidateSwrPrefix('analytics');
       update('assetId', a.id);
-      update('image', URL.createObjectURL(file));
+      update('image', previewUrl);
       setProgress(100);
-    });
+      toast.success(`Uploaded ${file.name}`);
+    } catch (e: unknown) {
+      setProgress(0);
+      const msg = extractErrMsg(e);
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setUploadingImage(false);
+    }
   }
 
   const field = (label: string, key: string, type = 'text') => (
@@ -486,6 +850,7 @@ export function PostsStudio({
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
     return posts.filter((p) => {
+      if (p.state === 'REMOTE_DELETED') return false;
       if (status !== 'ALL' && p.state !== status) return false;
       if (!q) return true;
       return `${p.summary || ''} ${p.topicType || ''} ${p.state || ''}`
@@ -550,6 +915,38 @@ export function PostsStudio({
       : p.state === 'LIVE' || p.state === 'PUBLISHED'
         ? 'studio-pill studio-pill-live'
         : 'studio-pill';
+    const cardBusy = busyPostId === p.id;
+    const canPublishState = isSuperAdmin
+      ? ['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'FAILED'].includes(p.state)
+      : ['APPROVED', 'SCHEDULED', 'FAILED'].includes(p.state);
+    const publishGateDisabled =
+      !can('posts.publish') ||
+      !gateStatus?.posts?.effectiveEnabled ||
+      Boolean(gateStatus?.emergencyStop?.active);
+    const publishTooltip = !can('posts.publish')
+      ? 'Missing permission to publish Google posts'
+      : gateStatus?.emergencyStop?.active
+        ? 'Emergency Stop active'
+        : !gateStatus?.posts?.effectiveEnabled
+          ? gateStatus?.posts?.envEnabled === false
+            ? 'LIVE_GBP_PUBLISH_ENABLED is false in backend environment'
+            : 'Live Google post publishing gate is paused — click Enable Live Post Publishing above'
+          : 'Publish post to Google Business Profile';
+    const canEditCard =
+      ['DRAFT', 'FAILED'].includes(p.state) ||
+      (isSuperAdmin && p.state === 'PENDING_APPROVAL');
+    const canScheduleCard =
+      can('posts.schedule') &&
+      (isSuperAdmin
+        ? ['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'FAILED'].includes(p.state)
+        : ['APPROVED', 'SCHEDULED', 'FAILED'].includes(p.state));
+    const canDeleteDraft =
+      ['DRAFT', 'PENDING_APPROVAL', 'FAILED', 'CANCELLED'].includes(p.state || '') &&
+      !p.googlePostName?.startsWith('accounts/');
+    const canCancelCard = ['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'FAILED'].includes(
+      p.state,
+    );
+
     return (
       <article className="studio-panel" key={p.id}>
         <div className="studio-toolbar">
@@ -570,7 +967,25 @@ export function PostsStudio({
             {p.studioData?.timezone || 'Asia/Kolkata'}
           </p>
         )}
-        {imported && <small>Imported from Google Business Profile</small>}
+        {imported && <small>Imported / Live on Google Business Profile</small>}
+        {p.googlePostName && p.googlePostName.startsWith('accounts/') && (
+          <small style={{ display: 'block' }}>
+            Resource: {p.googlePostName}
+            {p.searchUrl ? (
+              <>
+                {' · '}
+                <a href={p.searchUrl} target="_blank" rel="noreferrer" style={{ color: '#5e6ad2' }}>
+                  View on Google ↗
+                </a>
+              </>
+            ) : null}
+          </small>
+        )}
+        {p.studioData?.lastPublishError && (
+          <small style={{ display: 'block', color: '#b33838' }}>
+            {p.studioData.lastPublishError}
+          </small>
+        )}
         {p.demoPublished && <small>Simulated record · not published to Google</small>}
         {tab === 'History' && Array.isArray(p.studioData?.history) && p.studioData.history.length > 0 && (
           <div style={{ marginTop: 8 }}>
@@ -582,107 +997,261 @@ export function PostsStudio({
           </div>
         )}
         <div className="studio-actions">
-          {p.state === 'DRAFT' && (
-            <>
-              <button
-                disabled={!can('posts.edit')}
-                onClick={() => {
-                  setDraft({ ...blank, ...p.studioData, type: p.topicType || 'UPDATE', caption: p.summary || '' });
-                  setEditing(p.id);
-                  setEditor(true);
-                  if (p.studioData?.assetId) {
-                    const targetAssetId = p.studioData.assetId;
-                    const asset = assets.find((a) => a.id === targetAssetId);
-                    if (asset) void selectAsset(asset);
+          {canPublishState && (
+            confirmPublishId === p.id ? (
+              <>
+                <button
+                  className="primary"
+                  disabled={publishGateDisabled || cardBusy}
+                  onClick={() =>
+                    run(
+                      'Publishing to Google',
+                      () => action(p.id, 'publish', undefined, { confirmed: true }),
+                      p.id,
+                    )
                   }
+                >
+                  {cardBusy ? 'Publishing…' : 'Confirm Publish Now'}
+                </button>
+                <button disabled={cardBusy} onClick={() => setConfirmPublishId(null)}>
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <button
+                className="primary"
+                disabled={publishGateDisabled || cardBusy}
+                title={publishTooltip}
+                onClick={() => {
+                  setMoreMenuId(null);
+                  setConfirmPublishId(p.id);
                 }}
               >
-                Edit / Preview
+                {cardBusy ? 'Publishing…' : 'Publish Now'}
               </button>
-              <button
-                disabled={!can('posts.edit')}
-                onClick={() => run('Submitting', () => action(p.id, 'submit'))}
-              >
-                Submit
-              </button>
-              <button
-                disabled={!can('posts.delete')}
-                onClick={() =>
-                  run('Deleting', async () => {
-                    await api.delete(`${base}/${p.id}`);
-                    await loadPosts();
-                  })
-                }
-              >
-                Delete
-              </button>
-            </>
+            )
           )}
-          {p.state === 'PENDING_APPROVAL' && (
+          {canEditCard && (
+            <button
+              disabled={!can('posts.edit') || cardBusy}
+              onClick={() => {
+                setMoreMenuId(null);
+                setDraft({ ...blank, ...p.studioData, type: p.topicType || 'UPDATE', caption: p.summary || '' });
+                setEditing(p.id);
+                setEditingLive(false);
+                setConfirmLiveEdit(false);
+                setConfirmEditorPublish(false);
+                setEditor(true);
+                if (p.studioData?.assetId) {
+                  const targetAssetId = p.studioData.assetId;
+                  const asset = assets.find((a) => a.id === targetAssetId);
+                  if (asset) void selectAsset(asset);
+                }
+              }}
+            >
+              {p.state === 'FAILED' ? 'Edit & Retry' : 'Edit'}
+            </button>
+          )}
+          {p.state === 'DRAFT' && !isSuperAdmin && (
+            <button
+              disabled={!can('posts.edit') || cardBusy}
+              onClick={() => run('Submitting', () => action(p.id, 'submit'), p.id)}
+            >
+              Submit for Approval
+            </button>
+          )}
+          {p.state === 'PENDING_APPROVAL' && !isSuperAdmin && (
             <>
               <button
-                disabled={!can('posts.approve')}
-                onClick={() => run('Approving', () => action(p.id, 'approve'))}
+                disabled={!can('posts.approve') || cardBusy}
+                onClick={() => run('Approving', () => action(p.id, 'approve'), p.id)}
               >
                 Approve
               </button>
               <button
-                disabled={!can('posts.approve')}
-                onClick={() => run('Rejecting', () => action(p.id, 'reject'))}
+                disabled={!can('posts.approve') || cardBusy}
+                onClick={() => run('Rejecting', () => action(p.id, 'reject'), p.id)}
               >
                 Reject
               </button>
             </>
           )}
-          {['APPROVED', 'SCHEDULED'].includes(p.state) && (
-            <>
+          {['DRAFT', 'PENDING_APPROVAL'].includes(p.state) && !isSuperAdmin && (
+            <button
+              disabled
+              title="Submit and approve this post before publishing"
+            >
+              Approval Required
+            </button>
+          )}
+          {canScheduleCard && (
+            <button
+              disabled={cardBusy}
+              onClick={() => {
+                setMoreMenuId(null);
+                setScheduleOpenId((cur) => (cur === p.id ? null : p.id));
+              }}
+            >
+              {p.state === 'SCHEDULED' ? 'Reschedule' : 'Schedule'}
+            </button>
+          )}
+          {p.state === 'RECONCILIATION_REQUIRED' && (
+            <button
+              className="primary"
+              disabled={!can('posts.publish') || cardBusy}
+              onClick={() => run('Reconciling with Google', () => action(p.id, 'reconcile'), p.id)}
+            >
+              {cardBusy ? 'Reconciling…' : 'Reconcile with Google'}
+            </button>
+          )}
+          {p.state === 'LIVE' && p.googlePostName?.startsWith('accounts/') && (
+            <button
+              disabled={!can('posts.edit') || !gateStatus?.posts?.effectiveEnabled || cardBusy}
+              onClick={() => {
+                setMoreMenuId(null);
+                setDraft({ ...blank, ...p.studioData, type: p.topicType || 'UPDATE', caption: p.summary || '' });
+                setEditing(p.id);
+                setEditingLive(true);
+                setConfirmLiveEdit(false);
+                setConfirmEditorPublish(false);
+                setEditor(true);
+              }}
+            >
+              Edit on Google
+            </button>
+          )}
+          <div className="studio-menu-wrap">
+            <button
+              type="button"
+              disabled={cardBusy}
+              onClick={() => setMoreMenuId((cur) => (cur === p.id ? null : p.id))}
+            >
+              More ▾
+            </button>
+            {moreMenuId === p.id && (
+              <div className="studio-menu" role="menu">
+                <button
+                  role="menuitem"
+                  disabled={!can('posts.create') || cardBusy}
+                  onClick={() => run('Duplicating', () => action(p.id, 'duplicate'), p.id)}
+                >
+                  Duplicate post
+                </button>
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setMoreMenuId(null);
+                    setHistory(p);
+                  }}
+                >
+                  Publishing history
+                </button>
+                {canCancelCard && (
+                  <button
+                    role="menuitem"
+                    disabled={!can('posts.edit') || cardBusy}
+                    onClick={() => run('Cancelling', () => action(p.id, 'cancel'), p.id)}
+                  >
+                    Cancel schedule / post
+                  </button>
+                )}
+                {canDeleteDraft && (
+                  <button
+                    role="menuitem"
+                    className="danger"
+                    disabled={!can('posts.delete') || cardBusy}
+                    onClick={() => {
+                      setMoreMenuId(null);
+                      setConfirmDeleteId(p.id);
+                    }}
+                  >
+                    Delete draft
+                  </button>
+                )}
+                {p.state === 'LIVE' && p.googlePostName?.startsWith('accounts/') && (
+                  <button
+                    role="menuitem"
+                    className="danger"
+                    disabled={!can('posts.delete') || !gateStatus?.posts?.effectiveEnabled || cardBusy}
+                    onClick={() => {
+                      setMoreMenuId(null);
+                      setConfirmDeleteId(p.id);
+                    }}
+                  >
+                    Delete from Google
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+        {confirmDeleteId === p.id && (
+          <div className="studio-banner is-warn" style={{ marginTop: 10 }}>
+            <span>
+              {p.state === 'LIVE'
+                ? 'Permanently delete this live post from Google Business Profile?'
+                : 'Delete this unpublished post permanently?'}
+            </span>
+            <div className="studio-actions" style={{ marginTop: 0 }}>
               <button
-                disabled
-                title="Google publishing is not available yet"
+                className="danger"
+                disabled={cardBusy}
                 onClick={() =>
-                  setNotice(
-                    'Google publishing is not available yet. Your post remains saved.',
+                  run(
+                    'Deleting post',
+                    async () => {
+                      const suffix = p.state === 'LIVE' ? '?confirmed=true' : '';
+                      await api.delete(`${base}/${p.id}${suffix}`);
+                      setConfirmDeleteId(null);
+                      setPosts((prev) => {
+                        const next = prev.filter((x) => x.id !== p.id);
+                        syncStudioPostsCache(next);
+                        return next;
+                      });
+                      invalidateSwrPrefix('analytics');
+                      const msg =
+                        p.state === 'LIVE'
+                          ? 'Post deleted from Google Business Profile'
+                          : 'Post deleted';
+                      setNotice(msg);
+                      toast.success(msg);
+                    },
+                    p.id,
                   )
                 }
               >
-                Publish Post
+                {cardBusy ? 'Deleting…' : 'Confirm Delete'}
               </button>
-              <input
-                aria-label="Schedule time"
-                type="datetime-local"
-                value={scheduleInputs[p.id] || ''}
-                onChange={(e) =>
-                  setScheduleInputs((prev) => ({ ...prev, [p.id]: e.target.value }))
-                }
-              />
-              <button
-                disabled={!can('posts.schedule')}
-                onClick={() =>
-                  run('Scheduling', () => action(p.id, 'schedule', scheduleInputs[p.id]))
-                }
-              >
-                {p.state === 'SCHEDULED' ? 'Reschedule' : 'Schedule'}
+              <button disabled={cardBusy} onClick={() => setConfirmDeleteId(null)}>
+                Keep
               </button>
-            </>
-          )}
-          {['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'FAILED'].includes(
-            p.state,
-          ) && (
+            </div>
+          </div>
+        )}
+        {scheduleOpenId === p.id && (
+          <div className="studio-actions" style={{ marginTop: 10 }}>
+            <input
+              aria-label="Schedule time"
+              type="datetime-local"
+              value={scheduleInputs[p.id] || ''}
+              onChange={(e) =>
+                setScheduleInputs((prev) => ({ ...prev, [p.id]: e.target.value }))
+              }
+            />
             <button
-              disabled={!can('posts.edit')}
-              onClick={() => run('Cancelling', () => action(p.id, 'cancel'))}
+              className="primary"
+              disabled={!can('posts.schedule') || !scheduleInputs[p.id] || cardBusy}
+              onClick={() =>
+                run('Scheduling', () => action(p.id, 'schedule', scheduleInputs[p.id]), p.id)
+              }
             >
-              Cancel
+              {cardBusy ? 'Saving…' : 'Confirm Schedule'}
             </button>
-          )}
-          <button
-            disabled={!can('posts.create')}
-            onClick={() => run('Duplicating', () => action(p.id, 'duplicate'))}
-          >
-            Duplicate
-          </button>
-          <button onClick={() => setHistory(p)}>History</button>
-        </div>
+            <button disabled={cardBusy} onClick={() => setScheduleOpenId(null)}>
+              Close
+            </button>
+          </div>
+        )}
       </article>
     );
   };
@@ -701,6 +1270,8 @@ export function PostsStudio({
             onClick={() => {
               setDraft(blank);
               setEditing('');
+              setEditingLive(false);
+              setConfirmLiveEdit(false);
               setAlternatives([]);
               setEditor(true);
             }}
@@ -709,24 +1280,26 @@ export function PostsStudio({
           </button>
           <button
             className="primary"
-            disabled={!can('posts.create') || !can('posts.generate_ai') || !loc || !!busy}
+            disabled={!can('posts.create') || !can('posts.generate_ai') || !loc}
             onClick={() => {
               const fresh = { ...blank };
               setDraft(fresh);
               setEditing('');
+              setEditingLive(false);
+              setConfirmLiveEdit(false);
+              setConfirmEditorPublish(false);
               setAlternatives([]);
               setEditor(true);
               setTab('Posts');
-              void run('Generating complete post', () =>
-                ai('Generate complete post', fresh),
-              );
+              void runAiAction('Generate complete post', fresh);
             }}
           >
-            ✦ Generate Complete Post with AI
+            {aiBusy ? '✦ Generating Post…' : '✦ Generate Complete Post with AI'}
           </button>
         </div>
       </header>
 
+      {!editor && <>
       <div className="studio-stats">
         <div>
           <span>DRAFT</span>
@@ -788,6 +1361,36 @@ export function PostsStudio({
         ))}
       </div>
 
+      </>}
+
+      {gateStatus?.emergencyStop?.active && (
+        <div role="alert" className="studio-error">
+          <strong>Global Emergency Stop active:</strong>{' '}
+          {gateStatus.emergencyStop.reason || 'Live Google publishing is paused across all workspaces.'}
+        </div>
+      )}
+      {!gateStatus?.emergencyStop?.active &&
+        gateStatus?.posts &&
+        !gateStatus.posts.effectiveEnabled && (
+          <div role="status" className="studio-banner is-warn">
+            <span>
+              <strong>Live Google post publishing is paused</strong>
+              {gateStatus.posts.envEnabled === false
+                ? ' — set LIVE_GBP_PUBLISH_ENABLED=true on the backend server and restart to allow publishing.'
+                : ' — enable manual post publishing to publish posts directly to Google Business Profile.'}
+            </span>
+            {isSuperAdmin && gateStatus.posts.envEnabled !== false && (
+              <button
+                type="button"
+                className="primary"
+                disabled={gateUpdating}
+                onClick={() => void enablePostPublishingGate()}
+              >
+                {gateUpdating ? 'Enabling…' : 'Enable Live Post Publishing'}
+              </button>
+            )}
+          </div>
+        )}
       {error && (
         <div role="alert" className="studio-error">
           {String(error)}
@@ -800,7 +1403,7 @@ export function PostsStudio({
       )}
       {busy && (
         <p role="status">
-          {busy}… {busy === 'Uploading' ? `${progress}%` : ''}
+          {busy}…
         </p>
       )}
 
@@ -812,12 +1415,13 @@ export function PostsStudio({
               : 'Select a business location to begin.'}
           </p>
         </div>
-      ) : loadingStudio && !posts.length ? (
+      ) : loadingStudio && !posts.length && !editor ? (
         <div className="studio-panel">
           <p>Loading Content Studio for this location…</p>
         </div>
       ) : (
         <>
+          {!editor && <>
           {tab === 'Brand profile' ? (
             <div className="studio-panel">
               <h3>Business brand profile</h3>
@@ -1000,7 +1604,7 @@ export function PostsStudio({
                   <input
                     disabled={!can('media.upload')}
                     type="file"
-                    accept="image/png,image/jpeg,image/webp"
+                    accept="image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp"
                     onChange={(e) => upload(e.target.files?.[0])}
                   />
                   <div className="studio-actions">
@@ -1152,7 +1756,17 @@ export function PostsStudio({
           )}
 
           {history && (
-            <div className="studio-panel" style={{ marginTop: 16 }}>
+            <div
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4"
+              onClick={() => setHistory(null)}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Publishing history"
+                className="studio-panel w-full max-w-xl max-h-[85dvh] overflow-y-auto rounded-xl bg-white p-5 shadow-2xl"
+                onClick={(event) => event.stopPropagation()}
+              >
               <button onClick={() => setHistory(null)}>Close history</button>
               <h3>Post activity</h3>
               {(history.studioData?.history || []).length ? (
@@ -1173,14 +1787,25 @@ export function PostsStudio({
                 </p>
               )}
             </div>
+            </div>
           )}
 
+          </>}
+
           {editor && (
-            <div className="studio-editor">
+            <div className="studio-editor" ref={editorRef}>
               <div className="studio-panel">
                 <div className="studio-toolbar">
-                  <h3>{editing ? 'Edit draft' : 'Create a post'}</h3>
-                  <button onClick={() => setEditor(false)}>Close</button>
+                  <h3>{editing ? (editingLive ? 'Edit live Google post' : 'Edit post') : 'Create a post'}</h3>
+                  <button
+                    disabled={!!busy}
+                    onClick={() => {
+                      setEditor(false);
+                      setConfirmEditorPublish(false);
+                    }}
+                  >
+                    ← Back to Posts
+                  </button>
                 </div>
                 <div className="studio-fields">
                   <label>
@@ -1231,10 +1856,10 @@ export function PostsStudio({
                   ].map((a) => (
                     <button
                       key={a}
-                      disabled={!!busy || !can('posts.generate_ai')}
-                      onClick={() => run(a, () => ai(a))}
+                      disabled={!!aiBusy || !can('posts.generate_ai')}
+                      onClick={() => void runAiAction(a)}
                     >
-                      ✦ {a}
+                      {aiBusy === a ? '✦ Working…' : `✦ ${a}`}
                     </button>
                   ))}
                 </div>
@@ -1291,61 +1916,114 @@ export function PostsStudio({
                 </div>
                 <h3>Post image</h3>
                 <p>
-                  Upload a photo or select an existing asset from this location’s
-                  library.
+                  Drag and drop an image, upload from device, or select from the location library.
                 </p>
                 <div
-                  className="studio-drop"
-                  onDragOver={(e) => e.preventDefault()}
+                  className={`studio-drop ${dragOver ? 'is-drag' : ''}`}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    if (!dragOver) setDragOver(true);
+                  }}
+                  onDragLeave={() => setDragOver(false)}
                   onDrop={(e) => {
                     e.preventDefault();
+                    setDragOver(false);
                     void upload(e.dataTransfer.files[0]);
                   }}
                 >
-                  Drop an image here · PNG, JPEG, WebP · up to 5 MB
+                  <div>
+                    {uploadingImage
+                      ? `Uploading image (${progress}%)…`
+                      : 'Drop an image here or browse · PNG, JPEG, WebP up to 5 MB'}
+                  </div>
                   <input
-                    disabled={!can('media.upload')}
+                    disabled={!can('media.upload') || uploadingImage}
                     type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={(e) => void upload(e.target.files?.[0])}
+                    accept="image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.currentTarget.value = '';
+                      void upload(f);
+                    }}
                   />
+                  {uploadingImage && (
+                    <div className="studio-progress">
+                      <span style={{ width: `${progress}%` }} />
+                    </div>
+                  )}
                 </div>
-                <div className="studio-actions">
-                  {assets.map((a) => (
-                    <button key={a.id} onClick={() => void selectAsset(a)}>
-                      {a.filename}
-                    </button>
-                  ))}
-                  {synced
-                    .filter((a) => a.googleUrl)
-                    .map((a) => (
-                      <button
-                        key={a.id}
-                        onClick={() => {
-                          update('image', a.googleUrl);
-                          update('assetId', null);
-                        }}
-                      >
-                        Google media · {a.description || a.category || 'Image'}
-                      </button>
-                    ))}
+                {(assets.length > 0 || synced.some((a) => a.googleUrl)) && (
+                  <div className="studio-media-picker">
+                    {assets.slice(0, 12).map((a) => {
+                      const thumbSrc =
+                        a.metadata?.publicUrl || a.metadata?.googleUrl || assetThumbUrls[a.id];
+                      const selected = draft.assetId === a.id;
+                      return (
+                        <button
+                          type="button"
+                          key={a.id}
+                          className={`studio-thumb-btn ${selected ? 'is-selected' : ''}`}
+                          onClick={() => void selectAsset(a)}
+                          title={a.filename}
+                        >
+                          {thumbSrc ? (
+                            <img loading="lazy" decoding="async" src={optimizeImageUrl(thumbSrc, 240)} alt={a.filename} />
+                          ) : (
+                            <span>Asset</span>
+                          )}
+                          <small>{a.filename}</small>
+                        </button>
+                      );
+                    })}
+                    {synced
+                      .filter((a) => a.googleUrl)
+                      .slice(0, 6)
+                      .map((a) => (
+                        <button
+                          type="button"
+                          key={a.id}
+                          className={`studio-thumb-btn ${draft.image === a.googleUrl ? 'is-selected' : ''}`}
+                          onClick={() => {
+                            update('image', a.googleUrl);
+                            update('assetId', null);
+                          }}
+                          title={a.description || a.category || 'Google Media'}
+                        >
+                          {a.googleUrl && (
+                            <img loading="lazy" decoding="async" src={optimizeImageUrl(a.googleUrl, 240)} alt={a.description || 'Google Media'} />
+                          )}
+                          <small>Google · {a.category || 'Media'}</small>
+                        </button>
+                      ))}
+                  </div>
+                )}
+                <div className="studio-actions" style={{ marginTop: 10 }}>
                   <button
-                    onClick={() =>
-                      setDraft((d) => ({ ...d, image: '', assetId: null }))
-                    }
-                  >
-                    Remove image
-                  </button>
-                </div>
-                <details>
-                  <summary>AI image assistance · optional</summary>
-                  <button
+                    type="button"
                     onClick={() => {
-                      window.location.href = '/media';
+                      if (tenant) {
+                        navigate('/media');
+                      } else {
+                        setEditor(false);
+                        setTab('Media');
+                      }
                     }}
                   >
-                    Open Media & AI Image Studio
+                    Open Media Library
                   </button>
+                  {draft.image && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraft((d) => ({ ...d, image: '', assetId: null }))
+                      }
+                    >
+                      Remove image
+                    </button>
+                  )}
+                </div>
+                <details>
+                  <summary>AI image guidance · optional</summary>
                   <textarea
                     placeholder="Describe a promotional creative, festival banner, product or service graphic"
                     value={imagePrompt}
@@ -1366,6 +2044,7 @@ export function PostsStudio({
                           }),
                         );
                         setNotice(r.message || '');
+                        if (r.message) toast.info(r.message);
                       })
                     }
                   >
@@ -1373,36 +2052,131 @@ export function PostsStudio({
                   </button>
                 </details>
                 <p>
-                  Google publishing is not available yet. Drafts, approvals and
-                  schedules are saved to your workspace.
+                  {gateStatus?.emergencyStop?.active
+                    ? 'Global Emergency Stop is active. Live Google publishing is paused.'
+                    : gateStatus?.posts?.effectiveEnabled
+                      ? isSuperAdmin
+                        ? 'Direct Google publishing is active. Super Admins can publish immediately with remote Google verification.'
+                        : 'Live Google publishing is enabled. Team posts follow Draft -> Submit -> Approve -> Publish.'
+                      : 'Live Google post publishing gate is paused. Enable it above or save drafts/schedules anytime.'}
                 </p>
+                {editingLive && (
+                  <label className="studio-check">
+                    <input
+                      type="checkbox"
+                      checked={confirmLiveEdit}
+                      onChange={(e) => setConfirmLiveEdit(e.target.checked)}
+                    />
+                    Confirm updating this live post on Google Business Profile
+                  </label>
+                )}
                 <div className="studio-actions">
-                  <button disabled title="Google integration unavailable">
-                    Publish Post
-                  </button>
                   <button
-                    className="primary"
-                    disabled={!!busy || !can(editing ? 'posts.edit' : 'posts.create')}
-                    onClick={() => run('Saving draft', save)}
+                    type="button"
+                    disabled={!!busy || !can(editing ? 'posts.edit' : 'posts.create') || (editingLive && !confirmLiveEdit)}
+                    onClick={() => run(editingLive ? 'Updating live Google post' : 'Saving draft', save)}
                   >
-                    Save draft
+                    {editingLive ? 'Save & Update on Google' : 'Save Draft'}
                   </button>
-                  <button
-                    disabled={
-                      !!busy ||
-                      !can('posts.edit') ||
-                      !can(editing ? 'posts.edit' : 'posts.create')
-                    }
-                    onClick={() =>
-                      run('Submitting', async () => {
-                        const id = await save();
-                        await action(id, 'submit');
-                        setEditor(false);
-                      })
-                    }
-                  >
-                    Submit for approval
-                  </button>
+                  {isSuperAdmin && !editingLive ? (
+                    <>
+                      {confirmEditorPublish ? (
+                        <>
+                          <button
+                            type="button"
+                            className="primary"
+                            disabled={
+                              !!busy ||
+                              !can('posts.publish') ||
+                              !gateStatus?.posts?.effectiveEnabled ||
+                              Boolean(gateStatus?.emergencyStop?.active)
+                            }
+                            onClick={() =>
+                              run('Publishing to Google', async () => {
+                                const id = await save();
+                                await action(id, 'publish', undefined, { confirmed: true });
+                                setEditor(false);
+                              })
+                            }
+                          >
+                            {busy === 'Publishing to Google' ? 'Publishing…' : 'Confirm Publish Now'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!!busy}
+                            onClick={() => setConfirmEditorPublish(false)}
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          className="primary"
+                          disabled={
+                            !!busy ||
+                            !can('posts.publish') ||
+                            !gateStatus?.posts?.effectiveEnabled ||
+                            Boolean(gateStatus?.emergencyStop?.active)
+                          }
+                          title={
+                            gateStatus?.emergencyStop?.active
+                              ? 'Emergency Stop active'
+                              : !gateStatus?.posts?.effectiveEnabled
+                                ? 'Enable live post publishing to publish directly to Google'
+                                : 'Publish this post directly to Google Business Profile'
+                          }
+                          onClick={() => setConfirmEditorPublish(true)}
+                        >
+                          Publish Now
+                        </button>
+                      )}
+                      <label>
+                        Schedule time
+                        <input
+                          type="datetime-local"
+                          value={draft.scheduledAt || ''}
+                          onChange={(e) => update('scheduledAt', e.target.value)}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        disabled={
+                          !!busy ||
+                          !can('posts.schedule') ||
+                          !gateStatus?.scheduledPosts?.effectiveEnabled ||
+                          !draft.scheduledAt
+                        }
+                        onClick={() =>
+                          run('Scheduling', async () => {
+                            const id = await save();
+                            await action(id, 'schedule', draft.scheduledAt);
+                            setEditor(false);
+                          })
+                        }
+                      >
+                        Schedule
+                      </button>
+                    </>
+                  ) : !isSuperAdmin && (
+                    <button
+                      type="button"
+                      disabled={
+                        !!busy ||
+                        !can('posts.edit') ||
+                        !can(editing ? 'posts.edit' : 'posts.create')
+                      }
+                      onClick={() =>
+                        run('Submitting', async () => {
+                          const id = await save();
+                          await action(id, 'submit');
+                          setEditor(false);
+                        })
+                      }
+                    >
+                      Submit for approval
+                    </button>
+                  )}
                 </div>
               </div>
               <aside className="studio-panel studio-preview">
@@ -1411,7 +2185,7 @@ export function PostsStudio({
                   {locations.find((l) => l.id === loc)?.name || 'Your business'}
                 </h3>
                 {draft.image && (
-                  <img className="studio-image" alt="Post preview" src={draft.image} />
+                  <img className="studio-image" decoding="async" alt="Post preview" src={optimizeImageUrl(draft.image, 720)} />
                 )}
                 <h4>{draft.title}</h4>
                 <p className="studio-copy">

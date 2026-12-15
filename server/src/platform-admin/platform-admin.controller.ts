@@ -151,6 +151,25 @@ export class PlatformAdminController {
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(PlatformAdminAuthGuard, PlatformPermissionsGuard)
+  @RequirePermissions(PERMISSION_KEYS.LOCATIONS_ADD)
+  @Throttle({ default: { ttl: 60_000, limit: 20 } })
+  @Post('google/sync-retry-failed')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Retry only failed GBP sync scopes for partial or failed connections' })
+  async retryFailedGoogleConnections(
+    @CurrentPlatformAdmin() admin: AuthenticatedPlatformAdmin,
+    @Body('connectionId') connectionId?: string,
+    @Body('jobId') jobId?: string,
+  ) {
+    return this.platformAdminService.retryPlatformFailedSync(
+      admin.id,
+      admin.role,
+      { connectionId, jobId },
+    );
+  }
+
   @Public()
   @Throttle({ default: { ttl: 60_000, limit: 30 } })
   @Post('auth/refresh')

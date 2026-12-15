@@ -224,11 +224,25 @@ export const googleApi = {
   async syncLocationProfile(
     organizationId: string,
     locationId: string,
-    asyncMode = false,
-  ): Promise<unknown> {
-    const res = await tenantApi.post<ApiSuccessResponse<unknown>>(
+    asyncMode = true,
+  ): Promise<SyncJobItem | Record<string, unknown>> {
+    const res = await tenantApi.post<
+      ApiSuccessResponse<SyncJobItem | Record<string, unknown>>
+    >(
       `/google/locations/${locationId}/sync-profile`,
       { async: asyncMode },
+      orgHeader(organizationId),
+    );
+    return res.data.data;
+  },
+
+  async retryFailedSync(
+    organizationId: string,
+    params?: { connectionId?: string; locationId?: string; jobId?: string },
+  ): Promise<SyncJobItem> {
+    const res = await tenantApi.post<ApiSuccessResponse<SyncJobItem>>(
+      '/google/sync-retry-failed',
+      params ?? {},
       orgHeader(organizationId),
     );
     return res.data.data;

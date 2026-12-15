@@ -197,7 +197,7 @@ export function UnifiedShell() {
 
   const location = useLocation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
@@ -306,11 +306,36 @@ export function UnifiedShell() {
     }
   }, [location.pathname, currentTab, outletScopeKey]);
 
+  const stayOnCurrentModuleOnSwitch =
+    location.pathname === '/analytics' ||
+    location.pathname === '/reviews' ||
+    location.pathname === '/posts' ||
+    location.pathname === '/media' ||
+    location.pathname === '/locations' ||
+    location.pathname === '/settings' ||
+    location.pathname === '/ai-assistant' ||
+    location.pathname === '/approval-queue' ||
+    location.pathname === '/publishing-history' ||
+    location.pathname === '/automation' ||
+    location.pathname === '/automation-overview';
+
   const handleSelectBusiness = useCallback(
     (businessId: string | null, locationId?: string | null) => {
       platformAuth.selectBusiness(businessId, locationId);
       setSwitcherOpen(false);
       setSwitcherQuery('');
+      if (location.pathname === '/analytics') {
+        const next = new URLSearchParams(searchParams);
+        if (businessId) next.set('organizationId', businessId);
+        else next.delete('organizationId');
+        if (locationId) next.set('locationId', locationId);
+        else next.delete('locationId');
+        setSearchParams(next, { replace: true });
+        return;
+      }
+      if (stayOnCurrentModuleOnSwitch) {
+        return;
+      }
       if (businessId) {
         const targetTab = onBusinessDetailRoute ? currentTab : 'overview';
         navigate(`/businesses/${businessId}?tab=${targetTab}`);
@@ -318,20 +343,47 @@ export function UnifiedShell() {
         navigate('/dashboard');
       }
     },
-    [platformAuth, onBusinessDetailRoute, currentTab, navigate],
+    [
+      platformAuth,
+      location.pathname,
+      searchParams,
+      setSearchParams,
+      stayOnCurrentModuleOnSwitch,
+      onBusinessDetailRoute,
+      currentTab,
+      navigate,
+    ],
   );
 
   const handleSelectLocation = useCallback(
     (locationId: string | null) => {
       platformAuth.selectLocation(locationId);
       setSwitcherOpen(false);
+      if (location.pathname === '/analytics') {
+        const next = new URLSearchParams(searchParams);
+        if (locationId) next.set('locationId', locationId);
+        else next.delete('locationId');
+        setSearchParams(next, { replace: true });
+        return;
+      }
+      if (stayOnCurrentModuleOnSwitch) {
+        return;
+      }
       if (platformAuth.activeBusinessId && !onBusinessDetailRoute) {
         navigate(
           `/businesses/${platformAuth.activeBusinessId}?tab=overview`,
         );
       }
     },
-    [platformAuth, onBusinessDetailRoute, navigate],
+    [
+      platformAuth,
+      location.pathname,
+      searchParams,
+      setSearchParams,
+      stayOnCurrentModuleOnSwitch,
+      onBusinessDetailRoute,
+      navigate,
+    ],
   );
 
   const currentNavLabel = useMemo(() => {
@@ -570,7 +622,7 @@ export function UnifiedShell() {
       )}
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="relative z-30 flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[#E5E7EB] bg-white/95 px-4 py-2 backdrop-blur-xs sm:px-6">
+        <header className="relative z-30 flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-2 border-b border-[#E5E7EB] bg-white/95 px-3 py-2 backdrop-blur-xs sm:gap-x-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
@@ -605,7 +657,7 @@ export function UnifiedShell() {
                   )}
                 >
                   <Building2 className="h-3.5 w-3.5 shrink-0 text-[#5E6AD2]" />
-                  <span className="max-w-[120px] truncate sm:max-w-[170px]">
+                  <span className="max-w-[96px] truncate min-[380px]:max-w-[130px] sm:max-w-[170px]">
                     {platformAuth.activeBusiness
                       ? platformAuth.activeBusiness.name
                       : 'All Businesses'}
@@ -822,7 +874,9 @@ export function UnifiedShell() {
               <p className="truncate text-xs font-medium text-[#17181C]">{identityName}</p>
               <p className="truncate text-[11px] text-[#6B7280]">{identityEmail}</p>
             </div>
-            <Badge tone="primary">{identityRole}</Badge>
+            <span className="hidden sm:inline-flex">
+              <Badge tone="primary">{identityRole}</Badge>
+            </span>
             <button
               type="button"
               onClick={() => void handleLogout()}
@@ -839,7 +893,7 @@ export function UnifiedShell() {
           tabIndex={-1}
           className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden focus:outline-none [scrollbar-gutter:stable]"
         >
-          <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6">
+          <div className="mx-auto w-full min-w-0 max-w-7xl px-3 py-4 sm:px-6 sm:py-6">
             {authorizationRejected ? (
               <div role="alert">
                 Access could not be verified.{' '}

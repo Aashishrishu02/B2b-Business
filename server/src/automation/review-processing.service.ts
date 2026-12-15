@@ -273,6 +273,13 @@ export class ReviewProcessingService implements OnModuleInit, OnModuleDestroy {
         return { outcome: 'SKIPPED_NOT_FOUND' };
       }
 
+      if (review.remoteDeletedAt) {
+        return {
+          outcome: 'SKIPPED_REMOTE_DELETED',
+          status: review.status,
+        };
+      }
+
       if (
         review.publishedReply !== null ||
         review.status === ReviewStatus.PUBLISHED

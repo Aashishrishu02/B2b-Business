@@ -2,6 +2,12 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { platformApi, tenantApi } from '../../api/client';
 import { useAuth } from '../../contexts/auth-context';
 import { usePlatformAuth } from '../../contexts/platform-auth-context';
+import {
+  buildSwrKey,
+  isSwrFresh,
+  readSwrCache,
+  writeSwrCache,
+} from '../../lib/query-cache';
 import '../platform/posts-studio.css';
 import type { ChartPoint } from './AnalyticsCharts';
 
@@ -233,10 +239,14 @@ export function AdvancedAnalyticsPage() {
   );
   const [perfGranularity, setPerfGranularity] = useState<'daily' | 'monthly'>('daily');
 
-  const [data, setData] = useState<AnalyticsData | null>(null);
-  const [loading, setLoading] = useState(false);
+  const initialCachedAnalytics = readSwrCache<AnalyticsData>(
+    buildSwrKey('adv-analytics', [isPlatform, org, loc, days, from, to]),
+  );
+  const [data, setData] = useState<AnalyticsData | null>(initialCachedAnalytics?.data ?? null);
+  const [loading, setLoading] = useState(!initialCachedAnalytics);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState('');
+  const [refreshWarning, setRefreshWarning] = useState('');
   const [insights, setInsights] = useState('');
   const [report, setReport] = useState('Combined business');
   const [comparisonSearch, setComparisonSearch] = useState('');
@@ -244,7 +254,21 @@ export function AdvancedAnalyticsPage() {
   const [refreshTick, setRefreshTick] = useState(0);
 
   const prevScopeRef = useRef<string>(`${isPlatform ? 'p' : 't'}:${org}`);
+  const prevHeaderLocRef = useRef<string | null>(activeLocationId);
   const requestSeqRef = useRef(0);
+  const hasDataRef = useRef<boolean>(Boolean(initialCachedAnalytics?.data));
+
+  useEffect(() => {
+    hasDataRef.current = Boolean(data);
+  }, [data]);
+
+  useEffect(() => {
+    if (!isPlatform) return;
+    if (prevHeaderLocRef.current !== activeLocationId) {
+      prevHeaderLocRef.current = activeLocationId;
+      setLoc(activeLocationId ?? '');
+    }
+  }, [isPlatform, activeLocationId]);
 
   // Sync URL query string without requiring Router context (supports standalone component tests too).
   useEffect(() => {
@@ -310,22 +334,43 @@ export function AdvancedAnalyticsPage() {
       if (customRangeIncomplete) return;
 
       const scopeKey = `${isPlatform ? 'p' : 't'}:${org}`;
+      const swrKey = buildSwrKey('adv-analytics', [isPlatform, org, loc, days, from, to]);
+      const cached = refreshTick === 0 ? readSwrCache<AnalyticsData>(swrKey) : null;
       if (prevScopeRef.current !== scopeKey) {
-        // Clear cross-business state immediately so another business's metrics never flash.
+        // Clear cross-business state immediately unless exact scope cache matches.
         prevScopeRef.current = scopeKey;
-        setData(null);
+        setData(cached ? cached.data : null);
+      } else if (cached) {
+        setData(cached.data);
       }
 
-      setLoading(true);
-      setError('');
+      if (cached) {
+        setLoading(false);
+        setError('');
+        setRefreshWarning('');
+        if (isSwrFresh(cached)) return;
+      } else {
+        setLoading(true);
+        setError('');
+        setRefreshWarning('');
+      }
       try {
         const r = await api.get(base, { params, signal });
         if (!signal.aborted && seq === requestSeqRef.current) {
-          setData(r.data.data as AnalyticsData);
+          const next = r.data.data as AnalyticsData;
+          writeSwrCache(swrKey, next);
+          setData(next);
+          setRefreshWarning('');
         }
       } catch (e: unknown) {
         if (!signal.aborted && seq === requestSeqRef.current) {
-          setError(getApiErrMsg(e));
+          if (cached || hasDataRef.current) {
+            setRefreshWarning(
+              `Showing last successfully synchronized data (refresh issue: ${getApiErrMsg(e)}).`,
+            );
+          } else {
+            setError(getApiErrMsg(e));
+          }
         }
       } finally {
         if (!signal.aborted && seq === requestSeqRef.current) {
@@ -333,7 +378,7 @@ export function AdvancedAnalyticsPage() {
         }
       }
     },
-    [isPlatform, activeOrg, customRangeIncomplete, org, api, base, params],
+    [isPlatform, activeOrg, customRangeIncomplete, org, loc, days, from, to, refreshTick, api, base, params],
   );
 
   useEffect(() => {
@@ -548,6 +593,11 @@ export function AdvancedAnalyticsPage() {
       {error && (
         <div role="alert" className="studio-error">
           {error}
+        </div>
+      )}
+      {refreshWarning && (
+        <div role="status" className="studio-banner is-warn">
+          {refreshWarning}
         </div>
       )}
 
