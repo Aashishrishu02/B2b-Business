@@ -584,6 +584,25 @@ describe('Google Business Profile Integration Services', () => {
     expect(addedCount).toBe(1);
     expect(second.id).toBe(first.id);
 
+    // An account-only job must not replace a full sync.
+    const fullSync = await queueService.enqueueSyncJob({
+      organizationId: 'org-a',
+      jobType: SyncJobType.FULL_SYNC,
+      googleConnectionId: 'conn-1',
+    });
+
+    expect(fullSync.id).not.toBe(first.id);
+    expect(addedCount).toBe(2);
+
+    const duplicateFull = await queueService.enqueueSyncJob({
+      organizationId: 'org-a',
+      jobType: SyncJobType.FULL_SYNC,
+      googleConnectionId: 'conn-1',
+    });
+
+    expect(duplicateFull.id).toBe(fullSync.id);
+    expect(addedCount).toBe(2);
+
     // Retry-After backoff computation
     const transientErr = {
       response: {
@@ -1071,6 +1090,23 @@ describe('Google Business Profile Integration Services', () => {
     });
     expect(retryJob.metadata.targetScopes).toEqual(['ANALYTICS']);
 
+    const duplicateRetry = await queueService.enqueueSyncJob({
+      organizationId: 'org-a',
+      jobType: SyncJobType.FULL_SYNC,
+      googleConnectionId: 'conn-1',
+      targetScopes: ['ANALYTICS'],
+    });
+
+    expect(duplicateRetry.id).toBe(retryJob.id);
+
+    const unrestrictedSync = await queueService.enqueueSyncJob({
+      organizationId: 'org-a',
+      jobType: SyncJobType.FULL_SYNC,
+      googleConnectionId: 'conn-1',
+    });
+
+    expect(unrestrictedSync.id).not.toBe(retryJob.id);
+
     // Processing that targeted retry recovers ANALYTICS without calling other scopes
     failAnalytics = false;
     await processor.process({
@@ -1087,5 +1123,49 @@ describe('Google Business Profile Integration Services', () => {
     expect(callCounts.posts).toBe(2); // skipped on attempt 5 (`locDone` had POSTS) + skipped in targeted ANALYTICS retry
     expect(callCounts.analytics).toBe(4);
     expect(retryJob.status).toBe(SyncJobStatus.COMPLETED);
+
+    // A temporary account lock conflict must schedule a retry.
+    const conflict = new ConflictException(
+      'An account sync for this Google connection is already in progress. Please wait for it to finish.',
+    );
+
+    const conflictJob = await mockPrisma.syncJob.create({
+      data: {
+        organizationId: 'org-a',
+        googleConnectionId: 'conn-1',
+        jobType: SyncJobType.FULL_SYNC,
+        status: SyncJobStatus.QUEUED,
+      },
+    });
+
+    const syncSpy = vi.spyOn(gbpSyncMock, 'syncConnectionFull')
+      .mockRejectedValueOnce(conflict);
+
+    const conflictPayload = {
+      ...payload,
+      syncJobId: conflictJob.id,
+    };
+
+    await expect(
+      processor.process({
+        data: conflictPayload,
+        attemptsMade: 0,
+        opts: { attempts: 5 },
+      } as Job<any>),
+    ).rejects.toBeDefined();
+
+    expect(conflictJob.status).toBe(SyncJobStatus.QUEUED);
+    expect(conflictJob.metadata.retryScheduled).toBe(true);
+
+    await processor.process({
+      data: conflictPayload,
+      attemptsMade: 1,
+      opts: { attempts: 5 },
+    } as Job<any>);
+
+    expect(conflictJob.status).toBe(SyncJobStatus.COMPLETED);
+    expect(conflictJob.errorMessage).toBeNull();
+
+    syncSpy.mockRestore();
   });
 });

@@ -282,7 +282,7 @@ export class GbpSyncQueueService implements OnModuleInit {
     }
 
     const normalizedTargets = params.targetScopes?.length
-      ? Array.from(new Set(params.targetScopes))
+      ? Array.from(new Set(params.targetScopes)).sort()
       : undefined;
 
     const isConnectionWideJob =
@@ -487,6 +487,7 @@ export class GbpSyncQueueService implements OnModuleInit {
     googleConnectionId?: string;
     googleAccountId?: string;
     locationId?: string;
+    agencyClientId?: string;
     targetScopes?: SyncScope[];
   }) {
     const overlappingJobTypes =
@@ -522,14 +523,49 @@ export class GbpSyncQueueService implements OnModuleInit {
     return candidates.find((candidate) => {
       if (
         params.jobType === SyncJobType.FULL_SYNC &&
-        !params.googleConnectionId &&
         candidate.jobType !== SyncJobType.FULL_SYNC
       ) {
         return false;
       }
-      if (!params.googleAccountId) return true;
+
+      if (
+        (candidate.googleConnectionId ?? undefined) !== params.googleConnectionId ||
+        (candidate.locationId ?? undefined) !== params.locationId
+      ) {
+        return false;
+      }
+
       const meta = candidate.metadata as Record<string, unknown> | null;
-      return !meta?.googleAccountId || meta.googleAccountId === params.googleAccountId;
+
+      if ((meta?.googleAccountId ?? undefined) !== params.googleAccountId) {
+        return false;
+      }
+
+      if ((meta?.agencyClientId ?? undefined) !== params.agencyClientId) {
+        return false;
+      }
+
+      const requestedScopes = Array.from(
+        new Set(params.targetScopes ?? []),
+      ).sort();
+
+      const existingScopes = Array.isArray(meta?.targetScopes)
+        ? Array.from(new Set(meta.targetScopes)).sort(
+            (a, b) => String(a).localeCompare(String(b)),
+          )
+        : [];
+
+      if (requestedScopes.length || existingScopes.length) {
+        return (
+          candidate.jobType === params.jobType &&
+          requestedScopes.length === existingScopes.length &&
+          requestedScopes.every(
+            (scope, index) => scope === existingScopes[index],
+          )
+        );
+      }
+
+      return true;
     });
   }
 
@@ -539,6 +575,8 @@ export class GbpSyncQueueService implements OnModuleInit {
     googleConnectionId?: string;
     googleAccountId?: string;
     locationId?: string;
+    agencyClientId?: string;
+    targetScopes?: SyncScope[];
   }) {
     const existing = await this.findMatchingActiveSyncJob(params);
     if (!existing) return null;
@@ -839,8 +877,13 @@ export class GbpSyncProcessor extends WorkerHost {
         }
         failedScopeSet.add(scope);
         const parsed = parseGoogleApiError(err);
+        const isSyncLockConflict =
+          err instanceof ConflictException &&
+          /sync.*already in progress/i.test(err.message);
+
         const retryable =
-          !(err instanceof QuotaExceededException) && parsed.isTransient;
+          !(err instanceof QuotaExceededException) &&
+          (parsed.isTransient || isSyncLockConflict);
         if (retryable) {
           scopeTransient[scope] = true;
           if (!firstTransientErr) firstTransientErr = err;
