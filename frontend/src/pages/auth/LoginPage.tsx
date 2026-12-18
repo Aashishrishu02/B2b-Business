@@ -83,11 +83,11 @@ export function LoginPage() {
           onError={setError}
         />
 
-        <p className="pt-2 text-center text-xs text-[#6B7280]">
+        <p className="pt-2 text-center text-xs text-muted">
           Don&apos;t have an account?{' '}
           <Link
             to="/register"
-            className="font-medium text-[#5E6AD2] hover:text-[#505BC0] hover:underline"
+            className="font-medium text-primary-ink hover:text-primary-ink hover:underline"
           >
             Create an account
           </Link>

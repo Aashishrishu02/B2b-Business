@@ -11,23 +11,23 @@ export type BadgeTone =
   | 'charcoal';
 
 const toneClasses: Record<BadgeTone, string> = {
-  neutral: 'bg-[#F0F1F4] text-[#4B5563] border-[#E5E7EB]',
-  primary: 'bg-[#EEF0FF] text-[#3E48A8] border-[#D4D8FA]',
-  success: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]',
-  warning: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
-  danger: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
-  info: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]',
-  charcoal: 'bg-[#17181C] text-[#F7F8FA] border-[#2A2D35]',
+  neutral: 'bg-surface-muted text-ink-secondary border-border',
+  primary: 'bg-primary-tint text-primary-ink border-primary-tint-border',
+  success: 'bg-success-bg text-success-ink border-success-border',
+  warning: 'bg-warning-bg text-warning-ink border-warning-border',
+  danger: 'bg-danger-bg text-danger-ink border-danger-border',
+  info: 'bg-info-bg text-info-ink border-info-border',
+  charcoal: 'bg-charcoal-bg text-charcoal-ink border-charcoal-border',
 };
 
 const dotClasses: Record<BadgeTone, string> = {
-  neutral: 'bg-[#6B7280]',
-  primary: 'bg-[#5E6AD2]',
-  success: 'bg-[#16A34A]',
-  warning: 'bg-[#D97706]',
-  danger: 'bg-[#DC2626]',
-  info: 'bg-[#2563EB]',
-  charcoal: 'bg-[#9CA3AF]',
+  neutral: 'bg-muted',
+  primary: 'bg-primary',
+  success: 'bg-success',
+  warning: 'bg-warning',
+  danger: 'bg-danger',
+  info: 'bg-info',
+  charcoal: 'bg-muted-light',
 };
 
 export function Badge({

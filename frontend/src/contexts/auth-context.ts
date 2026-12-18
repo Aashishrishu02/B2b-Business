@@ -43,3 +43,12 @@ export function useAuth(): AuthContextValue {
   }
   return ctx;
 }
+
+type TenantSession = Pick<AuthContextValue, 'user' | 'activeOrg' | 'isInitialized'>;
+export const TenantSessionContext = createContext<TenantSession | null>(null);
+
+export function useTenantSession() {
+  const session = useContext(TenantSessionContext);
+  if (!session) throw new Error('Missing AuthProvider');
+  return session;
+}

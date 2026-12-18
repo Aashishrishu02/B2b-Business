@@ -245,6 +245,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
       );
     });
 
+    await invalidateAnalyticsCache(this.redisService);
     return this.getLivePublishingStatus();
   }
 
@@ -279,6 +280,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
       meta,
       this.configService,
     );
+    await invalidateAnalyticsCache(this.redisService);
     return this.getAllPublishingControls();
   }
 
@@ -455,6 +457,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
       return createdAttempt;
     });
 
+    await invalidateAnalyticsCache(this.redisService);
     await this.dispatchPendingPublishOutboxEvents(attempt.organizationId, attempt.locationId);
     return this.getAttemptDetail(actor, attempt.id);
   }
@@ -633,6 +636,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
     });
 
     await invalidateAnalyticsCache(this.redisService);
+    await invalidateAnalyticsCache(this.redisService);
     await this.dispatchPendingPublishOutboxEvents(attempt.organizationId, attempt.locationId);
     return this.getAttemptDetail(actor, attempt.id);
   }
@@ -756,6 +760,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
       return { enqueued: false };
     }
 
+    await invalidateAnalyticsCache(this.redisService);
     await this.dispatchPendingPublishOutboxEvents(
       params.organizationId,
       params.locationId,
@@ -1657,6 +1662,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
           });
         });
 
+        await invalidateAnalyticsCache(this.redisService);
         return { outcome: 'PERMANENT_FAILURE', reason: parsed.category };
       }
     } finally {
@@ -1782,6 +1788,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
       await lock.release();
     }
 
+    await invalidateAnalyticsCache(this.redisService);
     await this.dispatchPendingPublishOutboxEvents(
       initialAttempt.organizationId,
       initialAttempt.locationId,
@@ -1859,6 +1866,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
         });
       });
 
+      await invalidateAnalyticsCache(this.redisService);
       return this.getAttemptDetail(actor, attempt.id);
     } finally {
       await lock.release();
@@ -2012,6 +2020,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
         });
       }
 
+      await invalidateAnalyticsCache(this.redisService);
       return this.getAttemptDetail(actor, attempt.id);
     } finally {
       await lock.release();
@@ -2298,6 +2307,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
       });
     });
 
+    await invalidateAnalyticsCache(this.redisService);
     return {
       outcome:
         attemptStatus === PublishAttemptStatus.BLOCKED
@@ -2336,6 +2346,7 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
         },
       });
     });
+    await invalidateAnalyticsCache(this.redisService);
   }
 
   private async verifyHumanAuthorizationStillValid(
@@ -2439,6 +2450,11 @@ export class ReplyPublishingService implements OnModuleInit, OnModuleDestroy {
     });
     if (!review || !review.organizationId) {
       throw new NotFoundException('Review not found');
+    }
+    if (mode === 'PUBLISH' && review.remoteDeletedAt) {
+      throw new ConflictException(
+        'This review was deleted on Google and cannot receive a published reply',
+      );
     }
 
     if (actor.kind === 'USER') {

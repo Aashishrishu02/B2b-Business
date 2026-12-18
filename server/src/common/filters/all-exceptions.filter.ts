@@ -1,4 +1,10 @@
 import {
+  diagnostic,
+  missingSchema,
+  publicMessage,
+  schemaNotice,
+} from '../utils/module-errors.js';
+import {
   ArgumentsHost,
   Catch,
   ExceptionFilter,
@@ -20,7 +26,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<RequestWithContext>();
-    const safePath = sanitizeUrlForLog(request.originalUrl ?? request.url);
+    const safePath = sanitizeUrlForLog(
+      (request.originalUrl ?? request.url).split('?')[0],
+    ).replace(/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/gi, ':id');
 
     let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
     let error = 'Internal Server Error';
@@ -66,12 +74,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
         statusCode = HttpStatus.BAD_REQUEST;
         error = 'Bad Request';
         message = 'Invalid reference provided';
-      } else if (exception.code === 'P2022' || exception.code === 'P2007') {
+      } else if (missingSchema(exception) || exception.code === 'P2007') {
         statusCode = HttpStatus.SERVICE_UNAVAILABLE;
         error = 'Service Unavailable';
-        message = 'Database schema requires pending migration updates';
+        message = schemaNotice;
+        code = 'SCHEMA_NOT_READY';
         this.logger.error(
-          `Prisma schema compatibility error ${exception.code} on ${request.method} ${safePath} [requestId=${request.requestId ?? 'none'}]: ${JSON.stringify(exception.meta ?? {})}`,
+          `Prisma schema compatibility error ${exception.code} on ${request.method} ${safePath} [requestId=${request.requestId ?? 'none'}]`,
         );
       } else {
         this.logger.error(
@@ -103,8 +112,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
         message = 'Malformed JSON request payload';
       } else {
         this.logger.error(
-          `Unhandled error on ${request.method} ${safePath} [requestId=${request.requestId ?? 'none'}]: ${exception.message}`,
-          exception.stack,
+          `Unhandled error on ${request.method} ${safePath} [requestId=${request.requestId ?? 'none'}]: ${diagnostic(exception)}`,
         );
       }
     } else {
@@ -113,6 +121,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
       );
     }
 
+    const clean = (text: string) =>
+      publicMessage(
+        text,
+        'Request failed. Please try again or contact support.',
+      );
+    message = Array.isArray(message) ? message.map(clean) : clean(message);
+    error = clean(error);
+    if (code && !/^[A-Z][A-Z0-9_]{1,60}$/.test(code)) code = undefined;
     const payload: ApiErrorResponse = {
       success: false,
       statusCode,

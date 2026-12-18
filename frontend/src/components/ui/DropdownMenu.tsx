@@ -40,7 +40,7 @@ export function DropdownMenu({
         <div
           role="menu"
           className={cn(
-            'absolute z-50 mt-1.5 min-w-[180px] rounded-[10px] border border-[#E5E7EB] bg-white p-1 shadow-[0_10px_30px_rgba(23,24,28,0.10)]',
+            'ui-pop absolute z-50 mt-1.5 min-w-[180px] rounded-[10px] border border-border bg-surface-elevated p-1 text-ink shadow-[var(--shadow-md)]',
             align === 'right' ? 'right-0' : 'left-0',
           )}
         >

@@ -7,15 +7,15 @@ type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#5E6AD2] text-white hover:bg-[#505BC0] border border-[#5E6AD2] shadow-[0_1px_2px_rgba(23,24,28,0.08)]',
+    'bg-primary text-white hover:bg-primary-hover border border-primary shadow-[var(--shadow-xs)]',
   secondary:
-    'bg-white text-[#17181C] border border-[#E5E7EB] hover:bg-[#F0F1F4] hover:border-[#D1D5DB] shadow-[0_1px_2px_rgba(16,24,40,0.03)]',
+    'bg-surface text-ink border border-border hover:bg-surface-muted hover:border-border-input shadow-[var(--shadow-xs)]',
   soft:
-    'bg-[#EEF0FF] text-[#3E48A8] border border-[#D4D8FA] hover:bg-[#E3E6FD]',
+    'bg-primary-tint text-primary-ink border border-primary-tint-border hover:brightness-95',
   ghost:
-    'bg-transparent text-[#4B5563] border border-transparent hover:bg-[#F0F1F4] hover:text-[#17181C]',
+    'bg-transparent text-ink-secondary border border-transparent hover:bg-surface-muted hover:text-ink',
   danger:
-    'bg-[#DC2626] text-white border border-[#DC2626] hover:bg-[#B91C1C] shadow-[0_1px_2px_rgba(23,24,28,0.08)]',
+    'bg-danger text-white border border-danger hover:brightness-90 shadow-[var(--shadow-xs)]',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -45,7 +45,7 @@ export function Button({
     <button
       disabled={disabled || isLoading}
       className={cn(
-        'inline-flex items-center justify-center font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5E6AD2]/35 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
+        'ui-press inline-flex items-center justify-center font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
         variantClasses[variant],
         sizeClasses[size],
         className,

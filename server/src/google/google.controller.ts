@@ -49,6 +49,7 @@ import {
   ListLocationsQueryDto,
   ListReviewsQueryDto,
   PublishReviewReplyDto,
+  RetryFailedSyncDto,
   SyncLocationsDto,
   SyncTriggerDto,
 } from './dto/google.dto.js';
@@ -641,7 +642,7 @@ export class GoogleController {
   async retryFailedSync(
     @CurrentOrganization() org: OrganizationContext,
     @CurrentUser() user: AuthenticatedUser,
-    @Body() body: { connectionId?: string; locationId?: string; jobId?: string },
+    @Body() body: RetryFailedSyncDto,
   ) {
     if (body.locationId) {
       await this.accessPolicy.assertLocationPermission(

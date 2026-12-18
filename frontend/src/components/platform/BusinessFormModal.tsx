@@ -251,7 +251,7 @@ function BusinessFormInner({
       />
       </div>
 
-      <div className="flex items-center justify-end gap-2 border-t border-[#ECEEF1] pt-3">
+      <div className="flex items-center justify-end gap-2 border-t border-border-subtle pt-3">
         <Button type="button" variant="secondary" onClick={onClose}>
           Cancel
         </Button>

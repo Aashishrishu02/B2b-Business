@@ -1,17 +1,25 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { extractApiError } from '../api/errors';
 import {
   buildSwrKey,
+  isCurrentSwrKey,
   isSwrFresh,
+  matchesSwrPrefix,
   readSwrCache,
   revalidateSwr,
   subscribeSwrInvalidation,
-  writeSwrCache,
 } from '../lib/query-cache';
 
 export interface AsyncQueryState<T> {
   data: T | null;
   loading: boolean;
+  refreshing: boolean;
   error: string | null;
   reload: () => Promise<void>;
 }
@@ -20,148 +28,135 @@ export interface AsyncQueryOptions {
   enabled?: boolean;
   cacheKey?: string | readonly unknown[];
   staleTimeMs?: number;
+  /** Recheck sensitive controls on resume, without serving an old decision. */
+  live?: boolean;
+}
+
+interface QueryResult<T> {
+  key: string;
+  data: T | null;
+  pending: boolean;
+  error: string | null;
 }
 
 export function useAsyncQuery<T>(
-  fetcher: () => Promise<T>,
+  fetcher: (force: boolean) => Promise<T>,
   deps: readonly unknown[],
   options?: AsyncQueryOptions,
 ): AsyncQueryState<T> {
-  const enabled = options?.enabled ?? true;
-  const staleTimeMs = options?.staleTimeMs ?? 20_000;
-  const swrKey = enabled && options?.cacheKey ? buildSwrKey(options.cacheKey, deps) : null;
-  const cached = swrKey ? readSwrCache<T>(swrKey) : null;
+  const {
+    enabled = true,
+    staleTimeMs = 20_000,
+    cacheKey,
+    live = false,
+  } = options ?? {};
+  const swrKey =
+    enabled && !live && cacheKey ? buildSwrKey(cacheKey, deps) : null;
+  // Uncached reads (including live publishing controls) still need an identity.
+  const key = swrKey ?? JSON.stringify([enabled, deps]);
+  const [result, setResult] = useState<QueryResult<T> | null>(null);
+  const current = result?.key === key ? result : null;
+  if (result && !current) setResult(null);
+  const cached = current ? null : readSwrCache<T>(swrKey);
+  const data = enabled ? (current?.data ?? cached?.data ?? null) : null;
+  const latest = useRef({ key, fetcher, data });
+  const sequence = useRef(0);
 
-  // Never expose a result from a different workspace/filter key, including during render.
-  const [result, setResult] = useState<{ value: T; key: readonly unknown[] } | null>(null);
-  const key = [enabled, ...deps];
-  const keyRef = useRef(key);
-  const matchesKey = (candidate: readonly unknown[]) =>
-    candidate.length === key.length &&
-    candidate.every((value, index) => Object.is(value, key[index]));
-
-  const data = enabled
-    ? result && matchesKey(result.key)
-      ? result.value
-      : cached
-        ? cached.data
-        : null
-    : null;
-
-  // The latest reload/effect owns the result; late responses cannot restore stale data.
-  const generation = useRef(0);
-  const [loading, setLoading] = useState<boolean>(enabled && data === null);
-  const [error, setError] = useState<string | null>(null);
-  const fetcherRef = useRef(fetcher);
-  const hasDataRef = useRef(data !== null);
-
-  useEffect(() => {
-    fetcherRef.current = fetcher;
-    keyRef.current = key;
-    hasDataRef.current = data !== null;
+  useLayoutEffect(() => {
+    latest.current = { key, fetcher, data };
   });
+  useLayoutEffect(
+    () => () => {
+      sequence.current++;
+      latest.current.key = '';
+    },
+    [key],
+  );
 
   const execute = useCallback(
-    async (isInitial: boolean) => {
-      if (!enabled) return;
-      if (!isInitial && !hasDataRef.current) {
-        setLoading(true);
+    async (force: boolean) => {
+      if (
+        !enabled ||
+        latest.current.key !== key ||
+        (swrKey && !isCurrentSwrKey(swrKey))
+      )
+        return;
+      const hit = readSwrCache<T>(swrKey);
+      if (!force && hit && isSwrFresh(hit, staleTimeMs)) {
+        // Another subscriber may have finished between render and this effect.
+        if (latest.current.data !== hit.data) {
+          setResult({ key, data: hit.data, pending: false, error: null });
+        }
+        return;
       }
-      const request = ++generation.current;
-      const requestKey = keyRef.current;
-      setError(null);
+      const request = ++sequence.current;
+      const previous = live ? null : (latest.current.data ?? hit?.data ?? null);
+      const run = latest.current.fetcher;
+      const valid = () =>
+        sequence.current === request && (!swrKey || isCurrentSwrKey(swrKey));
+      if (
+        force ||
+        previous !== null ||
+        (live && latest.current.data !== null)
+      ) {
+        setResult({ key, data: previous, pending: true, error: null });
+      }
       try {
-        const fetched = swrKey
-          ? await revalidateSwr(swrKey, () => fetcherRef.current(), {
-              force: true,
-              staleTimeMs,
-            })
-          : await fetcherRef.current();
-        if (request === generation.current) {
-          if (swrKey) writeSwrCache(swrKey, fetched);
-          setResult({ value: fetched, key: requestKey });
-        }
+        const value = await revalidateSwr(swrKey, () => run(force), {
+          force,
+          staleTimeMs,
+        });
+        if (valid())
+          setResult({ key, data: value, pending: false, error: null });
       } catch (err) {
-        if (request === generation.current) {
-          if (!hasDataRef.current && (!swrKey || !readSwrCache(swrKey))) {
-            setResult(null);
-          }
-          setError(extractApiError(err).message);
-        }
-      } finally {
-        if (request === generation.current) setLoading(false);
+        if (!valid()) return;
+        const error = extractApiError(err);
+        const denied = error.isForbidden || error.isUnauthorized;
+        setResult({
+          key,
+          data: denied ? null : previous,
+          pending: false,
+          error: error.message,
+        });
       }
     },
-    [enabled, swrKey, staleTimeMs],
+    [enabled, key, live, staleTimeMs, swrKey, setResult],
   );
 
   useEffect(() => {
-    if (!enabled || !swrKey) return;
-    return subscribeSwrInvalidation((fragment) => {
-      if (swrKey.includes(fragment)) {
-        void execute(true);
-      }
-    });
-  }, [enabled, swrKey, execute]);
-
-  useEffect(() => {
+    if (!enabled) return;
     let active = true;
-    const request = ++generation.current;
-    const requestKey = keyRef.current;
-    if (!enabled) {
-      return;
-    }
-
-    const currentCached = swrKey ? readSwrCache<T>(swrKey) : null;
-    const background = Boolean(currentCached);
-
-    Promise.resolve()
-      .then(() => {
-        if (!active) return null;
-        if (currentCached) {
-          setResult({ value: currentCached.data, key: requestKey });
-          setLoading(false);
-          setError(null);
-          if (isSwrFresh(currentCached, staleTimeMs)) {
-            return null;
-          }
-        } else {
-          setLoading(true);
-          setError(null);
-        }
-        return swrKey
-          ? revalidateSwr(swrKey, () => fetcherRef.current(), {
-              staleTimeMs,
-            })
-          : fetcherRef.current();
-      })
-      .then((fetched) => {
-        if (active && request === generation.current && fetched !== null) {
-          setResult({ value: fetched, key: requestKey });
-        }
-      })
-      .catch((err: unknown) => {
-        if (active && request === generation.current) {
-          if (!background) {
-            setResult(null);
-            setError(extractApiError(err).message);
-          }
-        }
-      })
-      .finally(() => {
-        if (active && request === generation.current) {
-          setLoading(false);
-        }
+    // Skip the discarded StrictMode mount and reuse pending requests across remounts.
+    queueMicrotask(() => {
+      if (active) void execute(false);
+    });
+    const resume = () => {
+      if (active && (swrKey || live) && !document.hidden) void execute(false);
+    };
+    const unsubscribe =
+      swrKey &&
+      subscribeSwrInvalidation((fragment) => {
+        if (matchesSwrPrefix(swrKey, fragment)) void execute(true);
       });
-
+    if (swrKey || live) {
+      document.addEventListener('visibilitychange', resume);
+      window.addEventListener('online', resume);
+    }
     return () => {
       active = false;
+      if (unsubscribe) unsubscribe();
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('online', resume);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, swrKey, ...deps]);
+  }, [enabled, execute, live, swrKey]);
 
-  const reload = useCallback(() => execute(false), [execute]);
-
-  // Existing/cached data for this exact dependency key remains visible during background refresh.
-  return { data, loading: loading && data === null, error, reload };
+  const reload = useCallback(() => execute(true), [execute]);
+  const pending = enabled && (current?.pending ?? !cached);
+  return {
+    data,
+    loading: pending && data === null,
+    refreshing: pending && data !== null,
+    error: current?.error ?? null,
+    reload,
+  };
 }

@@ -35,6 +35,10 @@ import {
   getAnalyticsCacheVersion,
   getAnalyticsRedisClient,
 } from './analytics-cache.util.js';
+import {
+  AnalyticsInsightsDto,
+  AnalyticsQueryDto,
+} from './dto/analytics.dto.js';
 
 type D = Record<string, any>;
 
@@ -1152,12 +1156,12 @@ class AnalyticsControllerBase {
   constructor(protected s: AnalyticsService) {}
 
   @Get()
-  get(@Req() r: RequestWithContext, @Query() q: D) {
+  get(@Req() r: RequestWithContext, @Query() q: AnalyticsQueryDto) {
     return this.s.dashboard(r, q);
   }
 
   @Post('insights')
-  async insights(@Req() r: RequestWithContext, @Body() q: D) {
+  async insights(@Req() r: RequestWithContext, @Body() q: AnalyticsInsightsDto) {
     await this.s.scope(r, q, 'analytics.insights');
     if (!q.organizationId) {
       throw new BadRequestException('Choose a business');
@@ -1176,7 +1180,7 @@ class AnalyticsControllerBase {
   @Get('export')
   async export(
     @Req() r: RequestWithContext,
-    @Query() q: D,
+    @Query() q: AnalyticsQueryDto,
     @Res() res: Response,
   ) {
     await this.s.scope(r, q, 'analytics.export');

@@ -400,12 +400,12 @@ export function ClientsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
+          <h1 className="text-xl font-semibold tracking-tight text-ink">
             Clients &amp; Location Access Control
           </h1>
-          <p className="mt-0.5 text-xs text-[#6B7280]">
+          <p className="mt-0.5 text-xs text-muted">
             Workspace model:{' '}
-            <strong className="text-[#17181C]">
+            <strong className="text-ink">
               {activeOrg?.organization.type ?? 'BUSINESS'}
             </strong>{' '}
             · Manage agency clients, client invitations, location assignments,
@@ -456,16 +456,16 @@ export function ClientsPage() {
             {pendingInvites.map((inv) => (
               <div
                 key={inv.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] px-3 py-2 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs"
               >
                 <div>
-                  <span className="font-semibold text-[#17181C]">
+                  <span className="font-semibold text-ink">
                     {inv.agencyClient.name}
                   </span>{' '}
                   via {inv.organization.name} · Role:{' '}
                   <Badge tone="info">{inv.clientRole}</Badge>
                 </div>
-                <span className="text-[#6B7280]">
+                <span className="text-muted">
                   Expires {new Date(inv.expiresAt).toLocaleDateString()}
                 </span>
               </div>
@@ -518,7 +518,7 @@ export function ClientsPage() {
             {canManageOrg && (
               <form
                 onSubmit={handleCreateClient}
-                className="grid gap-3 rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] p-3 sm:grid-cols-3"
+                className="grid gap-3 rounded-lg border border-border bg-surface-subtle p-3 sm:grid-cols-3"
               >
                 <Input
                   id="new-client-name"
@@ -559,12 +559,12 @@ export function ClientsPage() {
                 description="Create a client record to separate client Google connections, locations, invitations, and offboarding."
               />
             ) : (
-              <div className="divide-y divide-[#ECEEF1]">
+              <div className="divide-y divide-border-subtle">
                 {clients.map((client) => (
                   <div
                     key={client.id}
                     className={`flex flex-wrap items-center justify-between gap-3 rounded-md px-2 py-3 transition-colors ${
-                      selectedClientId === client.id ? 'bg-[#F7F8FA]' : ''
+                      selectedClientId === client.id ? 'bg-canvas' : ''
                     }`}
                   >
                     <div>
@@ -572,7 +572,7 @@ export function ClientsPage() {
                         <button
                           type="button"
                           onClick={() => setSelectedClientId(client.id)}
-                          className="text-left text-sm font-semibold text-[#17181C] hover:text-[#5E6AD2]"
+                          className="text-left text-sm font-semibold text-ink hover:text-primary-ink"
                         >
                           {client.name}
                         </button>
@@ -580,14 +580,14 @@ export function ClientsPage() {
                           {client.status}
                         </Badge>
                       </div>
-                      <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                      <p className="mt-0.5 text-[11px] text-muted">
                         {client.contactEmail ?? 'No contact email'} ·{' '}
                         {client._count?.googleConnections ?? 0} Google account(s) ·{' '}
                         {client._count?.locations ?? 0} location(s) ·{' '}
                         {client._count?.memberships ?? 0} member(s)
                       </p>
                       {client.offboardingDueAt && (
-                        <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                        <p className="mt-0.5 text-[11px] text-muted">
                           Offboarding SLA:{' '}
                           {new Date(client.offboardingDueAt).toLocaleDateString()}
                         </p>
@@ -611,7 +611,7 @@ export function ClientsPage() {
                               void handleDisconnectClient(client.id)
                             }
                           >
-                            <Link2Off className="h-3.5 w-3.5 text-[#DC2626]" />
+                            <Link2Off className="h-3.5 w-3.5 text-danger-ink" />
                             Disconnect
                           </Button>
                         )}
@@ -647,14 +647,14 @@ export function ClientsPage() {
               <>
                 {/* Client Google Accounts & Synchronization */}
                 {selectedClient.status !== AgencyClientStatus.DISCONNECTED && (
-                  <div className="space-y-3 rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-3.5">
+                  <div className="space-y-3 rounded-xl border border-border bg-surface-subtle p-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-xs font-semibold text-[#17181C]">
+                        <p className="text-xs font-semibold text-ink">
                           Client Google Accounts (
                           {selectedClient.googleConnections.length})
                         </p>
-                        <p className="text-[11px] text-[#6B7280]">
+                        <p className="text-[11px] text-muted">
                           Connect multiple Google accounts per client and sync
                           independently.
                         </p>
@@ -689,7 +689,7 @@ export function ClientsPage() {
                               e.target.value as GoogleAuthModel,
                             )
                           }
-                          className="rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
+                          className="rounded-lg border border-border-input bg-surface px-2.5 py-1.5 text-xs text-ink transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
                         >
                           <option value={GoogleAuthModel.OWNER_OAUTH}>
                             Owner OAuth (Recommended)
@@ -712,7 +712,7 @@ export function ClientsPage() {
                     )}
 
                     {selectedClient.googleConnections.length === 0 ? (
-                      <p className="text-xs text-[#6B7280]">
+                      <p className="text-xs text-muted">
                         No Google accounts connected for this client yet.
                       </p>
                     ) : (
@@ -729,12 +729,12 @@ export function ClientsPage() {
                           return (
                             <div
                               key={conn.id}
-                              className="rounded-lg border border-[#E5E7EB] bg-white p-2.5 text-xs"
+                              className="rounded-lg border border-border bg-surface p-2.5 text-xs"
                             >
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="min-w-0">
                                   <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="truncate font-semibold text-[#17181C]">
+                                    <span className="truncate font-semibold text-ink">
                                       {conn.googleEmail ?? conn.id}
                                     </span>
                                     <Badge tone={connStatusTone[conn.status]}>
@@ -742,7 +742,7 @@ export function ClientsPage() {
                                     </Badge>
                                     <Badge tone="neutral">{conn.authModel}</Badge>
                                   </div>
-                                  <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                                  <p className="mt-0.5 text-[11px] text-muted">
                                     {conn._count?.googleAccounts ??
                                       connAccounts.length}{' '}
                                     GBP account(s) · {connLocationCount}{' '}
@@ -754,7 +754,7 @@ export function ClientsPage() {
                                       : 'Never'}
                                   </p>
                                   {conn.lastError && (
-                                    <p className="mt-1 text-[11px] text-[#B45309]">
+                                    <p className="mt-1 text-[11px] text-warning-ink">
                                       {conn.lastError}
                                     </p>
                                   )}
@@ -806,7 +806,7 @@ export function ClientsPage() {
                                           )
                                         }
                                       >
-                                        <Trash2 className="h-3 w-3 text-[#DC2626]" />
+                                        <Trash2 className="h-3 w-3 text-danger-ink" />
                                       </Button>
                                     )}
                                 </div>
@@ -818,20 +818,20 @@ export function ClientsPage() {
                     )}
 
                     {selectedClient.locations.length > 0 && (
-                      <div className="border-t border-[#ECEEF1] pt-2.5">
-                        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                      <div className="border-t border-border-subtle pt-2.5">
+                        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
                           Client Locations ({selectedClient.locations.length})
                         </p>
                         <div className="grid gap-1.5 sm:grid-cols-2">
                           {selectedClient.locations.map((loc) => (
                             <div
                               key={loc.id}
-                              className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[11px]"
+                              className="rounded-lg border border-border bg-surface px-2.5 py-2 text-[11px]"
                             >
-                              <p className="truncate font-semibold text-[#17181C]">
+                              <p className="truncate font-semibold text-ink">
                                 {loc.name}
                               </p>
-                              <p className="truncate text-[#6B7280]">
+                              <p className="truncate text-muted">
                                 {loc.address ??
                                   loc.primaryCategory ??
                                   'Synced location'}{' '}
@@ -849,7 +849,7 @@ export function ClientsPage() {
                   selectedClient.status !== AgencyClientStatus.DISCONNECTED && (
                     <form
                       onSubmit={handleSendInvite}
-                      className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] p-3"
+                      className="space-y-3 rounded-lg border border-border bg-surface-subtle p-3"
                     >
                       <div className="grid gap-3 sm:grid-cols-2">
                         <Input
@@ -864,7 +864,7 @@ export function ClientsPage() {
                         <div>
                           <label
                             htmlFor="invite-client-role"
-                            className="mb-1.5 block text-xs font-medium text-[#17181C]"
+                            className="mb-1.5 block text-xs font-medium text-ink"
                           >
                             Client role
                           </label>
@@ -874,7 +874,7 @@ export function ClientsPage() {
                             onChange={(e) =>
                               setInviteRole(e.target.value as ClientAccessRole)
                             }
-                            className="w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-sm text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
+                            className="w-full rounded-lg border border-border-input bg-surface px-3 py-2 text-sm text-ink transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
                           >
                             <option value={ClientAccessRole.CLIENT_OWNER}>
                               CLIENT_OWNER (OAuth + Full Access)
@@ -904,25 +904,25 @@ export function ClientsPage() {
                   )}
 
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted">
                     Client Memberships ({selectedClient.memberships.length})
                   </p>
                   {selectedClient.memberships.length === 0 ? (
-                    <p className="text-xs text-[#6B7280]">
+                    <p className="text-xs text-muted">
                       No accepted client users yet.
                     </p>
                   ) : (
                     selectedClient.memberships.map((m) => (
                       <div
                         key={m.id}
-                        className="space-y-2 rounded-lg border border-[#E5E7EB] p-3 text-xs"
+                        className="space-y-2 rounded-lg border border-border p-3 text-xs"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
-                            <span className="font-semibold text-[#17181C]">
+                            <span className="font-semibold text-ink">
                               {m.user.name}
                             </span>{' '}
-                            <span className="text-[#6B7280]">
+                            <span className="text-muted">
                               ({m.user.email})
                             </span>
                           </div>
@@ -961,8 +961,8 @@ export function ClientsPage() {
                                 }
                                 className={`rounded border px-2 py-0.5 text-[11px] font-medium ${
                                   m[field]
-                                    ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
-                                    : 'border-[#E5E7EB] bg-white text-[#6B7280]'
+                                    ? 'border-success-border bg-success-bg text-success-ink'
+                                    : 'border-border bg-surface text-muted'
                                 }`}
                               >
                                 {m[field] ? '✓ ' : ''}
@@ -994,12 +994,12 @@ export function ClientsPage() {
           {canManageOrg && (
             <form
               onSubmit={handleAssignLocation}
-              className="grid gap-3 rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] p-3 md:grid-cols-3"
+              className="grid gap-3 rounded-lg border border-border bg-surface-subtle p-3 md:grid-cols-3"
             >
               <div>
                 <label
                   htmlFor="assign-location"
-                  className="mb-1 block text-xs font-medium text-[#17181C]"
+                  className="mb-1 block text-xs font-medium text-ink"
                 >
                   Location
                 </label>
@@ -1007,7 +1007,7 @@ export function ClientsPage() {
                   id="assign-location"
                   value={assignLocationId}
                   onChange={(e) => setAssignLocationId(e.target.value)}
-                  className="w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-sm text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
+                  className="w-full rounded-lg border border-border-input bg-surface px-3 py-2 text-sm text-ink transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
                   required
                 >
                   <option value="">Select location...</option>
@@ -1021,7 +1021,7 @@ export function ClientsPage() {
               <div>
                 <label
                   htmlFor="assign-client"
-                  className="mb-1 block text-xs font-medium text-[#17181C]"
+                  className="mb-1 block text-xs font-medium text-ink"
                 >
                   Agency Client (optional)
                 </label>
@@ -1029,7 +1029,7 @@ export function ClientsPage() {
                   id="assign-client"
                   value={assignClientId}
                   onChange={(e) => setAssignClientId(e.target.value)}
-                  className="w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-sm text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
+                  className="w-full rounded-lg border border-border-input bg-surface px-3 py-2 text-sm text-ink transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
                 >
                   <option value="">None</option>
                   {clients
@@ -1044,7 +1044,7 @@ export function ClientsPage() {
               <div>
                 <label
                   htmlFor="assign-member"
-                  className="mb-1 block text-xs font-medium text-[#17181C]"
+                  className="mb-1 block text-xs font-medium text-ink"
                 >
                   Team Member (optional)
                 </label>
@@ -1052,7 +1052,7 @@ export function ClientsPage() {
                   id="assign-member"
                   value={assignMembershipId}
                   onChange={(e) => setAssignMembershipId(e.target.value)}
-                  className="w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-sm text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
+                  className="w-full rounded-lg border border-border-input bg-surface px-3 py-2 text-sm text-ink transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
                 >
                   <option value="">None</option>
                   {members
@@ -1065,7 +1065,7 @@ export function ClientsPage() {
                 </select>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3">
-                <div className="flex flex-wrap items-center gap-4 text-xs text-[#17181C]">
+                <div className="flex flex-wrap items-center gap-4 text-xs text-ink">
                   <label className="flex items-center gap-1.5">
                     <input
                       type="checkbox"
@@ -1106,17 +1106,17 @@ export function ClientsPage() {
               description="Assign locations to agency clients or individual MANAGER/STAFF members to restrict access scope."
             />
           ) : (
-            <div className="divide-y divide-[#ECEEF1]">
+            <div className="divide-y divide-border-subtle">
               {assignments.map((a) => (
                 <div
                   key={a.id}
                   className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
                 >
                   <div>
-                    <p className="font-semibold text-[#17181C]">
+                    <p className="font-semibold text-ink">
                       {a.location.name}
                     </p>
-                    <p className="text-[#6B7280]">
+                    <p className="text-muted">
                       {a.agencyClient ? `Client: ${a.agencyClient.name}` : ''}
                       {a.agencyClient && a.membership ? ' · ' : ''}
                       {a.membership
@@ -1138,7 +1138,7 @@ export function ClientsPage() {
                             .then(() => reload())
                         }
                       >
-                        <Trash2 className="h-3.5 w-3.5 text-[#DC2626]" />
+                        <Trash2 className="h-3.5 w-3.5 text-danger-ink" />
                       </Button>
                     )}
                   </div>

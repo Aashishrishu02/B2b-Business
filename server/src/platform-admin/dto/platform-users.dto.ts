@@ -216,9 +216,9 @@ export class PlatformChangePasswordDto {
   @IsNotEmpty()
   currentPassword!: string;
 
-  @ApiProperty()
+  @ApiProperty({ minLength: 10, maxLength: 128 })
   @IsString()
-  @MinLength(8)
+  @MinLength(10)
   @MaxLength(128)
   @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/, {
     message:

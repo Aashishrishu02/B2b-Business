@@ -24,6 +24,10 @@ import { AppConfigModule } from './config/app-config.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
 import { GoogleModule } from './google/google.module.js';
+import { Ga4Module } from './ga4/ga4.module.js';
+import { ReportsModule } from './reports/reports.module.js';
+import { RankingModule } from './ranking/ranking.module.js';
+import { SearchConsoleModule } from './search-console/search-console.module.js';
 import { MembershipsModule } from './memberships/memberships.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { OrganizationsModule } from './organizations/organizations.module.js';
@@ -35,7 +39,28 @@ import { SubscriptionsModule } from './subscriptions/subscriptions.module.js';
 import { UsageModule } from './usage/usage.module.js';
 import { UsersModule } from './users/users.module.js';
 
+export function isValidObserveTelemetryConfig(
+  appKey?: string,
+  appSecret?: string,
+): boolean {
+  const key = appKey?.trim();
+  const secret = appSecret?.trim();
+  return (
+    Boolean(key) &&
+    Boolean(secret) &&
+    key !== 'YOUR_APP_KEY' &&
+    secret !== 'YOUR_APP_SECRET'
+  );
+}
+
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
+
+const observeAppKey = process.env.OBSERVE_APP_KEY?.trim();
+const observeAppSecret = process.env.OBSERVE_APP_SECRET?.trim();
+const hasValidObserveConfig = isValidObserveTelemetryConfig(
+  observeAppKey,
+  observeAppSecret,
+);
 
 @Module({
   imports: [
@@ -49,11 +74,15 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         limit: 120,
       },
     ]),
-    ObserveModule.forRoot({
-      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
-      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
-      serviceId: 'server',
-    }),
+    ...(hasValidObserveConfig
+      ? [
+          ObserveModule.forRoot({
+            appKey: observeAppKey!,
+            appSecret: observeAppSecret!,
+            serviceId: 'server',
+          }),
+        ]
+      : []),
     PrismaModule,
     PermissionsModule,
     DatabaseModule,
@@ -70,6 +99,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     UsageModule,
     AgencyModule,
     GoogleModule,
+    Ga4Module,
+    SearchConsoleModule,
+    ReportsModule,
+    RankingModule,
     AiModule,
     AutomationModule,
     HealthModule,

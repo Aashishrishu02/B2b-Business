@@ -156,7 +156,7 @@ export function TeamPage() {
   if (!canManageTeam) {
     return (
       <div className="space-y-4">
-        <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
+        <h1 className="text-xl font-semibold tracking-tight text-ink">
           Team &amp; Permissions
         </h1>
         <EmptyState
@@ -172,10 +172,10 @@ export function TeamPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
+        <h1 className="text-xl font-semibold tracking-tight text-ink">
           Team &amp; Role Access
         </h1>
-        <p className="mt-0.5 text-xs text-[#6B7280]">
+        <p className="mt-0.5 text-xs text-muted">
           Invite existing platform users into {activeOrg?.organization.name} and
           enforce organization-scoped permissions.
         </p>
@@ -256,7 +256,7 @@ export function TeamPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
+                  <tr className="border-b border-border-subtle text-[11px] uppercase tracking-wider text-muted">
                     <th className="py-2.5 pr-4 font-semibold">Member</th>
                     <th className="py-2.5 pr-4 font-semibold">Role</th>
                     <th className="py-2.5 pr-4 font-semibold">Status</th>
@@ -268,7 +268,7 @@ export function TeamPage() {
                     )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ECEEF1]">
+                <tbody className="divide-y divide-border-subtle">
                   {members.map((member) => {
                     const isSelf = member.userId === user?.id;
                     const isMemberOwner =
@@ -279,15 +279,15 @@ export function TeamPage() {
                     return (
                       <tr key={member.id}>
                         <td className="py-3 pr-4">
-                          <p className="font-medium text-[#17181C]">
+                          <p className="font-medium text-ink">
                             {member.user.name}{' '}
                             {isSelf && (
-                              <span className="text-[11px] text-[#6B7280]">
+                              <span className="text-[11px] text-muted">
                                 (you)
                               </span>
                             )}
                           </p>
-                          <p className="text-[11px] text-[#6B7280]">
+                          <p className="text-[11px] text-muted">
                             {member.user.email}
                           </p>
                         </td>
@@ -304,7 +304,7 @@ export function TeamPage() {
                                   e.target.value as OrganizationRole,
                                 )
                               }
-                              className="h-8 rounded-md border border-[#D1D5DB] bg-white px-2 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
+                              className="h-8 rounded-md border border-border-input bg-surface px-2 text-xs text-ink transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
                             >
                               {allRoles
                                 .filter(
@@ -325,7 +325,7 @@ export function TeamPage() {
                             {member.status}
                           </Badge>
                         </td>
-                        <td className="py-3 pr-4 text-[#6B7280]">
+                        <td className="py-3 pr-4 text-muted">
                           {member.joinedAt
                             ? new Date(member.joinedAt).toLocaleDateString()
                             : 'Pending'}
@@ -359,7 +359,7 @@ export function TeamPage() {
                                     onClick={() => void handleRevoke(member.id)}
                                     title="Revoke membership"
                                   >
-                                    <Trash2 className="h-3.5 w-3.5 text-[#DC2626]" />
+                                    <Trash2 className="h-3.5 w-3.5 text-danger-ink" />
                                   </Button>
                                 )}
                             </div>

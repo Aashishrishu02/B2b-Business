@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useDebouncedSearch } from '../../hooks/useDebouncedSearch';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -13,34 +14,17 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import {
   replyPublishingApi,
   type PublishingControlFeature,
-  type PublishingControlsState,
 } from '../../api/reply-publishing.api';
 import {
   automationOverviewApi,
   type AutomationDateRange,
   type AutomationOverviewResponse,
-  type AutomationTimelineItem,
 } from '../../api/automation-overview.api';
-import {
-  buildSwrKey,
-  isSwrFresh,
-  readSwrCache,
-  writeSwrCache,
-} from '../../lib/query-cache';
+import { useAsyncQuery } from '../../hooks/useAsyncQuery';
+import { useBusinessLocations } from '../../hooks/useBusinessLocations';
 import { extractApiError } from '../../api/errors';
-import { googleApi } from '../../api/google.api';
-import { platformApiService } from '../../api/platform.api';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -52,7 +36,7 @@ import {
   CardTitle,
 } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { LoadingState } from '../../components/ui/LoadingState';
+import { PageSkeleton, Skeleton } from '../../components/ui/LoadingState';
 import {
   PERMISSION_KEYS,
   hasPlatformPermission,
@@ -60,6 +44,8 @@ import {
 } from '../../constants/permissions';
 import { useAuth } from '../../contexts/auth-context';
 import { usePlatformAuth } from '../../contexts/platform-auth-context';
+
+const AutomationTrendChart = lazy(() => import('./AutomationTrendChart'));
 
 interface SimpleOption {
   id: string;
@@ -116,19 +102,13 @@ export function AutomationOverviewPage() {
   const [tenantLocationId, setTenantLocationId] = useState('');
   const effectiveLocationId = isPlatformMode ? selectedLocId : tenantLocationId;
 
-  const [locations, setLocations] = useState<SimpleOption[]>([]);
+  const locations = useBusinessLocations(selectedOrgId, !isPlatformMode).data ?? [];
   const [dateRange, setDateRange] = useState<AutomationDateRange>('30d');
   const [actorSearch, setActorSearch] = useState('');
+  const appliedActorSearch = useDebouncedSearch(actorSearch);
 
-  const [overview, setOverview] = useState<AutomationOverviewResponse | null>(
-    null,
-  );
-  const [timeline, setTimeline] = useState<AutomationTimelineItem[]>([]);
-  const [pubControls, setPubControls] = useState<PublishingControlsState | null>(null);
   const [togglingFeature, setTogglingFeature] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
+  const [actionError, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (
@@ -141,118 +121,39 @@ export function AutomationOverviewPage() {
     }
   }, [isPlatformMode, selectedOrgId, businesses, platformAuth]);
 
-  useEffect(() => {
-    let cancelled = false;
-    const targetOrg = selectedOrgId || (!isPlatformMode ? activeTenantOrgId : '');
-    if (!targetOrg) {
-      return () => {
-        cancelled = true;
-      };
-    }
-    const loader = isPlatformMode
-      ? platformApiService.listBusinessLocations(targetOrg)
-      : googleApi.listLocations(targetOrg);
-    loader
-      .then((res) => {
-        if (!cancelled) {
-          setLocations(res.map((l) => ({ id: l.id, name: l.name })));
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setLocations([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [isPlatformMode, selectedOrgId, activeTenantOrgId]);
-
-  const loadData = useCallback(async () => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    const swrKey = buildSwrKey('automation-overview', [
-      mode,
-      selectedOrgId,
-      effectiveLocationId,
-      dateRange,
-      canViewLogs,
-      actorSearch.trim(),
-    ]);
-    const cached = readSwrCache<{
-      overview: AutomationOverviewResponse;
-      timeline: AutomationTimelineItem[];
-    }>(swrKey);
-
-    if (cached) {
-      setOverview(cached.data.overview);
-      setTimeline(cached.data.timeline);
-      setLoading(false);
-      setError(null);
-    } else {
-      setLoading(true);
-      setError(null);
-    }
-
-    try {
-      const params = {
-        organizationId: selectedOrgId || undefined,
-        locationId: effectiveLocationId || undefined,
-        dateRange,
-      };
-      const ctrlReq = replyPublishingApi.getControls(mode).catch(() => null);
-      const dataReq =
-        cached && isSwrFresh(cached)
-          ? Promise.resolve(null)
-          : Promise.all([
-              automationOverviewApi.getOverview(mode, params, controller.signal),
-              canViewLogs
-                ? automationOverviewApi
-                    .getTimeline(
-                      mode,
-                      {
-                        ...params,
-                        actorSearch: actorSearch.trim() || undefined,
-                        limit: 25,
-                      },
-                      controller.signal,
-                    )
-                    .catch(() => ({ items: [] as AutomationTimelineItem[] }))
-                : Promise.resolve({ items: [] as AutomationTimelineItem[] }),
-            ]);
-      const [bundle, ctrlRes] = await Promise.all([dataReq, ctrlReq]);
-      if (controller.signal.aborted) return;
-      if (bundle) {
-        const [ovRes, tlRes] = bundle;
-        writeSwrCache(swrKey, { overview: ovRes, timeline: tlRes.items });
-        setOverview(ovRes);
-        setTimeline(tlRes.items);
-      }
-      if (ctrlRes) setPubControls(ctrlRes);
-    } catch (err) {
-      if (controller.signal.aborted) return;
-      if (!cached) setError(extractApiError(err).message);
-    } finally {
-      if (!controller.signal.aborted) setLoading(false);
-    }
-  }, [
-    mode,
-    selectedOrgId,
-    effectiveLocationId,
+  const params = {
+    organizationId: selectedOrgId || undefined,
+    locationId: effectiveLocationId || undefined,
     dateRange,
-    canViewLogs,
-    actorSearch,
-  ]);
-
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      void loadData();
-    }, 0);
-    return () => {
-      window.clearTimeout(t);
-      abortRef.current?.abort();
-    };
-  }, [loadData]);
+  };
+  const metrics = useAsyncQuery(
+    () => automationOverviewApi.getOverview(mode, params),
+    [mode, params, canViewLogs],
+    { cacheKey: 'automation-overview' },
+  );
+  const events = useAsyncQuery(
+    () => automationOverviewApi.getTimeline(mode, {
+      ...params,
+      actorSearch: appliedActorSearch || undefined,
+      limit: 25,
+    }),
+    [mode, params, appliedActorSearch],
+    { enabled: canViewLogs, cacheKey: 'automation-timeline' },
+  );
+  const controls = useAsyncQuery(
+    () => replyPublishingApi.getControls(mode),
+    [mode, selectedOrgId],
+    { live: true },
+  );
+  const overview = metrics.data;
+  const timeline = events.data?.items ?? [];
+  const pubControls = controls.data;
+  const loading = metrics.loading || metrics.refreshing;
+  const error = actionError ?? metrics.error ?? events.error ?? controls.error;
+  const loadData = () => {
+    setError(null);
+    return Promise.all([metrics.reload(), events.reload(), controls.reload()]);
+  };
 
   const syncMeta = overview
     ? SYNC_STATE_LABELS[overview.systemHealth.gbpSync.state]
@@ -262,10 +163,10 @@ export function AutomationOverviewPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
+          <h1 className="text-xl font-semibold tracking-tight text-ink">
             Automation Overview
           </h1>
-          <p className="mt-1 text-xs text-[#6B7280]">
+          <p className="mt-1 text-xs text-muted">
             Real-time review processing, approval pipeline, publishing health,
             and location policy monitoring.
           </p>
@@ -300,10 +201,9 @@ export function AutomationOverviewPage() {
               value={selectedOrgId}
               onChange={(e) => {
                 const next = e.target.value || null;
-                if (!next) setLocations([]);
                 platformAuth.selectBusiness(next, null);
               }}
-              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C]"
+              className="h-9 rounded-lg border border-border bg-surface px-3 text-xs text-ink"
             >
               <option value="">All Authorized Businesses</option>
               {businesses.map((b) => (
@@ -325,7 +225,7 @@ export function AutomationOverviewPage() {
                 setTenantLocationId(nextLoc ?? '');
               }
             }}
-            className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C]"
+            className="h-9 rounded-lg border border-border bg-surface px-3 text-xs text-ink"
           >
             <option value="">All Authorized Locations</option>
             {locations.map((l) => (
@@ -341,7 +241,7 @@ export function AutomationOverviewPage() {
             onChange={(e) =>
               setDateRange(e.target.value as AutomationDateRange)
             }
-            className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C]"
+            className="h-9 rounded-lg border border-border bg-surface px-3 text-xs text-ink"
           >
             <option value="7d">Last 7 days</option>
             <option value="30d">Last 30 days</option>
@@ -355,7 +255,7 @@ export function AutomationOverviewPage() {
               value={actorSearch}
               onChange={(e) => setActorSearch(e.target.value)}
               placeholder="Filter timeline by actor..."
-              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C]"
+              className="h-9 rounded-lg border border-border bg-surface px-3 text-xs text-ink"
             />
           )}
         </CardContent>
@@ -376,7 +276,7 @@ export function AutomationOverviewPage() {
       )}
 
       {loading && !overview ? (
-        <LoadingState label="Loading automation overview..." />
+        <PageSkeleton label="Loading automation overview..." />
       ) : !overview ? null : (
         <>
           {/* 12 Core Metrics */}
@@ -430,10 +330,10 @@ export function AutomationOverviewPage() {
             ].map((m) => (
               <Card key={m.label}>
                 <CardContent className="p-3.5">
-                  <p className="text-[11px] font-medium text-[#6B7280]">
+                  <p className="text-[11px] font-medium text-muted">
                     {m.label}
                   </p>
-                  <p className="mt-1 text-lg font-semibold tabular-nums text-[#17181C]">
+                  <p className="mt-1 text-lg font-semibold tabular-nums text-ink">
                     {m.value}
                   </p>
                 </CardContent>
@@ -445,7 +345,7 @@ export function AutomationOverviewPage() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-sm">
-                <Activity className="h-4 w-4 text-[#5E6AD2]" />
+                <Activity className="h-4 w-4 text-primary-ink" />
                 System Health &amp; Operational Readiness
               </CardTitle>
               <CardDescription>
@@ -454,9 +354,9 @@ export function AutomationOverviewPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="rounded-lg border border-[#E5E7EB] p-3">
+              <div className="rounded-lg border border-border p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#374151]">
+                  <span className="text-xs font-medium text-ink-secondary">
                     Google OAuth
                   </span>
                   <Badge
@@ -472,23 +372,23 @@ export function AutomationOverviewPage() {
                     {overview.systemHealth.googleOAuth.status}
                   </Badge>
                 </div>
-                <p className="mt-1.5 text-[11px] text-[#6B7280]">
+                <p className="mt-1.5 text-[11px] text-muted">
                   {overview.systemHealth.googleOAuth.activeConnections} active /{' '}
                   {overview.systemHealth.googleOAuth.totalConnections} total
                   connections
                 </p>
               </div>
 
-              <div className="rounded-lg border border-[#E5E7EB] p-3">
+              <div className="rounded-lg border border-border p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#374151]">
+                  <span className="text-xs font-medium text-ink-secondary">
                     GBP Synchronization
                   </span>
                   {syncMeta && (
                     <Badge tone={syncMeta.tone}>{syncMeta.label}</Badge>
                   )}
                 </div>
-                <p className="mt-1.5 text-[11px] text-[#6B7280]">
+                <p className="mt-1.5 text-[11px] text-muted">
                   Last sync:{' '}
                   {overview.systemHealth.gbpSync.lastSyncedAt
                     ? new Date(
@@ -498,9 +398,9 @@ export function AutomationOverviewPage() {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-[#E5E7EB] p-3">
+              <div className="rounded-lg border border-border p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#374151]">
+                  <span className="text-xs font-medium text-ink-secondary">
                     Live Publishing Gate
                   </span>
                   <Badge
@@ -515,7 +415,7 @@ export function AutomationOverviewPage() {
                       : 'FAIL-CLOSED'}
                   </Badge>
                 </div>
-                <p className="mt-1.5 text-[11px] text-[#6B7280]">
+                <p className="mt-1.5 text-[11px] text-muted">
                   Emergency Stop:{' '}
                   {overview.systemHealth.emergencyStop.active
                     ? 'ACTIVE (Halted)'
@@ -523,9 +423,9 @@ export function AutomationOverviewPage() {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-[#E5E7EB] p-3">
+              <div className="rounded-lg border border-border p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#374151]">
+                  <span className="text-xs font-medium text-ink-secondary">
                     Gemini AI Service
                   </span>
                   <Badge
@@ -540,19 +440,19 @@ export function AutomationOverviewPage() {
                       : 'UNCONFIGURED'}
                   </Badge>
                 </div>
-                <p className="mt-1.5 text-[11px] text-[#6B7280]">
+                <p className="mt-1.5 text-[11px] text-muted">
                   Environment-only API key readiness
                 </p>
               </div>
 
-              <div className="rounded-lg border border-[#E5E7EB] p-3">
+              <div className="rounded-lg border border-border p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#374151]">
+                  <span className="text-xs font-medium text-ink-secondary">
                     Review Processing Queue
                   </span>
-                  <Sparkles className="h-3.5 w-3.5 text-[#5E6AD2]" />
+                  <Sparkles className="h-3.5 w-3.5 text-primary-ink" />
                 </div>
-                <p className="mt-1.5 text-[11px] text-[#6B7280]">
+                <p className="mt-1.5 text-[11px] text-muted">
                   Waiting:{' '}
                   {String(
                     overview.systemHealth.queues.reviewProcessing.waiting ?? 0,
@@ -568,14 +468,14 @@ export function AutomationOverviewPage() {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-[#E5E7EB] p-3">
+              <div className="rounded-lg border border-border p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#374151]">
+                  <span className="text-xs font-medium text-ink-secondary">
                     Reply Publishing Queue
                   </span>
-                  <Send className="h-3.5 w-3.5 text-[#5E6AD2]" />
+                  <Send className="h-3.5 w-3.5 text-primary-ink" />
                 </div>
-                <p className="mt-1.5 text-[11px] text-[#6B7280]">
+                <p className="mt-1.5 text-[11px] text-muted">
                   Waiting:{' '}
                   {String(
                     overview.systemHealth.queues.replyPublishing.waiting ?? 0,
@@ -597,7 +497,7 @@ export function AutomationOverviewPage() {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
-                  <ShieldCheck className="h-4 w-4 text-[#5E6AD2]" />
+                  <ShieldCheck className="h-4 w-4 text-primary-ink" />
                   Granular Live Google Publishing Gates
                 </CardTitle>
                 <CardDescription>
@@ -617,14 +517,14 @@ export function AutomationOverviewPage() {
                   const gate = pubControls.gates[feature];
                   const isSuperAdmin = isPlatformMode && platformAuth.admin?.role === 'SUPER_ADMIN';
                   return (
-                    <div key={feature} className="rounded-lg border border-[#E5E7EB] p-3">
+                    <div key={feature} className="rounded-lg border border-border p-3">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-[#374151]">{label}</span>
+                        <span className="text-xs font-medium text-ink-secondary">{label}</span>
                         <Badge tone={gate?.effectiveEnabled ? 'success' : 'warning'}>
                           {gate?.effectiveEnabled ? 'ENABLED' : 'DISABLED'}
                         </Badge>
                       </div>
-                      <p className="mt-1 text-[11px] text-[#6B7280]">
+                      <p className="mt-1 text-[11px] text-muted">
                         Env: {gate?.envEnabled ? 'ON' : 'OFF'} · Config: {gate?.configEnabled ? 'ON' : 'OFF'}
                       </p>
                       {isSuperAdmin && (
@@ -636,12 +536,12 @@ export function AutomationOverviewPage() {
                             onClick={async () => {
                               try {
                                 setTogglingFeature(feature);
-                                const next = await replyPublishingApi.setControl(
+                                await replyPublishingApi.setControl(
                                   feature,
                                   !gate?.configEnabled,
                                   `Updated by ${platformAuth.admin?.email || 'SUPER_ADMIN'}`,
                                 );
-                                setPubControls(next);
+                                await controls.reload();
                               } catch (err) {
                                 setError(extractApiError(err).message);
                               } finally {
@@ -701,12 +601,12 @@ export function AutomationOverviewPage() {
                         key={row.stars}
                         className="flex items-center gap-2 text-xs"
                       >
-                        <span className="w-8 text-[#4B5563]">
+                        <span className="w-8 text-ink-secondary">
                           {row.stars}★
                         </span>
-                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#F3F4F6]">
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-muted">
                           <div
-                            className="h-full rounded-full bg-[#5E6AD2]"
+                            className="h-full rounded-full bg-primary"
                             style={{
                               width: `${
                                 overview.metrics.totalReviews > 0
@@ -720,7 +620,7 @@ export function AutomationOverviewPage() {
                             }}
                           />
                         </div>
-                        <span className="w-8 text-right tabular-nums text-[#17181C]">
+                        <span className="w-8 text-right tabular-nums text-ink">
                           {row.count}
                         </span>
                       </div>
@@ -749,25 +649,9 @@ export function AutomationOverviewPage() {
                   />
                 ) : (
                   <div className="h-56 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={overview.analytics.dailyTrends}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                        <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-                        <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-                        <Tooltip />
-                        <Bar dataKey="reviews" name="Reviews" fill="#5E6AD2" />
-                        <Bar
-                          dataKey="published"
-                          name="Published"
-                          fill="#16A34A"
-                        />
-                        <Bar
-                          dataKey="publishFailures"
-                          name="Failures"
-                          fill="#DC2626"
-                        />
-                      </BarChart>
-                    </ResponsiveContainer>
+                    <Suspense fallback={<Skeleton className="h-full w-full" />}>
+                      <AutomationTrendChart rows={overview.analytics.dailyTrends} />
+                    </Suspense>
                   </div>
                 )}
               </CardContent>
@@ -797,7 +681,7 @@ export function AutomationOverviewPage() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-y border-[#E5E7EB] bg-[#FAFBFC] text-[#6B7280]">
+                    <thead className="border-y border-border bg-surface-subtle text-muted">
                       <tr>
                         <th className="px-4 py-2.5">Business &amp; Location</th>
                         <th className="px-4 py-2.5">Effective Mode</th>
@@ -807,14 +691,14 @@ export function AutomationOverviewPage() {
                         <th className="px-4 py-2.5">Version</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E5E7EB]">
+                    <tbody className="divide-y divide-border">
                       {overview.monitoring.map((loc) => (
                         <tr key={loc.locationId}>
                           <td className="px-4 py-2.5">
-                            <div className="font-medium text-[#17181C]">
+                            <div className="font-medium text-ink">
                               {loc.locationName}
                             </div>
-                            <div className="text-[11px] text-[#6B7280]">
+                            <div className="text-[11px] text-muted">
                               {loc.organizationName}
                             </div>
                           </td>
@@ -833,19 +717,19 @@ export function AutomationOverviewPage() {
                               {loc.effectiveMode}
                             </Badge>
                           </td>
-                          <td className="px-4 py-2.5 text-[#4B5563]">
+                          <td className="px-4 py-2.5 text-ink-secondary">
                             {loc.useOrganizationDefaults
                               ? 'Org Default'
                               : 'Location Override'}
                           </td>
                           <td className="px-4 py-2.5">
                             {loc.autoPublishConsent ? (
-                              <span className="inline-flex items-center gap-1 text-emerald-700">
+                              <span className="inline-flex items-center gap-1 text-success-ink">
                                 <ShieldCheck className="h-3.5 w-3.5" />
                                 Granted
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-[#6B7280]">
+                              <span className="inline-flex items-center gap-1 text-muted">
                                 <ShieldAlert className="h-3.5 w-3.5" />
                                 Not Granted
                               </span>
@@ -858,7 +742,7 @@ export function AutomationOverviewPage() {
                               <Badge tone="warning">Gated / Inactive</Badge>
                             )}
                           </td>
-                          <td className="px-4 py-2.5 text-[#6B7280]">
+                          <td className="px-4 py-2.5 text-muted">
                             v{loc.policyVersion}
                           </td>
                         </tr>
@@ -890,7 +774,7 @@ export function AutomationOverviewPage() {
                     description="Review processing, approval, publishing, and policy events will appear here."
                   />
                 ) : (
-                  <div className="divide-y divide-[#E5E7EB]">
+                  <div className="divide-y divide-border">
                     {timeline.map((ev) => (
                       <div
                         key={ev.id}
@@ -899,17 +783,17 @@ export function AutomationOverviewPage() {
                         <div>
                           <div className="flex flex-wrap items-center gap-2 text-xs">
                             <Badge tone="neutral">{ev.action}</Badge>
-                            <span className="font-medium text-[#17181C]">
+                            <span className="font-medium text-ink">
                               {ev.summary}
                             </span>
                           </div>
-                          <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                          <p className="mt-0.5 text-[11px] text-muted">
                             {ev.organizationName || 'Platform'}
                             {ev.locationName ? ` · ${ev.locationName}` : ''} ·
                             Actor: {ev.actorName}
                           </p>
                         </div>
-                        <span className="text-[11px] text-[#6B7280]">
+                        <span className="text-[11px] text-muted">
                           {new Date(ev.createdAt).toLocaleString()}
                         </span>
                       </div>

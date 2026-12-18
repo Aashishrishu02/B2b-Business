@@ -61,7 +61,7 @@ export function ForceChangePasswordPage({
           newPassword,
         });
         await platformLogin({ email: accountEmail, password: newPassword });
-        navigate('/platform-admin/dashboard', { replace: true });
+        navigate('/dashboard', { replace: true });
       } else {
         await usersApi.changePassword({
           currentPassword,
@@ -80,10 +80,10 @@ export function ForceChangePasswordPage({
   const handleSignOut = async () => {
     if (mode === 'platform') {
       await platformLogout();
-      navigate('/platform-admin/login', { replace: true });
+      navigate('/team-login', { replace: true });
     } else {
       await tenantLogout();
-      navigate('/login', { replace: true });
+      navigate('/team-login', { replace: true });
     }
   };
 
@@ -93,8 +93,8 @@ export function ForceChangePasswordPage({
       title="Set Permanent Password"
       subtitle="Your account was provisioned with a temporary password. You must choose a new permanent password before accessing the workspace."
     >
-      <div className="mb-4 flex items-center gap-2.5 rounded-lg border border-[#D1FAE5] bg-[#ECFDF5] px-3 py-2.5 text-xs text-[#065F46]">
-        <ShieldCheck className="h-4 w-4 shrink-0 text-[#5E6AD2]" />
+      <div className="mb-4 flex items-center gap-2.5 rounded-lg border border-success-border bg-success-bg px-3 py-2.5 text-xs text-success-ink">
+        <ShieldCheck className="h-4 w-4 shrink-0 text-primary-ink" />
         <span className="truncate">
           Signed in as <strong>{accountEmail}</strong>
         </span>
@@ -150,7 +150,7 @@ export function ForceChangePasswordPage({
           <button
             type="button"
             onClick={() => void handleSignOut()}
-            className="text-xs font-medium text-[#6B7280] hover:text-[#17181C]"
+            className="text-xs font-medium text-muted hover:text-ink"
           >
             Sign out instead
           </button>

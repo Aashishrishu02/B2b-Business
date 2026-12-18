@@ -38,10 +38,18 @@ export function TeamLoginPage() {
         tenantTokenStorage.clearTokens();
         platformTokenStorage.setTokens(result.tokens);
         await refreshPlatformSession();
+        if (result.admin?.mustChangePassword) {
+          navigate('/force-change-password', { replace: true });
+          return;
+        }
       } else {
         platformTokenStorage.clearTokens();
         tenantTokenStorage.setTokens(result.tokens);
         await refreshWorkspace();
+        if (result.user?.mustChangePassword) {
+          navigate('/force-change-password', { replace: true });
+          return;
+        }
       }
 
       navigate(fromPath && fromPath.startsWith('/') ? fromPath : '/dashboard', {
@@ -94,16 +102,16 @@ export function TeamLoginPage() {
           Sign in to workspace
         </Button>
 
-        <div className="flex items-center justify-between border-t border-[#ECEEF1] pt-4 text-xs text-[#6B7280]">
+        <div className="flex items-center justify-between border-t border-border-subtle pt-4 text-xs text-muted">
           <Link
             to="/"
-            className="inline-flex items-center gap-1 font-medium text-[#4B5563] hover:text-[#17181C]"
+            className="inline-flex items-center gap-1 font-medium text-ink-secondary hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Home</span>
           </Link>
-          <span className="inline-flex items-center gap-1 text-[11px] text-[#6B7280]">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#5E6AD2]" />
+          <span className="inline-flex items-center gap-1 text-[11px] text-muted">
+            <ShieldCheck className="h-3.5 w-3.5 text-primary-ink" />
             <span>Access governed by Super Admin</span>
           </span>
         </div>

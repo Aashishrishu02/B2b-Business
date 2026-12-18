@@ -177,10 +177,10 @@ export function PlatformOrganizationsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
+          <h1 className="text-xl font-semibold tracking-tight text-ink">
             Businesses / Clients Directory
           </h1>
-          <p className="mt-0.5 text-xs text-[#6B7280]">
+          <p className="mt-0.5 text-xs text-muted">
             Onboard, inspect, switch into, and manage independent client
             businesses from one centralized console.
           </p>
@@ -224,14 +224,14 @@ export function PlatformOrganizationsPage() {
             className="flex flex-wrap items-center gap-2.5"
           >
             <div className="relative min-w-[220px] flex-1">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#9CA3AF]" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-light" />
               <input
                 type="text"
                 aria-label="Search businesses"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search by business name, slug, category, email, or city..."
-                className="h-9 w-full rounded-lg border border-[#D1D5DB] bg-white pl-9 pr-3 text-xs text-[#17181C] placeholder:text-[#9CA3AF] focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
+                className="h-9 w-full rounded-lg border border-border-input bg-surface pl-9 pr-3 text-xs text-ink placeholder:text-muted-light focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
               />
             </div>
 
@@ -242,7 +242,7 @@ export function PlatformOrganizationsPage() {
                 setTypeFilter(e.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
+              className="h-9 rounded-lg border border-border-input bg-surface px-2.5 text-xs text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
             >
               <option value="ALL">All types</option>
               <option value={OrganizationType.BUSINESS}>BUSINESS</option>
@@ -256,7 +256,7 @@ export function PlatformOrganizationsPage() {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
+              className="h-9 rounded-lg border border-border-input bg-surface px-2.5 text-xs text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
             >
               <option value="ALL">All statuses</option>
               <option value={OrganizationStatus.ACTIVE}>ACTIVE</option>
@@ -304,7 +304,7 @@ export function PlatformOrganizationsPage() {
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </Button>
-            <span className="px-2 text-xs text-[#6B7280]">
+            <span className="px-2 text-xs text-muted">
               Page {page} {meta ? `of ${Math.max(1, meta.totalPages)}` : ''}
             </span>
             <Button
@@ -337,8 +337,8 @@ export function PlatformOrganizationsPage() {
                       key={org.id}
                       className={`rounded-xl border p-3.5 text-xs ${
                         isSelected
-                          ? 'border-[#5E6AD2]/40 bg-[#EEF0FF]/50'
-                          : 'border-[#ECEEF1] bg-white'
+                          ? 'border-primary/40 bg-primary-tint/50'
+                          : 'border-border-subtle bg-surface'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -346,11 +346,11 @@ export function PlatformOrganizationsPage() {
                           <button
                             type="button"
                             onClick={() => openBusinessDetails(org.id)}
-                            className="truncate text-left text-sm font-semibold text-[#17181C] hover:text-[#5E6AD2] hover:underline"
+                            className="truncate text-left text-sm font-semibold text-ink hover:text-primary-ink hover:underline"
                           >
                             {org.name}
                           </button>
-                          <p className="mt-0.5 truncate text-[11px] text-[#6B7280]">
+                          <p className="mt-0.5 truncate text-[11px] text-muted">
                             /{org.slug}
                             {org.city ? ` · ${org.city}` : ''}
                           </p>
@@ -365,18 +365,18 @@ export function PlatformOrganizationsPage() {
                         )}
                       </div>
 
-                      <div className="mt-2.5 grid grid-cols-2 gap-2 rounded-lg bg-[#F7F8FA] p-2.5 text-[11px] text-[#4B5563]">
+                      <div className="mt-2.5 grid grid-cols-2 gap-2 rounded-lg bg-canvas p-2.5 text-[11px] text-ink-secondary">
                         <div>
-                          <span className="text-[#6B7280]">GBP:</span>{' '}
+                          <span className="text-muted">GBP:</span>{' '}
                           {org._count.locations} locs ·{' '}
                           {org._count.googleAccounts} accts
                         </div>
                         <div>
-                          <span className="text-[#6B7280]">Reviews/Users:</span>{' '}
+                          <span className="text-muted">Reviews/Users:</span>{' '}
                           {org._count.reviews ?? 0} · {org._count.memberships}
                         </div>
                         <div className="col-span-2">
-                          <span className="text-[#6B7280]">Plan:</span>{' '}
+                          <span className="text-muted">Plan:</span>{' '}
                           {org.activeSubscription?.plan
                             ? `${org.activeSubscription.plan.name} (${org.activeSubscription.status})`
                             : 'No active plan'}
@@ -448,7 +448,7 @@ export function PlatformOrganizationsPage() {
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
+                    <tr className="border-b border-border-subtle text-[11px] uppercase tracking-wider text-muted">
                       <th className="py-2.5 pr-4 font-semibold">Business</th>
                       <th className="py-2.5 pr-4 font-semibold">
                         Type & Category
@@ -461,23 +461,23 @@ export function PlatformOrganizationsPage() {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ECEEF1]">
+                  <tbody className="divide-y divide-border-subtle">
                     {items.map((org) => {
                       const isSelected = org.id === activeBusinessId;
                       return (
                         <tr
                           key={org.id}
-                          className={isSelected ? 'bg-[#EEF0FF]/50' : ''}
+                          className={isSelected ? 'bg-primary-tint/50' : ''}
                         >
                           <td className="py-3 pr-4">
                             <button
                               type="button"
                               onClick={() => openBusinessDetails(org.id)}
-                              className="text-left font-semibold text-[#17181C] hover:text-[#5E6AD2] hover:underline"
+                              className="text-left font-semibold text-ink hover:text-primary-ink hover:underline"
                             >
                               {org.name}
                             </button>
-                            <p className="text-[11px] text-[#6B7280]">
+                            <p className="text-[11px] text-muted">
                               /{org.slug}
                               {org.city ? ` · ${org.city}` : ''}
                               {org.contactEmail ? ` · ${org.contactEmail}` : ''}
@@ -486,17 +486,17 @@ export function PlatformOrganizationsPage() {
                           <td className="py-3 pr-4">
                             <Badge tone="neutral">{org.type}</Badge>
                             {org.category && (
-                              <p className="mt-1 text-[11px] text-[#6B7280]">
+                              <p className="mt-1 text-[11px] text-muted">
                                 {org.category}
                               </p>
                             )}
                           </td>
-                          <td className="py-3 pr-4 text-[#374151]">
+                          <td className="py-3 pr-4 text-ink-secondary">
                             <p>
                               {org._count.locations} locs ·{' '}
                               {org._count.googleAccounts} GBP accts
                             </p>
-                            <p className="text-[11px] text-[#6B7280]">
+                            <p className="text-[11px] text-muted">
                               {org._count.reviews ?? 0} reviews ·{' '}
                               {org._count.memberships} users
                             </p>
@@ -504,15 +504,15 @@ export function PlatformOrganizationsPage() {
                           <td className="py-3 pr-4">
                             {org.activeSubscription?.plan ? (
                               <div>
-                                <p className="font-medium text-[#17181C]">
+                                <p className="font-medium text-ink">
                                   {org.activeSubscription.plan.name}
                                 </p>
-                                <p className="text-[11px] text-[#6B7280]">
+                                <p className="text-[11px] text-muted">
                                   {org.activeSubscription.status}
                                 </p>
                               </div>
                             ) : (
-                              <span className="text-[11px] text-[#9CA3AF]">
+                              <span className="text-[11px] text-muted-light">
                                 No active plan
                               </span>
                             )}
@@ -620,7 +620,7 @@ export function PlatformOrganizationsPage() {
               value={deleteConfirmation}
               onChange={(e) => setDeleteConfirmation(e.target.value)}
               disabled={Boolean(busyId)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2"
+              className="w-full rounded-lg border border-border-input px-3 py-2"
               placeholder="Business name"
             />
           </label>

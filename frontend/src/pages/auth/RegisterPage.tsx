@@ -103,11 +103,11 @@ export function RegisterPage() {
           onError={setError}
         />
 
-        <p className="pt-2 text-center text-xs text-[#6B7280]">
+        <p className="pt-2 text-center text-xs text-muted">
           Already registered?{' '}
           <Link
             to="/login"
-            className="font-medium text-[#5E6AD2] hover:text-[#505BC0] hover:underline"
+            className="font-medium text-primary-ink hover:text-primary-ink hover:underline"
           >
             Sign in
           </Link>

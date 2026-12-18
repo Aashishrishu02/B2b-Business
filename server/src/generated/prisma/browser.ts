@@ -123,6 +123,16 @@ export type GoogleAccount = Prisma.GoogleAccountModel
  */
 export type Location = Prisma.LocationModel
 /**
+ * Model GoogleAnalyticsProperty
+ *
+ */
+export type GoogleAnalyticsProperty = Prisma.GoogleAnalyticsPropertyModel
+/**
+ * Model GoogleSearchConsoleProperty
+ *
+ */
+export type GoogleSearchConsoleProperty = Prisma.GoogleSearchConsolePropertyModel
+/**
  * Model Review
  *
  */
@@ -247,3 +257,38 @@ export type NotificationPreference = Prisma.NotificationPreferenceModel
  *
  */
 export type NotificationProjectionCursor = Prisma.NotificationProjectionCursorModel
+/**
+ * Model LocationSearchKeyword
+ *
+ */
+export type LocationSearchKeyword = Prisma.LocationSearchKeywordModel
+/**
+ * Model ReportDefinition
+ *
+ */
+export type ReportDefinition = Prisma.ReportDefinitionModel
+/**
+ * Model ReportRun
+ *
+ */
+export type ReportRun = Prisma.ReportRunModel
+/**
+ * Model RankingProject
+ *
+ */
+export type RankingProject = Prisma.RankingProjectModel
+/**
+ * Model RankingKeyword
+ *
+ */
+export type RankingKeyword = Prisma.RankingKeywordModel
+/**
+ * Model RankingTask
+ *
+ */
+export type RankingTask = Prisma.RankingTaskModel
+/**
+ * Model RankingCheckResult
+ *
+ */
+export type RankingCheckResult = Prisma.RankingCheckResultModel

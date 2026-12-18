@@ -1,30 +1,163 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Core surfaces */
   --color-canvas: #f7f8fa;
   --color-surface: #ffffff;
   --color-surface-subtle: #fafbfc;
+  --color-surface-elevated: #ffffff;
   --color-surface-muted: #f0f1f4;
+
+  /* Sidebar */
   --color-sidebar: #f5f6f8;
   --color-sidebar-hover: #eceef2;
   --color-sidebar-active: #eef0ff;
+
+  /* Borders */
   --color-border: #e5e7eb;
   --color-border-subtle: #eceef1;
-  --color-border-input: #d1d5db;
+  --color-border-input: #838a98;
+
+  /* Typography */
   --color-ink: #17181c;
   --color-ink-secondary: #4b5563;
-  --color-muted: #6b7280;
-  --color-muted-light: #9ca3af;
-  --color-primary: #5e6ad2;
+  --color-muted: #596170;
+  --color-muted-light: #606878;
+
+  /* Brand Accent */
+  --color-primary: #515dc4;
   --color-primary-hover: #505bc0;
   --color-primary-tint: #eef0ff;
   --color-primary-tint-border: #d4d8fa;
   --color-primary-ink: #3e48a8;
+
+  /* Semantic Status */
   --color-success: #16a34a;
+  --color-success-bg: #f0fdf4;
+  --color-success-border: #bbf7d0;
+  --color-success-ink: #126c33;
+
   --color-warning: #d97706;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-warning-ink: #974207;
+
   --color-danger: #dc2626;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fecaca;
+  --color-danger-ink: #b91c1c;
+
   --color-info: #2563eb;
+  --color-info-bg: #eff6ff;
+  --color-info-border: #bfdbfe;
+  --color-info-ink: #1d4ed8;
+
+  --color-charcoal-bg: #17181c;
+  --color-charcoal-ink: #f7f8fa;
+  --color-charcoal-border: #2a2d35;
+}
+
+:root {
+  color-scheme: light;
+  --chart-blue: #1d4ed8;
+  --chart-indigo: #6d42b0;
+  --chart-orange: #ba3c0c;
+  --chart-teal: #0d7169;
+  --chart-brand: #515dc4;
+  --chart-green: #047857;
+  --chart-amber: #a54b08;
+  --chart-red: #bc2334;
+  --chart-pink: #b52268;
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.03);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.05), 0 1px 2px rgba(16, 24, 40, 0.03);
+  --shadow-md: 0 8px 24px rgba(23, 24, 28, 0.1);
+  --shadow-lg: 0 20px 50px rgba(23, 24, 28, 0.15);
+  --backdrop-scrim: rgba(23, 24, 28, 0.35);
+  --chart-grid: #eceef1;
+  --chart-axis: #e5e7eb;
+  --chart-tick: #596170;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #e5e7eb;
+  --scrollbar-thumb: #d1d5db;
+  --scrollbar-thumb-hover: #606878;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --chart-blue: #79bbff;
+  --chart-indigo: #c9a5ff;
+  --chart-orange: #ff996f;
+  --chart-teal: #5eead4;
+  --chart-brand: #abb5ff;
+  --chart-green: #5adab1;
+  --chart-amber: #fabb55;
+  --chart-red: #ff929a;
+  --chart-pink: #f79aca;
+  --color-canvas: #0d0e12;
+  --color-surface: #13151b;
+  --color-surface-subtle: #181b22;
+  --color-surface-elevated: #1c2029;
+  --color-surface-muted: #20242e;
+
+  --color-sidebar: #101217;
+  --color-sidebar-hover: #191c24;
+  --color-sidebar-active: rgba(110, 122, 232, 0.16);
+
+  --color-border: #242834;
+  --color-border-subtle: #1d202a;
+  --color-border-input: #707c91;
+
+  --color-ink: #f3f4f6;
+  --color-ink-secondary: #b4bac6;
+  --color-muted: #aeb6c8;
+  --color-muted-light: #a5aec1;
+
+  --color-primary: #535fc7;
+  --color-primary-hover: #4954b5;
+  --color-primary-tint: rgba(110, 122, 232, 0.14);
+  --color-primary-tint-border: rgba(110, 122, 232, 0.32);
+  --color-primary-ink: #a5b4fc;
+
+  --color-success: #22c55e;
+  --color-success-bg: rgba(34, 197, 94, 0.12);
+  --color-success-border: rgba(34, 197, 94, 0.28);
+  --color-success-ink: #86efac;
+
+  --color-warning: #f59e0b;
+  --color-warning-bg: rgba(245, 158, 11, 0.12);
+  --color-warning-border: rgba(245, 158, 11, 0.28);
+  --color-warning-ink: #fcd34d;
+
+  --color-danger: #c72e3d;
+  --color-danger-bg: rgba(239, 68, 68, 0.12);
+  --color-danger-border: rgba(239, 68, 68, 0.28);
+  --color-danger-ink: #fca5a5;
+
+  --color-info: #60a5fa;
+  --color-info-bg: rgba(59, 130, 246, 0.12);
+  --color-info-border: rgba(59, 130, 246, 0.28);
+  --color-info-ink: #93c5fd;
+
+  --color-charcoal-bg: #242834;
+  --color-charcoal-ink: #f3f4f6;
+  --color-charcoal-border: #323746;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.58);
+  --backdrop-scrim: rgba(7, 8, 11, 0.65);
+  --chart-grid: #212531;
+  --chart-axis: #2b3040;
+  --chart-tick: #aeb6c8;
+  --chart-tooltip-bg: #181b22;
+  --chart-tooltip-border: #2e3342;
+  --scrollbar-thumb: #2e3342;
+  --scrollbar-thumb-hover: #3f4659;
 }
 
 @layer base {
@@ -54,7 +187,7 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid rgba(94, 106, 210, 0.4);
+    outline: 2px solid var(--color-primary-ink);
     outline-offset: 1px;
   }
 
@@ -95,10 +228,161 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d1d5db;
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* Micro-interactions: strictly opacity & transform, 120–220ms */
+@keyframes ui-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ui-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ui-drawer-right-in {
+  from {
+    opacity: 0.4;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ui-drawer-left-in {
+  from {
+    opacity: 0.4;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-press {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ui-press:active:not(:disabled) {
+    transform: scale(0.985) translateY(0.5px);
+  }
+
+  .ui-pop {
+    animation: ui-pop-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: top;
+  }
+
+  .ui-modal-in {
+    animation: ui-modal-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ui-drawer-right {
+    animation: ui-drawer-right-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ui-drawer-left {
+    animation: ui-drawer-left-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ui-toast-in {
+    animation: ui-toast-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ui-scrim {
+    animation: ui-fade-in 160ms ease-out;
+  }
+
+  .workspace :is(nav button, [role="tab"], a[aria-current], aside a) {
+    transition-property: color, background-color, border-color, transform, opacity;
+    transition-duration: 150ms;
+  }
+
+  .workspace :is(nav button, [role="tab"], aside a):active {
+    transform: translateY(0.5px);
+  }
+}
+
+@layer base {
+  input::placeholder, textarea::placeholder {
+    color: var(--color-muted-light);
+    opacity: 1;
+  }
+
+  option, optgroup {
+    background: var(--color-surface-elevated);
+    color: var(--color-ink);
+  }
+
+  :is(input, textarea, select):disabled {
+    color: var(--color-muted);
+    background-color: var(--color-surface-muted);
+  }
+}
+
+:root[data-theme="dark"] :is(button, input, select, textarea):disabled {
+  opacity: .78;
+}
+
+:root[data-theme="dark"] :is(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary-ink);
+  outline-offset: 2px;
+}
+
+.recharts-wrapper .recharts-default-tooltip {
+  background-color: var(--chart-tooltip-bg) !important;
+  border-color: var(--chart-tooltip-border) !important;
+  color: var(--color-ink);
+}
+
+.recharts-wrapper :is(.recharts-tooltip-item, .recharts-legend-item-text) {
+  color: var(--color-ink-secondary) !important;
+}
+
+.recharts-cartesian-axis-tick-value, .recharts-label {
+  fill: var(--chart-tick);
 }

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useDebouncedSearch } from '../../hooks/useDebouncedSearch';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -18,21 +19,14 @@ import {
   approvalQueueApi,
   type ApprovalQueueReviewDetail,
   type ApprovalQueueReviewItem,
-  type ApprovalQueueSummary,
   type AssignableReviewerOption,
 } from '../../api/approval-queue.api';
 import { extractApiError } from '../../api/errors';
-import { googleApi } from '../../api/google.api';
-import { platformApiService } from '../../api/platform.api';
-import {
-  buildSwrKey,
-  isSwrFresh,
-  readSwrCache,
-  writeSwrCache,
-} from '../../lib/query-cache';
+import { useAsyncQuery } from '../../hooks/useAsyncQuery';
+import { useBusinessLocations } from '../../hooks/useBusinessLocations';
+import { confirmDiscardChanges, useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import {
   replyPublishingApi,
-  type LivePublishingStatus,
   type ReplyPublishAttemptItem,
 } from '../../api/reply-publishing.api';
 import { Alert } from '../../components/ui/Alert';
@@ -56,11 +50,6 @@ import { useAuth } from '../../contexts/auth-context';
 import { usePlatformAuth } from '../../contexts/platform-auth-context';
 import { getReviewProcessingBadge } from '../../lib/review-processing-status';
 import { ReviewStatus } from '../../types/api';
-
-interface SimpleOption {
-  id: string;
-  name: string;
-}
 
 export function ApprovalQueuePage() {
   const platformAuth = usePlatformAuth();
@@ -113,7 +102,7 @@ export function ApprovalQueuePage() {
   );
   const effectiveOrgId = isPlatformMode ? orgFilter : activeTenantOrgId;
 
-  const [locations, setLocations] = useState<SimpleOption[]>([]);
+  const locations = useBusinessLocations(effectiveOrgId || businesses[0]?.id || '', !isPlatformMode).data ?? [];
   const [locationFilter, setLocationFilter] = useState(
     () => (isPlatformMode ? platformAuth.activeLocationId ?? '' : ''),
   );
@@ -136,12 +125,8 @@ export function ApprovalQueuePage() {
   const [sentimentFilter, setSentimentFilter] = useState<string>('');
   const [autoPilotOnly, setAutoPilotOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const appliedSearchQuery = useDebouncedSearch(searchQuery);
   const [page, setPage] = useState(1);
-
-  const [summary, setSummary] = useState<ApprovalQueueSummary | null>(null);
-  const [items, setItems] = useState<ApprovalQueueReviewItem[]>([]);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<ApprovalQueueReviewDetail | null>(null);
@@ -154,127 +139,86 @@ export function ApprovalQueuePage() {
   const [selectedBulkIds, setSelectedBulkIds] = useState<Set<string>>(new Set());
   const [bulkConfirmChecked, setBulkConfirmChecked] = useState(false);
 
-  const [loading, setLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [liveStatus, setLiveStatus] = useState<LivePublishingStatus | null>(
-    null,
-  );
   const [publishAttempts, setPublishAttempts] = useState<
     ReplyPublishAttemptItem[]
   >([]);
   const [publishConfirmChecked, setPublishConfirmChecked] = useState(false);
 
-  const loadLocationsForOrg = useCallback(async () => {
-    const targetOrg = effectiveOrgId || businesses[0]?.id;
-    if (!targetOrg) {
-      setLocations([]);
-      return;
-    }
-    try {
-      const list = isPlatformMode
-        ? await platformApiService.listBusinessLocations(targetOrg)
-        : await googleApi.listLocations(targetOrg);
-      setLocations(list.map((l) => ({ id: l.id, name: l.name })));
-    } catch {
-      setLocations([]);
-    }
-  }, [businesses, effectiveOrgId, isPlatformMode]);
-
-  const loadQueue = useCallback(async () => {
-    const swrKey = buildSwrKey('approval-queue', [
-      isPlatformMode,
-      effectiveOrgId,
-      locationFilter,
-      statusFilter,
-      riskFilter,
-      ratingFilter,
-      sentimentFilter,
-      autoPilotOnly,
-      searchQuery.trim(),
-      page,
-    ]);
-    type CachedQueue = {
-      summary: ApprovalQueueSummary;
-      items: ApprovalQueueReviewItem[];
-      totalPages: number;
-      totalCount: number;
-    };
-    const cached = readSwrCache<CachedQueue>(swrKey);
-    if (cached) {
-      setSummary(cached.data.summary);
-      setItems(cached.data.items);
-      setTotalPages(cached.data.totalPages);
-      setTotalCount(cached.data.totalCount);
-      setLoading(false);
-      setError(null);
-    } else {
-      setLoading(true);
-      setError(null);
-    }
-    try {
-      const mode = isPlatformMode ? 'platform' : 'tenant';
-      const liveReq = replyPublishingApi.getLiveStatus(mode).catch(() => null);
-      const dataReq =
-        cached && isSwrFresh(cached)
-          ? Promise.resolve(null)
-          : Promise.all([
-              approvalQueueApi.getSummary(isPlatformMode, {
-                organizationId: effectiveOrgId || undefined,
-                locationId: locationFilter || undefined,
-              }),
-              approvalQueueApi.listQueue(isPlatformMode, {
-                organizationId: effectiveOrgId || undefined,
-                locationId: locationFilter || undefined,
-                status: (statusFilter as ReviewStatus) || undefined,
-                riskLevel: (riskFilter as 'LOW' | 'MEDIUM' | 'HIGH') || undefined,
-                starRating: ratingFilter ? Number(ratingFilter) : undefined,
-                sentiment: sentimentFilter || undefined,
-                autoPublishEligible: autoPilotOnly ? true : undefined,
-                search: searchQuery.trim() || undefined,
-                page,
-                limit: 12,
-              }),
-            ]);
-      const [bundle, liveRes] = await Promise.all([dataReq, liveReq]);
-      setLiveStatus(liveRes);
-      if (bundle) {
-        const [sumRes, listRes] = bundle;
-        writeSwrCache(swrKey, {
-          summary: sumRes,
-          items: listRes.items,
-          totalPages: listRes.pagination.totalPages,
-          totalCount: listRes.pagination.total,
-        });
-        setSummary(sumRes);
-        setItems(listRes.items);
-        setTotalPages(listRes.pagination.totalPages);
-        setTotalCount(listRes.pagination.total);
-        setSelectedBulkIds(new Set());
-        setBulkConfirmChecked(false);
-      }
-    } catch (err) {
-      if (!cached) setError(extractApiError(err).message);
-    } finally {
-      setLoading(false);
-    }
-  }, [
-    autoPilotOnly,
-    effectiveOrgId,
-    isPlatformMode,
-    locationFilter,
+  const scope = {
+    organizationId: effectiveOrgId || undefined,
+    locationId: locationFilter || undefined,
+  };
+  const filters = {
+    ...scope,
+    status: (statusFilter as ReviewStatus) || undefined,
+    riskLevel: (riskFilter as 'LOW' | 'MEDIUM' | 'HIGH') || undefined,
+    starRating: ratingFilter ? Number(ratingFilter) : undefined,
+    sentiment: sentimentFilter || undefined,
+    autoPublishEligible: autoPilotOnly ? true : undefined,
+    search: appliedSearchQuery || undefined,
     page,
-    ratingFilter,
-    riskFilter,
-    searchQuery,
-    sentimentFilter,
-    statusFilter,
-  ]);
+    limit: 12,
+  };
+  const summaryQuery = useAsyncQuery(
+    () => approvalQueueApi.getSummary(isPlatformMode, scope),
+    [isPlatformMode, scope],
+    { cacheKey: 'approval-queue-summary' },
+  );
+  const queue = useAsyncQuery(
+    () => approvalQueueApi.listQueue(isPlatformMode, filters),
+    [isPlatformMode, filters],
+    { cacheKey: 'approval-queue' },
+  );
+  const status = useAsyncQuery(
+    () => replyPublishingApi.getLiveStatus(isPlatformMode ? 'platform' : 'tenant'),
+    [isPlatformMode, scope],
+    { live: true },
+  );
+  const summary = summaryQuery.data;
+  const liveStatus = status.data;
+  const items = queue.data?.items ?? [];
+  const totalPages = queue.data?.pagination.totalPages ?? 1;
+  const totalCount = queue.data?.pagination.total ?? 0;
+  const loading = queue.loading;
+  const error = actionError ?? queue.error ?? summaryQuery.error ?? status.error;
+  const loadQueue = async () => {
+    setSelectedBulkIds(new Set());
+    setBulkConfirmChecked(false);
+    await Promise.all([queue.reload(), summaryQuery.reload(), status.reload()]);
+  };
 
+  // An approval selection belongs to the specific revisions the user reviewed.
+  const detailScope = JSON.stringify(scope);
+  const [previousScope, setPreviousScope] = useState(detailScope);
+  if (previousScope !== detailScope) {
+    setPreviousScope(detailScope);
+    setSelectedId(null);
+    setDetail(null);
+    setDetailLoading(false);
+    setPublishConfirmChecked(false);
+  }
+  const [selectionSource, setSelectionSource] = useState(queue.data);
+  if (selectionSource !== queue.data) {
+    setSelectionSource(queue.data);
+    setSelectedBulkIds(new Set());
+    setBulkConfirmChecked(false);
+  }
+  const detailSequence = useRef(0);
+  const actionPendingRef = useRef(false);
+  const draftDirty = Boolean(
+    detail && draftEditor !== (detail.finalReply ?? detail.aiDraft ?? ''),
+  );
+  useUnsavedChanges(
+    draftDirty,
+    'You have unsaved edits in the approval draft. Discard and leave?',
+  );
   const loadDetail = useCallback(
     async (reviewId: string, orgId?: string) => {
+      const request = ++detailSequence.current;
       setDetailLoading(true);
       setShowRejectBox(false);
       setRejectReason('');
@@ -288,35 +232,36 @@ export function ApprovalQueuePage() {
             .getReviewPublishingStatus(mode, reviewId)
             .catch(() => null),
         ]);
+        if (request !== detailSequence.current) return;
         setDetail(d);
         setReviewers(assignable);
         setPublishAttempts(pubStatus?.attempts ?? []);
         setDraftEditor(d.finalReply ?? d.aiDraft ?? '');
         setApprovalNotes(d.approvalNotes ?? '');
       } catch (err) {
-        setError(extractApiError(err).message);
+        if (request === detailSequence.current) {
+          setDetail(null);
+          setError(extractApiError(err).message);
+        }
       } finally {
-        setDetailLoading(false);
+        if (request === detailSequence.current) setDetailLoading(false);
       }
     },
     [isPlatformMode],
   );
 
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      void loadLocationsForOrg();
-    }, 0);
-    return () => window.clearTimeout(t);
-  }, [loadLocationsForOrg]);
-
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      void loadQueue();
-    }, 0);
-    return () => window.clearTimeout(t);
-  }, [loadQueue]);
+  useEffect(() => () => { detailSequence.current++; }, [effectiveOrgId, locationFilter]);
 
   const handleSelectReview = (rev: ApprovalQueueReviewItem) => {
+    if (
+      rev.id !== selectedId &&
+      !confirmDiscardChanges(
+        draftDirty,
+        'Discard unsaved edits to the current reply draft?',
+      )
+    ) {
+      return;
+    }
     setSelectedId(rev.id);
     setSuccessMsg(null);
     setError(null);
@@ -324,7 +269,8 @@ export function ApprovalQueuePage() {
   };
 
   const handleApprove = async () => {
-    if (!detail || !canApprove) return;
+    if (!detail || !canApprove || actionPendingRef.current) return;
+    actionPendingRef.current = true;
     setActionLoading(true);
     setError(null);
     setSuccessMsg(null);
@@ -348,13 +294,15 @@ export function ApprovalQueuePage() {
     } catch (err) {
       setError(extractApiError(err).message);
     } finally {
+      actionPendingRef.current = false;
       setActionLoading(false);
     }
   };
 
 
   const handleEditAndApprove = async () => {
-    if (!detail || !canApprove || !canEditDraft) return;
+    if (!detail || !canApprove || !canEditDraft || actionPendingRef.current) return;
+    actionPendingRef.current = true;
     setActionLoading(true);
     setError(null);
     setSuccessMsg(null);
@@ -378,17 +326,19 @@ export function ApprovalQueuePage() {
     } catch (err) {
       setError(extractApiError(err).message);
     } finally {
+      actionPendingRef.current = false;
       setActionLoading(false);
     }
   };
 
 
   const handleReject = async () => {
-    if (!detail || !canApprove) return;
+    if (!detail || !canApprove || actionPendingRef.current) return;
     if (!rejectReason.trim()) {
       setError('A rejection reason is required.');
       return;
     }
+    actionPendingRef.current = true;
     setActionLoading(true);
     setError(null);
     setSuccessMsg(null);
@@ -412,13 +362,15 @@ export function ApprovalQueuePage() {
     } catch (err) {
       setError(extractApiError(err).message);
     } finally {
+      actionPendingRef.current = false;
       setActionLoading(false);
     }
   };
 
 
   const handleRegenerate = async () => {
-    if (!detail || !canRegenerate) return;
+    if (!detail || !canRegenerate || actionPendingRef.current) return;
+    actionPendingRef.current = true;
     setActionLoading(true);
     setError(null);
     setSuccessMsg(null);
@@ -440,6 +392,7 @@ export function ApprovalQueuePage() {
     } catch (err) {
       setError(extractApiError(err).message);
     } finally {
+      actionPendingRef.current = false;
       setActionLoading(false);
     }
   };
@@ -537,7 +490,8 @@ export function ApprovalQueuePage() {
 
 
   const handleRequestPublish = async () => {
-    if (!detail || !canPublish || !publishConfirmChecked) return;
+    if (!detail || !canPublish || !publishConfirmChecked ||
+        !liveStatus?.effectiveEnabled || liveStatus.emergencyStopActive) return;
     setActionLoading(true);
     setError(null);
     setSuccessMsg(null);
@@ -603,10 +557,10 @@ export function ApprovalQueuePage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
+          <h1 className="text-xl font-semibold tracking-tight text-ink">
             Approval Queue
           </h1>
-          <p className="mt-1 text-xs text-[#6B7280]">
+          <p className="mt-1 text-xs text-muted">
             Review, edit, approve, reject, assign, and publish AI-drafted
             customer replies to Google Business Profile.
           </p>
@@ -614,7 +568,9 @@ export function ApprovalQueuePage() {
         <Button
           variant="secondary"
           size="sm"
+          disabled={queue.refreshing || queue.loading}
           onClick={() => {
+            setError(null);
             void loadQueue();
             if (detail) void loadDetail(detail.id, detail.organizationId);
           }}
@@ -643,10 +599,10 @@ export function ApprovalQueuePage() {
           ].map((stat) => (
             <Card key={stat.label}>
               <CardContent className="p-3.5">
-                <p className="text-[11px] font-medium text-[#6B7280]">
+                <p className="text-[11px] font-medium text-muted">
                   {stat.label}
                 </p>
-                <p className="mt-1 text-xl font-semibold text-[#17181C]">
+                <p className="mt-1 text-xl font-semibold text-ink">
                   {stat.value}
                 </p>
               </CardContent>
@@ -659,7 +615,7 @@ export function ApprovalQueuePage() {
       <Card>
         <CardContent className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="relative">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[#9CA3AF]" />
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-muted-light" />
             <input
               type="text"
               placeholder="Search reviewer, comment, or draft..."
@@ -668,7 +624,7 @@ export function ApprovalQueuePage() {
                 setSearchQuery(e.target.value);
                 setPage(1);
               }}
-              className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white pr-3 pl-8 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+              className="h-9 w-full rounded-lg border border-border bg-surface pr-3 pl-8 text-xs text-ink focus:border-primary focus:outline-none"
             />
           </div>
 
@@ -681,7 +637,7 @@ export function ApprovalQueuePage() {
                 setLocationFilter('');
                 setPage(1);
               }}
-              className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C]"
+              className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-ink"
             >
               <option value="">All Authorized Businesses</option>
               {businesses.map((b) => (
@@ -699,7 +655,7 @@ export function ApprovalQueuePage() {
               setLocationFilter(e.target.value);
               setPage(1);
             }}
-            className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C]"
+            className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-ink"
           >
             <option value="">All Locations</option>
             {locations.map((loc) => (
@@ -716,7 +672,7 @@ export function ApprovalQueuePage() {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C]"
+            className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-ink"
           >
             <option value="">All Queue Statuses</option>
             <option value="PENDING_APPROVAL">Pending Approval</option>
@@ -733,7 +689,7 @@ export function ApprovalQueuePage() {
               setRiskFilter(e.target.value);
               setPage(1);
             }}
-            className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C]"
+            className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-ink"
           >
             <option value="">All Risk Levels</option>
             <option value="LOW">Low Risk</option>
@@ -748,7 +704,7 @@ export function ApprovalQueuePage() {
               setRatingFilter(e.target.value);
               setPage(1);
             }}
-            className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C]"
+            className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-ink"
           >
             <option value="">All Ratings</option>
             {[5, 4, 3, 2, 1].map((n) => (
@@ -765,7 +721,7 @@ export function ApprovalQueuePage() {
               setSentimentFilter(e.target.value);
               setPage(1);
             }}
-            className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C]"
+            className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-ink"
           >
             <option value="">All Sentiments</option>
             <option value="POSITIVE">Positive</option>
@@ -773,7 +729,7 @@ export function ApprovalQueuePage() {
             <option value="NEGATIVE">Negative</option>
           </select>
 
-          <label className="flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] px-3 text-xs text-[#374151]">
+          <label className="flex items-center gap-2 rounded-lg border border-border bg-surface-subtle px-3 text-xs text-ink-secondary">
             <input
               type="checkbox"
               checked={autoPilotOnly}
@@ -781,7 +737,7 @@ export function ApprovalQueuePage() {
                 setAutoPilotOnly(e.target.checked);
                 setPage(1);
               }}
-              className="h-3.5 w-3.5 accent-[#5E6AD2]"
+              className="h-3.5 w-3.5 accent-primary"
             />
             Auto-Pilot eligible only
           </label>
@@ -793,14 +749,14 @@ export function ApprovalQueuePage() {
 
       {/* Bulk Approval Bar */}
       {canApprove && selectedBulkIds.size > 0 && (
-        <Card className="border-[#C7D2FE] bg-[#EEF2FF]/60">
+        <Card className="border-primary-tint-border bg-primary-tint/60">
           <CardContent className="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <label className="flex items-center gap-2 text-xs text-[#17181C]">
+            <label className="flex items-center gap-2 text-xs text-ink">
               <input
                 type="checkbox"
                 checked={bulkConfirmChecked}
                 onChange={(e) => setBulkConfirmChecked(e.target.checked)}
-                className="h-4 w-4 accent-[#5E6AD2]"
+                className="h-4 w-4 accent-primary"
               />
               <span>
                 Confirm bulk approval for{' '}
@@ -869,8 +825,8 @@ export function ApprovalQueuePage() {
                     key={rev.id}
                     className={`rounded-lg border p-3 transition ${
                       selected
-                        ? 'border-[#5E6AD2] bg-[#EEF2FF]/50'
-                        : 'border-[#E5E7EB] bg-white hover:bg-[#FAFBFC]'
+                        ? 'border-primary bg-primary-tint/50'
+                        : 'border-border bg-surface hover:bg-surface-subtle'
                     }`}
                   >
                     <div className="flex items-start gap-2.5">
@@ -885,7 +841,7 @@ export function ApprovalQueuePage() {
                               ? 'Select for bulk approval'
                               : 'Only LOW-risk PENDING_APPROVAL reviews with drafts can be bulk approved'
                           }
-                          className="mt-1 h-3.5 w-3.5 accent-[#5E6AD2] disabled:opacity-40"
+                          className="mt-1 h-3.5 w-3.5 accent-primary disabled:opacity-40"
                         />
                       )}
                       <button
@@ -894,18 +850,18 @@ export function ApprovalQueuePage() {
                         className="min-w-0 flex-1 text-left"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <span className="truncate text-xs font-semibold text-[#17181C]">
+                          <span className="truncate text-xs font-semibold text-ink">
                             {rev.reviewerName || 'Anonymous Customer'}
                           </span>
                           <Badge tone={badge.tone}>{badge.label}</Badge>
                         </div>
-                        <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                        <p className="mt-0.5 text-[11px] text-muted">
                           {rev.organization?.name ?? ''} · {rev.location?.name ?? ''} ·{' '}
                           {rev.starRating}★
                           {rev.latestRiskLevel ? ` · Risk: ${rev.latestRiskLevel}` : ''}
                         </p>
                         {rev.comment && (
-                          <p className="mt-1.5 line-clamp-2 text-xs text-[#374151]">
+                          <p className="mt-1.5 line-clamp-2 text-xs text-ink-secondary">
                             {rev.comment}
                           </p>
                         )}
@@ -938,12 +894,12 @@ export function ApprovalQueuePage() {
               />
             ) : (
               <div className="space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                   <div>
-                    <p className="text-sm font-semibold text-[#17181C]">
+                    <p className="text-sm font-semibold text-ink">
                       {detail.reviewerName || 'Anonymous Customer'} ({detail.starRating}★)
                     </p>
-                    <p className="text-xs text-[#6B7280]">
+                    <p className="text-xs text-muted">
                       {detail.organization?.name} · {detail.location?.name} · rev{' '}
                       {detail.reviewRevision} · draft v{detail.draftVersion}
                     </p>
@@ -972,16 +928,16 @@ export function ApprovalQueuePage() {
                 </div>
 
                 {/* Original Review */}
-                <div className="rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] p-3.5">
-                  <p className="text-[11px] font-medium text-[#6B7280]">
+                <div className="rounded-lg border border-border bg-surface-subtle p-3.5">
+                  <p className="text-[11px] font-medium text-muted">
                     Customer Review
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#17181C]">
+                  <p className="mt-1 text-xs leading-relaxed text-ink">
                     {detail.comment || '(No written comment; star rating only)'}
                   </p>
                   {detail.processingReason && (
-                    <p className="mt-2 text-[11px] text-[#4B5563]">
-                      <ShieldAlert className="mr-1 inline h-3.5 w-3.5 text-[#6B7280]" />
+                    <p className="mt-2 text-[11px] text-ink-secondary">
+                      <ShieldAlert className="mr-1 inline h-3.5 w-3.5 text-muted" />
                       {detail.processingReason}
                     </p>
                   )}
@@ -1005,15 +961,15 @@ export function ApprovalQueuePage() {
                 )}
 
                 {canPublish && detail.status === ReviewStatus.APPROVED && (
-                  <div className="space-y-2.5 rounded-lg border border-[#D4D8FA] bg-[#EEF0FF]/40 p-3">
-                    <label className="flex items-start gap-2 text-xs text-[#17181C]">
+                  <div className="space-y-2.5 rounded-lg border border-primary-tint-border bg-primary-tint/40 p-3">
+                    <label className="flex items-start gap-2 text-xs text-ink">
                       <input
                         type="checkbox"
                         checked={publishConfirmChecked}
                         onChange={(e) =>
                           setPublishConfirmChecked(e.target.checked)
                         }
-                        className="mt-0.5 rounded border-[#D1D5DB]"
+                        className="mt-0.5 rounded border-border-input"
                       />
                       <span>
                         Confirm publishing this approved reply to Google Business
@@ -1028,7 +984,7 @@ export function ApprovalQueuePage() {
                       disabled={
                         !publishConfirmChecked ||
                         liveStatus?.emergencyStopActive ||
-                        liveStatus?.effectiveEnabled === false
+                        !liveStatus?.effectiveEnabled
                       }
                       onClick={() => void handleRequestPublish()}
                     >
@@ -1039,8 +995,8 @@ export function ApprovalQueuePage() {
                 )}
 
                 {publishAttempts.length > 0 && (
-                  <div className="space-y-2 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                    <div className="flex items-center justify-between text-xs font-medium text-[#17181C]">
+                  <div className="space-y-2 rounded-lg border border-border bg-surface-subtle p-3">
+                    <div className="flex items-center justify-between text-xs font-medium text-ink">
                       <span>Latest Publish Attempt</span>
                       <Badge
                         tone={
@@ -1057,7 +1013,7 @@ export function ApprovalQueuePage() {
                       </Badge>
                     </div>
                     {publishAttempts[0].lastErrorMessage && (
-                      <p className="text-xs text-[#B91C1C]">
+                      <p className="text-xs text-danger-ink">
                         {publishAttempts[0].lastErrorMessage}
                       </p>
                     )}
@@ -1130,8 +1086,8 @@ export function ApprovalQueuePage() {
 
                 {/* Reviewer Assignment */}
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="flex items-center gap-1.5 text-xs font-medium text-[#374151]">
-                    <UserCheck className="h-3.5 w-3.5 text-[#6B7280]" />
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-ink-secondary">
+                    <UserCheck className="h-3.5 w-3.5 text-muted" />
                     Assigned Reviewer
                   </span>
                   <select
@@ -1139,7 +1095,7 @@ export function ApprovalQueuePage() {
                     disabled={!canApprove || actionLoading}
                     value={currentAssigneeValue}
                     onChange={(e) => void handleAssignReviewer(e.target.value)}
-                    className="h-8 rounded-lg border border-[#E5E7EB] bg-white px-2.5 text-xs text-[#17181C] disabled:opacity-60"
+                    className="h-8 rounded-lg border border-border bg-surface px-2.5 text-xs text-ink disabled:opacity-60"
                   >
                     <option value="">Unassigned</option>
                     {reviewers.map((r) => (
@@ -1154,7 +1110,7 @@ export function ApprovalQueuePage() {
                 <div className="space-y-2">
                   <label
                     htmlFor="queue-reply-editor"
-                    className="block text-xs font-medium text-[#374151]"
+                    className="block text-xs font-medium text-ink-secondary"
                   >
                     AI-Generated / Editable Reply
                   </label>
@@ -1165,7 +1121,7 @@ export function ApprovalQueuePage() {
                     disabled={!canEditDraft || actionLoading}
                     value={draftEditor}
                     onChange={(e) => setDraftEditor(e.target.value)}
-                    className="w-full rounded-lg border border-[#E5E7EB] bg-white p-3 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none disabled:bg-[#F9FAFB]"
+                    className="w-full rounded-lg border border-border bg-surface p-3 text-xs text-ink focus:border-primary focus:outline-none disabled:bg-surface-subtle"
                   />
                   <input
                     type="text"
@@ -1174,7 +1130,7 @@ export function ApprovalQueuePage() {
                     placeholder="Approval notes (optional)"
                     value={approvalNotes}
                     onChange={(e) => setApprovalNotes(e.target.value)}
-                    className="h-8 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none disabled:bg-[#F9FAFB]"
+                    className="h-8 w-full rounded-lg border border-border bg-surface px-3 text-xs text-ink focus:border-primary focus:outline-none disabled:bg-surface-subtle"
                   />
                 </div>
 
@@ -1232,10 +1188,10 @@ export function ApprovalQueuePage() {
                 </div>
 
                 {showRejectBox && canApprove && (
-                  <div className="space-y-2 rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] p-3">
+                  <div className="space-y-2 rounded-lg border border-danger-border bg-danger-bg p-3">
                     <label
                       htmlFor="reject-reason-input"
-                      className="block text-xs font-medium text-[#991B1B]"
+                      className="block text-xs font-medium text-danger-ink"
                     >
                       Rejection Reason (Required)
                     </label>
@@ -1246,7 +1202,7 @@ export function ApprovalQueuePage() {
                       placeholder="Explain why this draft was rejected..."
                       value={rejectReason}
                       onChange={(e) => setRejectReason(e.target.value)}
-                      className="h-8 w-full rounded-lg border border-[#FCA5A5] bg-white px-2.5 text-xs text-[#17181C]"
+                      className="h-8 w-full rounded-lg border border-danger-border bg-surface px-2.5 text-xs text-ink"
                     />
                     <div className="flex justify-end gap-2">
                       <Button
@@ -1269,30 +1225,30 @@ export function ApprovalQueuePage() {
                 )}
 
                 {/* Approval & Audit History */}
-                <div className="space-y-2 border-t border-[#E5E7EB] pt-4">
-                  <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[#17181C]">
-                    <History className="h-3.5 w-3.5 text-[#6B7280]" />
+                <div className="space-y-2 border-t border-border pt-4">
+                  <h3 className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                    <History className="h-3.5 w-3.5 text-muted" />
                     Approval &amp; Processing History
                   </h3>
                   {detail.audits.length === 0 ? (
-                    <p className="text-xs text-[#6B7280]">No audit entries yet.</p>
+                    <p className="text-xs text-muted">No audit entries yet.</p>
                   ) : (
                     <div className="space-y-2">
                       {detail.audits.slice(0, 8).map((a) => (
                         <div
                           key={a.id}
-                          className="rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] p-2.5 text-[11px]"
+                          className="rounded-lg border border-border bg-surface-subtle p-2.5 text-[11px]"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-[#17181C]">
+                            <span className="font-semibold text-ink">
                               {a.action}
                               {a.toStatus ? ` → ${a.toStatus}` : ''}
                             </span>
-                            <span className="text-[#6B7280]">
+                            <span className="text-muted">
                               {new Date(a.createdAt).toLocaleString()}
                             </span>
                           </div>
-                          <p className="mt-0.5 text-[#6B7280]">
+                          <p className="mt-0.5 text-muted">
                             Actor:{' '}
                             {a.actorPlatformAdmin?.name ??
                               a.actor?.name ??
@@ -1310,8 +1266,8 @@ export function ApprovalQueuePage() {
       </div>
 
       {/* Live Publishing Gate Notice */}
-      <div className="flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] px-3.5 py-2.5 text-xs text-[#6B7280]">
-        <AlertTriangle className="h-4 w-4 shrink-0 text-[#D97706]" />
+      <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-subtle px-3.5 py-2.5 text-xs text-muted">
+        <AlertTriangle className="h-4 w-4 shrink-0 text-warning-ink" />
         <span>
           {liveStatus?.effectiveEnabled
             ? 'Live Google Business Profile reply publishing is active. Approved replies require explicit confirmation or active Auto-Pilot consent.'

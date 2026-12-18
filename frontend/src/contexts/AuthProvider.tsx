@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -12,7 +13,6 @@ import {
 } from '../api/client';
 import { extractApiError } from '../api/errors';
 import { organizationsApi } from '../api/organizations.api';
-import { setAuthorizedCacheScope } from '../lib/query-cache';
 import { usersApi } from '../api/users.api';
 import {
   PERMISSION_KEYS,
@@ -24,7 +24,7 @@ import {
   type UserOrganizationItem,
   type UserProfile,
 } from '../types/api';
-import { AuthContext, type AuthContextValue } from './auth-context';
+import { AuthContext, TenantSessionContext, type AuthContextValue } from './auth-context';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -37,24 +37,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const workspaceVersion = useRef(0);
   const clearState = useCallback(() => {
+    workspaceVersion.current++;
     tenantTokenStorage.clearTokens();
     tenantTokenStorage.setActiveOrganizationId(null);
     setUser(null);
     setOrganizations([]);
     setActiveOrgId(null);
     setInvitations([]);
-    setAuthorizedCacheScope('');
   }, []);
 
   const loadWorkspace = useCallback(async () => {
-    const [me, orgs, pendingInvites] = await Promise.all([
-      usersApi.getMe(),
+    const version = ++workspaceVersion.current;
+    const me = await usersApi.getMe();
+
+    if (version !== workspaceVersion.current) return;
+    setUser(me);
+
+    if (me.mustChangePassword) {
+      setOrganizations([]);
+      setInvitations([]);
+      setActiveOrgId(null);
+      tenantTokenStorage.setActiveOrganizationId(null);
+      return;
+    }
+
+    const [orgs, pendingInvites] = await Promise.all([
       organizationsApi.listMyOrganizations(),
       organizationsApi.listInvitations(),
     ]);
 
-    setUser(me);
+    if (version !== workspaceVersion.current) return;
     setOrganizations(orgs);
     setInvitations(pendingInvites);
 
@@ -66,8 +80,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       null;
 
     const nextOrgId = verifiedOrg?.organization.id ?? null;
-    const permSig = [...(verifiedOrg?.membership.effectivePermissions ?? [])].sort().join(',');
-    setAuthorizedCacheScope(`t:${me.id}:${nextOrgId ?? 'none'}:${verifiedOrg?.membership.role ?? ''}:${permSig}`);
     setActiveOrgId(nextOrgId);
     tenantTokenStorage.setActiveOrganizationId(nextOrgId);
   }, []);
@@ -196,13 +208,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       setActiveOrgId(authorized.organization.id);
-      if (user) {
-        const permSig = [...(authorized.membership.effectivePermissions ?? [])].sort().join(',');
-        setAuthorizedCacheScope(`t:${user.id}:${authorized.organization.id}:${authorized.membership.role}:${permSig}`);
-      }
       tenantTokenStorage.setActiveOrganizationId(authorized.organization.id);
     },
-    [organizations, user],
+    [organizations],
   );
 
   const refreshWorkspace = useCallback(async () => {
@@ -274,7 +282,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ].some((role) => role === activeOrg.membership.role);
   }, [activeOrg]);
 
-  const value: AuthContextValue = {
+  const session = useMemo(() => ({ user, activeOrg, isInitialized }), [user, activeOrg, isInitialized]);
+  const value = useMemo<AuthContextValue>(() => ({
     user,
     organizations,
     activeOrg,
@@ -294,7 +303,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refreshWorkspace,
     createOrganization,
     acceptInvitation,
-  };
+  }), [
+    user,
+    organizations,
+    activeOrg,
+    invitations,
+    isInitialized,
+    isLoading,
+    error,
+    canManageOrg,
+    canManageTeam,
+    hasRole,
+    login,
+    register,
+    loginWithGoogleCode,
+    logout,
+    logoutAll,
+    selectOrganization,
+    refreshWorkspace,
+    createOrganization,
+    acceptInvitation,
+  ]);
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <TenantSessionContext.Provider value={session}>
+      <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+    </TenantSessionContext.Provider>
+  );
 }

@@ -36,6 +36,17 @@ export const GOOGLE_GBP_SCOPES = [
   'https://www.googleapis.com/auth/business.manage',
 ] as const;
 
+export const GOOGLE_ANALYTICS_READONLY_SCOPE =
+  'https://www.googleapis.com/auth/analytics.readonly';
+
+export const GOOGLE_SEARCH_CONSOLE_READONLY_SCOPE =
+  'https://www.googleapis.com/auth/webmasters.readonly';
+
+export const GOOGLE_GBP_WITH_GA4_SCOPES = [
+  ...GOOGLE_GBP_SCOPES,
+  GOOGLE_ANALYTICS_READONLY_SCOPE,
+] as const;
+
 const OAUTH_STATE_PREFIX = 'oauth:google:state:';
 const OAUTH_STATE_TTL_SECONDS = 600;
 const TOKEN_REFRESH_LOCK_PREFIX = 'oauth:google:refresh-lock:';
@@ -61,6 +72,7 @@ const SAFE_GOOGLE_CONNECTION_SUMMARY_SELECT = {
 const SAFE_GOOGLE_CONNECTION_CREDENTIAL_SELECT = {
   id: true,
   status: true,
+  scopes: true,
   accessTokenEncrypted: true,
   refreshTokenEncrypted: true,
   accessTokenExpiresAt: true,
@@ -75,6 +87,7 @@ interface StoredOAuthState {
   authModel: GoogleAuthModel;
   reconnectConnectionId?: string;
   expectedGoogleSubjectId?: string;
+  requestedScopes?: string[];
   createdAt: string;
 }
 
@@ -177,6 +190,7 @@ export class GoogleOAuthService {
       authModel?: GoogleAuthModel;
       reconnectConnectionId?: string;
       platformAdminId?: string;
+      extraScopes?: string[];
     },
   ): Promise<{ authorizationUrl: string; expiresInSeconds: number }> {
     const oauth2Client = this.createOAuth2Client();
@@ -187,6 +201,7 @@ export class GoogleOAuthService {
     let expectedGoogleSubjectId: string | undefined;
     let loginHint: string | undefined;
 
+    let existingConnScopes: string[] = [];
     if (options?.reconnectConnectionId) {
       const existingConn = await this.prisma.googleConnection.findFirst({
         where: {
@@ -200,6 +215,7 @@ export class GoogleOAuthService {
           authModel: true,
           googleSubjectId: true,
           googleEmail: true,
+          scopes: true,
         },
       });
 
@@ -219,6 +235,7 @@ export class GoogleOAuthService {
 
       reconnectConnectionId = existingConn.id;
       expectedGoogleSubjectId = existingConn.googleSubjectId;
+      existingConnScopes = existingConn.scopes ?? [];
       targetAgencyClientId =
         options.agencyClientId ?? existingConn.agencyClientId ?? undefined;
       targetAuthModel =
@@ -250,6 +267,14 @@ export class GoogleOAuthService {
     const sig = this.signNonce(nonce);
     const state = `${nonce}.${sig}`;
 
+    const requestedScopes = Array.from(
+      new Set([
+        ...GOOGLE_GBP_SCOPES,
+        ...existingConnScopes,
+        ...(options?.extraScopes?.filter(Boolean) ?? []),
+      ]),
+    );
+
     const payload: StoredOAuthState = {
       organizationId,
       userId,
@@ -259,6 +284,7 @@ export class GoogleOAuthService {
       authModel: targetAuthModel,
       reconnectConnectionId,
       expectedGoogleSubjectId,
+      requestedScopes,
       createdAt: new Date().toISOString(),
     };
 
@@ -282,7 +308,7 @@ export class GoogleOAuthService {
       access_type: 'offline',
       prompt: 'select_account consent',
       include_granted_scopes: true,
-      scope: [...GOOGLE_GBP_SCOPES],
+      scope: requestedScopes,
       ...(loginHint ? { login_hint: loginHint } : {}),
       state,
     });
@@ -444,7 +470,9 @@ export class GoogleOAuthService {
     const identity = await this.fetchGoogleIdentity(oauth2Client, tokens);
     const scopes = tokens.scope
       ? tokens.scope.split(/\s+/).filter(Boolean)
-      : [...GOOGLE_GBP_SCOPES];
+      : storedState.requestedScopes?.length
+        ? [...storedState.requestedScopes]
+        : [...GOOGLE_GBP_SCOPES];
 
     const expiresAt = tokens.expiry_date
       ? new Date(tokens.expiry_date)
@@ -716,6 +744,7 @@ export class GoogleOAuthService {
   async getAuthorizedClient(
     organizationId: string,
     connectionId: string,
+    options?: { requiredScope?: string },
   ): Promise<Auth.OAuth2Client> {
     const organization = await this.prisma.organization.findUnique({
       where: { id: organizationId },
@@ -729,11 +758,6 @@ export class GoogleOAuthService {
     }
 
     const cacheKey = `${organizationId}:${connectionId}`;
-    const existingRefresh = this.refreshInFlight.get(cacheKey);
-    if (existingRefresh) {
-      return existingRefresh;
-    }
-
     const connection = await this.prisma.googleConnection.findFirst({
       where: {
         id: connectionId,
@@ -758,6 +782,23 @@ export class GoogleOAuthService {
       throw new UnauthorizedException(
         'Google permissions were revoked or expired. Please reconnect.',
       );
+    }
+
+    const grantedScopes = connection.scopes ?? [];
+    if (
+      options?.requiredScope &&
+      !grantedScopes.includes(options.requiredScope)
+    ) {
+      const isGsc =
+        options.requiredScope === GOOGLE_SEARCH_CONSOLE_READONLY_SCOPE;
+      throw new ForbiddenException({
+        message: isGsc
+          ? `Google Search Console read permission (${options.requiredScope}) has not been granted for this connection. Authorize Search Console access first.`
+          : `Google Analytics read permission (${options.requiredScope}) has not been granted for this connection. Authorize GA4 access first.`,
+        code: isGsc ? 'GSC_SCOPE_MISSING' : 'GA4_SCOPE_MISSING',
+        requiredScope: options.requiredScope,
+        connectionId: connection.id,
+      });
     }
 
     if (!connection.accessTokenEncrypted && !connection.refreshTokenEncrypted) {
@@ -792,6 +833,13 @@ export class GoogleOAuthService {
         expiry_date: connection.accessTokenExpiresAt?.getTime(),
       });
       return oauth2Client;
+    }
+
+    // Check this caller's organization, connection and required grant before
+    // sharing credential renewal with another Google product.
+    const existingRefresh = this.refreshInFlight.get(cacheKey);
+    if (existingRefresh) {
+      return existingRefresh;
     }
 
     const refreshPromise = this.refreshConnectionTokenWithConcurrencyGuard(

@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { TenantAccessPolicyService } from '../agency/tenant-access-policy.service.js';
@@ -28,7 +29,9 @@ import {
 } from '../generated/prisma/enums.js';
 import { PermissionsService } from '../permissions/permissions.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RedisService } from '../queue/redis.service.js';
 import { UsageService } from '../usage/usage.service.js';
+import { invalidateAnalyticsCache } from '../analytics/analytics-cache.util.js';
 import {
   AutomationSettingsService,
   type AutomationActor,
@@ -71,6 +74,7 @@ export class ApprovalQueueService {
     private readonly settingsService: AutomationSettingsService,
     private readonly geminiService: GeminiService,
     private readonly usageService: UsageService,
+    @Optional() private readonly redisService?: RedisService,
   ) {}
 
   async getSummary(
@@ -372,6 +376,8 @@ export class ApprovalQueueService {
       );
     });
 
+    await invalidateAnalyticsCache(this.redisService);
+
     return this.getReviewDetail(actor, review.id);
   }
 
@@ -481,6 +487,8 @@ export class ApprovalQueueService {
       );
     });
 
+    await invalidateAnalyticsCache(this.redisService);
+
     return this.getReviewDetail(actor, review.id);
   }
 
@@ -574,6 +582,8 @@ export class ApprovalQueueService {
         tx,
       );
     });
+
+    await invalidateAnalyticsCache(this.redisService);
 
     return this.getReviewDetail(actor, review.id);
   }
@@ -743,6 +753,8 @@ export class ApprovalQueueService {
         tx,
       );
     });
+
+    await invalidateAnalyticsCache(this.redisService);
 
     return this.getReviewDetail(actor, review.id);
   }
@@ -1161,6 +1173,11 @@ export class ApprovalQueueService {
 
     if (!review || !review.organizationId) {
       throw new NotFoundException('Review not found');
+    }
+    if (mode !== 'VIEW' && review.remoteDeletedAt) {
+      throw new ConflictException(
+        'This review was deleted on Google and cannot be updated',
+      );
     }
 
     if (actor.kind === 'USER') {

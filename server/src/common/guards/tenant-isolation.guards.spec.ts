@@ -272,4 +272,102 @@ describe('Tenant Isolation & Auth Guards', () => {
       ),
     ).rejects.toBeInstanceOf(UnauthorizedException);
   });
+
+  it('enforces mustChangePassword restricted sessions on both tenant and platform guards', async () => {
+    const adminId = '00000000-0000-4000-8000-000000000199';
+    prisma.platformAdmins.push({
+      id: adminId,
+      email: 'pm-temp@platform.local',
+      name: 'Temp PM',
+      passwordHash: 'h',
+      role: PlatformRole.PLATFORM_MANAGER,
+      status: PlatformAdminStatus.ACTIVE,
+      mustChangePassword: true,
+      sessionVersion: 1,
+      lastLoginAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const userRecord = await prisma.user.create({
+      data: {
+        id: '00000000-0000-4000-8000-000000000188',
+        email: 'user-temp@tenant.com',
+        name: 'Temp User',
+        passwordHash: 'h',
+        mustChangePassword: true,
+      },
+    });
+
+    const secret = configService.getOrThrow<string>('jwt.accessSecret');
+    const userJwt = await jwtService.signAsync(
+      {
+        sub: userRecord.id,
+        email: userRecord.email,
+        tokenType: 'access',
+        scope: 'user',
+        jti: '10',
+      },
+      { secret, issuer: JWT_ISSUER, audience: JWT_USER_AUDIENCE },
+    );
+    const platformJwt = await jwtService.signAsync(
+      {
+        sub: adminId,
+        email: 'pm-temp@platform.local',
+        role: PlatformRole.PLATFORM_MANAGER,
+        tokenType: 'access',
+        scope: 'platform',
+        jti: '20',
+      },
+      { secret, issuer: JWT_ISSUER, audience: JWT_PLATFORM_AUDIENCE },
+    );
+
+    let allowPwChange = false;
+    const reflector = new Reflector();
+    vi.spyOn(reflector, 'getAllAndOverride').mockImplementation((key) => {
+      if (String(key) === 'allowPasswordChange') {
+        return allowPwChange;
+      }
+      if (String(key) === 'platformRoles') return undefined;
+      return false;
+    });
+
+    const userGuard = new JwtAuthGuard(
+      reflector,
+      jwtService,
+      configService,
+      prisma as unknown as PrismaService,
+    );
+    const platformGuard = new PlatformAdminAuthGuard(
+      jwtService,
+      configService,
+      prisma as unknown as PrismaService,
+      reflector,
+    );
+
+    await expect(
+      userGuard.canActivate(
+        createHttpExecutionContext({
+          headers: { authorization: `Bearer ${userJwt}` },
+        }),
+      ),
+    ).rejects.toThrow(/password change/i);
+
+    await expect(
+      platformGuard.canActivate(
+        createHttpExecutionContext({
+          headers: { authorization: `Bearer ${platformJwt}` },
+        }),
+      ),
+    ).rejects.toThrow(/password change/i);
+
+    allowPwChange = true;
+    const reqUser: any = { headers: { authorization: `Bearer ${userJwt}` } };
+    expect(await userGuard.canActivate(createHttpExecutionContext(reqUser))).toBe(true);
+    expect(reqUser.user.mustChangePassword).toBe(true);
+
+    const reqAdmin: any = { headers: { authorization: `Bearer ${platformJwt}` } };
+    expect(await platformGuard.canActivate(createHttpExecutionContext(reqAdmin))).toBe(true);
+    expect(reqAdmin.platformAdmin.mustChangePassword).toBe(true);
+  });
 });

@@ -3,8 +3,13 @@ import axios, {
   type AxiosInstance,
   type InternalAxiosRequestConfig,
 } from 'axios';
+import { isAnalyticsAccessError } from './google-errors';
 import type { ApiSuccessResponse, AuthTokens } from '../types/api';
-import { clearPrivateQueryCache } from '../lib/query-cache';
+import {
+  clearPrivateQueryCache,
+  markQueriesStale,
+  registerSwrCacheClearer,
+} from '../lib/query-cache';
 
 export const API_BASE_URL = (
   import.meta.env.VITE_API_URL || 'http://localhost:5001/api/v1'
@@ -17,9 +22,7 @@ const ACTIVE_ORG_KEY = 'meridian_active_organization_id';
 const PLATFORM_ACCESS_KEY = 'meridian_platform_access_token';
 const PLATFORM_REFRESH_KEY = 'meridian_platform_refresh_token';
 
-const cacheClearers = new Set<() => void>();
 export function clearAuthorizedQueryCache(): void {
-  cacheClearers.forEach(clear => clear());
   clearPrivateQueryCache();
 }
 
@@ -99,44 +102,80 @@ function createAuthApiClient(options: {
   // Memory only: identity and organization headers plus URL/params define scope.
   const transport = axios.getAdapter(instance.defaults.adapter);
   const pendingReads = new Map<string, ReturnType<typeof transport>>();
-  let generation = 0;
-  const clear = () => { generation++; pendingReads.clear(); };
-  cacheClearers.add(clear);
+  const clear = () => pendingReads.clear();
+  let rotation: { from: string; to: string } | null = null;
+  registerSwrCacheClearer(() => {
+    rotation = null;
+    clear();
+  });
   instance.defaults.adapter = (config) => {
     if (config.method !== 'get') {
       clear();
-      return transport(config).finally(clear);
-    }
-    if (config.responseType === 'blob' || /\/(auth|me)(\/|$|\?)/.test(config.url || '')) return transport(config);
-    const key = JSON.stringify([config.baseURL, config.url, config.params, config.headers.toJSON(), config.responseType]);
-    const clone = (response: Awaited<ReturnType<typeof transport>>) => ({
-      ...response, config, data: typeof response.data === 'object' ? structuredClone(response.data) : response.data,
-    });
-    const fetch = () => {
-      let pending = pendingReads.get(key);
-      if (!pending) {
-        const version = generation;
-        // Shared transport must not be cancelled by a single departing consumer.
-        pending = transport({ ...config, signal: undefined }).then(response => {
+      return transport(config)
+        .then((response) => {
+          markQueriesStale();
           return response;
-        }).catch(error => {
-          if (axios.isAxiosError(error) && [401, 403].includes(error.response?.status || 0)) clearAuthorizedQueryCache();
-          throw error;
-        }).finally(() => { if (version === generation) pendingReads.delete(key); });
-        pendingReads.set(key, pending);
-      }
-      return pending;
-    };
-    // Always establish current endpoint authorization before resolving a read.
-    // A token and a recent cached response cannot establish current grants.
-
-    return fetch().then(clone);
+        })
+        .finally(clear);
+    }
+    // Never share one-time auth flows, downloads or custom cancellation tokens.
+    if (
+      config.responseType === 'blob' ||
+      config.cancelToken ||
+      /\/auth\//.test(config.url || '')
+    ) {
+      return transport(config);
+    }
+    const url = new URL(instance.getUri(config), window.location.origin);
+    url.searchParams.sort();
+    const key = JSON.stringify([
+      url.href,
+      Object.entries(config.headers.toJSON()).sort(),
+      config.responseType,
+      config.timeout,
+    ]);
+    let pending = pendingReads.get(key);
+    if (!pending) {
+      // Axios checks each caller's own signal after the shared transport settles.
+      pending = transport({ ...config, signal: undefined }).finally(() => {
+        if (pendingReads.get(key) === pending) pendingReads.delete(key);
+      });
+      pendingReads.set(key, pending);
+    }
+    return pending.then(
+      (response) => ({
+        ...response,
+        config,
+        data:
+          typeof response.data === 'object'
+            ? structuredClone(response.data)
+            : response.data,
+      }),
+      (error: unknown) => {
+        // Retry flags and response transforms must belong to the individual caller.
+        if (!axios.isAxiosError(error)) throw error;
+        const response = error.response && { ...error.response, config };
+        throw axios.AxiosError.from(
+          error,
+          error.code,
+          config,
+          error.request,
+          response,
+        );
+      },
+    );
   };
 
   let refreshPromise: Promise<string | null> | null = null;
 
   instance.interceptors.request.use((config) => {
     const token = options.getAccessToken();
+    if (
+      (config as RetryableRequestConfig)._retry &&
+      (!token || config.headers.Authorization !== `Bearer ${token}`)
+    ) {
+      throw new axios.CanceledError('Session changed before retry');
+    }
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -154,24 +193,45 @@ function createAuthApiClient(options: {
   });
 
   instance.interceptors.response.use(
-    (response) => {
-      // Profile refreshes carry current permissions; discard previously authorized results.
-      if (/\/me(?:\?|$)/.test(response.config.url || '')) clearAuthorizedQueryCache();
-      return response;
-    },
+    (response) => response,
     async (error: AxiosError) => {
-      const originalRequest = error.config as RetryableRequestConfig | undefined;
+      const originalRequest = error.config as
+        RetryableRequestConfig | undefined;
       const status = error.response?.status;
+      const sent = originalRequest?.headers.Authorization;
+      const current = options.getAccessToken();
+      const rotated =
+        rotation &&
+        sent === `Bearer ${rotation.from}` &&
+        current === rotation.to;
+      if (sent && sent !== `Bearer ${current}` && !rotated) {
+        // A response from a previous login must not affect the new session.
+        return Promise.reject(error);
+      }
+      if (isAnalyticsAccessError(
+        originalRequest?.url ?? '', status,
+        (error.response?.data as { code?: unknown } | undefined)?.code,
+      )) return Promise.reject(error);
       if (status === 403 || (status === 401 && originalRequest?._retry)) {
         clearAuthorizedQueryCache();
         window.dispatchEvent(new Event('authorized-data-rejected'));
       }
       const requestUrl = originalRequest?.url ?? '';
+      const responseMessage =
+        typeof (error.response?.data as { message?: unknown } | undefined)
+          ?.message === 'string'
+          ? (
+              error.response?.data as { message: string }
+            ).message.toLowerCase()
+          : '';
 
       const isAuthEndpoint =
         requestUrl.includes('/auth/login') ||
+        requestUrl.includes('/auth/team-login') ||
         requestUrl.includes('/auth/register') ||
-        requestUrl.includes('/auth/refresh');
+        requestUrl.includes('/auth/refresh') ||
+        (requestUrl.includes('/change-password') &&
+          responseMessage.includes('current password'));
 
       if (
         status === 401 &&
@@ -179,14 +239,18 @@ function createAuthApiClient(options: {
         !originalRequest._retry &&
         !isAuthEndpoint
       ) {
+        originalRequest._retry = true;
+        // A slow 401 may arrive after another request finished renewing this token.
+        if (rotated) {
+          originalRequest.headers.Authorization = `Bearer ${current}`;
+          return instance(originalRequest);
+        }
         const currentRefreshToken = options.getRefreshToken();
         if (!currentRefreshToken) {
           options.clearTokens();
           options.onSessionExpired();
           return Promise.reject(error);
         }
-
-        originalRequest._retry = true;
 
         if (!refreshPromise) {
           refreshPromise = axios
@@ -197,10 +261,17 @@ function createAuthApiClient(options: {
             )
             .then((res) => {
               const nextTokens = res.data.data.tokens;
+              if (options.getRefreshToken() !== currentRefreshToken)
+                return null;
               options.setTokens(nextTokens);
+              rotation = current
+                ? { from: current, to: nextTokens.accessToken }
+                : null;
               return nextTokens.accessToken;
             })
             .catch(() => {
+              if (options.getRefreshToken() !== currentRefreshToken)
+                return null;
               options.clearTokens();
               options.onSessionExpired();
               return null;
@@ -211,7 +282,7 @@ function createAuthApiClient(options: {
         }
 
         const nextAccessToken = await refreshPromise;
-        if (nextAccessToken) {
+        if (nextAccessToken && nextAccessToken === options.getAccessToken()) {
           originalRequest.headers.Authorization = `Bearer ${nextAccessToken}`;
           return instance(originalRequest);
         }

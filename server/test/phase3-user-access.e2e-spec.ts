@@ -210,7 +210,7 @@ describe('Phase 3 User Management, Custom Permissions & Boundaries (e2e)', () =>
 
     const created = createRes.body.data.user;
     expect(created.email).toBe('priya@abcrestaurant.com');
-    expect(created.mustChangePassword).toBe(false);
+    expect(created.mustChangePassword).toBe(true);
     expect(JSON.stringify(createRes.body)).not.toContain(tempPass);
     expect(JSON.stringify(createRes.body)).not.toContain('passwordHash');
 
@@ -220,7 +220,7 @@ describe('Phase 3 User Management, Custom Permissions & Boundaries (e2e)', () =>
     expect(storedUser).toBeDefined();
     expect(storedUser?.passwordHash).not.toBe(tempPass);
     expect(storedUser?.passwordHash.startsWith('$argon2id$')).toBe(true);
-    expect(storedUser?.mustChangePassword).toBe(false);
+    expect(storedUser?.mustChangePassword).toBe(true);
 
     // Duplicate email rejected with 409
     await request(app.getHttpServer())
@@ -250,18 +250,18 @@ describe('Phase 3 User Management, Custom Permissions & Boundaries (e2e)', () =>
       })
       .expect(403);
 
-    // Business user logs in with assigned password -> direct workspace access (no forced change)
+    // Business user logs in with temporary password -> restricted session until password change
     const userLogin = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
       .send({ email: 'priya@abcrestaurant.com', password: tempPass })
       .expect(200);
-    const tenantToken = userLogin.body.data.tokens.accessToken;
-    expect(userLogin.body.data.user.mustChangePassword).toBe(false);
+    const restrictedTenantToken = userLogin.body.data.tokens.accessToken;
+    expect(userLogin.body.data.user.mustChangePassword).toBe(true);
 
     // JWT isolation: tenant token rejected on platform routes
     await request(app.getHttpServer())
       .get('/api/v1/platform/users')
-      .set('Authorization', `Bearer ${tenantToken}`)
+      .set('Authorization', `Bearer ${restrictedTenantToken}`)
       .expect(401);
 
     // Platform JWT rejected on tenant routes
@@ -270,23 +270,41 @@ describe('Phase 3 User Management, Custom Permissions & Boundaries (e2e)', () =>
       .set('Authorization', `Bearer ${superAdminToken}`)
       .expect(401);
 
-    // Newly created team users have mustChangePassword === false and can access workspace immediately
+    // Restricted session can read /users/me and change password, but is blocked (403) from workspace endpoints
     await request(app.getHttpServer())
       .get('/api/v1/users/me')
-      .set('Authorization', `Bearer ${tenantToken}`)
+      .set('Authorization', `Bearer ${restrictedTenantToken}`)
       .expect(200);
 
-    // Self-service password change is disabled for team users (Super Admin controlled)
+    await request(app.getHttpServer())
+      .get('/api/v1/organizations')
+      .set('Authorization', `Bearer ${restrictedTenantToken}`)
+      .expect(403);
+
     await request(app.getHttpServer())
       .post('/api/v1/users/me/change-password')
-      .set('Authorization', `Bearer ${tenantToken}`)
+      .set('Authorization', `Bearer ${restrictedTenantToken}`)
       .send({
         currentPassword: tempPass,
         newPassword: 'PermanentPassword123!',
       })
-      .expect(403);
+      .expect(200);
 
-    const activeToken = tenantToken;
+    // Old restricted JWT is revoked immediately after password change
+    await request(app.getHttpServer())
+      .get('/api/v1/users/me')
+      .set('Authorization', `Bearer ${restrictedTenantToken}`)
+      .expect(401);
+
+    const activeLogin = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({
+        email: 'priya@abcrestaurant.com',
+        password: 'PermanentPassword123!',
+      })
+      .expect(200);
+    expect(activeLogin.body.data.user.mustChangePassword).toBe(false);
+    const activeToken = activeLogin.body.data.tokens.accessToken;
 
     await request(app.getHttpServer())
       .get('/api/v1/google/reviews')
@@ -503,23 +521,40 @@ describe('Phase 3 User Management, Custom Permissions & Boundaries (e2e)', () =>
       .expect(201);
     const pmId = pmCreate.body.data.user.id;
 
-    // Scoped PM signs in directly without mandatory password change
+    // Scoped PM signs in with temporary password -> restricted session until password change
     const pmFirstLogin = await request(app.getHttpServer())
       .post('/api/v1/platform/auth/login')
       .send({ email: 'pm@platform.local', password: 'TempPmPass123!' })
       .expect(200);
-    expect(pmFirstLogin.body.data.admin.mustChangePassword).toBe(false);
-    const pmToken = pmFirstLogin.body.data.tokens.accessToken;
+    expect(pmFirstLogin.body.data.admin.mustChangePassword).toBe(true);
+    const restrictedPmToken = pmFirstLogin.body.data.tokens.accessToken;
 
-    // Self-service password change is disabled on platform accounts as well
+    await request(app.getHttpServer())
+      .get('/api/v1/platform/organizations')
+      .set('Authorization', `Bearer ${restrictedPmToken}`)
+      .expect(403);
+
     await request(app.getHttpServer())
       .post('/api/v1/platform/me/change-password')
-      .set('Authorization', `Bearer ${pmToken}`)
+      .set('Authorization', `Bearer ${restrictedPmToken}`)
       .send({
         currentPassword: 'TempPmPass123!',
         newPassword: 'PmStrongPassword123!',
       })
-      .expect(403);
+      .expect(200);
+
+    // Old restricted token revoked immediately after password change
+    await request(app.getHttpServer())
+      .get('/api/v1/platform/me')
+      .set('Authorization', `Bearer ${restrictedPmToken}`)
+      .expect(401);
+
+    const pmActiveLogin = await request(app.getHttpServer())
+      .post('/api/v1/platform/auth/login')
+      .send({ email: 'pm@platform.local', password: 'PmStrongPassword123!' })
+      .expect(200);
+    expect(pmActiveLogin.body.data.admin.mustChangePassword).toBe(false);
+    const pmToken = pmActiveLogin.body.data.tokens.accessToken;
 
     // Scoped PM sees only orgA in /platform/organizations and gets 403 on orgB
     const listRes = await request(app.getHttpServer())

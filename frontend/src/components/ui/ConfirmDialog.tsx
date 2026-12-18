@@ -30,15 +30,15 @@ export function ConfirmDialog({
           <div
             className={
               variant === 'danger'
-                ? 'flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-[#FECACA] bg-[#FEF2F2] text-[#DC2626]'
-                : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-[#D4D8FA] bg-[#EEF0FF] text-[#5E6AD2]'
+                ? 'flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-danger-border bg-danger-bg text-danger-ink'
+                : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-primary-tint-border bg-primary-tint text-primary-ink'
             }
           >
             <AlertTriangle className="h-4 w-4" />
           </div>
-          <p className="text-[13px] leading-relaxed text-[#4B5563]">{description}</p>
+          <p className="text-[13px] leading-relaxed text-ink-secondary">{description}</p>
         </div>
-        <div className="flex items-center justify-end gap-2 border-t border-[#ECEEF1] pt-3">
+        <div className="flex items-center justify-end gap-2 border-t border-border-subtle pt-3">
           <Button variant="secondary" size="sm" onClick={onClose} disabled={isLoading}>
             {cancelLabel}
           </Button>

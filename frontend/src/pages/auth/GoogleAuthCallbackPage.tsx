@@ -52,8 +52,8 @@ export function GoogleAuthCallbackPage() {
           {error ?? 'Missing Google authorization code. Please try again.'}
         </Alert>
 
-        <div className="flex items-center gap-2 rounded-[8px] border border-[#E5E7EB] bg-[#FAFBFC] p-3 text-xs text-[#6B7280]">
-          <ShieldAlert className="h-4 w-4 shrink-0 text-[#DC2626]" />
+        <div className="flex items-center gap-2 rounded-[8px] border border-border bg-surface-subtle p-3 text-xs text-muted">
+          <ShieldAlert className="h-4 w-4 shrink-0 text-danger-ink" />
           <span>
             Internal employees should sign in using their assigned email and
             password via Team Sign In.

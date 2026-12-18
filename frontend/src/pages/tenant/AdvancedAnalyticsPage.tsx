@@ -1,13 +1,9 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { platformApi, tenantApi } from '../../api/client';
 import { useAuth } from '../../contexts/auth-context';
 import { usePlatformAuth } from '../../contexts/platform-auth-context';
-import {
-  buildSwrKey,
-  isSwrFresh,
-  readSwrCache,
-  writeSwrCache,
-} from '../../lib/query-cache';
+import { useAsyncQuery } from '../../hooks/useAsyncQuery';
+import { Skeleton } from '../../components/ui/LoadingState';
 import '../platform/posts-studio.css';
 import type { ChartPoint } from './AnalyticsCharts';
 
@@ -202,7 +198,7 @@ function readUrlFilters() {
 
 function ChartFallback() {
   return (
-    <div className="flex h-48 items-center justify-center rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] text-xs text-[#6B7280]">
+    <div className="flex h-48 items-center justify-center rounded-lg border border-border-subtle bg-surface-subtle text-xs text-muted">
       Loading chart…
     </div>
   );
@@ -239,28 +235,14 @@ export function AdvancedAnalyticsPage() {
   );
   const [perfGranularity, setPerfGranularity] = useState<'daily' | 'monthly'>('daily');
 
-  const initialCachedAnalytics = readSwrCache<AnalyticsData>(
-    buildSwrKey('adv-analytics', [isPlatform, org, loc, days, from, to]),
-  );
-  const [data, setData] = useState<AnalyticsData | null>(initialCachedAnalytics?.data ?? null);
-  const [loading, setLoading] = useState(!initialCachedAnalytics);
+  const [generating, setGenerating] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [error, setError] = useState('');
-  const [refreshWarning, setRefreshWarning] = useState('');
-  const [insights, setInsights] = useState('');
+  const [actionError, setError] = useState('');
+  const [insight, setInsight] = useState<{ key: string; caption: string } | null>(null);
   const [report, setReport] = useState('Combined business');
   const [comparisonSearch, setComparisonSearch] = useState('');
   const [comparisonSort, setComparisonSort] = useState('reviews');
-  const [refreshTick, setRefreshTick] = useState(0);
-
-  const prevScopeRef = useRef<string>(`${isPlatform ? 'p' : 't'}:${org}`);
   const prevHeaderLocRef = useRef<string | null>(activeLocationId);
-  const requestSeqRef = useRef(0);
-  const hasDataRef = useRef<boolean>(Boolean(initialCachedAnalytics?.data));
-
-  useEffect(() => {
-    hasDataRef.current = Boolean(data);
-  }, [data]);
 
   useEffect(() => {
     if (!isPlatform) return;
@@ -288,7 +270,7 @@ export function AdvancedAnalyticsPage() {
     const target = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
     const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (target !== current) {
-      window.history.replaceState(null, '', target);
+      window.history.replaceState(window.history.state, '', target);
     }
   }, [org, loc, days, from, to, tab]);
 
@@ -323,72 +305,28 @@ export function AdvancedAnalyticsPage() {
       locationId: loc || undefined,
       days,
       ...(days === 'custom' ? { from, to } : {}),
-      ...(refreshTick > 0 ? { refresh: 'true' } : {}),
     }),
-    [org, loc, days, from, to, refreshTick],
+    [org, loc, days, from, to],
   );
 
-  const fetchAnalytics = useCallback(
-    async (signal: AbortSignal, seq: number) => {
-      if (!isPlatform && !activeOrg) return;
-      if (customRangeIncomplete) return;
-
-      const scopeKey = `${isPlatform ? 'p' : 't'}:${org}`;
-      const swrKey = buildSwrKey('adv-analytics', [isPlatform, org, loc, days, from, to]);
-      const cached = refreshTick === 0 ? readSwrCache<AnalyticsData>(swrKey) : null;
-      if (prevScopeRef.current !== scopeKey) {
-        // Clear cross-business state immediately unless exact scope cache matches.
-        prevScopeRef.current = scopeKey;
-        setData(cached ? cached.data : null);
-      } else if (cached) {
-        setData(cached.data);
-      }
-
-      if (cached) {
-        setLoading(false);
-        setError('');
-        setRefreshWarning('');
-        if (isSwrFresh(cached)) return;
-      } else {
-        setLoading(true);
-        setError('');
-        setRefreshWarning('');
-      }
-      try {
-        const r = await api.get(base, { params, signal });
-        if (!signal.aborted && seq === requestSeqRef.current) {
-          const next = r.data.data as AnalyticsData;
-          writeSwrCache(swrKey, next);
-          setData(next);
-          setRefreshWarning('');
-        }
-      } catch (e: unknown) {
-        if (!signal.aborted && seq === requestSeqRef.current) {
-          if (cached || hasDataRef.current) {
-            setRefreshWarning(
-              `Showing last successfully synchronized data (refresh issue: ${getApiErrMsg(e)}).`,
-            );
-          } else {
-            setError(getApiErrMsg(e));
-          }
-        }
-      } finally {
-        if (!signal.aborted && seq === requestSeqRef.current) {
-          setLoading(false);
-        }
-      }
+  const query = useAsyncQuery<AnalyticsData>(
+    async (force) => {
+      const response = await api.get(base, {
+        params: force ? { ...params, refresh: 'true' } : params,
+      });
+      return response.data.data;
     },
-    [isPlatform, activeOrg, customRangeIncomplete, org, loc, days, from, to, refreshTick, api, base, params],
+    [isPlatform, params],
+    { enabled: (isPlatform || Boolean(activeOrg)) && !customRangeIncomplete, cacheKey: 'adv-analytics' },
   );
-
-  useEffect(() => {
-    const seq = ++requestSeqRef.current;
-    const controller = new AbortController();
-    void fetchAnalytics(controller.signal, seq);
-    return () => {
-      controller.abort();
-    };
-  }, [fetchAnalytics]);
+  const { data } = query;
+  const loading = query.loading || query.refreshing || generating;
+  const error = actionError || (!data && query.error);
+  const refreshWarning = data && query.error
+    ? `Showing last successfully synchronized data (refresh issue: ${query.error}).`
+    : '';
+  const insightKey = JSON.stringify(params);
+  const insights = insight?.key === insightKey ? insight.caption : '';
 
   const can = (k: string) => Boolean(data?.permissions?.includes(k));
 
@@ -409,7 +347,7 @@ export function AdvancedAnalyticsPage() {
           <thead>
             <tr>
               {Object.keys(rows[0]).map((k) => (
-                <th key={k} style={{ padding: 10, textAlign: 'left', borderBottom: '1px solid #e5e7eb' }}>
+                <th key={k} style={{ padding: 10, textAlign: 'left', borderBottom: '1px solid var(--color-border)' }}>
                   {formatLabel(k)}
                 </th>
               ))}
@@ -503,8 +441,8 @@ export function AdvancedAnalyticsPage() {
         <div className="studio-actions">
           <button
             type="button"
-            disabled={loading}
-            onClick={() => setRefreshTick((t) => t + 1)}
+            disabled={loading || customRangeIncomplete}
+            onClick={() => { setError(''); void query.reload(); }}
           >
             {loading ? 'Refreshing…' : 'Refresh'}
           </button>
@@ -585,8 +523,9 @@ export function AdvancedAnalyticsPage() {
         ))}
       </div>
 
+      {query.loading && <Skeleton className="h-52 w-full" />}
       {loading && (
-        <p role="status" className="text-xs text-[#6B7280]">
+        <p role="status" className="text-xs text-muted">
           {data ? 'Updating analytics for selected scope…' : 'Loading analytics…'}
         </p>
       )}
@@ -693,9 +632,9 @@ export function AdvancedAnalyticsPage() {
                           : 'No persisted Google performance metrics yet. Run a location sync to populate impressions and actions.'
                       }
                       series={[
-                        { key: 'totalImpressions', label: 'Total Impressions', color: '#5E6AD2' },
-                        { key: 'searchImpressions', label: 'Search Impressions', color: '#2563EB' },
-                        { key: 'mapsImpressions', label: 'Maps Impressions', color: '#16A34A' },
+                        { key: 'totalImpressions', label: 'Total Impressions', color: 'var(--chart-brand)' },
+                        { key: 'searchImpressions', label: 'Search Impressions', color: 'var(--chart-blue)' },
+                        { key: 'mapsImpressions', label: 'Maps Impressions', color: 'var(--chart-green)' },
                       ]}
                     />
                   </Suspense>
@@ -729,13 +668,13 @@ export function AdvancedAnalyticsPage() {
                     disabled={!can('analytics.insights') || !org || loading}
                     onClick={async () => {
                       try {
-                        setLoading(true);
+                        setGenerating(true);
                         const r = await api.post(base + '/insights', params);
-                        setInsights(String(r.data.data.result.caption || ''));
+                        setInsight({ key: insightKey, caption: String(r.data.data.result.caption || '') });
                       } catch (e: unknown) {
                         setError(getApiErrMsg(e));
                       } finally {
-                        setLoading(false);
+                        setGenerating(false);
                       }
                     }}
                   >
@@ -911,9 +850,9 @@ export function AdvancedAnalyticsPage() {
                             rows={perfTrendRows as unknown as Array<Record<string, string | number>>}
                             xKey={perfXKey}
                             series={[
-                              { key: 'searchImpressions', label: 'Google Search', color: '#2563EB' },
-                              { key: 'mapsImpressions', label: 'Google Maps', color: '#16A34A' },
-                              { key: 'totalImpressions', label: 'Total Impressions', color: '#5E6AD2' },
+                              { key: 'searchImpressions', label: 'Google Search', color: 'var(--chart-blue)' },
+                              { key: 'mapsImpressions', label: 'Google Maps', color: 'var(--chart-green)' },
+                              { key: 'totalImpressions', label: 'Total Impressions', color: 'var(--chart-brand)' },
                             ]}
                           />
                         </Suspense>
@@ -925,9 +864,9 @@ export function AdvancedAnalyticsPage() {
                             rows={perfTrendRows as unknown as Array<Record<string, string | number>>}
                             xKey={perfXKey}
                             series={[
-                              { key: 'websiteClicks', label: 'Website Clicks', color: '#5E6AD2' },
-                              { key: 'callClicks', label: 'Call Clicks', color: '#D97706' },
-                              { key: 'directionRequests', label: 'Direction Requests', color: '#059669' },
+                              { key: 'websiteClicks', label: 'Website Clicks', color: 'var(--chart-brand)' },
+                              { key: 'callClicks', label: 'Call Clicks', color: 'var(--chart-amber)' },
+                              { key: 'directionRequests', label: 'Direction Requests', color: 'var(--chart-green)' },
                             ]}
                           />
                         </Suspense>
@@ -964,9 +903,9 @@ export function AdvancedAnalyticsPage() {
                     }))}
                     xKey="location"
                     series={[
-                      { key: 'impressions', label: 'Impressions', color: '#5E6AD2' },
-                      { key: 'posts', label: 'Posts', color: '#16A34A' },
-                      { key: 'reviews', label: 'Reviews', color: '#D97706' },
+                      { key: 'impressions', label: 'Impressions', color: 'var(--chart-brand)' },
+                      { key: 'posts', label: 'Posts', color: 'var(--chart-green)' },
+                      { key: 'reviews', label: 'Reviews', color: 'var(--chart-amber)' },
                     ]}
                   />
                 </Suspense>

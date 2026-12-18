@@ -2,12 +2,15 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
+import { invalidateAnalyticsCache } from '../analytics/analytics-cache.util.js';
 import { AuditService } from '../audit/audit.service.js';
 import { hashPassword, verifyPassword } from '../common/utils/crypto.util.js';
 import { AuditActorType } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RedisService } from '../queue/redis.service.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 
@@ -29,6 +32,7 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    @Optional() private readonly redisService?: RedisService,
   ) {}
 
   async findByIdOrThrow(userId: string) {
@@ -122,6 +126,8 @@ export class UsersService {
       userAgent: meta?.userAgent,
       metadata: { revokedSessionsCount: revokedResult.count },
     });
+
+    await invalidateAnalyticsCache(this.redisService);
 
     return {
       revokedSessionsCount: revokedResult.count,

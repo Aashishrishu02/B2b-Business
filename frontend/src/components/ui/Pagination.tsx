@@ -20,11 +20,11 @@ export function Pagination({
   const end = Math.min(page * pageSize, totalItems);
 
   return (
-    <div className="flex flex-col gap-2 border-t border-[#ECEEF1] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-xs text-[#6B7280] tabular-nums">
-        Showing <span className="font-medium text-[#17181C]">{start}</span>–
-        <span className="font-medium text-[#17181C]">{end}</span> of{' '}
-        <span className="font-medium text-[#17181C]">{totalItems}</span>
+    <div className="flex flex-col gap-2 border-t border-border-subtle px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-xs text-muted tabular-nums">
+        Showing <span className="font-medium text-ink">{start}</span>–
+        <span className="font-medium text-ink">{end}</span> of{' '}
+        <span className="font-medium text-ink">{totalItems}</span>
       </p>
       <div className="flex items-center gap-1.5">
         <Button
@@ -36,7 +36,7 @@ export function Pagination({
           <ChevronLeft className="h-3.5 w-3.5" />
           Previous
         </Button>
-        <span className="px-2 text-xs text-[#6B7280] tabular-nums">
+        <span className="px-2 text-xs text-muted tabular-nums">
           Page {page} of {Math.max(1, totalPages)}
         </span>
         <Button

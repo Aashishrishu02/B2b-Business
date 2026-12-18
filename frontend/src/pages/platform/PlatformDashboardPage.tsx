@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowDownRight,
   ArrowUpRight,
   Building2,
   Calendar,
@@ -33,25 +34,35 @@ import {
   CardTitle,
 } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { LoadingState } from '../../components/ui/LoadingState';
+import { LoadingState, Skeleton } from '../../components/ui/LoadingState';
 import {
   PERMISSION_KEYS,
   hasPlatformPermission,
 } from '../../constants/permissions';
 import { usePlatformAuth } from '../../contexts/platform-auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
-
-
-import {
-  SingleSeriesChart,
-  MultiSeriesLineChart,
-  DonutChart,
-  type ChartPoint,
-} from '../tenant/AnalyticsCharts';
+import type { ChartPoint } from '../tenant/AnalyticsCharts';
 import { platformApi } from '../../api/client';
+
+const SingleSeriesChart = lazy(() =>
+  import('../tenant/AnalyticsCharts').then((m) => ({ default: m.SingleSeriesChart })),
+);
+const MultiSeriesLineChart = lazy(() =>
+  import('../tenant/AnalyticsCharts').then((m) => ({ default: m.MultiSeriesLineChart })),
+);
+const DonutChart = lazy(() =>
+  import('../tenant/AnalyticsCharts').then((m) => ({ default: m.DonutChart })),
+);
+
+interface KpiDelta {
+  value?: number | null;
+  change?: number | null;
+  previous?: number | null;
+}
 
 interface DashboardHistoricalAnalytics {
   permissions?: string[];
+  kpis?: Record<string, KpiDelta>;
   reviews?: {
     trends: ChartPoint[];
     ratingDistribution: ChartPoint[];
@@ -59,13 +70,49 @@ interface DashboardHistoricalAnalytics {
   };
   performance?: {
     available?: boolean;
+    summary?: Record<string, KpiDelta>;
     dailyTrends?: Array<{
       date: string;
       totalImpressions: number;
       searchImpressions: number;
       mapsImpressions: number;
+      websiteClicks?: number;
+      callClicks?: number;
+      directionRequests?: number;
     }>;
   } | null;
+}
+
+function DeltaPill({ delta }: { delta?: KpiDelta | null }) {
+  if (!delta || typeof delta.change !== 'number' || !Number.isFinite(delta.change)) {
+    return null;
+  }
+  const rounded = Math.round(delta.change * 10) / 10;
+  const positive = rounded > 0;
+  const negative = rounded < 0;
+  return (
+    <span
+      title={
+        typeof delta.previous === 'number'
+          ? `Previous period: ${delta.previous.toLocaleString()}`
+          : undefined
+      }
+      className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+        positive
+          ? 'bg-success-bg text-success-ink'
+          : negative
+            ? 'bg-danger-bg text-danger-ink'
+            : 'bg-surface-muted text-muted'
+      }`}
+    >
+      {positive ? (
+        <ArrowUpRight className="h-3 w-3" />
+      ) : negative ? (
+        <ArrowDownRight className="h-3 w-3" />
+      ) : null}
+      {positive ? `+${rounded}%` : `${rounded}%`}
+    </span>
+  );
 }
 
 
@@ -176,6 +223,7 @@ export function PlatformDashboardPage() {
   // Portfolio view modes & server-side pagination
   const [bizViewMode, setBizViewMode] = useState<'grid' | 'list'>('grid');
   const [locViewMode, setLocViewMode] = useState<'grid' | 'list'>('grid');
+  const [visibilityMetric, setVisibilityMetric] = useState<'impressions' | 'actions'>('impressions');
   const [bizPage, setBizPage] = useState(1);
   const [locPage, setLocPage] = useState(1);
 
@@ -473,11 +521,9 @@ export function PlatformDashboardPage() {
 
     const timer = window.setInterval(refresh, 30_000);
 
-    document.addEventListener('visibilitychange', refresh);
 
     return () => {
       window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', refresh);
     };
   }, []);
 
@@ -584,10 +630,10 @@ export function PlatformDashboardPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#17181C] sm:text-2xl">
+          <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
             Multi-Business Command Center
           </h1>
-          <p className="mt-0.5 text-xs text-[#6B7280]">
+          <p className="mt-0.5 text-xs text-muted">
             Centralized visibility across managed businesses, Google accounts,
             GBP locations, review activity, and team access.
           </p>
@@ -708,14 +754,14 @@ export function PlatformDashboardPage() {
         <CardContent className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#6B7280]">
+              <label className="mb-1 block text-[11px] font-medium text-muted">
                 Business
               </label>
               <select
                 value={filterBusinessId}
                 onChange={(e) => handleFilterBusinessChange(e.target.value)}
                 aria-label="Filter by business"
-                className="h-9 w-full rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-border-input bg-surface px-2.5 text-xs text-ink focus:border-primary focus:outline-none"
               >
                 <option value="">All Authorized Businesses</option>
                 {businesses.map((b) => (
@@ -727,7 +773,7 @@ export function PlatformDashboardPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#6B7280]">
+              <label className="mb-1 block text-[11px] font-medium text-muted">
                 Location
               </label>
               <select
@@ -735,7 +781,7 @@ export function PlatformDashboardPage() {
                 onChange={(e) => setFilterLocationId(e.target.value)}
                 aria-label="Filter by location"
                 disabled={!canViewLocations}
-                className="h-9 w-full rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none disabled:bg-[#F7F8FA]"
+                className="h-9 w-full rounded-lg border border-border-input bg-surface px-2.5 text-xs text-ink focus:border-primary focus:outline-none disabled:bg-surface-subtle"
               >
                 <option value="">
                   {filterBusinessId
@@ -754,7 +800,7 @@ export function PlatformDashboardPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#6B7280]">
+              <label className="mb-1 block text-[11px] font-medium text-muted">
                 Business Status
               </label>
               <select
@@ -767,7 +813,7 @@ export function PlatformDashboardPage() {
                   setLocPage(1);
                 }}
                 aria-label="Filter by business status"
-                className="h-9 w-full rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-border-input bg-surface px-2.5 text-xs text-ink focus:border-primary focus:outline-none"
               >
                 <option value="">All Statuses</option>
                 <option value={OrganizationStatus.ACTIVE}>Active</option>
@@ -777,7 +823,7 @@ export function PlatformDashboardPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#6B7280]">
+              <label className="mb-1 block text-[11px] font-medium text-muted">
                 Google Connection
               </label>
               <select
@@ -790,7 +836,7 @@ export function PlatformDashboardPage() {
                   setLocPage(1);
                 }}
                 aria-label="Filter by Google connection status"
-                className="h-9 w-full rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-border-input bg-surface px-2.5 text-xs text-ink focus:border-primary focus:outline-none"
               >
                 <option value="">All Connection States</option>
                 <option value={GoogleConnectionStatus.ACTIVE}>Active</option>
@@ -804,27 +850,27 @@ export function PlatformDashboardPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#6B7280]">
+              <label className="mb-1 block text-[11px] font-medium text-muted">
                 Location Search
               </label>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#9CA3AF]" />
+                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-light" />
                 <input
                   type="text"
                   value={filterLocationSearch}
                   onChange={(e) => setFilterLocationSearch(e.target.value)}
                   placeholder="Name, address, category..."
                   aria-label="Search locations"
-                  className="h-9 w-full rounded-lg border border-[#D1D5DB] bg-white pl-8 pr-2.5 text-xs text-[#17181C] placeholder:text-[#9CA3AF] focus:border-[#5E6AD2] focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-border-input bg-surface pl-8 pr-2.5 text-xs text-ink placeholder:text-muted-light focus:border-primary focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
           {/* Date Range Filter Row */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#ECEEF1] pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-3">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#6B7280]">
+              <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-medium text-muted">
                 <Calendar className="h-3.5 w-3.5" />
                 Activity Range:
               </span>
@@ -840,10 +886,10 @@ export function PlatformDashboardPage() {
                   key={preset.id}
                   type="button"
                   onClick={() => setDatePreset(preset.id)}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={`ui-press rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     datePreset === preset.id
-                      ? 'bg-[#5E6AD2] text-white'
-                      : 'border border-[#D1D5DB] bg-white text-[#374151] hover:bg-[#F7F8FA]'
+                      ? 'bg-primary text-white shadow-[var(--shadow-xs)]'
+                      : 'border border-border bg-surface text-ink-secondary hover:bg-surface-subtle hover:text-ink'
                   }`}
                 >
                   {preset.label}
@@ -858,15 +904,15 @@ export function PlatformDashboardPage() {
                   value={customStartDate}
                   onChange={(e) => setCustomStartDate(e.target.value)}
                   aria-label="Custom start date"
-                  className="h-8 rounded-lg border border-[#D1D5DB] bg-white px-2 text-xs text-[#17181C]"
+                  className="h-8 rounded-lg border border-border-input bg-surface px-2 text-xs text-ink"
                 />
-                <span className="text-xs text-[#6B7280]">to</span>
+                <span className="text-xs text-muted">to</span>
                 <input
                   type="date"
                   value={customEndDate}
                   onChange={(e) => setCustomEndDate(e.target.value)}
                   aria-label="Custom end date"
-                  className="h-8 rounded-lg border border-[#D1D5DB] bg-white px-2 text-xs text-[#17181C]"
+                  className="h-8 rounded-lg border border-border-input bg-surface px-2 text-xs text-ink"
                 />
               </div>
             )}
@@ -892,30 +938,30 @@ export function PlatformDashboardPage() {
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-semibold text-[#17181C]">
+                <h2 className="text-sm font-semibold text-ink">
                   Current Portfolio State
                 </h2>
                 <Badge tone="neutral">Live Snapshots</Badge>
               </div>
-              <span className="text-[11px] text-[#6B7280]">
+              <span className="text-[11px] text-muted">
                 Reflects current database state across authorized businesses
               </span>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Link to="/businesses" className="block transition-transform hover:-translate-y-0.5">
-                <Card className="h-full hover:border-[#5E6AD2]/50">
+              <Link to="/businesses" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+                <Card className="h-full hover:border-primary/50">
                   <CardContent className="pt-5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-[#6B7280]">
+                      <span className="text-xs font-medium text-muted">
                         Authorized Businesses
                       </span>
-                      <Building2 className="h-4 w-4 text-[#5E6AD2]" />
+                      <Building2 className="h-4 w-4 text-primary-ink" />
                     </div>
-                    <p className="mt-2 text-2xl font-semibold text-[#17181C]">
+                    <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">
                       {overview.businesses.total}
                     </p>
-                    <p className="mt-1 text-[11px] text-[#6B7280]">
+                    <p className="mt-1 text-[11px] text-muted">
                       {overview.businesses.active} active ·{' '}
                       {overview.businesses.inactive} inactive
                     </p>
@@ -923,19 +969,19 @@ export function PlatformDashboardPage() {
                 </Card>
               </Link>
 
-              <Link to="/locations" className="block transition-transform hover:-translate-y-0.5">
-                <Card className="h-full hover:border-[#5E6AD2]/50">
+              <Link to="/locations" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+                <Card className="h-full hover:border-primary/50">
                   <CardContent className="pt-5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-[#6B7280]">
+                      <span className="text-xs font-medium text-muted">
                         Connected Locations
                       </span>
-                      <MapPin className="h-4 w-4 text-[#5E6AD2]" />
+                      <MapPin className="h-4 w-4 text-primary-ink" />
                     </div>
-                    <p className="mt-2 text-2xl font-semibold text-[#17181C]">
+                    <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">
                       {overview.locations.total}
                     </p>
-                    <p className="mt-1 text-[11px] text-[#6B7280]">
+                    <p className="mt-1 text-[11px] text-muted">
                       {overview.locations.verified} verified ·{' '}
                       {overview.locations.unverified} unverified
                       {overview.locations.verificationUnknown > 0
@@ -946,26 +992,26 @@ export function PlatformDashboardPage() {
                 </Card>
               </Link>
 
-              <Link to="/google-accounts" className="block transition-transform hover:-translate-y-0.5">
-                <Card className="h-full hover:border-[#5E6AD2]/50">
+              <Link to="/google-accounts" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+                <Card className="h-full hover:border-primary/50">
                   <CardContent className="pt-5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-[#6B7280]">
-                        Google OAuth & Sync
+                      <span className="text-xs font-medium text-muted">
+                        Google OAuth &amp; Sync
                       </span>
-                      <Link2 className="h-4 w-4 text-[#5E6AD2]" />
+                      <Link2 className="h-4 w-4 text-primary-ink" />
                     </div>
-                    <p className="mt-2 text-2xl font-semibold text-[#17181C]">
+                    <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">
                       {overview.googleAccounts.connectionsActive}
-                      <span className="text-sm font-normal text-[#6B7280]">
+                      <span className="text-sm font-normal text-muted">
                         {' '}
                         / {overview.googleAccounts.connectionsTotal} active
                       </span>
                     </p>
-                    <p className="mt-1 text-[11px] text-[#6B7280]">
+                    <p className="mt-1 text-[11px] text-muted">
                       {overview.googleAccounts.total} GBP accounts ·{' '}
                       {overview.googleAccounts.connectionsReauthRequired > 0 ? (
-                        <span className="font-medium text-[#B45309]">
+                        <span className="font-medium text-warning-ink">
                           {overview.googleAccounts.connectionsReauthRequired}{' '}
                           reauth required
                         </span>
@@ -977,26 +1023,26 @@ export function PlatformDashboardPage() {
                 </Card>
               </Link>
 
-              <Link to="/reviews" className="block transition-transform hover:-translate-y-0.5">
-                <Card className="h-full hover:border-[#5E6AD2]/50">
+              <Link to="/reviews" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+                <Card className="h-full hover:border-primary/50">
                   <CardContent className="pt-5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-[#6B7280]">
-                        All-Time Reviews & Rating
+                      <span className="text-xs font-medium text-muted">
+                        All-Time Reviews &amp; Rating
                       </span>
-                      <Star className="h-4 w-4 text-[#D97706]" />
+                      <Star className="h-4 w-4 text-warning-ink" />
                     </div>
                     <div className="mt-2 flex items-baseline gap-2">
-                      <p className="text-2xl font-semibold text-[#17181C]">
+                      <p className="text-2xl font-semibold tabular-nums text-ink">
                         {overview.reviews.averageRating !== null
                           ? overview.reviews.averageRating.toFixed(1)
                           : '—'}
                       </p>
-                      <span className="text-xs text-[#6B7280]">
+                      <span className="text-xs text-muted tabular-nums">
                         ({overview.reviews.total.toLocaleString()} total)
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] text-[#6B7280]">
+                    <p className="mt-1 text-[11px] text-muted">
                       {overview.reviews.pendingReplies} pending replies ·{' '}
                       {overview.reviews.repliedCount} replied
                     </p>
@@ -1010,8 +1056,8 @@ export function PlatformDashboardPage() {
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-semibold text-[#17181C]">
-                  Date-Filtered Activity & GBP Performance
+                <h2 className="text-sm font-semibold text-ink">
+                  Date-Filtered Activity &amp; GBP Performance
                 </h2>
                 <Badge tone="info">
                   {overview.performance.dateRange.startDate} →{' '}
@@ -1019,7 +1065,7 @@ export function PlatformDashboardPage() {
                 </Badge>
               </div>
               {!overview.performance.metricsAvailable && (
-                <span className="text-[11px] text-[#B45309]">
+                <span className="text-[11px] text-warning-ink">
                   No synced GBP Performance rows in this range (shown honestly
                   as Unavailable)
                 </span>
@@ -1027,19 +1073,22 @@ export function PlatformDashboardPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              <Link to="/reviews" className="block transition-transform hover:-translate-y-0.5">
-                <Card className="h-full hover:border-[#5E6AD2]/50">
+              <Link to="/reviews" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+                <Card className="h-full hover:border-primary/50">
                   <CardContent className="pt-5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-[#6B7280]">
+                      <span className="text-xs font-medium text-muted">
                         Reviews in Range
                       </span>
-                      <MessageSquareText className="h-4 w-4 text-[#5E6AD2]" />
+                      <MessageSquareText className="h-4 w-4 text-primary-ink" />
                     </div>
-                    <p className="mt-2 text-2xl font-semibold text-[#17181C]">
-                      {overview.dateFilteredReviews.total.toLocaleString()}
-                    </p>
-                    <p className="mt-1 text-[11px] text-[#6B7280]">
+                    <div className="mt-2 flex items-baseline justify-between gap-2">
+                      <p className="text-2xl font-semibold tabular-nums text-ink">
+                        {overview.dateFilteredReviews.total.toLocaleString()}
+                      </p>
+                      <DeltaPill delta={historical?.kpis?.totalReviews ?? historical?.kpis?.newReviews} />
+                    </div>
+                    <p className="mt-1 text-[11px] text-muted">
                       {overview.dateFilteredReviews.pendingReplies} pending · avg{' '}
                       {overview.dateFilteredReviews.averageRating !== null
                         ? overview.dateFilteredReviews.averageRating.toFixed(1)
@@ -1049,119 +1098,135 @@ export function PlatformDashboardPage() {
                 </Card>
               </Link>
 
-              <Link to={analyticsLinkTo} className="block transition-transform hover:-translate-y-0.5">
-                <Card className="h-full hover:border-[#5E6AD2]/50">
+              <Link to={analyticsLinkTo} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+                <Card className="h-full hover:border-primary/50">
                   <CardContent className="pt-5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-[#6B7280]">
+                      <span className="text-xs font-medium text-muted">
                         Website Clicks
                       </span>
-                      <Globe className="h-4 w-4 text-[#5E6AD2]" />
+                      <Globe className="h-4 w-4 text-primary-ink" />
                     </div>
-                    <p
-                      className={`mt-2 font-semibold ${
-                        overview.performance.metricsAvailable &&
-                        overview.performance.websiteClicks !== null
-                          ? 'text-2xl text-[#17181C]'
-                          : 'text-base text-[#6B7280]'
-                      }`}
-                    >
-                      {formatMetricNumber(
-                        overview.performance.metricsAvailable,
-                        overview.performance.websiteClicks,
-                      )}
-                    </p>
-                    <p className="mt-1 text-[11px] text-[#6B7280]">
+                    <div className="mt-2 flex items-baseline justify-between gap-2">
+                      <p
+                        className={`font-semibold tabular-nums ${
+                          overview.performance.metricsAvailable &&
+                          overview.performance.websiteClicks !== null
+                            ? 'text-2xl text-ink'
+                            : 'text-base text-muted'
+                        }`}
+                      >
+                        {formatMetricNumber(
+                          overview.performance.metricsAvailable,
+                          overview.performance.websiteClicks,
+                        )}
+                      </p>
+                      <DeltaPill delta={historicalPerformance?.summary?.websiteClicks} />
+                    </div>
+                    <p className="mt-1 text-[11px] text-muted">
                       GBP website click actions
                     </p>
                   </CardContent>
                 </Card>
               </Link>
 
-              <Link to={analyticsLinkTo} className="block transition-transform hover:-translate-y-0.5">
-                <Card className="h-full hover:border-[#5E6AD2]/50">
+              <Link to={analyticsLinkTo} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+                <Card className="h-full hover:border-primary/50">
                   <CardContent className="pt-5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-[#6B7280]">
+                      <span className="text-xs font-medium text-muted">
                         Phone Calls
                       </span>
-                      <PhoneCall className="h-4 w-4 text-[#5E6AD2]" />
+                      <PhoneCall className="h-4 w-4 text-primary-ink" />
                     </div>
-                    <p
-                      className={`mt-2 font-semibold ${
-                        overview.performance.metricsAvailable &&
-                        overview.performance.phoneCalls !== null
-                          ? 'text-2xl text-[#17181C]'
-                          : 'text-base text-[#6B7280]'
-                      }`}
-                    >
-                      {formatMetricNumber(
-                        overview.performance.metricsAvailable,
-                        overview.performance.phoneCalls,
-                      )}
-                    </p>
-                    <p className="mt-1 text-[11px] text-[#6B7280]">
+                    <div className="mt-2 flex items-baseline justify-between gap-2">
+                      <p
+                        className={`font-semibold tabular-nums ${
+                          overview.performance.metricsAvailable &&
+                          overview.performance.phoneCalls !== null
+                            ? 'text-2xl text-ink'
+                            : 'text-base text-muted'
+                        }`}
+                      >
+                        {formatMetricNumber(
+                          overview.performance.metricsAvailable,
+                          overview.performance.phoneCalls,
+                        )}
+                      </p>
+                      <DeltaPill delta={historicalPerformance?.summary?.callClicks} />
+                    </div>
+                    <p className="mt-1 text-[11px] text-muted">
                       GBP click-to-call actions
                     </p>
                   </CardContent>
                 </Card>
               </Link>
 
-              <Card>
-                <CardContent className="pt-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#6B7280]">
-                      Direction Requests
-                    </span>
-                    <Navigation className="h-4 w-4 text-[#5E6AD2]" />
-                  </div>
-                  <p
-                    className={`mt-2 font-semibold ${
-                      overview.performance.metricsAvailable &&
-                      overview.performance.directionRequests !== null
-                        ? 'text-2xl text-[#17181C]'
-                        : 'text-base text-[#6B7280]'
-                    }`}
-                  >
-                    {formatMetricNumber(
-                      overview.performance.metricsAvailable,
-                      overview.performance.directionRequests,
-                    )}
-                  </p>
-                  <p className="mt-1 text-[11px] text-[#6B7280]">
-                    Maps directions requested
-                  </p>
-                </CardContent>
-              </Card>
+              <Link to={analyticsLinkTo} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+                <Card className="h-full hover:border-primary/50">
+                  <CardContent className="pt-5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-muted">
+                        Direction Requests
+                      </span>
+                      <Navigation className="h-4 w-4 text-primary-ink" />
+                    </div>
+                    <div className="mt-2 flex items-baseline justify-between gap-2">
+                      <p
+                        className={`font-semibold tabular-nums ${
+                          overview.performance.metricsAvailable &&
+                          overview.performance.directionRequests !== null
+                            ? 'text-2xl text-ink'
+                            : 'text-base text-muted'
+                        }`}
+                      >
+                        {formatMetricNumber(
+                          overview.performance.metricsAvailable,
+                          overview.performance.directionRequests,
+                        )}
+                      </p>
+                      <DeltaPill delta={historicalPerformance?.summary?.directionRequests} />
+                    </div>
+                    <p className="mt-1 text-[11px] text-muted">
+                      Maps directions requested
+                    </p>
+                  </CardContent>
+                </Card>
+              </Link>
 
-              <Card>
-                <CardContent className="pt-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#6B7280]">
-                      Bookings
-                    </span>
-                    <CalendarCheck className="h-4 w-4 text-[#5E6AD2]" />
-                  </div>
-                  <p
-                    className={`mt-2 font-semibold ${
-                      overview.performance.bookingsAvailable &&
-                      overview.performance.bookings !== null
-                        ? 'text-2xl text-[#17181C]'
-                        : 'text-base text-[#6B7280]'
-                    }`}
-                  >
-                    {formatMetricNumber(
-                      overview.performance.bookingsAvailable,
-                      overview.performance.bookings,
-                    )}
-                  </p>
-                  <p className="mt-1 text-[11px] text-[#6B7280]">
-                    {overview.performance.bookingsAvailable
-                      ? 'Synced GBP booking actions'
-                      : 'No booking telemetry synced'}
-                  </p>
-                </CardContent>
-              </Card>
+              <Link to={analyticsLinkTo} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+                <Card className="h-full hover:border-primary/50">
+                  <CardContent className="pt-5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-muted">
+                        Bookings
+                      </span>
+                      <CalendarCheck className="h-4 w-4 text-primary-ink" />
+                    </div>
+                    <div className="mt-2 flex items-baseline justify-between gap-2">
+                      <p
+                        className={`font-semibold tabular-nums ${
+                          overview.performance.bookingsAvailable &&
+                          overview.performance.bookings !== null
+                            ? 'text-2xl text-ink'
+                            : 'text-base text-muted'
+                        }`}
+                      >
+                        {formatMetricNumber(
+                          overview.performance.bookingsAvailable,
+                          overview.performance.bookings,
+                        )}
+                      </p>
+                      <DeltaPill delta={historicalPerformance?.summary?.bookings} />
+                    </div>
+                    <p className="mt-1 text-[11px] text-muted">
+                      {overview.performance.bookingsAvailable
+                        ? 'Synced GBP booking actions'
+                        : 'No booking telemetry synced'}
+                    </p>
+                  </CardContent>
+                </Card>
+              </Link>
             </div>
           </div>
 
@@ -1170,16 +1235,16 @@ export function PlatformDashboardPage() {
           <section className="min-w-0 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-[#17181C]">
+                <h2 className="text-base font-semibold text-ink">
                   Dashboard Performance Insights
                 </h2>
-                <p className="mt-1 text-xs text-[#6B7280]">
+                <p className="mt-1 text-xs text-muted">
                   Interactive insights from your connected businesses.
                 </p>
               </div>
               <Link
                 to={analyticsLinkTo}
-                className="text-xs font-medium text-[#5E6AD2] hover:underline"
+                className="text-xs font-medium text-primary-ink hover:underline"
               >
                 View detailed analytics →
               </Link>
@@ -1194,37 +1259,41 @@ export function PlatformDashboardPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="min-w-0">
-                  <SingleSeriesChart
-                    height={280}
-                    barColor="#5E6AD2"
-                    rows={[
-                      {
-                        name: 'Website',
-                        value: overview.performance.metricsAvailable
-                          ? overview.performance.websiteClicks : null,
-                      },
-                      {
-                        name: 'Calls',
-                        value: overview.performance.metricsAvailable
-                          ? overview.performance.phoneCalls : null,
-                      },
-                      {
-                        name: 'Directions',
-                        value: overview.performance.metricsAvailable
-                          ? overview.performance.directionRequests : null,
-                      },
-                      {
-                        name: 'Bookings',
-                        value: overview.performance.bookingsAvailable
-                          ? overview.performance.bookings : null,
-                      },
-                    ].filter(
-                      (row): row is { name: string; value: number } =>
-                        typeof row.value === 'number' &&
-                        Number.isFinite(row.value)
-                    )}
-                    emptyLabel="No synced performance data for this period."
-                  />
+                  <Suspense fallback={<Skeleton className="h-[280px] w-full" />}>
+                    <SingleSeriesChart
+                      height={280}
+                      barColor="var(--chart-brand)"
+                      allowTypeToggle
+                      seriesLabel="Actions"
+                      rows={[
+                        {
+                          name: 'Website',
+                          value: overview.performance.metricsAvailable
+                            ? overview.performance.websiteClicks : null,
+                        },
+                        {
+                          name: 'Calls',
+                          value: overview.performance.metricsAvailable
+                            ? overview.performance.phoneCalls : null,
+                        },
+                        {
+                          name: 'Directions',
+                          value: overview.performance.metricsAvailable
+                            ? overview.performance.directionRequests : null,
+                        },
+                        {
+                          name: 'Bookings',
+                          value: overview.performance.bookingsAvailable
+                            ? overview.performance.bookings : null,
+                        },
+                      ].filter(
+                        (row): row is { name: string; value: number } =>
+                          typeof row.value === 'number' &&
+                          Number.isFinite(row.value)
+                      )}
+                      emptyLabel="No synced performance data for this period."
+                    />
+                  </Suspense>
                 </CardContent>
               </Card>
 
@@ -1236,14 +1305,17 @@ export function PlatformDashboardPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="min-w-0">
-                  <SingleSeriesChart
-                    height={280}
-                    barColor="#0D9488"
-                    rows={[
-                      { name: 'Replied', value: overview.reviews.repliedCount },
-                      { name: 'Pending', value: overview.reviews.pendingReplies },
-                    ]}
-                  />
+                  <Suspense fallback={<Skeleton className="h-[280px] w-full" />}>
+                    <SingleSeriesChart
+                      height={280}
+                      barColor="var(--chart-teal)"
+                      seriesLabel="Reviews"
+                      rows={[
+                        { name: 'Replied', value: overview.reviews.repliedCount },
+                        { name: 'Pending', value: overview.reviews.pendingReplies },
+                      ]}
+                    />
+                  </Suspense>
                 </CardContent>
               </Card>
 
@@ -1256,14 +1328,17 @@ export function PlatformDashboardPage() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="min-w-0">
-                    <SingleSeriesChart
-                      height={250}
-                      barColor="#6366F1"
-                      rows={[
-                        { name: 'Active', value: overview.businesses.active },
-                        { name: 'Inactive', value: overview.businesses.inactive },
-                      ]}
-                    />
+                    <Suspense fallback={<Skeleton className="h-[250px] w-full" />}>
+                      <SingleSeriesChart
+                        height={250}
+                        barColor="var(--chart-indigo)"
+                        seriesLabel="Businesses"
+                        rows={[
+                          { name: 'Active', value: overview.businesses.active },
+                          { name: 'Inactive', value: overview.businesses.inactive },
+                        ]}
+                      />
+                    </Suspense>
                   </CardContent>
                 </Card>
               )}
@@ -1274,10 +1349,10 @@ export function PlatformDashboardPage() {
           {historicalFiltersSupported && (
             <section className="min-w-0 space-y-4">
               <div>
-                <h2 className="text-base font-semibold text-[#17181C]">
+                <h2 className="text-base font-semibold text-ink">
                   Growth &amp; Reputation Analytics
                 </h2>
-                <p className="mt-1 text-xs text-[#6B7280]">
+                <p className="mt-1 text-xs text-muted">
                   Historical insights from synchronized Google data.
                 </p>
               </div>
@@ -1298,23 +1373,64 @@ export function PlatformDashboardPage() {
                   {historicalPerformance && (
                     <>
                       <Card className="min-w-0 overflow-hidden xl:col-span-2">
-                        <CardHeader>
-                          <CardTitle>Google Visibility Trend</CardTitle>
-                          <CardDescription>
-                            Daily profile impressions across Search and Maps
-                          </CardDescription>
+                        <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <CardTitle>Google Visibility &amp; Actions Trend</CardTitle>
+                            <CardDescription>
+                              Daily synchronized Google Business Profile performance
+                            </CardDescription>
+                          </div>
+                          <div
+                            role="group"
+                            aria-label="Visibility metric set"
+                            className="inline-flex items-center rounded-[7px] border border-border bg-surface-subtle p-0.5"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setVisibilityMetric('impressions')}
+                              className={`rounded-[5px] px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                                visibilityMetric === 'impressions'
+                                  ? 'bg-surface text-ink shadow-[var(--shadow-xs)]'
+                                  : 'text-muted hover:text-ink'
+                              }`}
+                            >
+                              Impressions
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setVisibilityMetric('actions')}
+                              className={`rounded-[5px] px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                                visibilityMetric === 'actions'
+                                  ? 'bg-surface text-ink shadow-[var(--shadow-xs)]'
+                                  : 'text-muted hover:text-ink'
+                              }`}
+                            >
+                              Customer Actions
+                            </button>
+                          </div>
                         </CardHeader>
                         <CardContent className="min-w-0">
-                          <MultiSeriesLineChart
-                            rows={historicalRows}
-                            xKey="date"
-                            height={310}
-                            series={[
-                              { key: 'totalImpressions', label: 'Total', color: '#5E6AD2' },
-                              { key: 'searchImpressions', label: 'Search', color: '#2563EB' },
-                              { key: 'mapsImpressions', label: 'Maps', color: '#0D9488' },
-                            ]}
-                          />
+                          <Suspense fallback={<Skeleton className="h-[310px] w-full" />}>
+                            <MultiSeriesLineChart
+                              rows={historicalRows}
+                              xKey="date"
+                              height={310}
+                              kind="area"
+                              series={
+                                visibilityMetric === 'actions'
+                                  ? [
+                                      { key: 'websiteClicks', label: 'Website', color: 'var(--chart-brand)' },
+                                      { key: 'callClicks', label: 'Calls', color: 'var(--chart-blue)' },
+                                      { key: 'directionRequests', label: 'Directions', color: 'var(--chart-teal)' },
+                                    ]
+                                  : [
+                                      { key: 'totalImpressions', label: 'Total', color: 'var(--chart-brand)' },
+                                      { key: 'searchImpressions', label: 'Search', color: 'var(--chart-blue)' },
+                                      { key: 'mapsImpressions', label: 'Maps', color: 'var(--chart-teal)' },
+                                    ]
+                              }
+                            />
+                          </Suspense>
                         </CardContent>
                       </Card>
 
@@ -1324,7 +1440,9 @@ export function PlatformDashboardPage() {
                           <CardDescription>Google Search vs Google Maps</CardDescription>
                         </CardHeader>
                         <CardContent className="min-w-0">
-                          <DonutChart rows={trafficSources} />
+                          <Suspense fallback={<Skeleton className="h-[280px] w-full" />}>
+                            <DonutChart rows={trafficSources} />
+                          </Suspense>
                         </CardContent>
                       </Card>
                     </>
@@ -1338,11 +1456,14 @@ export function PlatformDashboardPage() {
                           <CardDescription>Customer ratings in selected period</CardDescription>
                         </CardHeader>
                         <CardContent className="min-w-0">
-                          <SingleSeriesChart
-                            rows={historical.reviews.ratingDistribution ?? []}
-                            height={280}
-                            barColor="#F59E0B"
-                          />
+                          <Suspense fallback={<Skeleton className="h-[280px] w-full" />}>
+                            <SingleSeriesChart
+                              rows={historical.reviews.ratingDistribution ?? []}
+                              height={280}
+                              barColor="var(--chart-amber)"
+                              seriesLabel="Reviews"
+                            />
+                          </Suspense>
                         </CardContent>
                       </Card>
 
@@ -1352,7 +1473,9 @@ export function PlatformDashboardPage() {
                           <CardDescription>Analyzed customer feedback</CardDescription>
                         </CardHeader>
                         <CardContent className="min-w-0">
-                          <DonutChart rows={historical.reviews.sentiment ?? []} />
+                          <Suspense fallback={<Skeleton className="h-[280px] w-full" />}>
+                            <DonutChart rows={historical.reviews.sentiment ?? []} />
+                          </Suspense>
                         </CardContent>
                       </Card>
 
@@ -1362,12 +1485,16 @@ export function PlatformDashboardPage() {
                           <CardDescription>Review activity over time</CardDescription>
                         </CardHeader>
                         <CardContent className="min-w-0">
-                          <SingleSeriesChart
-                            rows={historical.reviews.trends ?? []}
-                            kind="line"
-                            height={280}
-                            barColor="#0D9488"
-                          />
+                          <Suspense fallback={<Skeleton className="h-[280px] w-full" />}>
+                            <SingleSeriesChart
+                              rows={historical.reviews.trends ?? []}
+                              kind="area"
+                              allowTypeToggle
+                              height={280}
+                              barColor="var(--chart-teal)"
+                              seriesLabel="Reviews"
+                            />
+                          </Suspense>
                         </CardContent>
                       </Card>
                     </>
@@ -1389,15 +1516,15 @@ export function PlatformDashboardPage() {
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="inline-flex rounded-lg border border-[#D1D5DB] bg-white p-0.5">
+                  <div className="inline-flex rounded-lg border border-border bg-surface-subtle p-0.5">
                     <button
                       type="button"
                       onClick={() => setBizViewMode('grid')}
                       aria-label="Business portfolio grid view"
-                      className={`rounded-md p-1.5 ${
+                      className={`rounded-md p-1.5 transition-colors cursor-pointer ${
                         bizViewMode === 'grid'
-                          ? 'bg-[#5E6AD2] text-white'
-                          : 'text-[#6B7280] hover:text-[#17181C]'
+                          ? 'bg-primary text-white shadow-[var(--shadow-xs)]'
+                          : 'text-muted hover:text-ink'
                       }`}
                     >
                       <LayoutGrid className="h-3.5 w-3.5" />
@@ -1406,10 +1533,10 @@ export function PlatformDashboardPage() {
                       type="button"
                       onClick={() => setBizViewMode('list')}
                       aria-label="Business portfolio list view"
-                      className={`rounded-md p-1.5 ${
+                      className={`rounded-md p-1.5 transition-colors cursor-pointer ${
                         bizViewMode === 'list'
-                          ? 'bg-[#5E6AD2] text-white'
-                          : 'text-[#6B7280] hover:text-[#17181C]'
+                          ? 'bg-primary text-white shadow-[var(--shadow-xs)]'
+                          : 'text-muted hover:text-ink'
                       }`}
                     >
                       <List className="h-3.5 w-3.5" />
@@ -1438,15 +1565,15 @@ export function PlatformDashboardPage() {
                       return (
                         <div
                           key={biz.id}
-                          className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-4"
+                          className="flex flex-col justify-between rounded-xl border border-border bg-surface-subtle p-4"
                         >
                           <div className="space-y-3">
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
-                                <h3 className="truncate text-sm font-semibold text-[#17181C]">
+                                <h3 className="truncate text-sm font-semibold text-ink">
                                   {biz.name}
                                 </h3>
-                                <p className="truncate text-[11px] text-[#6B7280]">
+                                <p className="truncate text-[11px] text-muted">
                                   {biz.category ?? biz.type}
                                   {biz.city ? ` · ${biz.city}` : ''}
                                 </p>
@@ -1457,24 +1584,24 @@ export function PlatformDashboardPage() {
                             </div>
 
                             <div className="grid grid-cols-2 gap-2 text-xs">
-                              <div className="rounded-lg border border-[#ECEEF1] bg-white p-2">
-                                <p className="text-[10px] text-[#6B7280]">
+                              <div className="rounded-lg border border-border-subtle bg-surface p-2">
+                                <p className="text-[10px] text-muted">
                                   Locations
                                 </p>
-                                <p className="mt-0.5 font-semibold text-[#17181C]">
+                                <p className="mt-0.5 font-semibold tabular-nums text-ink">
                                   {summary?.locationsCount ??
                                     biz._count.locations}{' '}
-                                  <span className="text-[10px] font-normal text-[#6B7280]">
+                                  <span className="text-[10px] font-normal text-muted">
                                     ({summary?.verifiedLocationsCount ?? 0}{' '}
                                     verified)
                                   </span>
                                 </p>
                               </div>
-                              <div className="rounded-lg border border-[#ECEEF1] bg-white p-2">
-                                <p className="text-[10px] text-[#6B7280]">
-                                  Reviews & Avg
+                              <div className="rounded-lg border border-border-subtle bg-surface p-2">
+                                <p className="text-[10px] text-muted">
+                                  Reviews &amp; Avg
                                 </p>
-                                <p className="mt-0.5 font-semibold text-[#17181C]">
+                                <p className="mt-0.5 font-semibold tabular-nums text-ink">
                                   {summary?.totalReviews ??
                                     biz._count.reviews ??
                                     0}{' '}
@@ -1489,15 +1616,15 @@ export function PlatformDashboardPage() {
 
                             <div className="space-y-1.5 text-[11px]">
                               <div className="flex items-center justify-between">
-                                <span className="text-[#6B7280]">
+                                <span className="text-muted">
                                   Pending Replies:
                                 </span>
-                                <span className="font-semibold text-[#17181C]">
+                                <span className="font-semibold tabular-nums text-ink">
                                   {summary?.pendingReplies ?? 0}
                                 </span>
                               </div>
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-[#6B7280]">
+                                <span className="text-muted">
                                   Google Account:
                                 </span>
                                 <Badge tone={connectionStatusTone(connStatus)}>
@@ -1505,10 +1632,10 @@ export function PlatformDashboardPage() {
                                 </Badge>
                               </div>
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-[#6B7280]">
+                                <span className="text-muted">
                                   Last Sync:
                                 </span>
-                                <span className="truncate text-[#374151]">
+                                <span className="truncate text-ink-secondary">
                                   {formatSyncTimestamp(
                                     summary?.lastSyncedAt ?? null,
                                   )}
@@ -1517,7 +1644,7 @@ export function PlatformDashboardPage() {
                             </div>
 
                             {summary?.syncError && (
-                              <div className="flex items-start gap-1.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-2 text-[11px] text-[#92400E]">
+                              <div className="flex items-start gap-1.5 rounded-lg border border-warning-border bg-warning-bg px-2.5 py-2 text-[11px] text-warning-ink">
                                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                                 <span className="line-clamp-2">
                                   {summary.syncError}
@@ -1526,7 +1653,7 @@ export function PlatformDashboardPage() {
                             )}
                           </div>
 
-                          <div className="mt-4 pt-3 border-t border-[#ECEEF1]">
+                          <div className="mt-4 pt-3 border-t border-border-subtle">
                             <Button
                               variant="secondary"
                               size="sm"
@@ -1545,7 +1672,7 @@ export function PlatformDashboardPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
+                        <tr className="border-b border-border-subtle text-[11px] uppercase tracking-wider text-muted">
                           <th className="py-2 pr-3 font-semibold">Business</th>
                           <th className="py-2 pr-3 font-semibold">Status</th>
                           <th className="py-2 pr-3 font-semibold">Locations</th>
@@ -1557,19 +1684,19 @@ export function PlatformDashboardPage() {
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#ECEEF1]">
+                      <tbody className="divide-y divide-border-subtle">
                         {bizItems.map((biz) => {
                           const s = biz.portfolioSummary;
                           const connStatus =
                             s?.googleConnectionSummary.latestStatus ?? null;
                           return (
-                            <tr key={biz.id}>
+                            <tr key={biz.id} className="hover:bg-surface-subtle/60">
                               <td className="py-2.5 pr-3">
-                                <p className="font-semibold text-[#17181C]">
+                                <p className="font-semibold text-ink">
                                   {biz.name}
                                 </p>
                                 {s?.syncError && (
-                                  <p className="mt-0.5 text-[11px] text-[#B45309]">
+                                  <p className="mt-0.5 text-[11px] text-warning-ink">
                                     Sync issue: {s.syncError}
                                   </p>
                                 )}
@@ -1579,7 +1706,7 @@ export function PlatformDashboardPage() {
                                   {biz.status}
                                 </Badge>
                               </td>
-                              <td className="py-2.5 pr-3 text-[#374151]">
+                              <td className="py-2.5 pr-3 tabular-nums text-ink-secondary">
                                 {s?.locationsCount ?? biz._count.locations}
                               </td>
                               <td className="py-2.5 pr-3">
@@ -1587,11 +1714,11 @@ export function PlatformDashboardPage() {
                                   {connStatus ?? 'NOT_CONNECTED'}
                                 </Badge>
                               </td>
-                              <td className="py-2.5 pr-3 text-[#374151]">
+                              <td className="py-2.5 pr-3 tabular-nums text-ink-secondary">
                                 {s?.totalReviews ?? 0} ({s?.pendingReplies ?? 0}{' '}
                                 pending)
                               </td>
-                              <td className="py-2.5 pr-3 text-[#6B7280]">
+                              <td className="py-2.5 pr-3 text-muted">
                                 {formatSyncTimestamp(s?.lastSyncedAt ?? null)}
                               </td>
                               <td className="py-2.5 text-right">
@@ -1614,8 +1741,8 @@ export function PlatformDashboardPage() {
                 )}
 
                 {bizMeta && bizMeta.totalPages > 1 && (
-                  <div className="flex items-center justify-between border-t border-[#ECEEF1] pt-3 text-xs">
-                    <span className="text-[#6B7280]">
+                  <div className="flex items-center justify-between border-t border-border-subtle pt-3 text-xs">
+                    <span className="text-muted tabular-nums">
                       Page {bizMeta.page} of {bizMeta.totalPages} (
                       {bizMeta.total} businesses)
                     </span>
@@ -1654,15 +1781,15 @@ export function PlatformDashboardPage() {
                     businesses ({locMeta?.total ?? locItems.length} total).
                   </CardDescription>
                 </div>
-                <div className="inline-flex rounded-lg border border-[#D1D5DB] bg-white p-0.5">
+                <div className="inline-flex rounded-lg border border-border bg-surface-subtle p-0.5">
                   <button
                     type="button"
                     onClick={() => setLocViewMode('grid')}
                     aria-label="Location portfolio grid view"
-                    className={`rounded-md p-1.5 ${
+                    className={`rounded-md p-1.5 transition-colors cursor-pointer ${
                       locViewMode === 'grid'
-                        ? 'bg-[#5E6AD2] text-white'
-                        : 'text-[#6B7280] hover:text-[#17181C]'
+                        ? 'bg-primary text-white shadow-[var(--shadow-xs)]'
+                        : 'text-muted hover:text-ink'
                     }`}
                   >
                     <LayoutGrid className="h-3.5 w-3.5" />
@@ -1671,10 +1798,10 @@ export function PlatformDashboardPage() {
                     type="button"
                     onClick={() => setLocViewMode('list')}
                     aria-label="Location portfolio list view"
-                    className={`rounded-md p-1.5 ${
+                    className={`rounded-md p-1.5 transition-colors cursor-pointer ${
                       locViewMode === 'list'
-                        ? 'bg-[#5E6AD2] text-white'
-                        : 'text-[#6B7280] hover:text-[#17181C]'
+                        ? 'bg-primary text-white shadow-[var(--shadow-xs)]'
+                        : 'text-muted hover:text-ink'
                     }`}
                   >
                     <List className="h-3.5 w-3.5" />
@@ -1698,15 +1825,15 @@ export function PlatformDashboardPage() {
                     {locItems.map((loc) => (
                       <div
                         key={loc.id}
-                        className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-4"
+                        className="flex flex-col justify-between rounded-xl border border-border bg-surface-subtle p-4"
                       >
                         <div className="space-y-2.5">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <h3 className="truncate text-sm font-semibold text-[#17181C]">
+                              <h3 className="truncate text-sm font-semibold text-ink">
                                 {loc.name}
                               </h3>
-                              <p className="truncate text-[11px] font-medium text-[#5E6AD2]">
+                              <p className="truncate text-[11px] font-medium text-primary-ink">
                                 {loc.organization?.name ?? 'Business'}
                               </p>
                             </div>
@@ -1717,28 +1844,28 @@ export function PlatformDashboardPage() {
                             </Badge>
                           </div>
 
-                          <p className="line-clamp-2 text-[11px] text-[#6B7280]">
+                          <p className="line-clamp-2 text-[11px] text-muted">
                             {loc.address ?? 'No address stored'}
                           </p>
 
                           <div className="flex flex-wrap items-center gap-2 text-xs">
-                            <span className="inline-flex items-center gap-1 rounded bg-white px-2 py-1 font-medium text-[#17181C] border border-[#ECEEF1]">
-                              <Star className="h-3 w-3 text-[#D97706]" />
+                            <span className="inline-flex items-center gap-1 rounded bg-surface px-2 py-1 font-medium text-ink border border-border-subtle tabular-nums">
+                              <Star className="h-3 w-3 text-warning-ink" />
                               {loc.averageRating !== null
                                 ? loc.averageRating.toFixed(1)
                                 : '—'}
                             </span>
-                            <span className="rounded bg-white px-2 py-1 text-[#374151] border border-[#ECEEF1]">
+                            <span className="rounded bg-surface px-2 py-1 text-ink-secondary border border-border-subtle tabular-nums">
                               {loc.reviewCount} reviews
                             </span>
-                            <span className="rounded bg-white px-2 py-1 text-[#B45309] border border-[#ECEEF1]">
+                            <span className="rounded bg-surface px-2 py-1 text-warning-ink border border-border-subtle tabular-nums">
                               {loc.pendingReplies} pending
                             </span>
                           </div>
 
                           <div className="space-y-1 text-[11px]">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[#6B7280]">Connection:</span>
+                              <span className="text-muted">Connection:</span>
                               <Badge
                                 tone={connectionStatusTone(loc.connectionStatus)}
                               >
@@ -1746,15 +1873,15 @@ export function PlatformDashboardPage() {
                               </Badge>
                             </div>
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[#6B7280]">Last Sync:</span>
-                              <span className="truncate text-[#374151]">
+                              <span className="text-muted">Last Sync:</span>
+                              <span className="truncate text-ink-secondary">
                                 {formatSyncTimestamp(loc.lastSyncedAt)}
                               </span>
                             </div>
                           </div>
 
                           {loc.syncError && (
-                            <div className="flex items-start gap-1.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1.5 text-[11px] text-[#92400E]">
+                            <div className="flex items-start gap-1.5 rounded-lg border border-warning-border bg-warning-bg px-2.5 py-1.5 text-[11px] text-warning-ink">
                               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                               <span className="line-clamp-2">
                                 {loc.syncError}
@@ -1763,7 +1890,7 @@ export function PlatformDashboardPage() {
                           )}
                         </div>
 
-                        <div className="mt-4 pt-3 border-t border-[#ECEEF1]">
+                        <div className="mt-4 pt-3 border-t border-border-subtle">
                           <Button
                             variant="secondary"
                             size="sm"
@@ -1781,7 +1908,7 @@ export function PlatformDashboardPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
+                        <tr className="border-b border-border-subtle text-[11px] uppercase tracking-wider text-muted">
                           <th className="py-2 pr-3 font-semibold">Location</th>
                           <th className="py-2 pr-3 font-semibold">Business</th>
                           <th className="py-2 pr-3 font-semibold">
@@ -1798,18 +1925,18 @@ export function PlatformDashboardPage() {
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#ECEEF1]">
+                      <tbody className="divide-y divide-border-subtle">
                         {locItems.map((loc) => (
-                          <tr key={loc.id}>
+                          <tr key={loc.id} className="hover:bg-surface-subtle/60">
                             <td className="py-2.5 pr-3">
-                              <p className="font-semibold text-[#17181C]">
+                              <p className="font-semibold text-ink">
                                 {loc.name}
                               </p>
-                              <p className="text-[11px] text-[#6B7280]">
+                              <p className="text-[11px] text-muted">
                                 {loc.address ?? '—'}
                               </p>
                             </td>
-                            <td className="py-2.5 pr-3 text-[#374151]">
+                            <td className="py-2.5 pr-3 text-ink-secondary">
                               {loc.organization?.name ?? '—'}
                             </td>
                             <td className="py-2.5 pr-3">
@@ -1819,7 +1946,7 @@ export function PlatformDashboardPage() {
                                 {loc.verificationStatus}
                               </Badge>
                             </td>
-                            <td className="py-2.5 pr-3 text-[#374151]">
+                            <td className="py-2.5 pr-3 tabular-nums text-ink-secondary">
                               {loc.averageRating !== null
                                 ? `${loc.averageRating.toFixed(1)}★`
                                 : '—'}{' '}
@@ -1849,8 +1976,8 @@ export function PlatformDashboardPage() {
                 )}
 
                 {locMeta && locMeta.totalPages > 1 && (
-                  <div className="flex items-center justify-between border-t border-[#ECEEF1] pt-3 text-xs">
-                    <span className="text-[#6B7280]">
+                  <div className="flex items-center justify-between border-t border-border-subtle pt-3 text-xs">
+                    <span className="text-muted tabular-nums">
                       Page {locMeta.page} of {locMeta.totalPages} (
                       {locMeta.total} locations)
                     </span>
@@ -1878,7 +2005,7 @@ export function PlatformDashboardPage() {
             </Card>
           )}
 
-          {/* Section E: Subscriptions & Recent Activity */}
+          {/* Section E: Subscriptions & Recent Activity Timeline */}
           <div className="grid gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader>
@@ -1890,33 +2017,33 @@ export function PlatformDashboardPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
-                  <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
-                    <span className="text-[#6B7280]">Active</span>
-                    <p className="mt-1 text-lg font-semibold text-[#15803D]">
+                  <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3">
+                    <span className="text-muted">Active</span>
+                    <p className="mt-1 text-lg font-semibold tabular-nums text-success-ink">
                       {overview.subscriptions.active}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
-                    <span className="text-[#6B7280]">Trialing</span>
-                    <p className="mt-1 text-lg font-semibold text-[#5E6AD2]">
+                  <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3">
+                    <span className="text-muted">Trialing</span>
+                    <p className="mt-1 text-lg font-semibold tabular-nums text-primary-ink">
                       {overview.subscriptions.trialing}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
-                    <span className="text-[#6B7280]">Past Due</span>
-                    <p className="mt-1 text-lg font-semibold text-[#B45309]">
+                  <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3">
+                    <span className="text-muted">Past Due</span>
+                    <p className="mt-1 text-lg font-semibold tabular-nums text-warning-ink">
                       {overview.subscriptions.pastDue}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
-                    <span className="text-[#6B7280]">Expired</span>
-                    <p className="mt-1 text-lg font-semibold text-[#4B5563]">
+                  <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3">
+                    <span className="text-muted">Expired</span>
+                    <p className="mt-1 text-lg font-semibold tabular-nums text-ink-secondary">
                       {overview.subscriptions.expired}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
-                    <span className="text-[#6B7280]">Canceled</span>
-                    <p className="mt-1 text-lg font-semibold text-[#4B5563]">
+                  <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3">
+                    <span className="text-muted">Canceled</span>
+                    <p className="mt-1 text-lg font-semibold tabular-nums text-ink-secondary">
                       {overview.subscriptions.canceled}
                     </p>
                   </div>
@@ -1927,14 +2054,14 @@ export function PlatformDashboardPage() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <div>
-                  <CardTitle>Recent Platform & Business Activity</CardTitle>
+                  <CardTitle>Recent Activity Timeline</CardTitle>
                   <CardDescription>
                     Scoped audit events within selected date window
                   </CardDescription>
                 </div>
                 <Link
                   to="/activity"
-                  className="text-xs font-medium text-[#5E6AD2] hover:underline"
+                  className="text-xs font-medium text-primary-ink hover:underline"
                 >
                   View all
                 </Link>
@@ -1947,29 +2074,34 @@ export function PlatformDashboardPage() {
                     description="Authorized audit events for matching businesses appear here."
                   />
                 ) : (
-                  <div className="space-y-2.5">
+                  <ol className="relative ml-2 space-y-3 border-l border-border pl-4">
                     {overview.recentActivity.slice(0, 6).map((entry) => (
-                      <div
-                        key={entry.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] px-3 py-2 text-xs"
-                      >
-                        <div className="flex min-w-0 items-center gap-2">
-                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#5E6AD2]" />
-                          <span className="truncate font-semibold text-[#17181C]">
-                            {entry.action}
-                          </span>
-                          {entry.organization && (
-                            <Badge tone="neutral">
-                              {entry.organization.name}
-                            </Badge>
-                          )}
-                        </div>
-                        <span className="text-[11px] text-[#6B7280]">
-                          {new Date(entry.createdAt).toLocaleString()}
+                      <li key={entry.id} className="relative text-xs">
+                        <span
+                          aria-hidden="true"
+                          className="absolute -left-[21px] top-1.5 flex h-2.5 w-2.5 items-center justify-center rounded-full border border-primary bg-surface"
+                        >
+                          <span className="h-1 w-1 rounded-full bg-primary" />
                         </span>
-                      </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-subtle bg-surface-subtle px-3 py-2">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary-ink" />
+                            <span className="truncate font-semibold text-ink">
+                              {entry.action}
+                            </span>
+                            {entry.organization && (
+                              <Badge tone="neutral">
+                                {entry.organization.name}
+                              </Badge>
+                            )}
+                          </div>
+                          <span className="text-[11px] tabular-nums text-muted">
+                            {new Date(entry.createdAt).toLocaleString()}
+                          </span>
+                        </div>
+                      </li>
                     ))}
-                  </div>
+                  </ol>
                 )}
               </CardContent>
             </Card>

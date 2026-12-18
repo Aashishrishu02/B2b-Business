@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BotMessageSquare,
   CheckCircle2,
@@ -22,6 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from '../../components/ui/Card';
+import { Drawer } from '../../components/ui/Drawer';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Textarea } from '../../components/ui/Input';
 import { LoadingState } from '../../components/ui/LoadingState';
@@ -113,10 +114,26 @@ export function AiAssistantPage() {
 
   const [selectedReview, setSelectedReview] =
     useState<BusinessReviewItem | null>(null);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [selectedAnalysis, setSelectedAnalysis] =
     useState<ReviewAiAnalysis | null>(null);
   const [activeJob, setActiveJob] = useState<AiJobStatusItem | null>(null);
-  const [draftText, setDraftText] = useState('');
+  const [draftsByReview, setDraftsByReview] = useState<Record<string, string>>({});
+  const [dirtyByReview, setDirtyByReview] = useState<Record<string, boolean>>({});
+  const dirtyMapRef = useRef<Record<string, boolean>>({});
+
+  const draftText = selectedReview
+    ? draftsByReview[selectedReview.id] ??
+      selectedReview.aiDraft ??
+      selectedReview.publishedReply ??
+      ''
+    : '';
+
+  const setDraftFor = useCallback((reviewId: string, value: string, markDirty = true) => {
+    setDraftsByReview((prev) => ({ ...prev, [reviewId]: value }));
+    dirtyMapRef.current[reviewId] = markDirty;
+    setDirtyByReview((prev) => ({ ...prev, [reviewId]: markDirty }));
+  }, []);
 
   const [busyAction, setBusyAction] = useState(false);
   const [batchBusy, setBatchBusy] = useState(false);
@@ -127,7 +144,6 @@ export function AiAssistantPage() {
   const [actionInfo, setActionInfo] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const selectedReviewIdRef = useRef<string | null>(null);
-  const draftDirtyRef = useRef(false);
   const batchProgressRef = useRef<{
     completed: number;
     failed: number;
@@ -201,8 +217,7 @@ export function AiAssistantPage() {
           if (res.latestJob.status === 'COMPLETED') {
             setActionInfo(null);
             if (shouldApplyCompletedJobDraft(res.latestJob, res.aiDraft)) {
-              setDraftText(res.aiDraft!);
-              draftDirtyRef.current = false;
+              setDraftFor(targetReviewId, res.aiDraft!, false);
             }
             setSelectedReview((prev) =>
               prev && prev.id === res.reviewId
@@ -252,7 +267,7 @@ export function AiAssistantPage() {
       cancelled = true;
       window.clearInterval(interval);
     };
-  }, [orgId, selectedReview?.id, aiJobIsRunning, reload]);
+  }, [orgId, selectedReview?.id, aiJobIsRunning, reload, setDraftFor]);
 
   useEffect(() => {
     if (!orgId || pendingBatchJobs.length === 0) {
@@ -331,8 +346,8 @@ export function AiAssistantPage() {
             )
           ) {
             setSelectedAnalysis(done.response.aiAnalysis);
-            if (!draftDirtyRef.current && done.response.aiDraft) {
-              setDraftText(done.response.aiDraft);
+            if (!dirtyMapRef.current[done.reviewId] && done.response.aiDraft) {
+              setDraftFor(done.reviewId, done.response.aiDraft, false);
             }
             setSelectedReview((prev) =>
               prev && prev.id === done.reviewId
@@ -393,60 +408,105 @@ export function AiAssistantPage() {
       cancelled = true;
       window.clearInterval(interval);
     };
-  }, [orgId, pendingBatchJobs, reload]);
-
-  if (loading && !data) {
-    return <LoadingState label="Loading AI Review Assistant..." />;
-  }
+  }, [orgId, pendingBatchJobs, reload, setDraftFor]);
 
   const aiStatus = data?.aiStatus ?? null;
   const locations = data?.locations ?? [];
-  const allReviews = data?.reviews ?? [];
+  const allReviews = useMemo(() => data?.reviews ?? [], [data?.reviews]);
   const aiMetric = data?.usage?.metrics.find(
     (m) => m.metricType === UsageMetricType.AI_RESPONSES_GENERATED,
   );
 
-  const needsDraftReviews = allReviews.filter(
-    (r) => !r.publishedReply && !r.aiDraft,
+  const needsDraftReviews = useMemo(
+    () => allReviews.filter((r) => !r.publishedReply && !r.aiDraft),
+    [allReviews],
   );
-  const draftsReadyReviews = allReviews.filter(
-    (r) => !r.publishedReply && Boolean(r.aiDraft),
+  const draftsReadyReviews = useMemo(
+    () => allReviews.filter((r) => !r.publishedReply && Boolean(r.aiDraft)),
+    [allReviews],
   );
 
-  const visibleReviews =
-    tab === 'NEEDS_DRAFT'
-      ? needsDraftReviews
-      : tab === 'DRAFTS_READY'
-        ? draftsReadyReviews
-        : allReviews;
+  const visibleReviews = useMemo(
+    () =>
+      tab === 'NEEDS_DRAFT'
+        ? needsDraftReviews
+        : tab === 'DRAFTS_READY'
+          ? draftsReadyReviews
+          : allReviews,
+    [tab, needsDraftReviews, draftsReadyReviews, allReviews],
+  );
 
-  const handleSelectReview = async (rev: BusinessReviewItem) => {
-    selectedReviewIdRef.current = rev.id;
-    draftDirtyRef.current = false;
-    setSelectedReview(rev);
-    setSelectedAnalysis(rev.aiAnalysis ?? null);
-    setDraftText(rev.aiDraft ?? rev.publishedReply ?? '');
-    setActiveJob(null);
-    setActionError(null);
-    setActionInfo(null);
-    setActionSuccess(null);
-
-    if (orgId) {
-      try {
-        const res = await googleApi.getReviewAiAnalysis(orgId, rev.id);
-        if (selectedReviewIdRef.current !== rev.id) {
-          return;
-        }
-        setSelectedAnalysis(res.aiAnalysis);
-        setActiveJob(res.latestJob);
-        if (!draftDirtyRef.current && res.aiDraft) {
-          setDraftText(res.aiDraft);
-        }
-      } catch {
-        // Non-blocking
+  const handleSelectReview = useCallback(
+    async (rev: BusinessReviewItem, openDrawerOnMobile = true) => {
+      selectedReviewIdRef.current = rev.id;
+      setSelectedReview(rev);
+      setSelectedAnalysis(rev.aiAnalysis ?? null);
+      if (openDrawerOnMobile && typeof window !== 'undefined' && window.innerWidth < 1024) {
+        setMobileDrawerOpen(true);
       }
-    }
-  };
+      setActiveJob(null);
+      setActionError(null);
+      setActionInfo(null);
+      setActionSuccess(null);
+
+      if (orgId) {
+        try {
+          const res = await googleApi.getReviewAiAnalysis(orgId, rev.id);
+          if (selectedReviewIdRef.current !== rev.id) {
+            return;
+          }
+          setSelectedAnalysis(res.aiAnalysis);
+          setActiveJob(res.latestJob);
+          if (!dirtyMapRef.current[rev.id] && res.aiDraft) {
+            setDraftsByReview((prev) => ({
+              ...prev,
+              [rev.id]: prev[rev.id] ?? res.aiDraft!,
+            }));
+          }
+        } catch {
+          // Non-blocking
+        }
+      }
+    },
+    [orgId],
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (visibleReviews.length === 0) return;
+      if (e.key === 'ArrowDown' || e.key === 'j') {
+        e.preventDefault();
+        const idx = selectedReview
+          ? visibleReviews.findIndex((r) => r.id === selectedReview.id)
+          : -1;
+        const next = visibleReviews[Math.min(visibleReviews.length - 1, idx + 1)] ?? visibleReviews[0];
+        if (next) void handleSelectReview(next, false);
+      } else if (e.key === 'ArrowUp' || e.key === 'k') {
+        e.preventDefault();
+        const idx = selectedReview
+          ? visibleReviews.findIndex((r) => r.id === selectedReview.id)
+          : 0;
+        const prev = visibleReviews[Math.max(0, idx - 1)] ?? visibleReviews[0];
+        if (prev) void handleSelectReview(prev, false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [visibleReviews, selectedReview, handleSelectReview]);
+
+  if (loading && !data) {
+    return <LoadingState label="Loading AI Review Assistant..." />;
+  }
 
   const handleReviewAiAction = async (
     mode: 'ANALYZE' | 'GENERATE_DRAFT' | 'REGENERATE_DRAFT',
@@ -539,14 +599,176 @@ export function AiAssistantPage() {
     }
   };
 
+  const inspectorBody = !selectedReview ? (
+    <EmptyState
+      icon={Sparkles}
+      title="Select a review"
+      description="Choose any review from the list to inspect sentiment, topics, risk, and generate an editable reply draft."
+    />
+  ) : (
+    <div className="space-y-4 text-xs">
+      <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-semibold text-ink">
+            {selectedReview.reviewerName ?? 'Google User'}
+          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge tone="neutral">{selectedReview.status}</Badge>
+            <Badge tone="info">
+              Draft v{selectedReview.draftVersion ?? 0}
+            </Badge>
+            {selectedReview.autoPublishEligible && (
+              <Badge tone="primary">Auto-Pilot Eligible</Badge>
+            )}
+            <Badge tone="warning">{selectedReview.starRating}★</Badge>
+          </div>
+        </div>
+        <p className="mt-1.5 whitespace-pre-wrap text-ink-secondary">
+          {selectedReview.comment ?? '(Rating only, no comment)'}
+        </p>
+      </div>
+
+      {selectedAnalysis && (
+        <div className="space-y-2 rounded-lg border border-border bg-surface p-3">
+          <div className="flex flex-wrap gap-1.5">
+            <Badge tone={sentimentTone(selectedAnalysis.sentiment)}>
+              {selectedAnalysis.sentiment}
+            </Badge>
+            <Badge tone="neutral">{selectedAnalysis.language}</Badge>
+            <Badge tone={riskTone(selectedAnalysis.riskLevel)}>
+              Risk: {selectedAnalysis.riskLevel}
+            </Badge>
+            <Badge tone="info">
+              Urgency: {selectedAnalysis.urgency}
+            </Badge>
+          </div>
+          <p className="text-[11px] text-ink-secondary">
+            <strong className="text-ink">Intent:</strong>{' '}
+            {selectedAnalysis.customerIntent}
+          </p>
+          {selectedAnalysis.topics.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {selectedAnalysis.topics.map((topic) => (
+                <Badge key={topic} tone="neutral">
+                  {topic}
+                </Badge>
+              ))}
+            </div>
+          )}
+          {selectedAnalysis.escalationIndicators.length > 0 && (
+            <div className="rounded-md border border-danger-border bg-danger-bg px-2.5 py-1.5 text-[11px] text-danger-ink">
+              Escalation indicators:{' '}
+              {selectedAnalysis.escalationIndicators.join(', ')}
+            </div>
+          )}
+          {selectedAnalysis.safetyWarnings.length > 0 && (
+            <div className="rounded-md border border-warning-border bg-warning-bg px-2.5 py-1.5 text-[11px] text-warning-ink">
+              {selectedAnalysis.safetyWarnings.join(' · ')}
+            </div>
+          )}
+        </div>
+      )}
+
+      {(busyAction || aiJobIsRunning || activeJob) && (
+        <div className="space-y-1.5 rounded-lg border border-border-subtle bg-surface-subtle p-2.5">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="font-medium text-ink">
+              {activeJob ? `Gemini (${activeJob.mode})` : 'Queuing Gemini task…'}
+            </span>
+            <Badge
+              tone={
+                activeJob?.status === 'COMPLETED'
+                  ? 'success'
+                  : activeJob?.status === 'FAILED'
+                    ? 'danger'
+                    : 'info'
+              }
+            >
+              {activeJob?.status ?? 'QUEUED'}
+            </Badge>
+          </div>
+          {(busyAction || aiJobIsRunning) && (
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+              <div className="h-full w-2/3 motion-safe:animate-pulse rounded-full bg-primary" />
+            </div>
+          )}
+          {activeJob?.errorMessage && (
+            <p className="text-[11px] text-danger-ink">{activeJob.errorMessage}</p>
+          )}
+        </div>
+      )}
+
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between text-[11px] text-muted">
+          <span>{dirtyByReview[selectedReview.id] ? 'Unsaved draft preserved' : 'Draft editor'}</span>
+          <span className="tabular-nums">{draftText.length} / 2000</span>
+        </div>
+        <Textarea
+          id="ai-draft-editor"
+          label="Editable AI reply draft"
+          placeholder="Generate a Gemini draft or edit messaging here..."
+          value={draftText}
+          onChange={(e) => setDraftFor(selectedReview.id, e.target.value, true)}
+          maxLength={2000}
+        />
+      </div>
+
+      {canDraftAi && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={
+              !aiStatus?.configured || busyAction || aiJobIsRunning
+            }
+            isLoading={busyAction && activeJob?.mode === 'ANALYZE'}
+            onClick={() => void handleReviewAiAction('ANALYZE')}
+          >
+            Analyze Review
+          </Button>
+          {!selectedReview.aiDraft ? (
+            <Button
+              size="sm"
+              disabled={
+                !aiStatus?.configured || busyAction || aiJobIsRunning
+              }
+              isLoading={busyAction || aiJobIsRunning}
+              onClick={() =>
+                void handleReviewAiAction('GENERATE_DRAFT')
+              }
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Generate Draft
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={
+                !aiStatus?.configured || busyAction || aiJobIsRunning
+              }
+              isLoading={busyAction || aiJobIsRunning}
+              onClick={() =>
+                void handleReviewAiAction('REGENERATE_DRAFT')
+              }
+            >
+              <RotateCw className="h-3.5 w-3.5" />
+              Regenerate Draft
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
+          <h1 className="text-xl font-semibold tracking-tight text-ink">
             AI Reply Assistant
           </h1>
-          <p className="mt-0.5 text-xs text-[#6B7280]">
+          <p className="mt-0.5 text-xs text-muted">
             Gemini review sentiment, risk &amp; topic analysis, contextual
             language-matched draft generation, and editable preview.
           </p>
@@ -583,78 +805,86 @@ export function AiAssistantPage() {
       {actionInfo && <Alert tone="info">{actionInfo}</Alert>}
       {actionSuccess && <Alert tone="success">{actionSuccess}</Alert>}
 
-      {/* Controls Bar */}
+      {/* Controls Bar with Smooth Tone Pills */}
       <Card>
-        <CardContent className="grid gap-3 pt-4 md:grid-cols-4">
-          <select
-            aria-label="Filter AI assistant by location"
-            value={locationId}
-            onChange={(e) => setLocationId(e.target.value)}
-            className="h-9 rounded-lg border border-[#D1D5DB] bg-white px-3 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
-          >
-            <option value="">All locations</option>
-            {locations.map((loc) => (
-              <option key={loc.id} value={loc.id}>
-                {loc.name}
-              </option>
-            ))}
-          </select>
+        <CardContent className="space-y-3 pt-4">
+          <div className="grid gap-3 md:grid-cols-3">
+            <select
+              aria-label="Filter AI assistant by location"
+              value={locationId}
+              onChange={(e) => setLocationId(e.target.value)}
+              className="h-9 rounded-lg border border-border-input bg-surface px-3 text-xs text-ink transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            >
+              <option value="">All locations</option>
+              {locations.map((loc) => (
+                <option key={loc.id} value={loc.id}>
+                  {loc.name}
+                </option>
+              ))}
+            </select>
 
-          <select
-            aria-label="Default AI reply tone"
-            value={tone}
-            onChange={(e) => setTone(e.target.value as BrandTone)}
-            className="h-9 rounded-lg border border-[#D1D5DB] bg-white px-3 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
-          >
+            <input
+              id="assistant-brand-voice"
+              type="text"
+              aria-label="Brand voice guidance"
+              placeholder="Brand voice guidance (optional)"
+              value={brandVoice}
+              onChange={(e) => setBrandVoice(e.target.value)}
+              maxLength={400}
+              className="h-9 rounded-lg border border-border-input bg-surface px-3 text-xs text-ink placeholder:text-muted-light transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={
+                !canDraftAi ||
+                !locationId ||
+                !aiStatus?.configured ||
+                batchBusy ||
+                pendingBatchJobs.length > 0
+              }
+              isLoading={batchBusy || pendingBatchJobs.length > 0}
+              onClick={() => void handleBatchGenerate()}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              {pendingBatchJobs.length > 0
+                ? `Generating (${pendingBatchJobs.length})...`
+                : 'Batch Generate Drafts'}
+            </Button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-border-subtle pt-2.5">
+            <span className="mr-1 text-[11px] font-medium text-muted">Tone:</span>
             {toneOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                Tone: {opt.label}
-              </option>
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setTone(opt.value)}
+                className={cn(
+                  'ui-press rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer',
+                  tone === opt.value
+                    ? 'border-primary-tint-border bg-primary-tint text-primary-ink'
+                    : 'border-border bg-surface-subtle text-ink-secondary hover:text-ink',
+                )}
+              >
+                {opt.label}
+              </button>
             ))}
-          </select>
-
-          <input
-            id="assistant-brand-voice"
-            type="text"
-            aria-label="Brand voice guidance"
-            placeholder="Brand voice guidance (optional)"
-            value={brandVoice}
-            onChange={(e) => setBrandVoice(e.target.value)}
-            maxLength={400}
-            className="h-9 rounded-lg border border-[#D1D5DB] bg-white px-3 text-xs text-[#17181C] placeholder:text-[#9CA3AF] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
-          />
-
-          <Button
-            size="sm"
-            variant="secondary"
-            disabled={
-              !canDraftAi ||
-              !locationId ||
-              !aiStatus?.configured ||
-              batchBusy ||
-              pendingBatchJobs.length > 0
-            }
-            isLoading={batchBusy || pendingBatchJobs.length > 0}
-            onClick={() => void handleBatchGenerate()}
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            {pendingBatchJobs.length > 0
-              ? `Generating (${pendingBatchJobs.length})...`
-              : 'Batch Generate Drafts'}
-          </Button>
+          </div>
         </CardContent>
       </Card>
 
       {/* Workflow Stage Tabs */}
-      <div className="inline-flex flex-wrap rounded-lg border border-[#E5E7EB] bg-white p-1">
+      <div className="inline-flex flex-wrap rounded-lg border border-border bg-surface p-1">
         <button
           type="button"
           onClick={() => setTab('NEEDS_DRAFT')}
           className={cn(
-            'inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
+            'ui-press inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
             tab === 'NEEDS_DRAFT'
-              ? 'bg-[#17181C] text-white'
-              : 'text-[#6B7280] hover:text-[#17181C]',
+              ? 'bg-primary text-white shadow-[var(--shadow-xs)]'
+              : 'text-muted hover:text-ink',
           )}
         >
           <Clock className="h-3.5 w-3.5" />
@@ -664,10 +894,10 @@ export function AiAssistantPage() {
           type="button"
           onClick={() => setTab('DRAFTS_READY')}
           className={cn(
-            'inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
+            'ui-press inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
             tab === 'DRAFTS_READY'
-              ? 'bg-[#17181C] text-white'
-              : 'text-[#6B7280] hover:text-[#17181C]',
+              ? 'bg-primary text-white shadow-[var(--shadow-xs)]'
+              : 'text-muted hover:text-ink',
           )}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
@@ -677,10 +907,10 @@ export function AiAssistantPage() {
           type="button"
           onClick={() => setTab('ALL')}
           className={cn(
-            'inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
+            'ui-press inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
             tab === 'ALL'
-              ? 'bg-[#17181C] text-white'
-              : 'text-[#6B7280] hover:text-[#17181C]',
+              ? 'bg-primary text-white shadow-[var(--shadow-xs)]'
+              : 'text-muted hover:text-ink',
           )}
         >
           <Layers className="h-3.5 w-3.5" />
@@ -699,8 +929,7 @@ export function AiAssistantPage() {
                   : 'All Synced Reviews'}
             </CardTitle>
             <CardDescription>
-              Select a synced customer review to analyze sentiment or generate a
-              contextual reply draft.
+              Use ↑ / ↓ keys or select a review to analyze sentiment or generate a reply draft.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -719,25 +948,27 @@ export function AiAssistantPage() {
                 }
               />
             ) : (
-              <div className="divide-y divide-[#ECEEF1]">
+              <div className="divide-y divide-border-subtle">
                 {visibleReviews.map((rev) => {
                   const isSelected = selectedReview?.id === rev.id;
                   return (
-                    <div
+                    <button
                       key={rev.id}
-                      onClick={() => void handleSelectReview(rev)}
-                      className={`cursor-pointer rounded-lg p-3 transition-colors ${
+                      type="button"
+                      onClick={() => void handleSelectReview(rev, true)}
+                      className={cn(
+                        'w-full cursor-pointer rounded-lg p-3 text-left transition-colors',
                         isSelected
-                          ? 'bg-[#EEF0FF] ring-1 ring-inset ring-[#D4D8FA]'
-                          : 'hover:bg-[#FAFBFC]'
-                      }`}
+                          ? 'bg-primary-tint ring-1 ring-inset ring-primary-tint-border'
+                          : 'hover:bg-surface-subtle',
+                      )}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <p className="text-xs font-semibold text-[#17181C]">
+                          <p className="text-xs font-semibold text-ink">
                             {rev.reviewerName ?? 'Google User'}
                           </p>
-                          <p className="text-[11px] text-[#6B7280]">
+                          <p className="text-[11px] text-muted">
                             {rev.location?.name ?? 'Location'}
                           </p>
                         </div>
@@ -751,7 +982,10 @@ export function AiAssistantPage() {
                               Risk: {rev.aiAnalysis.riskLevel}
                             </Badge>
                           )}
-                          {rev.aiDraft && (
+                          {dirtyByReview[rev.id] && (
+                            <Badge tone="primary">Unsaved draft</Badge>
+                          )}
+                          {rev.aiDraft && !dirtyByReview[rev.id] && (
                             <Badge tone="info">AI draft ready</Badge>
                           )}
                           {(() => {
@@ -761,16 +995,16 @@ export function AiAssistantPage() {
                         </div>
                       </div>
                       {rev.processingReason && !rev.publishedReply && (
-                        <p className="mt-1 text-[11px] text-[#6B7280]">
+                        <p className="mt-1 text-[11px] text-muted">
                           {rev.processingReason}
                         </p>
                       )}
                       {rev.comment && (
-                        <p className="mt-1.5 line-clamp-2 text-xs text-[#4B5563]">
+                        <p className="mt-1.5 line-clamp-2 text-xs text-ink-secondary">
                           {rev.comment}
                         </p>
                       )}
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -778,7 +1012,7 @@ export function AiAssistantPage() {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-2">
+        <Card className="hidden lg:block lg:col-span-2 lg:sticky lg:top-4 lg:self-start">
           <CardHeader>
             <CardTitle>AI Analysis &amp; Editable Draft</CardTitle>
             <CardDescription>
@@ -786,151 +1020,18 @@ export function AiAssistantPage() {
               reply messaging.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4 text-xs">
-            {!selectedReview ? (
-              <EmptyState
-                icon={Sparkles}
-                title="Select a review"
-                description="Choose any review from the list to inspect sentiment, topics, risk, and generate an editable reply draft."
-              />
-            ) : (
-              <>
-                <div className="rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-[#17181C]">
-                      {selectedReview.reviewerName ?? 'Google User'}
-                    </span>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge tone="neutral">{selectedReview.status}</Badge>
-                      <Badge tone="info">
-                        Draft v{selectedReview.draftVersion ?? 0}
-                      </Badge>
-                      {selectedReview.autoPublishEligible && (
-                        <Badge tone="primary">Auto-Pilot Eligible</Badge>
-                      )}
-                      <Badge tone="warning">{selectedReview.starRating}★</Badge>
-                    </div>
-                  </div>
-                  <p className="mt-1.5 whitespace-pre-wrap text-[#374151]">
-                    {selectedReview.comment ?? '(Rating only, no comment)'}
-                  </p>
-                </div>
-
-                {selectedAnalysis && (
-                  <div className="space-y-2 rounded-lg border border-[#E5E7EB] bg-white p-3">
-                    <div className="flex flex-wrap gap-1.5">
-                      <Badge tone={sentimentTone(selectedAnalysis.sentiment)}>
-                        {selectedAnalysis.sentiment}
-                      </Badge>
-                      <Badge tone="neutral">{selectedAnalysis.language}</Badge>
-                      <Badge tone={riskTone(selectedAnalysis.riskLevel)}>
-                        Risk: {selectedAnalysis.riskLevel}
-                      </Badge>
-                      <Badge tone="info">
-                        Urgency: {selectedAnalysis.urgency}
-                      </Badge>
-                    </div>
-                    <p className="text-[11px] text-[#4B5563]">
-                      <strong className="text-[#17181C]">Intent:</strong>{' '}
-                      {selectedAnalysis.customerIntent}
-                    </p>
-                    {selectedAnalysis.topics.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
-                        {selectedAnalysis.topics.map((topic) => (
-                          <Badge key={topic} tone="neutral">
-                            {topic}
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
-                    {selectedAnalysis.escalationIndicators.length > 0 && (
-                      <div className="rounded-md border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1.5 text-[11px] text-[#991B1B]">
-                        Escalation indicators:{' '}
-                        {selectedAnalysis.escalationIndicators.join(', ')}
-                      </div>
-                    )}
-                    {selectedAnalysis.safetyWarnings.length > 0 && (
-                      <div className="rounded-md border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1.5 text-[11px] text-[#92400E]">
-                        {selectedAnalysis.safetyWarnings.join(' · ')}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {activeJob && (
-                  <p className="text-[11px] text-[#6B7280]">
-                    Job ({activeJob.mode}):{' '}
-                    <strong className="text-[#17181C]">
-                      {activeJob.status}
-                    </strong>
-                    {activeJob.errorMessage
-                      ? ` — ${activeJob.errorMessage}`
-                      : ''}
-                  </p>
-                )}
-
-                <Textarea
-                  id="ai-draft-editor"
-                  label="Editable AI reply draft"
-                  placeholder="Generate a Gemini draft or edit messaging here..."
-                  value={draftText}
-                  onChange={(e) => {
-                    draftDirtyRef.current = true;
-                    setDraftText(e.target.value);
-                  }}
-                  maxLength={2000}
-                />
-
-                {canDraftAi && (
-                  <div className="flex flex-wrap items-center justify-end gap-2">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={
-                        !aiStatus?.configured || busyAction || aiJobIsRunning
-                      }
-                      isLoading={busyAction && activeJob?.mode === 'ANALYZE'}
-                      onClick={() => void handleReviewAiAction('ANALYZE')}
-                    >
-                      Analyze Review
-                    </Button>
-                    {!selectedReview.aiDraft ? (
-                      <Button
-                        size="sm"
-                        disabled={
-                          !aiStatus?.configured || busyAction || aiJobIsRunning
-                        }
-                        isLoading={busyAction || aiJobIsRunning}
-                        onClick={() =>
-                          void handleReviewAiAction('GENERATE_DRAFT')
-                        }
-                      >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        Generate Draft
-                      </Button>
-                    ) : (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        disabled={
-                          !aiStatus?.configured || busyAction || aiJobIsRunning
-                        }
-                        isLoading={busyAction || aiJobIsRunning}
-                        onClick={() =>
-                          void handleReviewAiAction('REGENERATE_DRAFT')
-                        }
-                      >
-                        <RotateCw className="h-3.5 w-3.5" />
-                        Regenerate Draft
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </CardContent>
+          <CardContent>{inspectorBody}</CardContent>
         </Card>
       </div>
+
+      <Drawer
+        open={mobileDrawerOpen && Boolean(selectedReview)}
+        onClose={() => setMobileDrawerOpen(false)}
+        title={selectedReview?.reviewerName ?? 'AI Draft Studio'}
+        description={selectedReview?.location?.name ?? 'Analyze and draft reply'}
+      >
+        {inspectorBody}
+      </Drawer>
     </div>
   );
 }

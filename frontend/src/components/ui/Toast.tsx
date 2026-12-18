@@ -10,24 +10,24 @@ import {
 
 const toneStyles: Record<ToastTone, { box: string; icon: typeof Info; iconColor: string }> = {
   success: {
-    box: 'border-[#BBF7D0] bg-white text-[#17181C]',
+    box: 'border-success-border bg-surface-elevated text-ink',
     icon: CheckCircle2,
-    iconColor: 'text-[#16A34A]',
+    iconColor: 'text-success-ink',
   },
   error: {
-    box: 'border-[#FECACA] bg-white text-[#17181C]',
+    box: 'border-danger-border bg-surface-elevated text-ink',
     icon: AlertCircle,
-    iconColor: 'text-[#DC2626]',
+    iconColor: 'text-danger-ink',
   },
   warning: {
-    box: 'border-[#FDE68A] bg-white text-[#17181C]',
+    box: 'border-warning-border bg-surface-elevated text-ink',
     icon: TriangleAlert,
-    iconColor: 'text-[#D97706]',
+    iconColor: 'text-warning-ink',
   },
   info: {
-    box: 'border-[#D4D8FA] bg-white text-[#17181C]',
+    box: 'border-primary-tint-border bg-surface-elevated text-ink',
     icon: Info,
-    iconColor: 'text-[#5E6AD2]',
+    iconColor: 'text-primary-ink',
   },
 };
 
@@ -79,22 +79,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               key={item.id}
               role="status"
               className={cn(
-                'pointer-events-auto flex items-start gap-2.5 rounded-[10px] border px-3.5 py-3 shadow-[0_8px_24px_rgba(23,24,28,0.10)] transition-all duration-150',
+                'ui-toast-in pointer-events-auto flex items-start gap-2.5 rounded-[10px] border px-3.5 py-3 shadow-[var(--shadow-md)]',
                 style.box,
               )}
             >
               <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', style.iconColor)} />
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-medium text-[#17181C]">{item.title}</p>
+                <p className="text-[13px] font-medium text-ink">{item.title}</p>
                 {item.description && (
-                  <p className="mt-0.5 text-xs text-[#6B7280]">{item.description}</p>
+                  <p className="mt-0.5 text-xs text-muted">{item.description}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => dismiss(item.id)}
                 aria-label="Dismiss notification"
-                className="rounded-[5px] p-0.5 text-[#9CA3AF] hover:bg-[#F0F1F4] hover:text-[#17181C]"
+                className="ui-press rounded-[5px] p-0.5 text-muted-light hover:bg-surface-muted hover:text-ink cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

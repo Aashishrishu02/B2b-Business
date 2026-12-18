@@ -27,6 +27,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { QUEUE_NAMES } from '../queue/queue.constants.js';
 import { RedisService } from '../queue/redis.service.js';
 import { UsageService } from '../usage/usage.service.js';
+import { invalidateAnalyticsCache } from '../analytics/analytics-cache.util.js';
 import { AutomationSettingsService } from './automation-settings.service.js';
 import { EmergencyStopService } from './emergency-stop.service.js';
 import { ReplyPublishingService } from './reply-publishing.service.js';
@@ -215,7 +216,7 @@ export class ReviewProcessingService implements OnModuleInit, OnModuleDestroy {
     return dispatched;
   }
 
-  async reconcileStaleOutboxEvents(): Promise<{ requeued: number }> {
+  async reconcileStaleOutboxEvents(): Promise<{ requeued: number; stalledRecovered?: number }> {
     const staleThreshold = new Date(Date.now() - 5 * 60_000);
     const reset = await this.prisma.outboxEvent.updateMany({
       where: {
@@ -231,8 +232,29 @@ export class ReviewProcessingService implements OnModuleInit, OnModuleDestroy {
       },
     });
 
+    let stalledRecovered = 0;
+    if (typeof this.prisma.review?.updateMany === 'function') {
+      const recovered = await this.prisma.review.updateMany({
+        where: {
+          status: ReviewStatus.AI_PROCESSING,
+          updatedAt: { lt: staleThreshold },
+          publishedReply: null,
+        },
+        data: {
+          status: ReviewStatus.FAILED,
+          autoPublishEligible: false,
+          processingReason:
+            'AI processing timed out before completion; ready for retry',
+        },
+      });
+      stalledRecovered = recovered?.count ?? 0;
+      if (stalledRecovered > 0) {
+        await invalidateAnalyticsCache(this.redisService);
+      }
+    }
+
     const dispatched = await this.dispatchPendingOutboxEvents();
-    return { requeued: reset.count + dispatched };
+    return { requeued: reset.count + dispatched, stalledRecovered };
   }
 
   async processReviewJob(
@@ -316,6 +338,7 @@ export class ReviewProcessingService implements OnModuleInit, OnModuleDestroy {
               emergency.reason || 'Paused by Global Emergency Stop',
           },
         });
+        await invalidateAnalyticsCache(this.redisService);
         return { outcome: 'PAUSED_EMERGENCY_STOP', status: review.status };
       }
 
@@ -340,6 +363,7 @@ export class ReviewProcessingService implements OnModuleInit, OnModuleDestroy {
             processingReason: 'Automation is disabled for this location',
           },
         });
+        await invalidateAnalyticsCache(this.redisService);
         return { outcome: 'SKIPPED_DISABLED', status: ReviewStatus.NEW };
       }
 
@@ -496,6 +520,7 @@ export class ReviewProcessingService implements OnModuleInit, OnModuleDestroy {
               },
             });
           });
+          await invalidateAnalyticsCache(this.redisService);
           return { outcome: 'ESCALATED_SAFETY_OR_PARSE', status: ReviewStatus.ESCALATED };
         }
 
@@ -527,6 +552,7 @@ export class ReviewProcessingService implements OnModuleInit, OnModuleDestroy {
               automationVersion: { increment: 1 },
             },
           });
+          await invalidateAnalyticsCache(this.redisService);
         }
         throw err;
       }
@@ -674,6 +700,8 @@ export class ReviewProcessingService implements OnModuleInit, OnModuleDestroy {
           },
         });
       });
+
+      await invalidateAnalyticsCache(this.redisService);
 
       if (autoPublishEligible && this.replyPublishingService) {
         const liveStatus =

@@ -1665,6 +1665,65 @@ export class GbpSyncService {
         }
       }
 
+      if (typeof this.apiClient.fetchMonthlySearchKeywords === 'function') {
+        try {
+          const nowDate = new Date();
+          const targetMonths = [0, 1, 2].map((offset) => {
+            const dt = new Date(
+              Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth() - offset, 1),
+            );
+            return {
+              year: dt.getUTCFullYear(),
+              month: dt.getUTCMonth() + 1,
+              monthYear: `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`,
+            };
+          });
+          for (const m of targetMonths) {
+            const kws = await this.apiClient.fetchMonthlySearchKeywords(
+              auth,
+              location.googleResourceName,
+              { year: m.year, month: m.month },
+              { year: m.year, month: m.month },
+            );
+            for (const kw of kws) {
+              await this.prisma.locationSearchKeyword.upsert({
+                where: {
+                  locationId_monthYear_searchKeyword: {
+                    locationId: location.id,
+                    monthYear: m.monthYear,
+                    searchKeyword: kw.searchKeyword,
+                  },
+                },
+                create: {
+                  organizationId,
+                  locationId: location.id,
+                  monthYear: m.monthYear,
+                  searchKeyword: kw.searchKeyword,
+                  impressions: kw.impressions,
+                  isThresholded: kw.isThresholded,
+                  syncedAt: cachedAt,
+                },
+                update: {
+                  impressions: kw.impressions,
+                  isThresholded: kw.isThresholded,
+                  syncedAt: cachedAt,
+                },
+              });
+            }
+          }
+        } catch (kwErr) {
+          const parsedKw = parseGoogleApiError(kwErr);
+          if (parsedKw.statusCode !== 400 && parsedKw.statusCode !== 403 && parsedKw.statusCode !== 404) {
+            throw kwErr;
+          }
+          this.logger.debug(
+            `Search keywords breakdown unavailable for ${location.googleResourceName}: ${
+              kwErr instanceof Error ? kwErr.message : 'unsupported'
+            }`,
+          );
+        }
+      }
+
       await invalidateAnalyticsCache(this.redisService);
 
       return { locationId: location.id, rowsUpserted };

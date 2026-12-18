@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
 export interface TabOption<T extends string = string> {
@@ -19,11 +19,39 @@ export function Tabs<T extends string>({
   onChange: (value: T) => void;
   className?: string;
 }) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const activeBtn = btnRefs.current[value];
+    if (!activeBtn) {
+      setIndicator(null);
+      return;
+    }
+    setIndicator({
+      left: activeBtn.offsetLeft,
+      width: activeBtn.offsetWidth,
+    });
+  }, [value, items]);
+
+  useEffect(() => {
+    const onResize = () => {
+      const activeBtn = btnRefs.current[value];
+      if (activeBtn) {
+        setIndicator({ left: activeBtn.offsetLeft, width: activeBtn.offsetWidth });
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [value]);
+
   return (
     <div
+      ref={listRef}
       role="tablist"
       className={cn(
-        'flex items-center gap-1 overflow-x-auto border-b border-[#E5E7EB]',
+        'relative flex items-center gap-1 overflow-x-auto border-b border-border',
         className,
       )}
     >
@@ -32,6 +60,9 @@ export function Tabs<T extends string>({
         return (
           <button
             key={item.id}
+            ref={(el) => {
+              btnRefs.current[item.id] = el;
+            }}
             type="button"
             role="tab"
             aria-selected={active}
@@ -39,8 +70,8 @@ export function Tabs<T extends string>({
             className={cn(
               'relative inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-[13px] font-medium transition-colors duration-150 cursor-pointer',
               active
-                ? 'text-[#17181C]'
-                : 'text-[#6B7280] hover:text-[#17181C]',
+                ? 'text-ink'
+                : 'text-muted hover:text-ink',
             )}
           >
             {item.icon}
@@ -48,21 +79,28 @@ export function Tabs<T extends string>({
             {typeof item.count === 'number' && (
               <span
                 className={cn(
-                  'rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums',
+                  'rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums transition-colors duration-150',
                   active
-                    ? 'bg-[#EEF0FF] text-[#3E48A8]'
-                    : 'bg-[#F0F1F4] text-[#6B7280]',
+                    ? 'bg-primary-tint text-primary-ink'
+                    : 'bg-surface-muted text-muted',
                 )}
               >
                 {item.count}
               </span>
             )}
-            {active && (
-              <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#5E6AD2]" />
-            )}
           </button>
         );
       })}
+      {indicator && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full bg-primary transition-[transform,width] duration-180 ease-out"
+          style={{
+            width: `${indicator.width}px`,
+            transform: `translateX(${indicator.left}px)`,
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -82,7 +120,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="tablist"
       className={cn(
-        'inline-flex items-center gap-0.5 rounded-[8px] border border-[#E5E7EB] bg-[#F5F6F8] p-0.5',
+        'inline-flex flex-wrap items-center gap-0.5 rounded-[8px] border border-border bg-surface-subtle p-0.5',
         className,
       )}
     >
@@ -96,16 +134,16 @@ export function SegmentedControl<T extends string>({
             aria-selected={active}
             onClick={() => onChange(item.id)}
             className={cn(
-              'inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px] px-2.5 py-1 text-xs font-medium transition-all duration-150 cursor-pointer',
+              'ui-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px] px-2.5 py-1 text-xs font-medium transition-all duration-150 cursor-pointer',
               active
-                ? 'bg-white text-[#17181C] shadow-[0_1px_2px_rgba(16,24,40,0.06)]'
-                : 'text-[#6B7280] hover:text-[#17181C]',
+                ? 'bg-surface text-ink shadow-[var(--shadow-xs)]'
+                : 'text-muted hover:text-ink',
             )}
           >
             {item.icon}
             <span>{item.label}</span>
             {typeof item.count === 'number' && (
-              <span className="text-[10px] text-[#9CA3AF] tabular-nums">
+              <span className="text-[10px] text-muted-light tabular-nums">
                 {item.count}
               </span>
             )}

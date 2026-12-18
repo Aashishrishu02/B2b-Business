@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useDebouncedSearch } from '../../hooks/useDebouncedSearch';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   BotMessageSquare,
   ChevronLeft,
@@ -25,9 +27,11 @@ import {
   CardHeader,
   CardTitle,
 } from '../../components/ui/Card';
+import { Drawer } from '../../components/ui/Drawer';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Textarea } from '../../components/ui/Input';
 import { LoadingState } from '../../components/ui/LoadingState';
+import { useToast } from '../../components/ui/toast-context';
 import {
   PERMISSION_KEYS,
   hasTenantPermission,
@@ -35,6 +39,7 @@ import {
 import { replyPublishingApi } from '../../api/reply-publishing.api';
 import { useAuth } from '../../contexts/auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import {
   AI_MAX_CONSECUTIVE_POLL_ERRORS,
   AI_MAX_POLL_ITERATIONS,
@@ -42,6 +47,7 @@ import {
   isAiJobActiveStatus,
   shouldApplyCompletedJobDraft,
 } from '../../lib/ai-polling';
+import { cn } from '../../lib/cn';
 import {
   OrganizationRole,
   ReviewStatus,
@@ -101,6 +107,8 @@ function riskTone(
 
 export function ReviewsPage() {
   const { activeOrg, hasRole } = useAuth();
+  const toast = useToast();
+  const [searchParams] = useSearchParams();
   const orgId = activeOrg?.organization.id ?? null;
   const effectivePerms = activeOrg?.membership.effectivePermissions;
   const canPublishReply = effectivePerms
@@ -124,19 +132,24 @@ export function ReviewsPage() {
 
   const [locationId, setLocationId] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [ratingFilter, setRatingFilter] = useState('');
-  const [unansweredOnly, setUnansweredOnly] = useState(false);
+  const [ratingFilter, setRatingFilter] = useState(() => searchParams.get('rating') ?? '');
+  const [unansweredOnly, setUnansweredOnly] = useState(
+    () => searchParams.get('unansweredOnly') === 'true',
+  );
+  const [draftOnly, setDraftOnly] = useState(false);
   const [page, setPage] = useState(1);
 
   const [selectedReview, setSelectedReview] =
     useState<BusinessReviewItem | null>(null);
+  const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const [selectedAnalysis, setSelectedAnalysis] =
     useState<ReviewAiAnalysis | null>(null);
   const [activeAiJob, setActiveAiJob] = useState<AiJobStatusItem | null>(null);
 
   const [tone, setTone] = useState<BrandTone>('PROFESSIONAL');
   const [brandVoice, setBrandVoice] = useState('');
-  const [replyDraft, setReplyDraft] = useState('');
+  const [draftsByReview, setDraftsByReview] = useState<Record<string, string>>({});
+  const [dirtyByReview, setDirtyByReview] = useState<Record<string, boolean>>({});
   const [publishing, setPublishing] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
@@ -144,29 +157,67 @@ export function ReviewsPage() {
   const [actionInfo, setActionInfo] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const selectedReviewIdRef = useRef<string | null>(null);
-  const draftDirtyRef = useRef(false);
+  const dirtyMapRef = useRef<Record<string, boolean>>({});
+  const actionPendingRef = useRef(false);
+  const hasAnyUnsavedDraft = Object.values(dirtyByReview).some(Boolean);
+  useUnsavedChanges(
+    hasAnyUnsavedDraft,
+    'You have unsaved review reply drafts. Discard changes and leave?',
+  );
 
-  const { data, loading, error, reload } = useAsyncQuery(
+  const replyDraft = selectedReview
+    ? draftsByReview[selectedReview.id] ??
+      selectedReview.aiDraft ??
+      selectedReview.publishedReply ??
+      ''
+    : '';
+
+  const setReplyDraftFor = useCallback((reviewId: string, value: string, markDirty = true) => {
+    setDraftsByReview((prev) => ({ ...prev, [reviewId]: value }));
+    dirtyMapRef.current[reviewId] = markDirty;
+    setDirtyByReview((prev) => ({ ...prev, [reviewId]: markDirty }));
+  }, []);
+
+  const search = useDebouncedSearch(searchQuery);
+  const options = useAsyncQuery(
     async () => {
       if (!orgId) return null;
-      const [locations, reviewsRes, aiStatus, usage] = await Promise.all([
-        hasTenantPermission(effectivePerms, PERMISSION_KEYS.LOCATIONS_VIEW) ? googleApi.listLocations(orgId) : Promise.resolve([]),
-        googleApi.listReviews(orgId, {
-          page,
-          limit: 20,
-          ...(locationId ? { locationId } : {}),
-          ...(ratingFilter ? { rating: Number(ratingFilter) } : {}),
-          ...(unansweredOnly ? { unansweredOnly: true } : {}),
-          ...(searchQuery.trim() ? { search: searchQuery.trim() } : {}),
-        }),
+      const [locations, aiStatus, usage] = await Promise.all([
+        hasTenantPermission(effectivePerms, PERMISSION_KEYS.LOCATIONS_VIEW)
+          ? googleApi.listLocations(orgId)
+          : Promise.resolve([]),
         googleApi.getAiStatus(orgId),
-        hasTenantPermission(effectivePerms, PERMISSION_KEYS.DASHBOARD_VIEW) ? billingApi.getOrganizationUsage(orgId) : Promise.resolve(null),
+        hasTenantPermission(effectivePerms, PERMISSION_KEYS.DASHBOARD_VIEW)
+          ? billingApi.getOrganizationUsage(orgId)
+          : Promise.resolve(null),
       ]);
-      return { locations, reviewsRes, aiStatus, usage };
+      return { locations, aiStatus, usage };
     },
-    [orgId, locationId, ratingFilter, unansweredOnly, searchQuery, page, effectivePerms],
+    [orgId, effectivePerms],
+    { enabled: Boolean(orgId), cacheKey: 'tenant-review-options' },
+  );
+  const list = useAsyncQuery(
+    async () =>
+      orgId
+        ? googleApi.listReviews(orgId, {
+            page,
+            limit: 20,
+            ...(locationId ? { locationId } : {}),
+            ...(ratingFilter ? { rating: Number(ratingFilter) } : {}),
+            ...(unansweredOnly ? { unansweredOnly: true } : {}),
+            ...(search ? { search } : {}),
+          })
+        : null,
+    [orgId, locationId, ratingFilter, unansweredOnly, search, page],
     { enabled: Boolean(orgId), cacheKey: 'tenant-reviews' },
   );
+  const reloadList = list.reload;
+  const reloadOptions = options.reload;
+  const reload = useCallback(async () => {
+    await Promise.all([reloadList(), reloadOptions()]);
+  }, [reloadList, reloadOptions]);
+  const error = list.error ?? options.error;
+  const data = options.data;
 
   const aiJobIsRunning = Boolean(
     activeAiJob && isAiJobActiveStatus(activeAiJob.status),
@@ -213,8 +264,7 @@ export function ReviewsPage() {
           if (res.latestJob.status === 'COMPLETED') {
             setActionInfo(null);
             if (shouldApplyCompletedJobDraft(res.latestJob, res.aiDraft)) {
-              setReplyDraft(res.aiDraft!);
-              draftDirtyRef.current = false;
+              setReplyDraftFor(targetReviewId, res.aiDraft!, false);
             }
             setSelectedReview((prev) =>
               prev && prev.id === res.reviewId
@@ -228,18 +278,19 @@ export function ReviewsPage() {
                   }
                 : prev,
             );
-            setActionSuccess(
+            const msg =
               res.latestJob.mode === 'ANALYZE'
                 ? 'Gemini review analysis completed.'
-                : 'Gemini reply draft generated and saved.',
-            );
+                : 'Gemini reply draft generated and saved.';
+            setActionSuccess(msg);
+            toast.success(msg);
             await reload();
           } else if (res.latestJob.status === 'FAILED') {
             setActionInfo(null);
-            setActionError(
-              res.latestJob.errorMessage ??
-                'Gemini AI background task failed.',
-            );
+            const errMsg =
+              res.latestJob.errorMessage ?? 'Gemini AI background task failed.';
+            setActionError(errMsg);
+            toast.error(errMsg);
           }
         }
       } catch {
@@ -265,62 +316,110 @@ export function ReviewsPage() {
       cancelled = true;
       window.clearInterval(interval);
     };
-  }, [orgId, selectedReview?.id, aiJobIsRunning, reload]);
-
-  if (loading && !data) {
-    return <LoadingState label="Loading Google Business Profile reviews..." />;
-  }
+  }, [orgId, selectedReview?.id, aiJobIsRunning, reload, setReplyDraftFor, toast]);
 
   const locations = data?.locations ?? [];
-  const reviews = data?.reviewsRes.items ?? [];
-  const meta = data?.reviewsRes.meta;
+  const rawReviews = useMemo(() => list.data?.items ?? [], [list.data?.items]);
+  const reviews = useMemo(
+    () =>
+      draftOnly
+        ? rawReviews.filter((r) => !r.publishedReply && Boolean(r.aiDraft))
+        : rawReviews,
+    [rawReviews, draftOnly],
+  );
+  const meta = list.data?.meta;
   const aiStatus = data?.aiStatus ?? null;
   const aiMetric = data?.usage?.metrics.find(
     (m) => m.metricType === UsageMetricType.AI_RESPONSES_GENERATED,
   );
 
-  const selectReview = async (rev: BusinessReviewItem) => {
-    selectedReviewIdRef.current = rev.id;
-    draftDirtyRef.current = false;
-    setSelectedReview(rev);
-    setSelectedAnalysis(rev.aiAnalysis ?? null);
-    setReplyDraft(rev.aiDraft ?? rev.publishedReply ?? '');
-    setActiveAiJob(null);
-    setActionError(null);
-    setActionInfo(null);
-    setActionSuccess(null);
-
-    if (orgId) {
-      try {
-        const res = await googleApi.getReviewAiAnalysis(orgId, rev.id);
-        if (selectedReviewIdRef.current !== rev.id) {
-          return;
-        }
-        setSelectedAnalysis(res.aiAnalysis);
-        setActiveAiJob(res.latestJob);
-        if (!draftDirtyRef.current && res.aiDraft && !rev.publishedReply) {
-          setReplyDraft(res.aiDraft);
-        }
-      } catch {
-        // Non-blocking lookup
+  const selectReview = useCallback(
+    async (rev: BusinessReviewItem, openDrawerOnMobile = true) => {
+      selectedReviewIdRef.current = rev.id;
+      setSelectedReview(rev);
+      setSelectedAnalysis(rev.aiAnalysis ?? null);
+      if (openDrawerOnMobile && typeof window !== 'undefined' && window.innerWidth < 1024) {
+        setMobileDetailOpen(true);
       }
-    }
-  };
+      setActiveAiJob(null);
+      setActionError(null);
+      setActionInfo(null);
+      setActionSuccess(null);
+
+      if (orgId) {
+        try {
+          const res = await googleApi.getReviewAiAnalysis(orgId, rev.id);
+          if (selectedReviewIdRef.current !== rev.id) {
+            return;
+          }
+          setSelectedAnalysis(res.aiAnalysis);
+          setActiveAiJob(res.latestJob);
+          if (!dirtyMapRef.current[rev.id] && res.aiDraft && !rev.publishedReply) {
+            setDraftsByReview((prev) => ({
+              ...prev,
+              [rev.id]: prev[rev.id] ?? res.aiDraft!,
+            }));
+          }
+        } catch {
+          // Non-blocking lookup
+        }
+      }
+    },
+    [orgId],
+  );
+
+  // Keyboard inbox navigation (ArrowDown / ArrowUp / j / k) when focus is not in a form field
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (reviews.length === 0) return;
+      if (e.key === 'ArrowDown' || e.key === 'j') {
+        e.preventDefault();
+        const idx = selectedReview
+          ? reviews.findIndex((r) => r.id === selectedReview.id)
+          : -1;
+        const next = reviews[Math.min(reviews.length - 1, idx + 1)] ?? reviews[0];
+        if (next) void selectReview(next, false);
+      } else if (e.key === 'ArrowUp' || e.key === 'k') {
+        e.preventDefault();
+        const idx = selectedReview
+          ? reviews.findIndex((r) => r.id === selectedReview.id)
+          : 0;
+        const prev = reviews[Math.max(0, idx - 1)] ?? reviews[0];
+        if (prev) void selectReview(prev, false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [reviews, selectedReview, selectReview]);
 
   const handleSyncLocationReviews = async () => {
-    if (!orgId || !locationId) return;
+    if (!orgId || !locationId || actionPendingRef.current) return;
+    actionPendingRef.current = true;
     setSyncing(true);
     setActionError(null);
     setActionSuccess(null);
     try {
       const res = await googleApi.syncLocationReviews(orgId, locationId);
-      setActionSuccess(
-        `Synced ${res.totalFetched} review(s) (${res.newlyInserted} newly imported).`,
-      );
+      const msg = `Synced ${res.totalFetched} review(s) (${res.newlyInserted} newly imported).`;
+      setActionSuccess(msg);
+      toast.success(msg);
       await reload();
     } catch (err) {
-      setActionError(extractApiError(err).message);
+      const msg = extractApiError(err).message;
+      setActionError(msg);
+      toast.error(msg);
     } finally {
+      actionPendingRef.current = false;
       setSyncing(false);
     }
   };
@@ -328,7 +427,8 @@ export function ReviewsPage() {
   const handleTriggerAi = async (
     mode: 'ANALYZE' | 'GENERATE_DRAFT' | 'REGENERATE_DRAFT',
   ) => {
-    if (!orgId || !selectedReview) return;
+    if (!orgId || !selectedReview || actionPendingRef.current) return;
+    actionPendingRef.current = true;
     setAiBusy(true);
     setActionError(null);
     setActionSuccess(null);
@@ -361,14 +461,18 @@ export function ReviewsPage() {
             : 'Queued Gemini AI reply draft generation...',
       );
     } catch (err) {
-      setActionError(extractApiError(err).message);
+      const msg = extractApiError(err).message;
+      setActionError(msg);
+      toast.error(msg);
     } finally {
+      actionPendingRef.current = false;
       setAiBusy(false);
     }
   };
 
   const handleQueueApprovedPublish = async () => {
-    if (!selectedReview || !canPublishReply) return;
+    if (!selectedReview || !canPublishReply || actionPendingRef.current) return;
+    actionPendingRef.current = true;
     setPublishing(true);
     setActionError(null);
     setActionSuccess(null);
@@ -379,18 +483,24 @@ export function ReviewsPage() {
         expectedDraftVersion: selectedReview.draftVersion ?? 0,
         expectedAutomationVersion: selectedReview.automationVersion ?? 0,
       });
-      setActionSuccess('Approved reply queued for Google Business Profile publishing.');
+      const msg = 'Approved reply queued for Google Business Profile publishing.';
+      setActionSuccess(msg);
+      toast.success(msg);
       await reload();
     } catch (err) {
-      setActionError(extractApiError(err).message);
+      const msg = extractApiError(err).message;
+      setActionError(msg);
+      toast.error(msg);
     } finally {
+      actionPendingRef.current = false;
       setPublishing(false);
     }
   };
 
   const handlePublishReply = async (e: FormEvent) => {
     e.preventDefault();
-    if (!orgId || !selectedReview || !replyDraft.trim()) return;
+    if (!orgId || !selectedReview || !replyDraft.trim() || actionPendingRef.current) return;
+    actionPendingRef.current = true;
     setPublishing(true);
     setActionError(null);
     setActionSuccess(null);
@@ -402,24 +512,302 @@ export function ReviewsPage() {
         replyDraft.trim(),
       );
       setSelectedReview(updated);
-      setReplyDraft('');
-      setActionSuccess('Owner reply published to Google Business Profile.');
+      setDraftsByReview((prev) => {
+        const next = { ...prev };
+        delete next[selectedReview.id];
+        return next;
+      });
+      dirtyMapRef.current[selectedReview.id] = false;
+      setDirtyByReview((prev) => ({ ...prev, [selectedReview.id]: false }));
+      const msg = 'Owner reply published to Google Business Profile.';
+      setActionSuccess(msg);
+      toast.success(msg);
       await reload();
     } catch (err) {
-      setActionError(extractApiError(err).message);
+      const msg = extractApiError(err).message;
+      setActionError(msg);
+      toast.error(msg);
     } finally {
+      actionPendingRef.current = false;
       setPublishing(false);
     }
   };
 
+  const detailContent = !selectedReview ? (
+    <EmptyState
+      icon={Star}
+      title="No review selected"
+      description="Click a review from the inbox or use ↑ / ↓ keys to inspect sentiment, AI drafts, and reply."
+    />
+  ) : (
+    <div className="space-y-4 text-xs">
+      <div className="rounded-xl border border-border-subtle bg-surface-subtle p-3.5">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <p className="text-sm font-semibold text-ink">
+              {selectedReview.reviewerName ?? 'Google User'}
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted">
+              {selectedReview.location?.name} ·{' '}
+              {selectedReview.googleCreatedAt
+                ? new Date(selectedReview.googleCreatedAt).toLocaleString()
+                : ''}
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Badge tone="warning">{selectedReview.starRating}★</Badge>
+            <Badge tone={sentimentTone(selectedReview.sentiment)}>
+              {selectedReview.sentiment}
+            </Badge>
+          </div>
+        </div>
+        <p className="mt-2.5 whitespace-pre-wrap leading-relaxed text-ink">
+          {selectedReview.comment ?? '(Rating only, no comment)'}
+        </p>
+      </div>
+
+      {/* Gemini AI Controls */}
+      {canDraftAi && (
+        <div className="space-y-3 rounded-xl border border-border bg-surface-subtle p-3.5">
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-medium text-muted">Response Tone</p>
+            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Reply tone">
+              {toneOptions.map((opt) => {
+                const active = tone === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setTone(opt.value)}
+                    className={cn(
+                      'ui-press rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer',
+                      active
+                        ? 'border-primary-tint-border bg-primary-tint text-primary-ink'
+                        : 'border-border bg-surface text-ink-secondary hover:text-ink',
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <input
+            id="brand-voice-note"
+            type="text"
+            aria-label="Brand voice note"
+            placeholder="Brand voice note (optional, e.g. mention loyalty program)"
+            value={brandVoice}
+            onChange={(e) => setBrandVoice(e.target.value)}
+            maxLength={400}
+            className="h-8 w-full rounded-lg border border-border-input bg-surface px-2.5 text-xs text-ink placeholder:text-muted-light transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          />
+
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              disabled={!aiStatus?.configured || aiBusy || aiJobIsRunning}
+              isLoading={aiBusy && activeAiJob?.mode === 'ANALYZE'}
+              onClick={() => void handleTriggerAi('ANALYZE')}
+            >
+              Analyze Review
+            </Button>
+            {!selectedReview.aiDraft ? (
+              <Button
+                type="button"
+                size="sm"
+                disabled={!aiStatus?.configured || aiBusy || aiJobIsRunning}
+                isLoading={aiBusy || aiJobIsRunning}
+                onClick={() => void handleTriggerAi('GENERATE_DRAFT')}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Generate Draft
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={!aiStatus?.configured || aiBusy || aiJobIsRunning}
+                isLoading={aiBusy || aiJobIsRunning}
+                onClick={() => void handleTriggerAi('REGENERATE_DRAFT')}
+              >
+                <RotateCw className="h-3.5 w-3.5" />
+                Regenerate Draft
+              </Button>
+            )}
+          </div>
+
+          {(aiBusy || aiJobIsRunning || activeAiJob) && (
+            <div className="space-y-1.5 rounded-lg border border-border-subtle bg-surface p-2.5">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-medium text-ink">
+                  {activeAiJob ? `Gemini (${activeAiJob.mode})` : 'Submitting to Gemini…'}
+                </span>
+                <Badge
+                  tone={
+                    activeAiJob?.status === 'COMPLETED'
+                      ? 'success'
+                      : activeAiJob?.status === 'FAILED'
+                        ? 'danger'
+                        : 'info'
+                  }
+                >
+                  {activeAiJob?.status ?? 'QUEUING'}
+                </Badge>
+              </div>
+              {(aiBusy || aiJobIsRunning) && (
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+                  <div className="h-full w-2/3 motion-safe:animate-pulse rounded-full bg-primary" />
+                </div>
+              )}
+              {activeAiJob?.errorMessage && (
+                <p className="text-[11px] text-danger-ink">{activeAiJob.errorMessage}</p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Structured AI Analysis Panel */}
+      {selectedAnalysis && (
+        <div className="space-y-2 rounded-xl border border-border bg-surface p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <span className="font-semibold text-ink">Gemini Analysis</span>
+            <div className="flex flex-wrap gap-1.5">
+              <Badge tone="neutral">{selectedAnalysis.language}</Badge>
+              <Badge tone={riskTone(selectedAnalysis.riskLevel)}>
+                Risk: {selectedAnalysis.riskLevel}
+              </Badge>
+              <Badge tone="info">Urgency: {selectedAnalysis.urgency}</Badge>
+            </div>
+          </div>
+          <p className="text-[11px] text-ink-secondary">
+            <strong className="text-ink">Intent:</strong>{' '}
+            {selectedAnalysis.customerIntent}
+          </p>
+          {selectedAnalysis.topics.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {selectedAnalysis.topics.map((topic) => (
+                <Badge key={topic} tone="neutral">
+                  {topic}
+                </Badge>
+              ))}
+            </div>
+          )}
+          {selectedAnalysis.escalationIndicators.length > 0 && (
+            <div className="rounded-md border border-danger-border bg-danger-bg px-2.5 py-1.5 text-[11px] text-danger-ink">
+              Escalation indicators:{' '}
+              {selectedAnalysis.escalationIndicators.join(', ')}
+            </div>
+          )}
+          {selectedAnalysis.safetyWarnings.length > 0 && (
+            <div className="rounded-md border border-warning-border bg-warning-bg px-2.5 py-1.5 text-[11px] text-warning-ink">
+              {selectedAnalysis.safetyWarnings.join(' · ')}
+            </div>
+          )}
+        </div>
+      )}
+
+      {selectedReview.publishedReply && (
+        <div className="rounded-lg border border-success-border bg-success-bg p-3 text-success-ink">
+          <p className="font-semibold">Published Business Reply</p>
+          <p className="mt-1 whitespace-pre-wrap">{selectedReview.publishedReply}</p>
+        </div>
+      )}
+
+      {selectedReview.status === ReviewStatus.PUBLISH_QUEUED && (
+        <Alert tone="info">
+          This reply is currently queued for publishing to Google Business Profile.
+        </Alert>
+      )}
+
+      {selectedReview.status === ReviewStatus.APPROVED && canPublishReply && (
+        <div className="space-y-2 rounded-lg border border-primary-tint-border bg-primary-tint p-3">
+          <p className="text-xs text-ink">
+            This reply is <strong>APPROVED</strong> and ready for explicit Google Business Profile publishing.
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            className="w-full"
+            isLoading={publishing}
+            onClick={() => void handleQueueApprovedPublish()}
+          >
+            <Send className="h-3.5 w-3.5" />
+            Publish Approved Reply
+          </Button>
+        </div>
+      )}
+
+      {selectedReview.status === ReviewStatus.FAILED &&
+        selectedReview.lastPublishError && (
+          <Alert tone="error">{selectedReview.lastPublishError}</Alert>
+        )}
+
+      {canPublishReply ? (
+        <form onSubmit={handlePublishReply} className="space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-medium text-muted">
+              {dirtyByReview[selectedReview.id]
+                ? 'Unsaved local draft preserved'
+                : 'Draft editor'}
+            </span>
+            <span className="text-[11px] tabular-nums text-muted">
+              {replyDraft.length} / 4096
+            </span>
+          </div>
+          <Textarea
+            id="owner-reply-text"
+            label="Editable draft / owner response"
+            placeholder="Generate an AI draft or write a helpful response..."
+            value={replyDraft}
+            onChange={(e) => setReplyDraftFor(selectedReview.id, e.target.value, true)}
+            required
+            maxLength={4096}
+          />
+          <Button
+            type="submit"
+            size="sm"
+            className="w-full"
+            isLoading={publishing}
+          >
+            <Send className="h-3.5 w-3.5" />
+            {selectedReview.publishedReply
+              ? 'Update Google Reply'
+              : 'Publish Reply to Google'}
+          </Button>
+        </form>
+      ) : (
+        <div className="space-y-2">
+          <Textarea
+            id="readonly-draft-preview"
+            label="Editable draft preview"
+            value={replyDraft}
+            onChange={(e) => setReplyDraftFor(selectedReview.id, e.target.value, true)}
+            placeholder="No AI draft generated yet..."
+          />
+          <Alert tone="info">
+            OWNER, ADMIN, or MANAGER role required to publish replies.
+          </Alert>
+        </div>
+      )}
+    </div>
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
-            Reviews &amp; Reputation
+          <h1 className="text-xl font-semibold tracking-tight text-ink">
+            Reviews Inbox
           </h1>
-          <p className="mt-0.5 text-xs text-[#6B7280]">
+          <p className="mt-0.5 text-xs text-muted">
             Synced customer reviews, Gemini AI sentiment analysis &amp; reply
             drafts, and authorized owner responses.
           </p>
@@ -464,12 +852,82 @@ export function ReviewsPage() {
       {actionInfo && <Alert tone="info">{actionInfo}</Alert>}
       {actionSuccess && <Alert tone="success">{actionSuccess}</Alert>}
 
-      {/* Filters */}
+      {/* Filters & Quick Filter Chips */}
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="space-y-3 pt-4">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                {
+                  id: 'all',
+                  label: 'All Reviews',
+                  active: !unansweredOnly && !ratingFilter && !draftOnly,
+                  onClick: () => {
+                    setUnansweredOnly(false);
+                    setRatingFilter('');
+                    setDraftOnly(false);
+                    setPage(1);
+                  },
+                },
+                {
+                  id: 'unreplied',
+                  label: 'Unreplied',
+                  active: unansweredOnly && !ratingFilter && !draftOnly,
+                  onClick: () => {
+                    setUnansweredOnly(true);
+                    setRatingFilter('');
+                    setDraftOnly(false);
+                    setPage(1);
+                  },
+                },
+                {
+                  id: 'drafts',
+                  label: 'AI Draft Ready',
+                  active: draftOnly,
+                  onClick: () => {
+                    setDraftOnly((v) => !v);
+                    setPage(1);
+                  },
+                },
+                {
+                  id: 'five-star',
+                  label: '5★ Positive',
+                  active: ratingFilter === '5',
+                  onClick: () => {
+                    setRatingFilter((r) => (r === '5' ? '' : '5'));
+                    setPage(1);
+                  },
+                },
+                {
+                  id: 'one-star',
+                  label: '1★ Escalations',
+                  active: ratingFilter === '1',
+                  onClick: () => {
+                    setRatingFilter((r) => (r === '1' ? '' : '1'));
+                    setPage(1);
+                  },
+                },
+              ] as const
+            ).map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={chip.onClick}
+                className={cn(
+                  'ui-press rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer',
+                  chip.active
+                    ? 'border-primary-tint-border bg-primary-tint text-primary-ink'
+                    : 'border-border bg-surface-subtle text-ink-secondary hover:bg-surface-muted hover:text-ink',
+                )}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+
           <div className="grid gap-3 md:grid-cols-4">
             <div className="relative">
-              <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#9CA3AF]" />
+              <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-muted-light" />
               <input
                 type="search"
                 value={searchQuery}
@@ -479,7 +937,7 @@ export function ReviewsPage() {
                 }}
                 placeholder="Search reviewer or comment..."
                 aria-label="Search reviews"
-                className="h-9 w-full rounded-lg border border-[#D1D5DB] bg-white pr-3 pl-9 text-xs text-[#17181C] placeholder:text-[#9CA3AF] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
+                className="h-9 w-full rounded-lg border border-border-input bg-surface pr-3 pl-9 text-xs text-ink placeholder:text-muted-light transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
@@ -490,7 +948,7 @@ export function ReviewsPage() {
                 setPage(1);
               }}
               aria-label="Filter by location"
-              className="h-9 rounded-lg border border-[#D1D5DB] bg-white px-3 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
+              className="h-9 rounded-lg border border-border-input bg-surface px-3 text-xs text-ink transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="">All locations</option>
               {locations.map((loc) => (
@@ -507,7 +965,7 @@ export function ReviewsPage() {
                 setPage(1);
               }}
               aria-label="Filter by rating"
-              className="h-9 rounded-lg border border-[#D1D5DB] bg-white px-3 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
+              className="h-9 rounded-lg border border-border-input bg-surface px-3 text-xs text-ink transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               {ratingOptions.map((opt) => (
                 <option key={opt.label} value={opt.value}>
@@ -516,7 +974,7 @@ export function ReviewsPage() {
               ))}
             </select>
 
-            <label className="flex h-9 items-center gap-2 rounded-lg border border-[#D1D5DB] bg-[#FAFBFC] px-3 text-xs text-[#17181C]">
+            <label className="flex h-9 items-center gap-2 rounded-lg border border-border-input bg-surface-subtle px-3 text-xs text-ink cursor-pointer">
               <input
                 type="checkbox"
                 checked={unansweredOnly}
@@ -531,7 +989,7 @@ export function ReviewsPage() {
         </CardContent>
       </Card>
 
-      {/* Review List & Detail */}
+      {/* Inbox Split Pane (Desktop) + Slide-over Drawer (Mobile/Tablet) */}
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-wrap items-center justify-between gap-2">
@@ -540,8 +998,7 @@ export function ReviewsPage() {
                 Synced Customer Reviews ({meta?.total ?? reviews.length})
               </CardTitle>
               <CardDescription>
-                Select any review to analyze sentiment, generate an AI draft, or
-                publish an owner reply.
+                Use ↑ / ↓ keys or click any review to inspect sentiment, edit a draft, or publish.
               </CardDescription>
             </div>
             <div className="flex items-center gap-1.5">
@@ -553,7 +1010,7 @@ export function ReviewsPage() {
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </Button>
-              <span className="px-2 text-xs text-[#6B7280]">
+              <span className="px-2 text-xs text-muted tabular-nums">
                 Page {page} {meta ? `of ${Math.max(1, meta.totalPages)}` : ''}
               </span>
               <Button
@@ -567,43 +1024,53 @@ export function ReviewsPage() {
             </div>
           </CardHeader>
           <CardContent>
-            {reviews.length === 0 ? (
+            {list.loading ? (
+              <LoadingState label="Loading Google Business Profile reviews..." />
+            ) : reviews.length === 0 ? (
               <EmptyState
                 icon={MessageSquareText}
                 title="No reviews found"
                 description="Select a synced location and click Sync Selected Location, or adjust your search/rating filters."
               />
             ) : (
-              <div className="divide-y divide-[#ECEEF1]">
+              <div className="divide-y divide-border-subtle" role="listbox" aria-label="Customer reviews">
                 {reviews.map((rev) => {
                   const isSelected = selectedReview?.id === rev.id;
                   const isAnswered = Boolean(rev.publishedReply);
+                  const hasUnsavedDraft = Boolean(dirtyByReview[rev.id]);
                   return (
-                    <div
+                    <button
                       key={rev.id}
-                      onClick={() => void selectReview(rev)}
-                      className={`cursor-pointer rounded-lg p-3.5 transition-colors ${
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => void selectReview(rev, true)}
+                      className={cn(
+                        'w-full cursor-pointer rounded-lg p-3.5 text-left transition-colors',
                         isSelected
-                          ? 'bg-[#EEF0FF] ring-1 ring-inset ring-[#D4D8FA]'
-                          : 'hover:bg-[#FAFBFC]'
-                      }`}
+                          ? 'bg-primary-tint ring-1 ring-inset ring-primary-tint-border'
+                          : 'hover:bg-surface-subtle',
+                      )}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <p className="text-sm font-semibold text-[#17181C]">
-                            {rev.reviewerName ??
-                              (rev.isAnonymous
-                                ? 'Anonymous Reviewer'
-                                : 'Google User')}
-                          </p>
-                          <p className="text-[11px] text-[#6B7280]">
-                            {rev.location?.name ?? 'Location'} ·{' '}
-                            {rev.googleCreatedAt
-                              ? new Date(
-                                  rev.googleCreatedAt,
-                                ).toLocaleDateString()
-                              : 'Unknown date'}
-                          </p>
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-[11px] font-semibold text-ink">
+                            {(rev.reviewerName ?? 'G').slice(0, 1).toUpperCase()}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-ink">
+                              {rev.reviewerName ??
+                                (rev.isAnonymous
+                                  ? 'Anonymous Reviewer'
+                                  : 'Google User')}
+                            </p>
+                            <p className="truncate text-[11px] text-muted">
+                              {rev.location?.name ?? 'Location'} ·{' '}
+                              {rev.googleCreatedAt
+                                ? new Date(rev.googleCreatedAt).toLocaleDateString()
+                                : 'Unknown date'}
+                            </p>
+                          </div>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -618,45 +1085,46 @@ export function ReviewsPage() {
                               Risk: {rev.aiAnalysis.riskLevel}
                             </Badge>
                           )}
-                          {rev.aiDraft && !isAnswered && (
+                          {hasUnsavedDraft && (
+                            <Badge tone="primary">Unsaved draft</Badge>
+                          )}
+                          {rev.aiDraft && !isAnswered && !hasUnsavedDraft && (
                             <Badge tone="info">AI draft ready</Badge>
                           )}
                           {(() => {
                             const proc = getReviewProcessingBadge(rev);
-                            return (
-                              <Badge tone={proc.tone}>{proc.label}</Badge>
-                            );
+                            return <Badge tone={proc.tone}>{proc.label}</Badge>;
                           })()}
                         </div>
                       </div>
                       {rev.processingReason && !isAnswered && (
-                        <p className="mt-1 text-[11px] text-[#6B7280]">
+                        <p className="mt-1 text-[11px] text-muted">
                           {rev.processingReason}
                         </p>
                       )}
 
                       {rev.comment && (
-                        <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#374151]">
+                        <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-ink-secondary">
                           {rev.comment}
                         </p>
                       )}
 
                       {rev.aiDraft && !rev.publishedReply && (
-                        <div className="mt-2 rounded-md border border-[#D4D8FA] bg-[#EEF0FF] px-3 py-2 text-xs text-[#3E48A8]">
+                        <div className="mt-2 rounded-md border border-primary-tint-border bg-primary-tint px-3 py-2 text-xs text-primary-ink">
                           <span className="font-semibold">AI draft: </span>
                           {rev.aiDraft}
                         </div>
                       )}
 
                       {rev.publishedReply && (
-                        <div className="mt-2 rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#4B5563]">
-                          <span className="font-semibold text-[#17181C]">
+                        <div className="mt-2 rounded-md border border-border bg-surface px-3 py-2 text-xs text-ink-secondary">
+                          <span className="font-semibold text-ink">
                             Owner reply:{' '}
                           </span>
                           {rev.publishedReply}
                         </div>
                       )}
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -664,8 +1132,8 @@ export function ReviewsPage() {
           </CardContent>
         </Card>
 
-        {/* Review Detail, AI Analysis & Reply Draft */}
-        <Card>
+        {/* Desktop Sticky Detail Inspector */}
+        <Card className="hidden lg:block lg:sticky lg:top-4 lg:self-start">
           <CardHeader>
             <CardTitle>Review, AI Analysis &amp; Reply</CardTitle>
             <CardDescription>
@@ -673,262 +1141,20 @@ export function ReviewsPage() {
               publish an owner reply.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            {!selectedReview ? (
-              <EmptyState
-                icon={Star}
-                title="No review selected"
-                description="Click a review from the list to inspect its full text, Gemini analysis, and draft reply."
-              />
-            ) : (
-              <div className="space-y-4 text-xs">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-[#17181C]">
-                      {selectedReview.reviewerName ?? 'Google User'}
-                    </p>
-                    <div className="flex items-center gap-1.5">
-                      <Badge tone="warning">
-                        {selectedReview.starRating}★
-                      </Badge>
-                      <Badge tone={sentimentTone(selectedReview.sentiment)}>
-                        {selectedReview.sentiment}
-                      </Badge>
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-[#6B7280]">
-                    {selectedReview.location?.name} ·{' '}
-                    {selectedReview.googleCreatedAt
-                      ? new Date(
-                          selectedReview.googleCreatedAt,
-                        ).toLocaleString()
-                      : ''}
-                  </p>
-                  <p className="mt-2 whitespace-pre-wrap leading-relaxed text-[#17181C]">
-                    {selectedReview.comment ?? '(Rating only, no comment)'}
-                  </p>
-                </div>
-
-                {/* Gemini AI Controls */}
-                {canDraftAi && (
-                  <div className="space-y-2.5 rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-3">
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      <select
-                        aria-label="Reply tone"
-                        value={tone}
-                        onChange={(e) => setTone(e.target.value as BrandTone)}
-                        className="h-8 rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
-                      >
-                        {toneOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            Tone: {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                      <input
-                        id="brand-voice-note"
-                        type="text"
-                        aria-label="Brand voice note"
-                        placeholder="Brand voice note (optional)"
-                        value={brandVoice}
-                        onChange={(e) => setBrandVoice(e.target.value)}
-                        maxLength={400}
-                        className="h-8 rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] placeholder:text-[#9CA3AF] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
-                      />
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="secondary"
-                        disabled={!aiStatus?.configured || aiBusy || aiJobIsRunning}
-                        isLoading={aiBusy && activeAiJob?.mode === 'ANALYZE'}
-                        onClick={() => void handleTriggerAi('ANALYZE')}
-                      >
-                        Analyze Review
-                      </Button>
-                      {!selectedReview.aiDraft ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={
-                            !aiStatus?.configured || aiBusy || aiJobIsRunning
-                          }
-                          isLoading={aiBusy || aiJobIsRunning}
-                          onClick={() => void handleTriggerAi('GENERATE_DRAFT')}
-                        >
-                          <Sparkles className="h-3.5 w-3.5" />
-                          Generate Draft
-                        </Button>
-                      ) : (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="secondary"
-                          disabled={
-                            !aiStatus?.configured || aiBusy || aiJobIsRunning
-                          }
-                          isLoading={aiBusy || aiJobIsRunning}
-                          onClick={() =>
-                            void handleTriggerAi('REGENERATE_DRAFT')
-                          }
-                        >
-                          <RotateCw className="h-3.5 w-3.5" />
-                          Regenerate Draft
-                        </Button>
-                      )}
-                    </div>
-
-                    {activeAiJob && (
-                      <p className="text-[11px] text-[#6B7280]">
-                        AI Job ({activeAiJob.mode}):{' '}
-                        <strong className="text-[#17181C]">
-                          {activeAiJob.status}
-                        </strong>
-                        {activeAiJob.errorMessage
-                          ? ` — ${activeAiJob.errorMessage}`
-                          : ''}
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {/* Structured AI Analysis Panel */}
-                {selectedAnalysis && (
-                  <div className="space-y-2 rounded-xl border border-[#E5E7EB] bg-white p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <span className="font-semibold text-[#17181C]">
-                        Gemini Analysis
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        <Badge tone="neutral">
-                          {selectedAnalysis.language}
-                        </Badge>
-                        <Badge tone={riskTone(selectedAnalysis.riskLevel)}>
-                          Risk: {selectedAnalysis.riskLevel}
-                        </Badge>
-                        <Badge tone="info">
-                          Urgency: {selectedAnalysis.urgency}
-                        </Badge>
-                      </div>
-                    </div>
-                    <p className="text-[11px] text-[#4B5563]">
-                      <strong className="text-[#17181C]">Intent:</strong>{' '}
-                      {selectedAnalysis.customerIntent}
-                    </p>
-                    {selectedAnalysis.topics.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
-                        {selectedAnalysis.topics.map((topic) => (
-                          <Badge key={topic} tone="neutral">
-                            {topic}
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
-                    {selectedAnalysis.escalationIndicators.length > 0 && (
-                      <div className="rounded-md border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1.5 text-[11px] text-[#991B1B]">
-                        Escalation indicators:{' '}
-                        {selectedAnalysis.escalationIndicators.join(', ')}
-                      </div>
-                    )}
-                    {selectedAnalysis.safetyWarnings.length > 0 && (
-                      <div className="rounded-md border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1.5 text-[11px] text-[#92400E]">
-                        {selectedAnalysis.safetyWarnings.join(' · ')}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {selectedReview.publishedReply && (
-                  <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] p-3 text-[#065F46]">
-                    <p className="font-semibold">Published Business Reply</p>
-                    <p className="mt-1 whitespace-pre-wrap">
-                      {selectedReview.publishedReply}
-                    </p>
-                  </div>
-                )}
-
-                {selectedReview.status === ReviewStatus.PUBLISH_QUEUED && (
-                  <Alert tone="info">
-                    This reply is currently queued for publishing to Google Business Profile.
-                  </Alert>
-                )}
-
-                {selectedReview.status === ReviewStatus.APPROVED &&
-                  canPublishReply && (
-                    <div className="space-y-2 rounded-lg border border-[#D4D8FA] bg-[#EEF0FF]/40 p-3">
-                      <p className="text-xs text-[#17181C]">
-                        This reply is <strong>APPROVED</strong> and ready for explicit Google Business Profile publishing.
-                      </p>
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="w-full"
-                        isLoading={publishing}
-                        onClick={() => void handleQueueApprovedPublish()}
-                      >
-                        <Send className="h-3.5 w-3.5" />
-                        Publish Approved Reply
-                      </Button>
-                    </div>
-                  )}
-
-                {selectedReview.status === ReviewStatus.FAILED &&
-                  selectedReview.lastPublishError && (
-                    <Alert tone="error">
-                      {selectedReview.lastPublishError}
-                    </Alert>
-                  )}
-
-                {canPublishReply ? (
-                  <form onSubmit={handlePublishReply} className="space-y-3">
-                    <Textarea
-                      id="owner-reply-text"
-                      label="Editable draft / owner response"
-                      placeholder="Generate an AI draft or write a helpful response..."
-                      value={replyDraft}
-                      onChange={(e) => {
-                        draftDirtyRef.current = true;
-                        setReplyDraft(e.target.value);
-                      }}
-                      required
-                      maxLength={4096}
-                    />
-                    <Button
-                      type="submit"
-                      size="sm"
-                      className="w-full"
-                      isLoading={publishing}
-                    >
-                      <Send className="h-3.5 w-3.5" />
-                      {selectedReview.publishedReply
-                        ? 'Update Google Reply'
-                        : 'Publish Reply to Google'}
-                    </Button>
-                  </form>
-                ) : (
-                  <div className="space-y-2">
-                    <Textarea
-                      id="readonly-draft-preview"
-                      label="Editable draft preview"
-                      value={replyDraft}
-                      onChange={(e) => {
-                        draftDirtyRef.current = true;
-                        setReplyDraft(e.target.value);
-                      }}
-                      placeholder="No AI draft generated yet..."
-                    />
-                    <Alert tone="info">
-                      OWNER, ADMIN, or MANAGER role required to publish replies.
-                    </Alert>
-                  </div>
-                )}
-              </div>
-            )}
-          </CardContent>
+          <CardContent>{detailContent}</CardContent>
         </Card>
       </div>
+
+      {/* Responsive Mobile/Tablet Review Detail Drawer */}
+      <Drawer
+        open={mobileDetailOpen && Boolean(selectedReview)}
+        onClose={() => setMobileDetailOpen(false)}
+        title={selectedReview?.reviewerName ?? 'Review Details'}
+        description={selectedReview?.location?.name ?? 'Inspect review and draft reply'}
+        widthClass="max-w-lg"
+      >
+        {detailContent}
+      </Drawer>
     </div>
   );
 }

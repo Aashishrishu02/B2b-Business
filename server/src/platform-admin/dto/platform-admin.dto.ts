@@ -43,6 +43,33 @@ export class PlatformRefreshDto {
   refreshToken!: string;
 }
 
+export class PlatformGoogleExchangeDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(512)
+  code!: string;
+}
+
+export class PlatformSyncGoogleDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  connectionId?: string;
+}
+
+export class PlatformRetryFailedSyncDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  connectionId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  jobId?: string;
+}
+
 export class QueryPlatformOrganizationsDto {
   @ApiPropertyOptional({ default: 1, minimum: 1 })
   @IsOptional()

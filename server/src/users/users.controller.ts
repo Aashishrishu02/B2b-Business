@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
@@ -53,12 +52,13 @@ export class UsersController {
     summary: 'Change authenticated user password and revoke active sessions',
   })
   async changePassword(
-    @CurrentUser() _user: AuthenticatedUser,
-    @Body() _dto: ChangePasswordDto,
-    @Req() _req: RequestWithContext,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: ChangePasswordDto,
+    @Req() req: RequestWithContext,
   ) {
-    throw new ForbiddenException(
-      'Self-service password changes are disabled. Contact your Super Admin to reset your password.',
-    );
+    return this.usersService.changePassword(user.id, dto, {
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
   }
 }

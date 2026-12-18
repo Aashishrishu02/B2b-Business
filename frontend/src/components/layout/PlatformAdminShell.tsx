@@ -370,18 +370,18 @@ export function PlatformAdminShell() {
     const compact = collapsed && !isMobileDrawer;
 
     return (
-      <div className="flex h-full flex-col border-r border-[#E5E7EB] bg-[#F5F6F8] text-[#17181C]">
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#E5E7EB] px-3.5">
+      <div className="flex h-full flex-col border-r border-border bg-surface-subtle text-ink">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-3.5">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[#5E6AD2] text-white shadow-[0_1px_2px_rgba(94,106,210,0.28)]">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-primary text-white shadow-[0_1px_2px_rgba(94,106,210,0.28)]">
               <ShieldCheck className="h-4 w-4" />
             </div>
             {!compact && (
               <div className="min-w-0">
-                <p className="truncate text-[13px] font-semibold tracking-[-0.01em] text-[#17181C]">
+                <p className="truncate text-[13px] font-semibold tracking-[-0.01em] text-ink">
                   Meridian Admin
                 </p>
-                <p className="truncate text-[10px] text-[#6B7280]">
+                <p className="truncate text-[10px] text-muted">
                   Centralized GBP Hub
                 </p>
               </div>
@@ -390,7 +390,7 @@ export function PlatformAdminShell() {
           {isMobileDrawer ? (
             <button
               type="button"
-              className="rounded-[6px] p-1 text-[#6B7280] hover:bg-[#ECEEF2] hover:text-[#17181C]"
+              className="rounded-[6px] p-1 text-muted hover:bg-surface-muted hover:text-ink"
               onClick={() => setMobileOpen(false)}
               aria-label="Close platform menu"
             >
@@ -399,7 +399,7 @@ export function PlatformAdminShell() {
           ) : (
             <button
               type="button"
-              className="hidden rounded-[6px] p-1 text-[#6B7280] transition-colors hover:bg-[#ECEEF2] hover:text-[#17181C] lg:inline-flex"
+              className="hidden rounded-[6px] p-1 text-muted transition-colors hover:bg-surface-muted hover:text-ink lg:inline-flex"
               onClick={() => setCollapsed((c) => !c)}
               aria-label={compact ? 'Expand sidebar' : 'Collapse sidebar'}
               title={compact ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -415,35 +415,35 @@ export function PlatformAdminShell() {
 
         {/* Active Business Context Indicator inside Sidebar */}
         {!compact && (
-          <div className="border-b border-[#E5E7EB] px-3 py-2.5">
+          <div className="border-b border-border px-3 py-2.5">
             {activeBusiness ? (
-              <div className="rounded-[8px] border border-[#E5E7EB] bg-white p-2.5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+              <div className="rounded-[8px] border border-border bg-surface p-2.5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#5E6AD2]">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-primary-ink">
                     Active Business
                   </span>
                   <button
                     type="button"
                     onClick={() => handleSelectBusiness(null)}
-                    className="text-[10px] font-medium text-[#6B7280] hover:text-[#17181C]"
+                    className="text-[10px] font-medium text-muted hover:text-ink"
                   >
                     Clear
                   </button>
                 </div>
-                <p className="mt-1 truncate text-xs font-semibold text-[#17181C]">
+                <p className="mt-1 truncate text-xs font-semibold text-ink">
                   {activeBusiness.name}
                 </p>
-                <p className="truncate text-[11px] text-[#6B7280]">
+                <p className="truncate text-[11px] text-muted">
                   {activeBusiness.category ?? activeBusiness.type} ·{' '}
                   {activeBusiness.status}
                 </p>
               </div>
             ) : (
-              <div className="rounded-[8px] border border-dashed border-[#D1D5DB] bg-white/70 px-2.5 py-2">
-                <p className="text-[11px] font-medium text-[#4B5563]">
+              <div className="rounded-[8px] border border-dashed border-border-input bg-surface/70 px-2.5 py-2">
+                <p className="text-[11px] font-medium text-ink-secondary">
                   Global Platform View
                 </p>
-                <p className="text-[10px] text-[#6B7280]">
+                <p className="text-[10px] text-muted">
                   Select a business in the switcher to inspect its workspace.
                 </p>
               </div>
@@ -454,7 +454,7 @@ export function PlatformAdminShell() {
         <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-3.5">
           <div className="space-y-0.5">
             {!compact && (
-              <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+              <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-light">
                 Platform
               </p>
             )}
@@ -469,8 +469,8 @@ export function PlatformAdminShell() {
                       cn(
                         'flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-1.5 text-[13px] font-medium transition-colors duration-150',
                         isActive
-                          ? 'bg-[#EEF0FF] text-[#3E48A8]'
-                          : 'text-[#4B5563] hover:bg-[#ECEEF2] hover:text-[#17181C]',
+                          ? 'bg-primary-tint text-primary-ink'
+                          : 'text-ink-secondary hover:bg-surface-muted hover:text-ink',
                         compact && 'justify-center px-2',
                       )
                     }
@@ -480,7 +480,7 @@ export function PlatformAdminShell() {
                         <Icon
                           className={cn(
                             'h-4 w-4 shrink-0',
-                            isActive ? 'text-[#5E6AD2]' : 'text-[#6B7280]',
+                            isActive ? 'text-primary-ink' : 'text-muted',
                           )}
                         />
                         {!compact && <span className="truncate">{item.label}</span>}
@@ -495,7 +495,7 @@ export function PlatformAdminShell() {
           {activeBusinessId && visibleBusinessTabs.length > 0 && (
             <div className="space-y-0.5">
               {!compact && (
-                <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+                <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-light">
                   Selected Business
                 </p>
               )}
@@ -514,15 +514,15 @@ export function PlatformAdminShell() {
                       className={cn(
                         'flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-1.5 text-[13px] font-medium transition-colors duration-150',
                         isTabActive
-                          ? 'bg-[#EEF0FF] text-[#3E48A8]'
-                          : 'text-[#4B5563] hover:bg-[#ECEEF2] hover:text-[#17181C]',
+                          ? 'bg-primary-tint text-primary-ink'
+                          : 'text-ink-secondary hover:bg-surface-muted hover:text-ink',
                         compact && 'justify-center px-2',
                       )}
                     >
                       <Icon
                         className={cn(
                           'h-3.5 w-3.5 shrink-0',
-                          isTabActive ? 'text-[#5E6AD2]' : 'text-[#6B7280]',
+                          isTabActive ? 'text-primary-ink' : 'text-muted',
                         )}
                       />
                       {!compact && <span className="truncate">{item.label}</span>}
@@ -536,7 +536,7 @@ export function PlatformAdminShell() {
           {visibleControlNav.length > 0 && (
             <div className="space-y-0.5">
               {!compact && (
-                <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+                <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-light">
                   Billing &amp; Governance
                 </p>
               )}
@@ -551,8 +551,8 @@ export function PlatformAdminShell() {
                         cn(
                           'flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-1.5 text-[13px] font-medium transition-colors duration-150',
                           isActive
-                            ? 'bg-[#EEF0FF] text-[#3E48A8]'
-                            : 'text-[#4B5563] hover:bg-[#ECEEF2] hover:text-[#17181C]',
+                            ? 'bg-primary-tint text-primary-ink'
+                            : 'text-ink-secondary hover:bg-surface-muted hover:text-ink',
                           compact && 'justify-center px-2',
                         )
                       }
@@ -562,7 +562,7 @@ export function PlatformAdminShell() {
                           <Icon
                             className={cn(
                               'h-4 w-4 shrink-0',
-                              isActive ? 'text-[#5E6AD2]' : 'text-[#6B7280]',
+                              isActive ? 'text-primary-ink' : 'text-muted',
                             )}
                           />
                           {!compact && <span className="truncate">{item.label}</span>}
@@ -578,7 +578,7 @@ export function PlatformAdminShell() {
           {visibleSettingsNav.length > 0 && (
             <div className="space-y-0.5">
               {!compact && (
-                <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+                <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-light">
                   Settings
                 </p>
               )}
@@ -593,8 +593,8 @@ export function PlatformAdminShell() {
                         cn(
                           'flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-1.5 text-[13px] font-medium transition-colors duration-150',
                           isActive
-                            ? 'bg-[#EEF0FF] text-[#3E48A8]'
-                            : 'text-[#4B5563] hover:bg-[#ECEEF2] hover:text-[#17181C]',
+                            ? 'bg-primary-tint text-primary-ink'
+                            : 'text-ink-secondary hover:bg-surface-muted hover:text-ink',
                           compact && 'justify-center px-2',
                         )
                       }
@@ -604,7 +604,7 @@ export function PlatformAdminShell() {
                           <Icon
                             className={cn(
                               'h-4 w-4 shrink-0',
-                              isActive ? 'text-[#5E6AD2]' : 'text-[#6B7280]',
+                              isActive ? 'text-primary-ink' : 'text-muted',
                             )}
                           />
                           {!compact && <span className="truncate">{item.label}</span>}
@@ -618,12 +618,12 @@ export function PlatformAdminShell() {
           )}
         </nav>
 
-        <div className="shrink-0 border-t border-[#E5E7EB] p-2.5">
+        <div className="shrink-0 border-t border-border p-2.5">
           <Tooltip label="Customer Portal" disabled={!compact}>
             <Link
               to="/login"
               className={cn(
-                'flex w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-xs font-medium text-[#6B7280] transition-colors hover:bg-[#ECEEF2] hover:text-[#17181C]',
+                'flex w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-surface-muted hover:text-ink',
                 compact && 'justify-center px-2',
               )}
             >
@@ -637,7 +637,7 @@ export function PlatformAdminShell() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F7F8FA]">
+    <div className="flex min-h-screen bg-canvas">
       <aside
         className={cn(
           'hidden shrink-0 transition-all duration-200 lg:sticky lg:top-0 lg:block lg:h-screen',
@@ -654,7 +654,7 @@ export function PlatformAdminShell() {
           aria-modal="true"
         >
           <div
-            className="fixed inset-0 bg-[#17181C]/35 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-charcoal-bg/35 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
           />
           <div className="relative z-10 h-full w-64 max-w-[82vw]">
@@ -664,21 +664,21 @@ export function PlatformAdminShell() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white/95 px-4 py-2 backdrop-blur-xs sm:px-6">
+        <header className="sticky top-0 z-30 flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 py-2 backdrop-blur-xs sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open platform menu"
-              className="rounded-[7px] border border-[#E5E7EB] bg-white p-1.5 text-[#4B5563] hover:bg-[#F0F1F4] lg:hidden"
+              className="rounded-[7px] border border-border bg-surface p-1.5 text-ink-secondary hover:bg-surface-muted lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
 
             <div className="hidden items-center gap-1.5 text-xs sm:flex">
-              <span className="font-medium text-[#6B7280]">Platform</span>
-              <ChevronRight className="h-3.5 w-3.5 text-[#9CA3AF]" />
-              <span className="max-w-[240px] truncate font-medium text-[#17181C]">
+              <span className="font-medium text-muted">Platform</span>
+              <ChevronRight className="h-3.5 w-3.5 text-muted-light" />
+              <span className="max-w-[240px] truncate font-medium text-ink">
                 {currentNavLabel}
               </span>
             </div>
@@ -693,16 +693,16 @@ export function PlatformAdminShell() {
                 className={cn(
                   'inline-flex h-8 items-center gap-2 rounded-[7px] border px-2.5 text-xs font-medium transition-colors cursor-pointer',
                   activeBusiness
-                    ? 'border-[#D4D8FA] bg-[#EEF0FF] text-[#3E48A8]'
-                    : 'border-[#E5E7EB] bg-white text-[#17181C] hover:bg-[#F5F6F8]',
+                    ? 'border-primary-tint-border bg-primary-tint text-primary-ink'
+                    : 'border-border bg-surface text-ink hover:bg-surface-subtle',
                 )}
               >
-                <Building2 className="h-3.5 w-3.5 shrink-0 text-[#5E6AD2]" />
+                <Building2 className="h-3.5 w-3.5 shrink-0 text-primary-ink" />
                 <span className="max-w-[120px] truncate sm:max-w-[170px]">
                   {activeBusiness ? activeBusiness.name : 'Switch Business...'}
                 </span>
                 {activeBusiness && activeLocation && (
-                  <span className="hidden items-center gap-1 rounded-[5px] bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-[#3E48A8] md:inline-flex">
+                  <span className="hidden items-center gap-1 rounded-[5px] bg-surface/90 px-1.5 py-0.5 text-[10px] font-semibold text-primary-ink md:inline-flex">
                     <MapPin className="h-2.5 w-2.5 shrink-0" />
                     <span className="max-w-[100px] truncate">
                       {activeLocation.name}
@@ -713,15 +713,15 @@ export function PlatformAdminShell() {
               </button>
 
               {switcherOpen && (
-                <div className="absolute left-0 mt-1.5 w-80 max-w-[92vw] rounded-[10px] border border-[#E5E7EB] bg-white p-2 shadow-[0_12px_36px_rgba(23,24,28,0.12)] sm:w-96">
+                <div className="absolute left-0 mt-1.5 w-80 max-w-[92vw] rounded-[10px] border border-border bg-surface p-2 shadow-[0_12px_36px_rgba(23,24,28,0.12)] sm:w-96">
                   <div className="relative mb-2">
-                    <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#9CA3AF]" />
+                    <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-light" />
                     <input
                       type="text"
                       value={switcherQuery}
                       onChange={(e) => setSwitcherQuery(e.target.value)}
                       placeholder="Filter businesses by name, slug, city..."
-                      className="h-8 w-full rounded-[7px] border border-[#E5E7EB] bg-[#F7F8FA] pl-8 pr-2.5 text-xs text-[#17181C] placeholder:text-[#9CA3AF] focus:border-[#5E6AD2] focus:bg-white focus:outline-none"
+                      className="h-8 w-full rounded-[7px] border border-border bg-canvas pl-8 pr-2.5 text-xs text-ink placeholder:text-muted-light focus:border-primary focus:bg-surface focus:outline-none"
                     />
                   </div>
 
@@ -732,18 +732,18 @@ export function PlatformAdminShell() {
                       className={cn(
                         'flex w-full items-center justify-between rounded-[7px] px-2.5 py-1.5 text-left text-xs transition-colors',
                         !activeBusinessId
-                          ? 'bg-[#EEF0FF] font-semibold text-[#3E48A8]'
-                          : 'text-[#4B5563] hover:bg-[#F5F6F8]',
+                          ? 'bg-primary-tint font-semibold text-primary-ink'
+                          : 'text-ink-secondary hover:bg-surface-subtle',
                       )}
                     >
                       <span>All Businesses (Global Overview)</span>
-                      {!activeBusinessId && <Check className="h-3.5 w-3.5 text-[#5E6AD2]" />}
+                      {!activeBusinessId && <Check className="h-3.5 w-3.5 text-primary-ink" />}
                     </button>
 
-                    <div className="my-1 border-t border-[#ECEEF1]" />
+                    <div className="my-1 border-t border-border-subtle" />
 
                     {filteredBusinesses.length === 0 ? (
-                      <p className="px-2.5 py-3 text-center text-xs text-[#6B7280]">
+                      <p className="px-2.5 py-3 text-center text-xs text-muted">
                         No matching businesses.
                       </p>
                     ) : (
@@ -757,13 +757,13 @@ export function PlatformAdminShell() {
                             className={cn(
                               'flex w-full items-center justify-between gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-xs transition-colors',
                               selected
-                                ? 'bg-[#EEF0FF] text-[#3E48A8]'
-                                : 'text-[#17181C] hover:bg-[#F5F6F8]',
+                                ? 'bg-primary-tint text-primary-ink'
+                                : 'text-ink hover:bg-surface-subtle',
                             )}
                           >
                             <div className="min-w-0">
                               <p className="truncate font-medium">{biz.name}</p>
-                              <p className="truncate text-[11px] text-[#6B7280]">
+                              <p className="truncate text-[11px] text-muted">
                                 {biz.category ?? biz.type}
                                 {biz.city ? ` · ${biz.city}` : ''}
                               </p>
@@ -772,7 +772,7 @@ export function PlatformAdminShell() {
                               <Badge tone={statusTone[biz.status]}>
                                 {biz.status}
                               </Badge>
-                              {selected && <Check className="h-3.5 w-3.5 text-[#5E6AD2]" />}
+                              {selected && <Check className="h-3.5 w-3.5 text-primary-ink" />}
                             </div>
                           </button>
                         );
@@ -781,13 +781,13 @@ export function PlatformAdminShell() {
                   </div>
 
                   {activeBusiness && (
-                    <div className="mt-2 border-t border-[#ECEEF1] pt-2">
+                    <div className="mt-2 border-t border-border-subtle pt-2">
                       <div className="mb-1 flex items-center justify-between px-1">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">
                           Location in {activeBusiness.name}
                         </span>
                         {locationsLoading && (
-                          <span className="text-[10px] text-[#6B7280]">
+                          <span className="text-[10px] text-muted">
                             Loading...
                           </span>
                         )}
@@ -799,15 +799,15 @@ export function PlatformAdminShell() {
                           className={cn(
                             'flex w-full items-center justify-between rounded-[7px] px-2.5 py-1.5 text-left text-xs transition-colors',
                             !activeLocationId
-                              ? 'bg-[#EEF0FF] font-semibold text-[#3E48A8]'
-                              : 'text-[#4B5563] hover:bg-[#F5F6F8]',
+                              ? 'bg-primary-tint font-semibold text-primary-ink'
+                              : 'text-ink-secondary hover:bg-surface-subtle',
                           )}
                         >
                           <span>All Authorized Locations</span>
-                          {!activeLocationId && <Check className="h-3.5 w-3.5 text-[#5E6AD2]" />}
+                          {!activeLocationId && <Check className="h-3.5 w-3.5 text-primary-ink" />}
                         </button>
                         {activeBusinessLocations.length === 0 && !locationsLoading ? (
-                          <p className="px-2.5 py-1.5 text-[11px] text-[#6B7280]">
+                          <p className="px-2.5 py-1.5 text-[11px] text-muted">
                             No synced locations for this business yet.
                           </p>
                         ) : (
@@ -821,8 +821,8 @@ export function PlatformAdminShell() {
                                 className={cn(
                                   'flex w-full items-center justify-between gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-xs transition-colors',
                                   locSelected
-                                    ? 'bg-[#EEF0FF] font-medium text-[#3E48A8]'
-                                    : 'text-[#17181C] hover:bg-[#F5F6F8]',
+                                    ? 'bg-primary-tint font-medium text-primary-ink'
+                                    : 'text-ink hover:bg-surface-subtle',
                                 )}
                               >
                                 <span className="flex min-w-0 items-center gap-1.5">
@@ -830,7 +830,7 @@ export function PlatformAdminShell() {
                                   <span className="truncate">{loc.name}</span>
                                 </span>
                                 {locSelected && (
-                                  <Check className="h-3.5 w-3.5 shrink-0 text-[#5E6AD2]" />
+                                  <Check className="h-3.5 w-3.5 shrink-0 text-primary-ink" />
                                 )}
                               </button>
                             );
@@ -840,11 +840,11 @@ export function PlatformAdminShell() {
                     </div>
                   )}
 
-                  <div className="mt-2 border-t border-[#ECEEF1] pt-2">
+                  <div className="mt-2 border-t border-border-subtle pt-2">
                     <Link
                       to="/platform-admin/organizations"
                       onClick={() => setSwitcherOpen(false)}
-                      className="flex items-center justify-between rounded-[7px] px-2.5 py-1.5 text-xs font-medium text-[#5E6AD2] hover:bg-[#EEF0FF]"
+                      className="flex items-center justify-between rounded-[7px] px-2.5 py-1.5 text-xs font-medium text-primary-ink hover:bg-primary-tint"
                     >
                       <span>Manage all businesses</span>
                       <ChevronLeft className="h-3.5 w-3.5 rotate-180" />
@@ -860,51 +860,51 @@ export function PlatformAdminShell() {
               type="button"
               onClick={() => setCmdOpen(true)}
               aria-label="Open command palette"
-              className="hidden h-8 items-center gap-2 rounded-[7px] border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 text-xs text-[#6B7280] transition-colors hover:border-[#D1D5DB] hover:bg-white hover:text-[#17181C] sm:inline-flex cursor-pointer"
+              className="hidden h-8 items-center gap-2 rounded-[7px] border border-border bg-canvas px-2.5 text-xs text-muted transition-colors hover:border-border-input hover:bg-surface hover:text-ink sm:inline-flex cursor-pointer"
             >
-              <Command className="h-3.5 w-3.5 text-[#9CA3AF]" />
+              <Command className="h-3.5 w-3.5 text-muted-light" />
               <span>Quick jump</span>
-              <kbd className="rounded-[4px] border border-[#E5E7EB] bg-white px-1 py-0.5 text-[10px] font-medium text-[#6B7280]">
+              <kbd className="rounded-[4px] border border-border bg-surface px-1 py-0.5 text-[10px] font-medium text-muted">
                 ⌘K
               </kbd>
             </button>
             <div className="hidden text-right md:block">
-              <p className="text-xs font-medium text-[#17181C]">
+              <p className="text-xs font-medium text-ink">
                 {admin?.name}
               </p>
-              <p className="text-[11px] text-[#6B7280]">{admin?.email}</p>
+              <p className="text-[11px] text-muted">{admin?.email}</p>
             </div>
             {admin && <Badge tone="primary">{admin.role}</Badge>}
             <button
               type="button"
               onClick={() => void logout()}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[7px] border border-[#E5E7EB] bg-white px-2.5 text-xs font-medium text-[#17181C] transition-colors hover:bg-[#F0F1F4] cursor-pointer"
+              className="inline-flex h-8 items-center gap-1.5 rounded-[7px] border border-border bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-muted cursor-pointer"
             >
-              <LogOut className="h-3.5 w-3.5 text-[#6B7280]" />
+              <LogOut className="h-3.5 w-3.5 text-muted" />
               <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
         </header>
 
         {activeBusiness && !onBusinessDetailRoute && (
-          <div className="border-b border-[#D4D8FA] bg-[#EEF0FF]/70 px-4 py-2 text-xs text-[#3E48A8] sm:px-6">
+          <div className="border-b border-primary-tint-border bg-primary-tint/70 px-4 py-2 text-xs text-primary-ink sm:px-6">
             <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <Building2 className="h-3.5 w-3.5 shrink-0 text-[#5E6AD2]" />
+                <Building2 className="h-3.5 w-3.5 shrink-0 text-primary-ink" />
                 <span>
                   Active Business Context:{' '}
                   <strong className="font-semibold">{activeBusiness.name}</strong>{' '}
                   ({activeBusiness.status})
                 </span>
                 {activeLocation && (
-                  <span className="inline-flex items-center gap-1 rounded-[5px] bg-white px-2 py-0.5 text-[11px] font-medium text-[#3E48A8]">
+                  <span className="inline-flex items-center gap-1 rounded-[5px] bg-surface px-2 py-0.5 text-[11px] font-medium text-primary-ink">
                     <MapPin className="h-3 w-3 shrink-0" />
                     {activeLocation.name}
                     <button
                       type="button"
                       onClick={() => selectLocation(null)}
                       aria-label="Clear location selection"
-                      className="ml-0.5 text-[#6B7280] hover:text-[#17181C]"
+                      className="ml-0.5 text-muted hover:text-ink"
                     >
                       ×
                     </button>
@@ -914,14 +914,14 @@ export function PlatformAdminShell() {
               <div className="flex items-center gap-3">
                 <Link
                   to={`/platform-admin/businesses/${activeBusiness.id}?tab=overview`}
-                  className="font-semibold underline underline-offset-2 hover:text-[#17181C]"
+                  className="font-semibold underline underline-offset-2 hover:text-ink"
                 >
                   Open Business Workspace
                 </Link>
                 <button
                   type="button"
                   onClick={() => handleSelectBusiness(null)}
-                  className="text-[11px] font-medium text-[#6B7280] hover:text-[#17181C]"
+                  className="text-[11px] font-medium text-muted hover:text-ink"
                 >
                   Exit context
                 </button>

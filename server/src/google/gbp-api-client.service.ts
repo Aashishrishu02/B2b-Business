@@ -641,6 +641,73 @@ export class GbpApiClientService {
     return response.data;
   }
 
+  async fetchMonthlySearchKeywords(
+    auth: Auth.OAuth2Client,
+    locationResourceName: string,
+    startMonth: { year: number; month: number },
+    endMonth: { year: number; month: number },
+  ): Promise<
+    Array<{
+      searchKeyword: string;
+      impressions: number;
+      isThresholded: boolean;
+    }>
+  > {
+    const normalizedParent = locationResourceName.replace(/^\/+/, '');
+    const results: Array<{
+      searchKeyword: string;
+      impressions: number;
+      isThresholded: boolean;
+    }> = [];
+    let pageToken: string | undefined;
+
+    for (let page = 0; page < 10; page++) {
+      const qs = new URLSearchParams({
+        'monthlyRange.startMonth.year': String(startMonth.year),
+        'monthlyRange.startMonth.month': String(startMonth.month),
+        'monthlyRange.endMonth.year': String(endMonth.year),
+        'monthlyRange.endMonth.month': String(endMonth.month),
+        pageSize: '100',
+      });
+      if (pageToken) qs.set('pageToken', pageToken);
+
+      const url = `https://businessprofileperformance.googleapis.com/v1/${normalizedParent}/searchkeywords/impressions/monthly?${qs.toString()}`;
+      const response = await this.requestWithRetry(
+        'performance.searchkeywords.impressions.monthly.list',
+        () =>
+          auth.request<{
+            searchKeywordsCounts?: Array<{
+              searchKeyword?: string;
+              insightsValue?: { value?: string; threshold?: string };
+            }>;
+            nextPageToken?: string;
+          }>({
+            url,
+            method: 'GET',
+          }),
+      );
+
+      for (const item of response.data?.searchKeywordsCounts ?? []) {
+        const keyword = item.searchKeyword?.trim();
+        if (!keyword) continue;
+        const val = Number(
+          item.insightsValue?.value ?? item.insightsValue?.threshold ?? 0,
+        );
+        results.push({
+          searchKeyword: keyword,
+          impressions: Number.isFinite(val) ? Math.max(0, Math.round(val)) : 0,
+          isThresholded:
+            !item.insightsValue?.value && Boolean(item.insightsValue?.threshold),
+        });
+      }
+
+      if (!response.data?.nextPageToken) break;
+      pageToken = response.data.nextPageToken;
+    }
+
+    return results;
+  }
+
   async getNotificationSetting(
     auth: Auth.OAuth2Client,
     accountResourceName: string,

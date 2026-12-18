@@ -25,6 +25,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { QUEUE_NAMES } from '../queue/queue.constants.js';
 import { RedisService } from '../queue/redis.service.js';
 import { UsageService } from '../usage/usage.service.js';
+import { invalidateAnalyticsCache } from '../analytics/analytics-cache.util.js';
 import { AI_REPLY_JOB_OPTIONS, AiReviewService } from './ai-review.service.js';
 import type { AiReviewJobPayload, ReviewAiAnalysisResult } from './ai.types.js';
 import {
@@ -267,6 +268,11 @@ export class AiReplyProcessor extends WorkerHost {
           'Review no longer exists in this organization',
         );
       }
+      if (review.remoteDeletedAt) {
+        throw new UnrecoverableError(
+          'Review was deleted on Google and cannot be processed',
+        );
+      }
 
       const chargesDraftQuota = mode !== 'ANALYZE';
       let analysisResult: ReviewAiAnalysisResult;
@@ -351,7 +357,13 @@ export class AiReplyProcessor extends WorkerHost {
           where: { id: review.id },
           data: {
             sentiment: analysisResult.sentiment,
-            ...(replyDraft !== undefined ? { aiDraft: replyDraft } : {}),
+            ...(replyDraft !== undefined
+              ? {
+                  aiDraft: replyDraft,
+                  draftVersion: { increment: 1 },
+                  automationVersion: { increment: 1 },
+                }
+              : {}),
           },
         });
 
@@ -388,6 +400,10 @@ export class AiReplyProcessor extends WorkerHost {
       await this.aiReviewService
         .clearCachedGeminiResult(jobRequestId)
         .catch(() => undefined);
+
+      if (!persisted.duplicateSkipped) {
+        await invalidateAnalyticsCache(this.redisService);
+      }
 
       if (!persisted.duplicateSkipped) {
         await this.auditService

@@ -1,6 +1,7 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -15,6 +16,7 @@ import {
   JWT_USER_AUDIENCE,
 } from '../constants/api.constants.js';
 import {
+  ALLOW_PASSWORD_CHANGE_KEY,
   IS_PLATFORM_ROUTE_KEY,
   IS_PUBLIC_KEY,
 } from '../constants/roles.constants.js';
@@ -107,14 +109,27 @@ export class JwtAuthGuard implements CanActivate {
       );
     }
 
+    const allowPasswordChange =
+      this.reflector.getAllAndOverride<boolean>(ALLOW_PASSWORD_CHANGE_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]) ?? false;
+
     request.user = {
       id: user.id,
       email: user.email,
       name: user.name,
       isEmailVerified: user.isEmailVerified,
       status: user.status,
-      mustChangePassword: false,
+      mustChangePassword: Boolean(user.mustChangePassword),
     };
+
+    if (user.mustChangePassword && !allowPasswordChange) {
+      throw new ForbiddenException({
+        message: 'Password change is required before accessing workspace resources',
+        code: 'PASSWORD_CHANGE_REQUIRED',
+      });
+    }
 
     return true;
   }

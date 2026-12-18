@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Command, Search } from 'lucide-react';
+import { ArrowRight, Command, Search, X } from 'lucide-react';
 import { cn } from '../../lib/cn';
 
 export interface CommandItem {
@@ -10,6 +10,7 @@ export interface CommandItem {
   icon?: ReactNode;
   shortcut?: string;
   keywords?: string;
+  onIntent?: () => void;
   onSelect: () => void;
 }
 
@@ -25,6 +26,7 @@ function CommandPaletteDialog({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const itemRefs = useRef<Record<number, HTMLButtonElement | null>>({});
 
   useEffect(() => {
     const id = window.setTimeout(() => inputRef.current?.focus(), 10);
@@ -41,6 +43,13 @@ function CommandPaletteDialog({
   }, [items, query]);
 
   useEffect(() => {
+    const el = itemRefs.current[activeIndex];
+    if (el) {
+      el.scrollIntoView({ block: 'nearest' });
+    }
+  }, [activeIndex]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -49,12 +58,19 @@ function CommandPaletteDialog({
       }
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setActiveIndex((prev) => (filtered.length === 0 ? 0 : (prev + 1) % filtered.length));
+        setActiveIndex((prev) => {
+          const next = filtered.length === 0 ? 0 : (prev + 1) % filtered.length;
+          filtered[next]?.onIntent?.();
+          return next;
+        });
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setActiveIndex((prev) =>
-          filtered.length === 0 ? 0 : (prev - 1 + filtered.length) % filtered.length,
-        );
+        setActiveIndex((prev) => {
+          const next =
+            filtered.length === 0 ? 0 : (prev - 1 + filtered.length) % filtered.length;
+          filtered[next]?.onIntent?.();
+          return next;
+        });
       } else if (e.key === 'Enter' && filtered[activeIndex]) {
         e.preventDefault();
         filtered[activeIndex].onSelect();
@@ -79,18 +95,18 @@ function CommandPaletteDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center bg-[#17181C]/35 backdrop-blur-[2px] px-4 pt-[12vh]"
+      className="ui-scrim fixed inset-0 z-[60] flex items-start justify-center bg-[var(--backdrop-scrim)] backdrop-blur-[2px] px-4 pt-[12vh]"
       role="dialog"
       aria-modal="true"
       aria-label="Command palette"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-[12px] border border-[#E5E7EB] bg-white shadow-[0_20px_50px_rgba(23,24,28,0.16)]"
+        className="ui-modal-in w-full max-w-lg overflow-hidden rounded-[12px] border border-border bg-surface-elevated text-ink shadow-[var(--shadow-lg)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2.5 border-b border-[#ECEEF1] px-3.5 py-2.5">
-          <Search className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
+        <div className="flex items-center gap-2.5 border-b border-border-subtle px-3.5 py-2.5">
+          <Search className="h-4 w-4 shrink-0 text-muted-light" />
           <input
             ref={inputRef}
             type="text"
@@ -101,22 +117,36 @@ function CommandPaletteDialog({
             }}
             placeholder={placeholder}
             aria-label="Command search"
-            className="w-full bg-transparent text-[13px] text-[#17181C] placeholder:text-[#9CA3AF] focus:outline-none"
+            className="w-full bg-transparent text-[13px] text-ink placeholder:text-muted-light focus:outline-none"
           />
-          <kbd className="hidden rounded-[5px] border border-[#E5E7EB] bg-[#F5F6F8] px-1.5 py-0.5 text-[10px] font-medium text-[#6B7280] sm:inline-block">
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                setActiveIndex(0);
+                inputRef.current?.focus();
+              }}
+              aria-label="Clear command search"
+              className="rounded-[5px] p-1 text-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+          <kbd className="hidden rounded-[5px] border border-border bg-surface-subtle px-1.5 py-0.5 text-[10px] font-medium text-muted sm:inline-block">
             ESC
           </kbd>
         </div>
 
         <div className="max-h-[360px] overflow-y-auto p-1.5">
           {grouped.length === 0 ? (
-            <div className="py-10 text-center text-xs text-[#6B7280]">
+            <div className="py-10 text-center text-xs text-muted">
               No matching commands found.
             </div>
           ) : (
             grouped.map((section) => (
               <div key={section.group} className="mb-1.5 last:mb-0">
-                <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+                <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-light">
                   {section.group}
                 </p>
                 <div className="space-y-0.5">
@@ -125,17 +155,24 @@ function CommandPaletteDialog({
                     return (
                       <button
                         key={item.id}
+                        ref={(el) => {
+                          itemRefs.current[index] = el;
+                        }}
                         type="button"
-                        onMouseEnter={() => setActiveIndex(index)}
+                        onMouseEnter={() => {
+                          setActiveIndex(index);
+                          item.onIntent?.();
+                        }}
+                        onFocus={item.onIntent}
                         onClick={() => {
                           item.onSelect();
                           onClose();
                         }}
                         className={cn(
-                          'flex w-full items-center justify-between gap-2.5 rounded-[7px] px-2.5 py-2 text-left transition-colors cursor-pointer',
+                          'flex w-full items-center justify-between gap-2.5 rounded-[7px] px-2.5 py-2 text-left transition-colors duration-120 cursor-pointer',
                           selected
-                            ? 'bg-[#EEF0FF] text-[#17181C]'
-                            : 'text-[#4B5563] hover:bg-[#F5F6F8]',
+                            ? 'bg-primary-tint text-ink'
+                            : 'text-ink-secondary hover:bg-surface-subtle',
                         )}
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
@@ -143,18 +180,18 @@ function CommandPaletteDialog({
                             <span
                               className={cn(
                                 'shrink-0',
-                                selected ? 'text-[#5E6AD2]' : 'text-[#9CA3AF]',
+                                selected ? 'text-primary-ink' : 'text-muted-light',
                               )}
                             >
                               {item.icon}
                             </span>
                           )}
                           <span className="min-w-0">
-                            <span className="block truncate text-[13px] font-medium text-[#17181C]">
+                            <span className="block truncate text-[13px] font-medium text-ink">
                               {item.label}
                             </span>
                             {item.subtitle && (
-                              <span className="block truncate text-[11px] text-[#6B7280]">
+                              <span className="block truncate text-[11px] text-muted">
                                 {item.subtitle}
                               </span>
                             )}
@@ -162,11 +199,11 @@ function CommandPaletteDialog({
                         </span>
                         <span className="flex shrink-0 items-center gap-1.5">
                           {item.shortcut && (
-                            <kbd className="rounded-[5px] border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-[10px] text-[#6B7280]">
+                            <kbd className="rounded-[5px] border border-border bg-surface px-1.5 py-0.5 text-[10px] text-muted">
                               {item.shortcut}
                             </kbd>
                           )}
-                          {selected && <ArrowRight className="h-3.5 w-3.5 text-[#5E6AD2]" />}
+                          {selected && <ArrowRight className="h-3.5 w-3.5 text-primary-ink" />}
                         </span>
                       </button>
                     );
@@ -177,9 +214,9 @@ function CommandPaletteDialog({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#ECEEF1] bg-[#FAFBFC] px-3.5 py-2 text-[11px] text-[#6B7280]">
+        <div className="flex items-center justify-between border-t border-border-subtle bg-surface-subtle px-3.5 py-2 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <Command className="h-3 w-3 text-[#9CA3AF]" />
+            <Command className="h-3 w-3 text-muted-light" />
             <span>Use ↑ ↓ to navigate, Enter to select</span>
           </span>
           <span className="tabular-nums">{filtered.length} results</span>

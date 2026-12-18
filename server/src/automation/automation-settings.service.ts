@@ -4,7 +4,9 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
+import { invalidateAnalyticsCache } from '../analytics/analytics-cache.util.js';
 import { TenantAccessPolicyService } from '../agency/tenant-access-policy.service.js';
 import { BRAND_TONES, type BrandTone } from '../ai/ai.types.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -16,6 +18,7 @@ import {
 } from '../generated/prisma/enums.js';
 import { PermissionsService } from '../permissions/permissions.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RedisService } from '../queue/redis.service.js';
 import type {
   AutomationConsentDto,
   UpdateLocationAutomationDto,
@@ -119,6 +122,7 @@ export class AutomationSettingsService {
     private readonly permissionsService: PermissionsService,
     private readonly accessPolicy: TenantAccessPolicyService,
     private readonly emergencyStopService: EmergencyStopService,
+    @Optional() private readonly redisService?: RedisService,
   ) {}
 
   async getOrganizationSettings(
@@ -351,6 +355,7 @@ export class AutomationSettingsService {
       );
     });
 
+    await invalidateAnalyticsCache(this.redisService);
     return this.getOrganizationSettings(actor, organizationId);
   }
 
@@ -468,6 +473,7 @@ export class AutomationSettingsService {
       );
     });
 
+    await invalidateAnalyticsCache(this.redisService);
     return this.getOrganizationSettings(actor, organizationId);
   }
 
@@ -675,6 +681,7 @@ export class AutomationSettingsService {
       );
     });
 
+    await invalidateAnalyticsCache(this.redisService);
     return this.resolveEffectiveLocationPolicy(organizationId, locationId);
   }
 
@@ -803,6 +810,7 @@ export class AutomationSettingsService {
       );
     });
 
+    await invalidateAnalyticsCache(this.redisService);
     return this.resolveEffectiveLocationPolicy(organizationId, locationId);
   }
 

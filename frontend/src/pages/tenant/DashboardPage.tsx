@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
+  ArrowDownRight,
   ArrowRight,
+  ArrowUpRight,
   BarChart3,
   BotMessageSquare,
   Briefcase,
+  Calendar,
   CheckCircle2,
   Circle,
   Clock,
@@ -20,17 +23,8 @@ import {
   Users,
 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import { agencyApi } from '../../api/agency.api';
+import { useGoogleWorkspace } from '../../hooks/useGoogleWorkspace';
+import { tenantApi } from '../../api/client';
 import { extractApiError } from '../../api/errors';
 import { googleApi } from '../../api/google.api';
 import { ContinueWithGoogleButton } from '../../components/google/ContinueWithGoogleButton';
@@ -45,12 +39,13 @@ import {
   CardTitle,
 } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { LoadingState } from '../../components/ui/LoadingState';
+import { PageSkeleton, Skeleton } from '../../components/ui/LoadingState';
 import { hasTenantPermission, PERMISSION_KEYS } from '../../constants/permissions';
 import { useAuth } from '../../contexts/auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
 import { useOrganizationOverview } from '../../hooks/useOrganizationOverview';
 import { evaluatePostConnectStatus } from '../../lib/google-connection-status';
+import type { ChartPoint } from './AnalyticsCharts';
 import {
   AgencyClientStatus,
   GoogleConnectionStatus,
@@ -58,6 +53,74 @@ import {
   UsageMetricType,
   type SyncJobItem,
 } from '../../types/api';
+
+const RatingChart = lazy(() => import('./RatingChart'));
+const MultiSeriesLineChart = lazy(() =>
+  import('./AnalyticsCharts').then((m) => ({ default: m.MultiSeriesLineChart })),
+);
+const SingleSeriesChart = lazy(() =>
+  import('./AnalyticsCharts').then((m) => ({ default: m.SingleSeriesChart })),
+);
+
+type TenantDatePreset = '7d' | '30d' | '90d' | 'custom';
+
+interface KpiDelta {
+  value?: number | null;
+  change?: number | null;
+  previous?: number | null;
+}
+
+interface TenantAnalyticsSummary {
+  permissions?: string[];
+  kpis?: Record<string, KpiDelta>;
+  reviews?: {
+    trends?: ChartPoint[];
+  };
+  performance?: {
+    available?: boolean;
+    dailyTrends?: Array<{
+      date: string;
+      totalImpressions: number;
+      searchImpressions: number;
+      mapsImpressions: number;
+      websiteClicks?: number;
+      callClicks?: number;
+      directionRequests?: number;
+    }>;
+  } | null;
+}
+
+function DeltaPill({ delta }: { delta?: KpiDelta | null }) {
+  if (!delta || typeof delta.change !== 'number' || !Number.isFinite(delta.change)) {
+    return null;
+  }
+  const rounded = Math.round(delta.change * 10) / 10;
+  const positive = rounded > 0;
+  const negative = rounded < 0;
+  return (
+    <span
+      title={
+        typeof delta.previous === 'number'
+          ? `Previous period: ${delta.previous.toLocaleString()}`
+          : undefined
+      }
+      className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+        positive
+          ? 'bg-success-bg text-success-ink'
+          : negative
+            ? 'bg-danger-bg text-danger-ink'
+            : 'bg-surface-muted text-muted'
+      }`}
+    >
+      {positive ? (
+        <ArrowUpRight className="h-3 w-3" />
+      ) : negative ? (
+        <ArrowDownRight className="h-3 w-3" />
+      ) : null}
+      {positive ? `+${rounded}%` : `${rounded}%`}
+    </span>
+  );
+}
 
 const usageMetricLabels: Record<UsageMetricType, string> = {
   CONNECTED_GOOGLE_ACCOUNTS: 'Google Accounts',
@@ -67,14 +130,6 @@ const usageMetricLabels: Record<UsageMetricType, string> = {
   REVIEWS_PROCESSED: 'Reviews Processed',
   AI_RESPONSES_GENERATED: 'AI Replies',
   API_OPERATIONS: 'API Operations',
-};
-
-const ratingBarColors: Record<number, string> = {
-  5: '#5E6AD2',
-  4: '#818CF8',
-  3: '#D97706',
-  2: '#EA580C',
-  1: '#DC2626',
 };
 
 const performanceLabels: Record<
@@ -144,12 +199,17 @@ export function DashboardPage() {
   const permissions = activeOrg?.membership.effectivePermissions;
   const canViewLocations = hasTenantPermission(permissions, PERMISSION_KEYS.LOCATIONS_VIEW);
   const canViewBusinesses = hasTenantPermission(permissions, PERMISSION_KEYS.BUSINESSES_VIEW);
+  const canViewAnalytics = hasTenantPermission(permissions, PERMISSION_KEYS.ANALYTICS_VIEW);
   const isAgency = activeOrg?.organization.type === OrganizationType.AGENCY;
   const [searchParams] = useSearchParams();
   const googleConnectedFlag = searchParams.get('google_connected');
   const googleConnectionIdParam = searchParams.get('connectionId');
   const googleErrorParam = searchParams.get('google_error');
 
+  const [datePreset, setDatePreset] = useState<TenantDatePreset>('30d');
+  const [customStartDate, setCustomStartDate] = useState('');
+  const [customEndDate, setCustomEndDate] = useState('');
+  const [trendMetric, setTrendMetric] = useState<'impressions' | 'actions'>('impressions');
   const [refreshing, setRefreshing] = useState(false);
   const [connectingGoogle, setConnectingGoogle] = useState(false);
   const [selectedClientId, setSelectedClientId] = useState('');
@@ -182,40 +242,39 @@ export function DashboardPage() {
     { enabled: Boolean(orgId), cacheKey: 'tenant-dashboard-gbp' },
   );
 
-  const {
-    data: googleWorkspaceData,
-    reload: reloadGoogleWorkspace,
-  } = useAsyncQuery(
-    async () => {
-      if (!orgId) return null;
-      const [status, connections, clients] = await Promise.all([
-        googleApi.getStatus(orgId),
-        canViewLocations ? googleApi.listConnections(orgId) : Promise.resolve([]),
-        isAgency && canViewBusinesses ? agencyApi.listClients(orgId) : Promise.resolve([]),
-      ]);
-      return { status, connections, clients };
-    },
-    [orgId, isAgency, canViewLocations, canViewBusinesses],
-    { enabled: Boolean(orgId), cacheKey: 'tenant-dashboard-workspace' },
-  );
+  const googleWorkspaceData = useGoogleWorkspace(orgId, canViewLocations, isAgency && canViewBusinesses);
+  const { syncJobs, syncJobsLoading, reload: reloadGoogleWorkspace } = googleWorkspaceData;
 
-  const {
-    data: syncJobs,
-    loading: syncJobsLoading,
-    reload: reloadSyncJobs,
-  } = useAsyncQuery(
-    async () => {
-      if (!orgId) return [];
-      return canViewLocations ? googleApi.listSyncJobs(orgId) : [];
-    },
-    [orgId, canViewLocations],
-    { enabled: Boolean(orgId), cacheKey: 'tenant-dashboard-sync-jobs' },
-  );
+  const customRangeReady =
+    datePreset !== 'custom' ||
+    Boolean(customStartDate && customEndDate && customStartDate <= customEndDate);
+  const customRangeInvalid =
+    datePreset === 'custom' &&
+    Boolean(customStartDate && customEndDate && customStartDate > customEndDate);
 
-  const effectiveSyncJobs =
-    orgId && polledJobsState?.orgId === orgId
-      ? polledJobsState.jobs
-      : (syncJobs ?? []);
+  const analyticsQuery = useAsyncQuery(
+    async () => {
+      if (!orgId || !canViewAnalytics || !customRangeReady) return null;
+      const res = await tenantApi.get<{ data: TenantAnalyticsSummary }>('/advanced-analytics', {
+        params: {
+          days: datePreset === 'custom' ? 'custom' : datePreset.replace('d', ''),
+          ...(datePreset === 'custom' ? { from: customStartDate, to: customEndDate } : {}),
+        },
+      });
+      return res.data.data;
+    },
+    [orgId, canViewAnalytics, datePreset, customStartDate, customEndDate, customRangeReady],
+    { enabled: Boolean(orgId && canViewAnalytics && customRangeReady), cacheKey: 'tenant-dashboard-analytics' },
+  );
+  const reloadAnalytics = analyticsQuery.reload;
+
+  const effectiveSyncJobs = useMemo(
+    () =>
+      orgId && polledJobsState?.orgId === orgId
+        ? polledJobsState.jobs
+        : (syncJobs ?? []),
+    [orgId, polledJobsState, syncJobs],
+  );
 
   const hasActiveSyncJobs = effectiveSyncJobs.some(
     (job) => job.status === 'QUEUED' || job.status === 'RUNNING',
@@ -246,7 +305,6 @@ export function DashboardPage() {
             reloadOverview(),
             reloadGbp(),
             reloadGoogleWorkspace(),
-            reloadSyncJobs(),
           ]);
         }
       } catch {
@@ -268,11 +326,57 @@ export function DashboardPage() {
     reloadOverview,
     reloadGbp,
     reloadGoogleWorkspace,
-    reloadSyncJobs,
   ]);
 
+  const recentReviews = useMemo(
+    () => gbpDashboard?.recentReviews ?? [],
+    [gbpDashboard?.recentReviews],
+  );
+  const recentJobs = useMemo(
+    () => effectiveSyncJobs.slice(0, 5),
+    [effectiveSyncJobs],
+  );
+
+  const activityEvents = useMemo(() => {
+    const items: Array<{
+      id: string;
+      title: string;
+      subtitle: string;
+      at: string;
+      tone: 'success' | 'info' | 'warning' | 'danger' | 'neutral';
+      badge: string;
+    }> = [];
+    for (const job of recentJobs) {
+      items.push({
+        id: `job-${job.id}`,
+        title: formatSyncJobType(job.jobType),
+        subtitle: `${job.itemsProcessed} item(s)`,
+        at: job.completedAt ?? job.createdAt,
+        tone: getSyncStatusTone(job.status),
+        badge: job.status,
+      });
+    }
+    for (const rev of recentReviews.slice(0, 4)) {
+      items.push({
+        id: `rev-${rev.id}`,
+        title: `${rev.starRating}★ review from ${rev.reviewerName ?? 'Google User'}`,
+        subtitle: rev.location?.name ?? 'Location',
+        at: rev.googleCreatedAt ?? '',
+        tone: rev.publishedReply ? 'success' : 'warning',
+        badge: rev.publishedReply ? 'Replied' : 'Open',
+      });
+    }
+    return items
+      .sort((a, b) => {
+        const ta = a.at ? new Date(a.at).getTime() : 0;
+        const tb = b.at ? new Date(b.at).getTime() : 0;
+        return tb - ta;
+      })
+      .slice(0, 6);
+  }, [recentJobs, recentReviews]);
+
   if ((overviewLoading || gbpLoading) && !gbpDashboard && !details) {
-    return <LoadingState label="Loading workspace overview..." />;
+    return <PageSkeleton label="Loading workspace overview..." />;
   }
 
   const refreshAll = async () => {
@@ -282,7 +386,7 @@ export function DashboardPage() {
         reloadOverview(),
         reloadGbp(),
         reloadGoogleWorkspace(),
-        reloadSyncJobs(),
+        ...(canViewAnalytics ? [reloadAnalytics()] : []),
       ]);
     } finally {
       setRefreshing(false);
@@ -327,12 +431,10 @@ export function DashboardPage() {
   const responseRate =
     totalReviews > 0 ? Math.round((repliedReviews / totalReviews) * 100) : null;
   const averageRating = gbpDashboard?.averageRating ?? null;
-  const recentReviews = gbpDashboard?.recentReviews ?? [];
   const locations = gbpDashboard?.locations ?? [];
   const performanceTotals = (gbpDashboard?.performanceTotals ?? []).filter(
     (item) => item.total > 0,
   );
-  const recentJobs = effectiveSyncJobs.slice(0, 5);
   const postConnectBanner = evaluatePostConnectStatus({
     googleConnectedFlag,
     connectionId: googleConnectionIdParam,
@@ -379,14 +481,23 @@ export function DashboardPage() {
   const showReadinessCard = completedSteps < setupSteps.length;
 
   const firstName = user?.name?.trim().split(/\s+/)[0] ?? 'there';
+  const analytics = analyticsQuery.data;
+  const perfDailyTrends = analytics?.performance?.available
+    ? (analytics.performance.dailyTrends ?? [])
+    : [];
+  const reviewTrends = analytics?.reviews?.trends ?? [];
+  const analyticsDaysParam =
+    datePreset === 'custom' && customStartDate && customEndDate
+      ? `days=custom&from=${encodeURIComponent(customStartDate)}&to=${encodeURIComponent(customEndDate)}`
+      : `days=${datePreset.replace('d', '')}`;
 
   return (
     <div className="space-y-6">
       {/* Command Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-[#E5E7EB] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:px-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-surface px-5 py-4 shadow-[var(--shadow-xs)] sm:px-6">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
+            <h1 className="text-xl font-semibold tracking-tight text-ink">
               {activeOrg?.organization.name ?? 'Workspace Overview'}
             </h1>
             {activeOrg && (
@@ -400,8 +511,8 @@ export function DashboardPage() {
               <Badge tone="neutral">No active plan</Badge>
             )}
           </div>
-          <p className="text-xs text-[#6B7280]">
-            Welcome back, <span className="font-medium text-[#17181C]">{firstName}</span>.
+          <p className="text-xs text-muted">
+            Welcome back, <span className="font-medium text-ink">{firstName}</span>.
             Monitor connected Google Business Profiles, customer reviews, and
             workspace quotas in real time.
           </p>
@@ -441,6 +552,64 @@ export function DashboardPage() {
         </div>
       </div>
 
+      {/* Date Range Filter Bar (only when analytics is permitted) */}
+      {canViewAnalytics && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 shadow-[var(--shadow-xs)]">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-medium text-muted">
+              <Calendar className="h-3.5 w-3.5 text-primary-ink" />
+              Insights window:
+            </span>
+            {(
+              [
+                { id: '7d', label: '7D' },
+                { id: '30d', label: '30D' },
+                { id: '90d', label: '90D' },
+                { id: 'custom', label: 'Custom' },
+              ] as const
+            ).map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setDatePreset(preset.id)}
+                className={`ui-press rounded-[7px] px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                  datePreset === preset.id
+                    ? 'bg-primary text-white shadow-[var(--shadow-xs)]'
+                    : 'border border-border bg-surface-subtle text-ink-secondary hover:bg-surface-muted hover:text-ink'
+                }`}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+          {datePreset === 'custom' && (
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="date"
+                value={customStartDate}
+                onChange={(e) => setCustomStartDate(e.target.value)}
+                aria-label="Custom start date"
+                className="h-8 rounded-[7px] border border-border-input bg-surface px-2 text-xs text-ink"
+              />
+              <span className="text-xs text-muted">to</span>
+              <input
+                type="date"
+                value={customEndDate}
+                onChange={(e) => setCustomEndDate(e.target.value)}
+                aria-label="Custom end date"
+                className="h-8 rounded-[7px] border border-border-input bg-surface px-2 text-xs text-ink"
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {customRangeInvalid && (
+        <Alert tone="warning">
+          Start date must be earlier than or equal to end date.
+        </Alert>
+      )}
+
       {(overviewError || gbpError || connectError) && (
         <Alert tone="error">{connectError ?? gbpError ?? overviewError}</Alert>
       )}
@@ -479,7 +648,7 @@ export function DashboardPage() {
 
       {/* Prominent Google Business Profile OAuth CTA when no Google account is linked */}
       {connectedConnections === 0 && (
-        <Card className="border-[#D4D8FA] bg-[#EEF0FF]">
+        <Card className="border-primary-tint-border bg-primary-tint">
           <CardContent className="flex flex-wrap items-center justify-between gap-4 py-5">
             <div className="max-w-xl space-y-1">
               <div className="flex items-center gap-2">
@@ -488,10 +657,10 @@ export function DashboardPage() {
                   <Badge tone="info">Multi-Client Supported</Badge>
                 )}
               </div>
-              <h2 className="text-base font-semibold text-[#17181C]">
+              <h2 className="text-base font-semibold text-ink">
                 Connect your Google Business Profile account
               </h2>
-              <p className="text-xs text-[#6B7280]">
+              <p className="text-xs text-muted">
                 Authorize access using Google&apos;s official consent screen.
                 You can select any Google account (including client accounts),
                 connect multiple Google logins, and automatically import
@@ -504,7 +673,7 @@ export function DashboardPage() {
                   aria-label="Target workspace or agency client"
                   value={selectedClientId}
                   onChange={(e) => setSelectedClientId(e.target.value)}
-                  className="rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-2 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
+                  className="rounded-lg border border-border-input bg-surface px-2.5 py-2 text-xs text-ink transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                 >
                   <option value="">Workspace-wide connection</option>
                   {agencyClients.map((client) => (
@@ -534,13 +703,13 @@ export function DashboardPage() {
 
       {/* Workspace Setup Checklist (auto-collapses once fully synced) */}
       {showReadinessCard && (
-        <Card className="overflow-hidden border-[#D4D8FA]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6F4F1] bg-[#EEF0FF] px-5 py-3.5">
+        <Card className="overflow-hidden border-primary-tint-border">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-primary-tint-border bg-primary-tint px-5 py-3.5">
             <div>
-              <h2 className="text-sm font-semibold text-[#3E48A8]">
+              <h2 className="text-sm font-semibold text-primary-ink">
                 Workspace Launch Checklist
               </h2>
-              <p className="text-xs text-[#5E6AD2]">
+              <p className="text-xs text-primary-ink">
                 Complete these steps to populate live locations, ratings, and
                 review workflows.
               </p>
@@ -554,21 +723,21 @@ export function DashboardPage() {
               <Link
                 key={step.label}
                 to={step.to}
-                className="group flex items-start justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-3 transition-colors hover:border-[#5E6AD2]/40 hover:bg-white"
+                className="group flex items-start justify-between gap-2 rounded-xl border border-border bg-surface-subtle p-3 transition-colors hover:border-primary/40 hover:bg-surface"
               >
                 <div className="flex items-start gap-2.5">
                   {step.done ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#5E6AD2]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" />
                   ) : (
-                    <Circle className="mt-0.5 h-4 w-4 shrink-0 text-[#9CA3AF]" />
+                    <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-light" />
                   )}
                   <div>
-                    <p className="text-[11px] font-medium text-[#6B7280]">
+                    <p className="text-[11px] font-medium text-muted">
                       Step {index + 1}
                     </p>
                     <p
                       className={`text-xs font-semibold ${
-                        step.done ? 'text-[#17181C]' : 'text-[#374151]'
+                        step.done ? 'text-ink' : 'text-ink-secondary'
                       }`}
                     >
                       {step.label}
@@ -576,7 +745,7 @@ export function DashboardPage() {
                   </div>
                 </div>
                 {!step.done && (
-                  <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-[#5E6AD2] transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-primary-ink transition-transform group-hover:translate-x-0.5" />
                 )}
               </Link>
             ))}
@@ -584,116 +753,129 @@ export function DashboardPage() {
         </Card>
       )}
 
-      {/* KPI Overview Strip */}
+      {/* KPI Overview Strip (Interactive drill-downs + real previous-period deltas) */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <Card>
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#6B7280]">
-                Google Accounts
-              </span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EEF0FF] text-[#5E6AD2]">
-                <Link2 className="h-4 w-4" />
-              </span>
-            </div>
-            <p className="mt-2.5 text-2xl font-semibold tabular-nums text-[#17181C]">
-              {connectedAccounts}
-            </p>
-            <p className="mt-1 text-[11px] text-[#6B7280]">
-              {connectedConnections} active OAuth link(s)
-            </p>
-          </CardContent>
-        </Card>
+        <Link to="/locations" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+          <Card className="h-full hover:border-primary/50">
+            <CardContent className="pt-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-muted">
+                  Google Accounts
+                </span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-tint text-primary-ink">
+                  <Link2 className="h-4 w-4" />
+                </span>
+              </div>
+              <p className="mt-2.5 text-2xl font-semibold tabular-nums text-ink">
+                {connectedAccounts}
+              </p>
+              <p className="mt-1 text-[11px] text-muted">
+                {connectedConnections} active OAuth link(s)
+              </p>
+            </CardContent>
+          </Card>
+        </Link>
 
-        <Card>
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#6B7280]">
-                Managed Locations
-              </span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EEF0FF] text-[#5E6AD2]">
-                <MapPin className="h-4 w-4" />
-              </span>
-            </div>
-            <p className="mt-2.5 text-2xl font-semibold tabular-nums text-[#17181C]">
-              {totalLocations}
-            </p>
-            <p className="mt-1 text-[11px] text-[#6B7280]">
-              Synced GBP storefronts
-            </p>
-          </CardContent>
-        </Card>
+        <Link to="/locations" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+          <Card className="h-full hover:border-primary/50">
+            <CardContent className="pt-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-muted">
+                  Managed Locations
+                </span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-tint text-primary-ink">
+                  <MapPin className="h-4 w-4" />
+                </span>
+              </div>
+              <p className="mt-2.5 text-2xl font-semibold tabular-nums text-ink">
+                {totalLocations}
+              </p>
+              <p className="mt-1 text-[11px] text-muted">
+                Synced GBP storefronts
+              </p>
+            </CardContent>
+          </Card>
+        </Link>
 
-        <Card>
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#6B7280]">
-                Total Reviews
-              </span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#ECFDF5] text-[#047857]">
-                <MessageSquareText className="h-4 w-4" />
-              </span>
-            </div>
-            <p className="mt-2.5 text-2xl font-semibold tabular-nums text-[#17181C]">
-              {totalReviews}
-            </p>
-            <p className="mt-1 text-[11px] text-[#6B7280]">
-              {totalReviews > 0
-                ? `${repliedReviews} replied (${responseRate}%)`
-                : 'Stored in PostgreSQL'}
-            </p>
-          </CardContent>
-        </Card>
+        <Link to="/reviews" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+          <Card className="h-full hover:border-primary/50">
+            <CardContent className="pt-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-muted">
+                  Total Reviews
+                </span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-success-bg text-success-ink">
+                  <MessageSquareText className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="mt-2.5 flex items-baseline justify-between gap-2">
+                <p className="text-2xl font-semibold tabular-nums text-ink">
+                  {totalReviews}
+                </p>
+                <DeltaPill delta={analytics?.kpis?.newReviews ?? analytics?.kpis?.totalReviews} />
+              </div>
+              <p className="mt-1 text-[11px] text-muted">
+                {totalReviews > 0
+                  ? `${repliedReviews} replied (${responseRate}%)`
+                  : 'Stored in PostgreSQL'}
+              </p>
+            </CardContent>
+          </Card>
+        </Link>
 
-        <Card>
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#6B7280]">
-                Average Rating
-              </span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFFBEB] text-[#D97706]">
-                <Star className="h-4 w-4" />
-              </span>
-            </div>
-            <p className="mt-2.5 text-2xl font-semibold tabular-nums text-[#17181C]">
-              {averageRating !== null ? `${averageRating.toFixed(1)}★` : '—'}
-            </p>
-            <p className="mt-1 text-[11px] text-[#6B7280]">
-              {averageRating !== null
-                ? 'Across synced reviews'
-                : 'Awaiting synced reviews'}
-            </p>
-          </CardContent>
-        </Card>
+        <Link to={`/analytics?${analyticsDaysParam}&tab=Reviews`} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+          <Card className="h-full hover:border-primary/50">
+            <CardContent className="pt-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-muted">
+                  Average Rating
+                </span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-warning-bg text-warning-ink">
+                  <Star className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="mt-2.5 flex items-baseline justify-between gap-2">
+                <p className="text-2xl font-semibold tabular-nums text-ink">
+                  {averageRating !== null ? `${averageRating.toFixed(1)}★` : '—'}
+                </p>
+                <DeltaPill delta={analytics?.kpis?.averageRating} />
+              </div>
+              <p className="mt-1 text-[11px] text-muted">
+                {averageRating !== null
+                  ? 'Across synced reviews'
+                  : 'Awaiting synced reviews'}
+              </p>
+            </CardContent>
+          </Card>
+        </Link>
 
-        <Card className={unansweredReviews > 0 ? 'border-[#FDE68A]' : undefined}>
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#6B7280]">
-                Needs Reply
+        <Link to="/reviews?unansweredOnly=true" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+          <Card className={`h-full hover:border-primary/50 ${unansweredReviews > 0 ? 'border-warning-border' : ''}`}>
+            <CardContent className="pt-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-muted">
+                  Needs Reply
+                </span>
+                <span
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                    unansweredReviews > 0
+                      ? 'bg-warning-bg text-warning-ink'
+                      : 'bg-surface-muted text-ink-secondary'
+                  }`}
+                >
+                  <Clock className="h-4 w-4" />
+                </span>
+              </div>
+              <p className="mt-2.5 text-2xl font-semibold tabular-nums text-ink">
+                {unansweredReviews}
+              </p>
+              <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-primary-ink">
+                <span>Open filtered queue</span>
+                <ArrowRight className="h-3 w-3" />
               </span>
-              <span
-                className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-                  unansweredReviews > 0
-                    ? 'bg-[#FFFBEB] text-[#B45309]'
-                    : 'bg-[#F0F1F4] text-[#4B5563]'
-                }`}
-              >
-                <Clock className="h-4 w-4" />
-              </span>
-            </div>
-            <p className="mt-2.5 text-2xl font-semibold tabular-nums text-[#17181C]">
-              {unansweredReviews}
-            </p>
-            <Link
-              to="/reviews"
-              className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#5E6AD2] hover:underline"
-            >
-              <span>Review queue</span>
-              <ArrowRight className="h-3 w-3" />
-            </Link>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </Link>
       </div>
 
       {/* Primary Row: Rating Distribution & Plan Quotas */}
@@ -712,8 +894,8 @@ export function DashboardPage() {
                 <Badge tone="success">{responseRate}% Response Rate</Badge>
               )}
               <Link
-                to="/analytics"
-                className="text-xs font-medium text-[#5E6AD2] hover:underline"
+                to={`/analytics?${analyticsDaysParam}`}
+                className="text-xs font-medium text-primary-ink hover:underline"
               >
                 Full analytics
               </Link>
@@ -722,42 +904,9 @@ export function DashboardPage() {
           <CardContent>
             {totalReviews > 0 ? (
               <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={ratingDistribution}
-                    margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#ECEEF1" />
-                    <XAxis
-                      dataKey="name"
-                      tick={{ fill: '#6B7280', fontSize: 11 }}
-                      axisLine={{ stroke: '#E5E7EB' }}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      allowDecimals={false}
-                      tick={{ fill: '#6B7280', fontSize: 11 }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#FFFFFF',
-                        borderColor: '#E5E7EB',
-                        borderRadius: '8px',
-                        fontSize: '12px',
-                      }}
-                    />
-                    <Bar dataKey="reviews" name="Reviews" radius={[6, 6, 0, 0]}>
-                      {ratingDistribution.map((entry) => (
-                        <Cell
-                          key={entry.name}
-                          fill={ratingBarColors[entry.rating] ?? '#5E6AD2'}
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+                <Suspense fallback={<Skeleton className="h-full w-full" />}>
+                  <RatingChart ratingDistribution={ratingDistribution} />
+                </Suspense>
               </div>
             ) : (
               <EmptyState
@@ -788,8 +937,8 @@ export function DashboardPage() {
               </CardDescription>
             </div>
             <Link
-              to="/subscription"
-              className="text-xs font-medium text-[#5E6AD2] hover:underline"
+              to="/settings"
+              className="text-xs font-medium text-primary-ink hover:underline"
             >
               Manage
             </Link>
@@ -808,19 +957,19 @@ export function DashboardPage() {
                   return (
                     <div key={metric.metricType} className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-[#17181C]">
+                        <span className="font-medium text-ink">
                           {usageMetricLabels[metric.metricType] ??
                             metric.metricType}
                         </span>
-                        <span className="tabular-nums text-[#6B7280]">
+                        <span className="tabular-nums text-muted">
                           {metric.quantity} /{' '}
                           {metric.isUnlimited ? 'Unlimited' : limit}
                         </span>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#ECEEF1]">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-border-subtle">
                         <div
                           className={`h-full rounded-full transition-all ${
-                            isNearLimit ? 'bg-[#D97706]' : 'bg-[#5E6AD2]'
+                            isNearLimit ? 'bg-warning' : 'bg-primary'
                           }`}
                           style={{
                             width: metric.isUnlimited
@@ -836,23 +985,23 @@ export function DashboardPage() {
                 })}
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-[#E5E7EB] bg-[#FAFBFC] p-4 text-center">
-                <CreditCard className="mx-auto h-5 w-5 text-[#6B7280]" />
-                <p className="mt-2 text-xs font-medium text-[#17181C]">
+              <div className="rounded-xl border border-dashed border-border bg-surface-subtle p-4 text-center">
+                <CreditCard className="mx-auto h-5 w-5 text-muted" />
+                <p className="mt-2 text-xs font-medium text-ink">
                   No usage metrics recorded yet
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                <p className="mt-0.5 text-[11px] text-muted">
                   Quota counters update automatically as accounts, locations,
                   and reviews are synced.
                 </p>
               </div>
             )}
 
-            <div className="flex items-center justify-between border-t border-[#ECEEF1] pt-3 text-xs">
-              <span className="text-[#6B7280]">Team members</span>
+            <div className="flex items-center justify-between border-t border-border-subtle pt-3 text-xs">
+              <span className="text-muted">Team members</span>
               <Link
-                to="/settings/team"
-                className="font-semibold text-[#17181C] hover:text-[#5E6AD2]"
+                to="/settings"
+                className="font-semibold text-ink hover:text-primary-ink"
               >
                 {details?._count.memberships ?? 1} active
               </Link>
@@ -860,6 +1009,98 @@ export function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Historical Visibility & Review Activity (only rendered when data is returned from backend) */}
+      {canViewAnalytics && (perfDailyTrends.length > 0 || reviewTrends.length > 0) && (
+        <div className="grid gap-6 xl:grid-cols-2">
+          {perfDailyTrends.length > 0 && (
+            <Card className="min-w-0 overflow-hidden">
+              <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <CardTitle>Google Visibility &amp; Actions</CardTitle>
+                  <CardDescription>
+                    Historical profile telemetry for the selected window
+                  </CardDescription>
+                </div>
+                <div
+                  role="group"
+                  aria-label="Visibility metric set"
+                  className="inline-flex items-center rounded-[7px] border border-border bg-surface-subtle p-0.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setTrendMetric('impressions')}
+                    className={`rounded-[5px] px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                      trendMetric === 'impressions'
+                        ? 'bg-surface text-ink shadow-[var(--shadow-xs)]'
+                        : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    Impressions
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTrendMetric('actions')}
+                    className={`rounded-[5px] px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                      trendMetric === 'actions'
+                        ? 'bg-surface text-ink shadow-[var(--shadow-xs)]'
+                        : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    Actions
+                  </button>
+                </div>
+              </CardHeader>
+              <CardContent className="min-w-0">
+                <Suspense fallback={<Skeleton className="h-[270px] w-full" />}>
+                  <MultiSeriesLineChart
+                    rows={perfDailyTrends}
+                    xKey="date"
+                    height={270}
+                    kind="area"
+                    series={
+                      trendMetric === 'actions'
+                        ? [
+                            { key: 'websiteClicks', label: 'Website', color: 'var(--chart-brand)' },
+                            { key: 'callClicks', label: 'Calls', color: 'var(--chart-blue)' },
+                            { key: 'directionRequests', label: 'Directions', color: 'var(--chart-teal)' },
+                          ]
+                        : [
+                            { key: 'totalImpressions', label: 'Total', color: 'var(--chart-brand)' },
+                            { key: 'searchImpressions', label: 'Search', color: 'var(--chart-blue)' },
+                            { key: 'mapsImpressions', label: 'Maps', color: 'var(--chart-teal)' },
+                          ]
+                    }
+                  />
+                </Suspense>
+              </CardContent>
+            </Card>
+          )}
+
+          {reviewTrends.length > 0 && (
+            <Card className="min-w-0 overflow-hidden">
+              <CardHeader>
+                <CardTitle>Review Volume Trend</CardTitle>
+                <CardDescription>
+                  Synced customer reviews over the selected period
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="min-w-0">
+                <Suspense fallback={<Skeleton className="h-[270px] w-full" />}>
+                  <SingleSeriesChart
+                    rows={reviewTrends}
+                    kind="area"
+                    allowTypeToggle
+                    height={270}
+                    barColor="var(--chart-teal)"
+                    seriesLabel="Reviews"
+                  />
+                </Suspense>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
 
       {/* Synced GBP Performance Totals (shown when available) */}
       {performanceTotals.length > 0 && (
@@ -872,8 +1113,8 @@ export function DashboardPage() {
               </CardDescription>
             </div>
             <Link
-              to="/analytics"
-              className="text-xs font-medium text-[#5E6AD2] hover:underline"
+              to={`/analytics?${analyticsDaysParam}`}
+              className="text-xs font-medium text-primary-ink hover:underline"
             >
               View breakdown
             </Link>
@@ -883,20 +1124,21 @@ export function DashboardPage() {
               const meta = performanceLabels[metric.metricType];
               const Icon = meta?.icon ?? TrendingUp;
               return (
-                <div
+                <Link
                   key={metric.metricType}
-                  className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] px-4 py-3"
+                  to={`/analytics?${analyticsDaysParam}&tab=Google%20Performance`}
+                  className="ui-press flex items-center justify-between rounded-xl border border-border bg-surface-subtle px-4 py-3 transition-colors hover:border-primary/40 hover:bg-surface"
                 >
                   <div>
-                    <p className="text-[11px] font-medium text-[#6B7280]">
+                    <p className="text-[11px] font-medium text-muted">
                       {meta?.label ?? metric.metricType}
                     </p>
-                    <p className="mt-0.5 text-lg font-semibold tabular-nums text-[#17181C]">
+                    <p className="mt-0.5 text-lg font-semibold tabular-nums text-ink">
                       {metric.total.toLocaleString()}
                     </p>
                   </div>
-                  <Icon className="h-4 w-4 text-[#5E6AD2]" />
-                </div>
+                  <Icon className="h-4 w-4 text-primary-ink" />
+                </Link>
               );
             })}
           </CardContent>
@@ -920,7 +1162,7 @@ export function DashboardPage() {
                   aria-label="Target workspace or agency client"
                   value={selectedClientId}
                   onChange={(e) => setSelectedClientId(e.target.value)}
-                  className="rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15"
+                  className="rounded-lg border border-border-input bg-surface px-2.5 py-1.5 text-xs text-ink transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                 >
                   <option value="">Workspace-wide connection</option>
                   {agencyClients.map((client) => (
@@ -941,14 +1183,14 @@ export function DashboardPage() {
               )}
               <Link
                 to="/locations"
-                className="text-xs font-medium text-[#5E6AD2] hover:underline"
+                className="text-xs font-medium text-primary-ink hover:underline"
               >
                 Manage accounts
               </Link>
             </div>
           </CardHeader>
           <CardContent>
-            <div className="divide-y divide-[#ECEEF1]">
+            <div className="divide-y divide-border-subtle">
               {googleConnections.map((conn) => {
                 const accountsCount =
                   conn._count?.googleAccounts ??
@@ -967,7 +1209,7 @@ export function DashboardPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="truncate text-xs font-semibold text-[#17181C]">
+                          <span className="truncate text-xs font-semibold text-ink">
                             {conn.googleEmail ?? conn.googleSubjectId}
                           </span>
                           <Badge tone={connTone}>{conn.status}</Badge>
@@ -977,7 +1219,7 @@ export function DashboardPage() {
                             </Badge>
                           )}
                         </div>
-                        <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                        <p className="mt-0.5 text-[11px] text-muted">
                           {accountsCount} GBP account(s) · {locationsCount}{' '}
                           location(s) · Last sync:{' '}
                           {conn.lastSyncedAt
@@ -985,7 +1227,7 @@ export function DashboardPage() {
                             : 'Never'}
                         </p>
                         {conn.lastError && (
-                          <p className="mt-1 text-[11px] text-[#B45309]">
+                          <p className="mt-1 text-[11px] text-warning-ink">
                             {conn.lastError}
                           </p>
                         )}
@@ -1006,7 +1248,7 @@ export function DashboardPage() {
         </Card>
       )}
 
-      {/* Operational Grid: Reviews, Locations, Sync Jobs */}
+      {/* Operational Grid: Reviews, Locations, Recent Activity Timeline */}
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Recent Reviews */}
         <Card>
@@ -1019,7 +1261,7 @@ export function DashboardPage() {
             </div>
             <Link
               to="/reviews"
-              className="text-xs font-medium text-[#5E6AD2] hover:underline"
+              className="text-xs font-medium text-primary-ink hover:underline"
             >
               View all
             </Link>
@@ -1039,19 +1281,19 @@ export function DashboardPage() {
                 }
               />
             ) : (
-              <div className="divide-y divide-[#ECEEF1]">
+              <div className="divide-y divide-border-subtle">
                 {recentReviews.map((rev) => (
                   <div key={rev.id} className="py-3 first:pt-0 last:pb-0">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F0F1F4] text-[11px] font-semibold text-[#17181C]">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-[11px] font-semibold text-ink">
                           {(rev.reviewerName ?? 'G').slice(0, 1).toUpperCase()}
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold text-[#17181C]">
+                          <p className="truncate text-xs font-semibold text-ink">
                             {rev.reviewerName ?? 'Google User'}
                           </p>
-                          <p className="truncate text-[11px] text-[#6B7280]">
+                          <p className="truncate text-[11px] text-muted">
                             {rev.location?.name ?? 'Location'}
                           </p>
                         </div>
@@ -1064,7 +1306,7 @@ export function DashboardPage() {
                       </div>
                     </div>
                     {rev.comment && (
-                      <p className="mt-1.5 line-clamp-2 text-xs text-[#4B5563]">
+                      <p className="mt-1.5 line-clamp-2 text-xs text-ink-secondary">
                         {rev.comment}
                       </p>
                     )}
@@ -1086,7 +1328,7 @@ export function DashboardPage() {
             </div>
             <Link
               to="/locations"
-              className="text-xs font-medium text-[#5E6AD2] hover:underline"
+              className="text-xs font-medium text-primary-ink hover:underline"
             >
               Manage
             </Link>
@@ -1119,29 +1361,29 @@ export function DashboardPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
+                    <tr className="border-b border-border-subtle text-[11px] uppercase tracking-wider text-muted">
                       <th className="py-2 pr-3 font-semibold">Location</th>
                       <th className="py-2 pr-3 font-semibold">Rating</th>
                       <th className="py-2 text-right font-semibold">Reviews</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ECEEF1]">
+                  <tbody className="divide-y divide-border-subtle">
                     {locations.slice(0, 6).map((loc) => (
-                      <tr key={loc.id}>
+                      <tr key={loc.id} className="hover:bg-surface-subtle/60">
                         <td className="py-2.5 pr-3">
-                          <p className="font-medium text-[#17181C]">
+                          <p className="font-medium text-ink">
                             {loc.name}
                           </p>
-                          <p className="text-[11px] text-[#6B7280]">
+                          <p className="text-[11px] text-muted">
                             {loc.primaryCategory ?? 'Uncategorized'}
                           </p>
                         </td>
-                        <td className="py-2.5 pr-3 tabular-nums text-[#374151]">
+                        <td className="py-2.5 pr-3 tabular-nums text-ink-secondary">
                           {loc.averageRating !== null
                             ? `${loc.averageRating.toFixed(1)}★`
                             : '—'}
                         </td>
-                        <td className="py-2.5 text-right tabular-nums text-[#374151]">
+                        <td className="py-2.5 text-right tabular-nums text-ink-secondary">
                           {loc._count.reviews}
                         </td>
                       </tr>
@@ -1153,55 +1395,52 @@ export function DashboardPage() {
           </CardContent>
         </Card>
 
-        {/* Background Sync Jobs */}
+        {/* Recent Activity Timeline */}
         <Card>
           <CardHeader className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle>Background Sync Activity</CardTitle>
+              <CardTitle>Recent Activity Timeline</CardTitle>
               <CardDescription>
-                Recent BullMQ sync jobs for this workspace.
+                Sync runs and review events in this workspace.
               </CardDescription>
             </div>
-            <Activity className="h-4 w-4 text-[#6B7280]" />
+            <Activity className="h-4 w-4 text-muted" />
           </CardHeader>
           <CardContent>
-            {syncJobsLoading && !syncJobs ? (
-              <p className="py-6 text-center text-xs text-[#6B7280]">
-                Checking sync activity...
+            {syncJobsLoading && !syncJobs && activityEvents.length === 0 ? (
+              <p className="py-6 text-center text-xs text-muted">
+                Checking workspace activity...
               </p>
-            ) : recentJobs.length === 0 ? (
+            ) : activityEvents.length === 0 ? (
               <EmptyState
                 icon={Activity}
-                title="No sync runs yet"
-                description="Background sync jobs will appear here once you trigger an account, location, or review sync."
+                title="No activity recorded yet"
+                description="Sync runs and review events will appear here once you connect and synchronize."
               />
             ) : (
-              <div className="divide-y divide-[#ECEEF1]">
-                {recentJobs.map((job) => (
-                  <div
-                    key={job.id}
-                    className="flex items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold text-[#17181C]">
-                        {formatSyncJobType(job.jobType)}
-                      </p>
-                      <p className="text-[11px] text-[#6B7280]">
-                        {job.itemsProcessed} item(s) ·{' '}
-                        {formatShortDate(job.completedAt ?? job.createdAt)}
-                      </p>
-                      {job.status === 'FAILED' && job.errorMessage && (
-                        <p className="mt-1 line-clamp-2 text-[11px] text-[#991B1B]">
-                          {job.errorMessage}
+              <ol className="relative ml-2 space-y-2.5 border-l border-border pl-4">
+                {activityEvents.map((ev) => (
+                  <li key={ev.id} className="relative text-xs">
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-[21px] top-1.5 flex h-2.5 w-2.5 items-center justify-center rounded-full border border-primary bg-surface"
+                    >
+                      <span className="h-1 w-1 rounded-full bg-primary" />
+                    </span>
+                    <div className="flex items-start justify-between gap-2 rounded-lg border border-border-subtle bg-surface-subtle px-2.5 py-2">
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-ink">
+                          {ev.title}
                         </p>
-                      )}
+                        <p className="truncate text-[11px] text-muted">
+                          {ev.subtitle} · {formatShortDate(ev.at)}
+                        </p>
+                      </div>
+                      <Badge tone={ev.tone}>{ev.badge}</Badge>
                     </div>
-                    <Badge tone={getSyncStatusTone(job.status)}>
-                      {job.status}
-                    </Badge>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ol>
             )}
           </CardContent>
         </Card>
@@ -1211,70 +1450,70 @@ export function DashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Link
           to="/locations"
-          className="group flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-colors hover:border-[#5E6AD2]/40"
+          className="ui-press group flex items-center justify-between rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-xs)] transition-colors hover:border-primary/40"
         >
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF0FF] text-[#5E6AD2]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-tint text-primary-ink">
               <MapPin className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-xs font-semibold text-[#17181C]">
+              <p className="text-xs font-semibold text-ink">
                 Accounts &amp; Locations
               </p>
-              <p className="text-[11px] text-[#6B7280]">
+              <p className="text-[11px] text-muted">
                 OAuth &amp; GBP sync
               </p>
             </div>
           </div>
-          <ArrowRight className="h-4 w-4 text-[#9CA3AF] transition-transform group-hover:translate-x-0.5 group-hover:text-[#5E6AD2]" />
+          <ArrowRight className="h-4 w-4 text-muted-light transition-transform group-hover:translate-x-0.5 group-hover:text-primary-ink" />
         </Link>
 
         <Link
           to="/reviews"
-          className="group flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-colors hover:border-[#5E6AD2]/40"
+          className="ui-press group flex items-center justify-between rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-xs)] transition-colors hover:border-primary/40"
         >
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ECFDF5] text-[#047857]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-success-bg text-success-ink">
               <MessageSquareText className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-xs font-semibold text-[#17181C]">
+              <p className="text-xs font-semibold text-ink">
                 Customer Reviews
               </p>
-              <p className="text-[11px] text-[#6B7280]">
+              <p className="text-[11px] text-muted">
                 Filter &amp; publish replies
               </p>
             </div>
           </div>
-          <ArrowRight className="h-4 w-4 text-[#9CA3AF] transition-transform group-hover:translate-x-0.5 group-hover:text-[#5E6AD2]" />
+          <ArrowRight className="h-4 w-4 text-muted-light transition-transform group-hover:translate-x-0.5 group-hover:text-primary-ink" />
         </Link>
 
         <Link
-          to="/settings/team"
-          className="group flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-colors hover:border-[#5E6AD2]/40"
+          to="/settings"
+          className="ui-press group flex items-center justify-between rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-xs)] transition-colors hover:border-primary/40"
         >
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F3F4F6] text-[#374151]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-muted text-ink-secondary">
               <Users className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-xs font-semibold text-[#17181C]">
-                Team &amp; Roles
+              <p className="text-xs font-semibold text-ink">
+                Team &amp; Settings
               </p>
-              <p className="text-[11px] text-[#6B7280]">
+              <p className="text-[11px] text-muted">
                 {details?._count.memberships ?? 1} member(s)
               </p>
             </div>
           </div>
-          <ArrowRight className="h-4 w-4 text-[#9CA3AF] transition-transform group-hover:translate-x-0.5 group-hover:text-[#5E6AD2]" />
+          <ArrowRight className="h-4 w-4 text-muted-light transition-transform group-hover:translate-x-0.5 group-hover:text-primary-ink" />
         </Link>
 
         <Link
           to={isAgency ? '/clients' : '/ai-assistant'}
-          className="group flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-colors hover:border-[#5E6AD2]/40"
+          className="ui-press group flex items-center justify-between rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-xs)] transition-colors hover:border-primary/40"
         >
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF0FF] text-[#5E6AD2]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-tint text-primary-ink">
               {isAgency ? (
                 <Briefcase className="h-4 w-4" />
               ) : (
@@ -1282,17 +1521,17 @@ export function DashboardPage() {
               )}
             </span>
             <div>
-              <p className="text-xs font-semibold text-[#17181C]">
+              <p className="text-xs font-semibold text-ink">
                 {isAgency ? 'Clients & Access' : 'AI Assistant'}
               </p>
-              <p className="text-[11px] text-[#6B7280]">
+              <p className="text-[11px] text-muted">
                 {isAgency
                   ? 'Client portals & scoping'
                   : 'Reply workflow status'}
               </p>
             </div>
           </div>
-          <ArrowRight className="h-4 w-4 text-[#9CA3AF] transition-transform group-hover:translate-x-0.5 group-hover:text-[#5E6AD2]" />
+          <ArrowRight className="h-4 w-4 text-muted-light transition-transform group-hover:translate-x-0.5 group-hover:text-primary-ink" />
         </Link>
       </div>
     </div>

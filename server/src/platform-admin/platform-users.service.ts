@@ -4,7 +4,9 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
+import { invalidateAnalyticsCache } from '../analytics/analytics-cache.util.js';
 import { AuditService } from '../audit/audit.service.js';
 import {
   BUSINESS_ROLE_PRESETS,
@@ -28,6 +30,7 @@ import {
 } from '../generated/prisma/enums.js';
 import { PermissionsService } from '../permissions/permissions.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RedisService } from '../queue/redis.service.js';
 import type {
   BusinessLocationAssignmentInputDto,
   CreateManagedUserDto,
@@ -127,6 +130,7 @@ export class PlatformUsersService {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
     private readonly permissionsService: PermissionsService,
+    @Optional() private readonly redisService?: RedisService,
   ) {}
 
   async listAssignableBusinessLocations(
@@ -638,7 +642,7 @@ export class PlatformUsersService {
             passwordHash,
             role: PlatformRole.PLATFORM_MANAGER,
             status: targetAdminStatus,
-            mustChangePassword: false,
+            mustChangePassword: true,
           },
           select: {
             id: true,
@@ -700,7 +704,7 @@ export class PlatformUsersService {
               email: admin.email,
               role: admin.role,
               assignedBusinessCount: requestedBusinessIds.length,
-              mustChangePassword: false,
+              mustChangePassword: true,
             },
           },
           tx,
@@ -708,6 +712,8 @@ export class PlatformUsersService {
 
         return admin;
       });
+
+      await invalidateAnalyticsCache(this.redisService);
 
       return {
         accountKind: 'PLATFORM_MANAGER' as const,
@@ -777,7 +783,7 @@ export class PlatformUsersService {
           isEmailVerified: true,
           emailVerifiedAt: now,
           status: targetUserStatus,
-          mustChangePassword: false,
+          mustChangePassword: true,
         },
         select: {
           id: true,
@@ -870,7 +876,7 @@ export class PlatformUsersService {
               locationAccessMode: p.locationAccessMode,
               locationCount: p.locationIds.length,
             })),
-            mustChangePassword: false,
+            mustChangePassword: true,
           },
         },
         tx,
@@ -878,6 +884,8 @@ export class PlatformUsersService {
 
       return user;
     });
+
+    await invalidateAnalyticsCache(this.redisService);
 
     return {
       accountKind: 'BUSINESS_USER' as const,
@@ -1240,7 +1248,7 @@ export class PlatformUsersService {
             ...(newPasswordHash
               ? {
                   passwordHash: newPasswordHash,
-                  mustChangePassword: false,
+                  mustChangePassword: true,
                   passwordResetAt: now,
                 }
               : {}),
@@ -1332,6 +1340,8 @@ export class PlatformUsersService {
           tx,
         );
       });
+
+      await invalidateAnalyticsCache(this.redisService);
 
       return this.getManagedUserDetails(
         actorAdminId,
@@ -1472,7 +1482,7 @@ export class PlatformUsersService {
           ...(newPasswordHash
             ? {
                 passwordHash: newPasswordHash,
-                mustChangePassword: false,
+                mustChangePassword: true,
                 passwordResetAt: now,
               }
             : {}),
@@ -1671,6 +1681,8 @@ export class PlatformUsersService {
       );
     });
 
+    await invalidateAnalyticsCache(this.redisService);
+
     return this.getManagedUserDetails(
       actorAdminId,
       actorRole,
@@ -1774,6 +1786,8 @@ export class PlatformUsersService {
           tx,
         );
       });
+
+      await invalidateAnalyticsCache(this.redisService);
 
       return { revoked: true };
     }
@@ -1908,6 +1922,8 @@ export class PlatformUsersService {
         tx,
       );
     });
+
+    await invalidateAnalyticsCache(this.redisService);
 
     return { revoked: true };
   }

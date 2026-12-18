@@ -30,7 +30,7 @@ export function Drawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#17181C]/30 backdrop-blur-[1px]"
+      className="ui-scrim fixed inset-0 z-50 flex justify-end bg-[var(--backdrop-scrim)] backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -38,30 +38,30 @@ export function Drawer({
     >
       <div
         className={cn(
-          'flex h-full w-full flex-col border-l border-[#E5E7EB] bg-white shadow-[-12px_0_40px_rgba(23,24,28,0.12)]',
+          'ui-drawer-right flex h-full w-full flex-col border-l border-border bg-surface text-ink shadow-[var(--shadow-lg)]',
           widthClass,
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex shrink-0 items-start justify-between border-b border-[#ECEEF1] px-5 py-4">
+        <div className="flex shrink-0 items-start justify-between border-b border-border-subtle px-5 py-4">
           <div className="min-w-0 pr-4">
-            <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#17181C]">
+            <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
               {title}
             </h2>
             {description && (
-              <p className="mt-0.5 text-xs text-[#6B7280]">{description}</p>
+              <p className="mt-0.5 text-xs text-muted">{description}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
-            className="rounded-[6px] p-1 text-[#6B7280] transition-colors hover:bg-[#F0F1F4] hover:text-[#17181C]"
+            className="ui-press rounded-[6px] p-1.5 text-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
       </div>
     </div>
   );

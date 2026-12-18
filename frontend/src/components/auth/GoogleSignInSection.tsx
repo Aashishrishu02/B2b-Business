@@ -108,11 +108,11 @@ export function GoogleSignInSection({
   return (
     <div className="space-y-4">
       <div className="relative flex items-center py-1">
-        <div className="flex-grow border-t border-[#E5E7EB]" />
-        <span className="mx-3 shrink text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">
+        <div className="flex-grow border-t border-border" />
+        <span className="mx-3 shrink text-[11px] font-medium uppercase tracking-wider text-muted">
           or
         </span>
-        <div className="flex-grow border-t border-[#E5E7EB]" />
+        <div className="flex-grow border-t border-border" />
       </div>
 
       <ContinueWithGoogleButton

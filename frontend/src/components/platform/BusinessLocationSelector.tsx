@@ -162,17 +162,17 @@ export function BusinessLocationSelector({
   };
 
   return (
-    <div className="space-y-3 rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-3.5">
+    <div className="space-y-3 rounded-xl border border-border bg-surface-subtle p-3.5">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#17181C]">
-              <Building2 className="h-3.5 w-3.5 text-[#5E6AD2]" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+              <Building2 className="h-3.5 w-3.5 text-primary-ink" />
               Business & Location Assignments ({value.length} business
               {value.length === 1 ? '' : 'es'})
             </span>
           </div>
-          <p className="mt-0.5 text-[11px] text-[#6B7280]">
+          <p className="mt-0.5 text-[11px] text-muted">
             {accountKind === 'BUSINESS_USER'
               ? 'Assign businesses and configure All Locations (including newly synced) or Selected Locations per business.'
               : 'Platform Managers access only the explicitly assigned client businesses below (0 businesses = deny all).'}
@@ -181,20 +181,20 @@ export function BusinessLocationSelector({
 
         <div className="flex flex-wrap items-center gap-1.5">
           <div className="relative">
-            <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-[#9CA3AF]" />
+            <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-muted-light" />
             <input
               type="search"
               placeholder="Filter businesses..."
               value={businessQuery}
               onChange={(e) => setBusinessQuery(e.target.value)}
-              className="h-8 w-44 rounded-lg border border-[#DEDAD2] bg-white pr-2.5 pl-8 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+              className="h-8 w-44 rounded-lg border border-border-input bg-surface pr-2.5 pl-8 text-xs text-ink focus:border-primary focus:outline-none"
             />
           </div>
           <button
             type="button"
             disabled={disabled || filteredBusinesses.length === 0}
             onClick={selectAllVisibleBusinesses}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#DEDAD2] bg-white px-2.5 text-[11px] font-medium text-[#374151] hover:bg-[#F7F8FA] disabled:opacity-50"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-border-input bg-surface px-2.5 text-[11px] font-medium text-ink-secondary hover:bg-canvas disabled:opacity-50"
           >
             <CheckSquare className="h-3 w-3" />
             All
@@ -203,7 +203,7 @@ export function BusinessLocationSelector({
             type="button"
             disabled={disabled || value.length === 0}
             onClick={clearAllBusinesses}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#DEDAD2] bg-white px-2.5 text-[11px] font-medium text-[#374151] hover:bg-[#F7F8FA] disabled:opacity-50"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-border-input bg-surface px-2.5 text-[11px] font-medium text-ink-secondary hover:bg-canvas disabled:opacity-50"
           >
             <Square className="h-3 w-3" />
             Clear
@@ -212,7 +212,7 @@ export function BusinessLocationSelector({
       </div>
 
       {filteredBusinesses.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-[#DEDAD2] bg-white px-3 py-4 text-center text-xs text-[#6B7280]">
+        <p className="rounded-lg border border-dashed border-border-input bg-surface px-3 py-4 text-center text-xs text-muted">
           No authorized businesses match "{businessQuery}".
         </p>
       ) : (
@@ -238,10 +238,10 @@ export function BusinessLocationSelector({
               <div
                 key={biz.id}
                 className={cn(
-                  'rounded-lg border bg-white p-2.5 transition-colors',
+                  'rounded-lg border bg-surface p-2.5 transition-colors',
                   selected
-                    ? 'border-[#5E6AD2]/45 ring-1 ring-[#5E6AD2]/10'
-                    : 'border-[#E5E7EB]',
+                    ? 'border-primary/45 ring-1 ring-primary/10'
+                    : 'border-border',
                 )}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -251,13 +251,13 @@ export function BusinessLocationSelector({
                       checked={selected}
                       disabled={disabled}
                       onChange={() => toggleBusiness(biz.id)}
-                      className="h-3.5 w-3.5 accent-[#5E6AD2]"
+                      className="h-3.5 w-3.5 accent-primary"
                     />
-                    <span className="truncate font-semibold text-[#17181C]">
+                    <span className="truncate font-semibold text-ink">
                       {biz.name}
                     </span>
                     {biz.city && (
-                      <span className="truncate text-[11px] text-[#6B7280]">
+                      <span className="truncate text-[11px] text-muted">
                         · {biz.city}
                       </span>
                     )}
@@ -284,9 +284,9 @@ export function BusinessLocationSelector({
                 </div>
 
                 {selected && accountKind === 'BUSINESS_USER' && current && (
-                  <div className="mt-2.5 space-y-2 border-t border-[#F1EFE9] pt-2.5 pl-5">
+                  <div className="mt-2.5 space-y-2 border-t border-border-subtle pt-2.5 pl-5">
                     <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                      <span className="font-medium text-[#6B7280]">
+                      <span className="font-medium text-muted">
                         Location Scope:
                       </span>
                       <button
@@ -296,8 +296,8 @@ export function BusinessLocationSelector({
                         className={cn(
                           'rounded-md border px-2 py-1 font-medium transition-colors',
                           current.locationAccessMode === 'ALL_LOCATIONS'
-                            ? 'border-[#5E6AD2] bg-[#5E6AD2] text-white'
-                            : 'border-[#DEDAD2] bg-[#FAFBFC] text-[#374151] hover:bg-[#F3F1EC]',
+                            ? 'border-primary bg-primary text-white'
+                            : 'border-border-input bg-surface-subtle text-ink-secondary hover:bg-surface-muted',
                         )}
                       >
                         All Locations (incl. newly synced)
@@ -311,8 +311,8 @@ export function BusinessLocationSelector({
                         className={cn(
                           'rounded-md border px-2 py-1 font-medium transition-colors',
                           current.locationAccessMode === 'SELECTED_LOCATIONS'
-                            ? 'border-[#5E6AD2] bg-[#5E6AD2] text-white'
-                            : 'border-[#DEDAD2] bg-[#FAFBFC] text-[#374151] hover:bg-[#F3F1EC]',
+                            ? 'border-primary bg-primary text-white'
+                            : 'border-border-input bg-surface-subtle text-ink-secondary hover:bg-surface-muted',
                         )}
                       >
                         Selected Locations Only
@@ -320,10 +320,10 @@ export function BusinessLocationSelector({
                     </div>
 
                     {current.locationAccessMode === 'SELECTED_LOCATIONS' && (
-                      <div className="space-y-2 rounded-lg border border-[#ECEEF1] bg-[#FAFBFC] p-2.5">
+                      <div className="space-y-2 rounded-lg border border-border-subtle bg-surface-subtle p-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="relative flex-1 min-w-[160px]">
-                            <Search className="pointer-events-none absolute top-2 left-2.5 h-3 w-3 text-[#9CA3AF]" />
+                            <Search className="pointer-events-none absolute top-2 left-2.5 h-3 w-3 text-muted-light" />
                             <input
                               type="search"
                               placeholder="Search business locations..."
@@ -334,7 +334,7 @@ export function BusinessLocationSelector({
                                   [biz.id]: e.target.value,
                                 }))
                               }
-                              className="h-7 w-full rounded border border-[#DEDAD2] bg-white pr-2 pl-7 text-[11px] text-[#17181C]"
+                              className="h-7 w-full rounded border border-border-input bg-surface pr-2 pl-7 text-[11px] text-ink"
                             />
                           </div>
                           {orgLocations.length > 0 && (
@@ -348,7 +348,7 @@ export function BusinessLocationSelector({
                                     orgLocations.map((l) => l.id),
                                   )
                                 }
-                                className="rounded border border-[#DEDAD2] bg-white px-2 py-0.5 text-[11px] font-medium text-[#374151] hover:bg-[#F3F1EC]"
+                                className="rounded border border-border-input bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-secondary hover:bg-surface-muted"
                               >
                                 Select all ({orgLocations.length})
                               </button>
@@ -358,7 +358,7 @@ export function BusinessLocationSelector({
                                 onClick={() =>
                                   setAllLocationsForOrg(biz.id, [])
                                 }
-                                className="rounded border border-[#DEDAD2] bg-white px-2 py-0.5 text-[11px] font-medium text-[#374151] hover:bg-[#F3F1EC]"
+                                className="rounded border border-border-input bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-secondary hover:bg-surface-muted"
                               >
                                 Clear
                               </button>
@@ -369,11 +369,11 @@ export function BusinessLocationSelector({
                         {orgLoading ? (
                           <LoadingState label="Loading business locations..." />
                         ) : orgError ? (
-                          <p className="text-[11px] text-[#DC2626]">
+                          <p className="text-[11px] text-danger-ink">
                             {orgError}
                           </p>
                         ) : orgLocations.length === 0 ? (
-                          <p className="text-[11px] text-[#6B7280]">
+                          <p className="text-[11px] text-muted">
                             No GBP locations have been synced for {biz.name}{' '}
                             yet. Newly synced locations will remain hidden in
                             Selected Locations Only mode until assigned.
@@ -390,8 +390,8 @@ export function BusinessLocationSelector({
                                   className={cn(
                                     'flex cursor-pointer items-start gap-2 rounded border p-2 text-[11px]',
                                     locChecked
-                                      ? 'border-[#5E6AD2]/45 bg-[#EEF0FF] text-[#5E6AD2]'
-                                      : 'border-[#E5E7EB] bg-white text-[#374151]',
+                                      ? 'border-primary/45 bg-primary-tint text-primary-ink'
+                                      : 'border-border bg-surface text-ink-secondary',
                                   )}
                                 >
                                   <input
@@ -401,7 +401,7 @@ export function BusinessLocationSelector({
                                     onChange={() =>
                                       toggleLocation(biz.id, loc.id)
                                     }
-                                    className="mt-0.5 h-3.5 w-3.5 accent-[#5E6AD2]"
+                                    className="mt-0.5 h-3.5 w-3.5 accent-primary"
                                   />
                                   <span className="min-w-0">
                                     <span className="flex items-center gap-1 font-medium">
@@ -411,7 +411,7 @@ export function BusinessLocationSelector({
                                       </span>
                                     </span>
                                     {loc.address && (
-                                      <span className="mt-0.5 block truncate text-[10px] text-[#6B7280]">
+                                      <span className="mt-0.5 block truncate text-[10px] text-muted">
                                         {loc.address}
                                       </span>
                                     )}
@@ -423,7 +423,7 @@ export function BusinessLocationSelector({
                         )}
 
                         {current.locationIds.length === 0 && (
-                          <div className="flex items-start gap-1.5 rounded border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1.5 text-[11px] text-[#92400E]">
+                          <div className="flex items-start gap-1.5 rounded border border-warning-border bg-warning-bg px-2.5 py-1.5 text-[11px] text-warning-ink">
                             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                             <span>
                               Zero locations selected: user is restricted from

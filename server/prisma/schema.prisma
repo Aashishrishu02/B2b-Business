@@ -293,6 +293,58 @@ enum PerformanceMetricType {
   BUSINESS_FOOD_MENU_CLICKS
 }
 
+enum ReportType {
+  GBP_PERFORMANCE
+  REVIEWS
+  WEBSITE_ANALYTICS
+  SEARCH_CONSOLE
+  COMBINED_BUSINESS
+}
+
+enum ReportScheduleFrequency {
+  NONE
+  ONCE
+  WEEKLY
+  MONTHLY
+}
+
+enum ReportRunStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  PARTIAL
+  FAILED
+}
+
+enum RankingDeviceType {
+  DESKTOP
+  MOBILE
+}
+
+enum RankingCheckFrequency {
+  MANUAL
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+enum RankingTaskStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  PARTIAL
+  FAILED
+  PROVIDER_UNCONFIGURED
+}
+
+enum RankingProviderType {
+  NONE
+  DATAFORSEO
+  SERPAPI
+  BRIGHTLOCAL
+  MOCK
+}
+
 // ============================================================================
 // Platform Administration Models
 // ============================================================================
@@ -328,6 +380,9 @@ model PlatformAdmin {
   reviewReplies             ReviewReply[]                       @relation("ReviewReplyPlatformAdmin")
   requestedPublishAttempts  ReplyPublishAttempt[]               @relation("PublishAttemptRequestedAdmin")
   cancelledPublishAttempts  ReplyPublishAttempt[]               @relation("PublishAttemptCancelledAdmin")
+  reportDefinitionsCreated  ReportDefinition[]                  @relation("ReportDefCreatorAdmin")
+  reportRunsTriggered       ReportRun[]                         @relation("ReportRunTriggerAdmin")
+  rankingProjectsCreated    RankingProject[]                    @relation("RankingProjCreatorAdmin")
 
   @@index([role, status])
 }
@@ -412,6 +467,9 @@ model User {
   rejectedReviews           Review[]                 @relation("ReviewRejectedUser")
   requestedPublishAttempts  ReplyPublishAttempt[]    @relation("PublishAttemptRequestedUser")
   cancelledPublishAttempts  ReplyPublishAttempt[]    @relation("PublishAttemptCancelledUser")
+  reportDefinitionsCreated  ReportDefinition[]       @relation("ReportDefCreatorUser")
+  reportRunsTriggered       ReportRun[]              @relation("ReportRunTriggerUser")
+  rankingProjectsCreated    RankingProject[]         @relation("RankingProjCreatorUser")
 
   @@index([status])
 }
@@ -526,6 +584,15 @@ model Organization {
   platformManagerAssignments PlatformManagerBusinessAssignment[]
   permissionChangeLogs       PermissionChangeLog[]
   publishAttempts            ReplyPublishAttempt[]
+  ga4Properties              GoogleAnalyticsProperty[]
+  searchConsoleProperties    GoogleSearchConsoleProperty[]
+  reportDefinitions          ReportDefinition[]
+  reportRuns                 ReportRun[]
+  searchKeywords             LocationSearchKeyword[]
+  rankingProjects            RankingProject[]
+  rankingKeywords            RankingKeyword[]
+  rankingTasks               RankingTask[]
+  rankingCheckResults        RankingCheckResult[]
 
   @@index([status])
   @@index([type, status])
@@ -829,7 +896,9 @@ model GoogleConnection {
   consentConfirmedBy User?           @relation("GoogleConsentConfirmedBy", fields: [consentConfirmedByUserId], references: [id], onDelete: SetNull)
   agencyClient       AgencyClient?   @relation(fields: [agencyClientId], references: [id], onDelete: SetNull)
   googleAccounts     GoogleAccount[]
-  syncJobs           SyncJob[]
+  syncJobs                SyncJob[]
+  ga4Properties           GoogleAnalyticsProperty[]
+  searchConsoleProperties GoogleSearchConsoleProperty[]
 
   @@unique([organizationId, googleSubjectId])
   @@index([organizationId, status])
@@ -939,6 +1008,12 @@ model Location {
   assignments               LocationAssignment[]
   automationPolicyHistory   AutomationPolicyHistory[]
   publishAttempts           ReplyPublishAttempt[]
+  ga4Properties             GoogleAnalyticsProperty[]
+  searchConsoleProperties   GoogleSearchConsoleProperty[]
+  reportDefinitions         ReportDefinition[]
+  reportRuns                ReportRun[]
+  searchKeywords            LocationSearchKeyword[]
+  rankingProjects           RankingProject[]
 
   @@unique([organizationId, googleResourceName])
   @@unique([googleAccountId, googleLocationId])
@@ -946,6 +1021,63 @@ model Location {
   @@index([googleAccountId])
   @@index([organizationId, agencyClientId])
   @@index([retentionExpiresAt])
+}
+
+model GoogleAnalyticsProperty {
+  id                 String   @id @default(uuid()) @db.Uuid
+  organizationId     String   @db.Uuid
+  locationId         String?  @db.Uuid
+  googleConnectionId String   @db.Uuid
+  propertyResource   String
+  propertyId         String
+  displayName        String
+  accountResource    String?
+  accountDisplayName String?
+  timeZone           String?
+  currencyCode       String?
+  industryCategory   String?
+  propertyType       String?
+  isDefault          Boolean  @default(false)
+  isActive           Boolean  @default(true)
+  lastSyncedAt       DateTime?
+  lastError          String?  @db.Text
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  location         Location?        @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  googleConnection GoogleConnection @relation(fields: [googleConnectionId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, propertyId])
+  @@index([organizationId, isActive])
+  @@index([organizationId, locationId])
+  @@index([googleConnectionId])
+}
+
+model GoogleSearchConsoleProperty {
+  id                 String    @id @default(uuid()) @db.Uuid
+  organizationId     String    @db.Uuid
+  locationId         String?   @db.Uuid
+  googleConnectionId String    @db.Uuid
+  siteUrl            String
+  propertyType       String
+  permissionLevel    String?
+  displayName        String
+  isDefault          Boolean   @default(false)
+  isActive           Boolean   @default(true)
+  lastSyncedAt       DateTime?
+  lastError          String?   @db.Text
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  location         Location?        @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  googleConnection GoogleConnection @relation(fields: [googleConnectionId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, siteUrl])
+  @@index([organizationId, isActive])
+  @@index([organizationId, locationId])
+  @@index([googleConnectionId])
 }
 
 model Review {
@@ -1516,4 +1648,208 @@ model NotificationProjectionCursor {
  source String @id
  since DateTime @default(now())
  lastId String @default("")
+}
+
+model LocationSearchKeyword {
+ id             String   @id @default(uuid()) @db.Uuid
+ organizationId String   @db.Uuid
+ locationId     String   @db.Uuid
+ monthYear      String
+ searchKeyword  String
+ impressions    Int
+ isThresholded  Boolean  @default(false)
+ syncedAt       DateTime @default(now())
+
+ organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+ location     Location     @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+ @@unique([locationId, monthYear, searchKeyword])
+ @@index([organizationId, locationId, monthYear])
+ @@index([organizationId, impressions(sort: Desc)])
+}
+
+model ReportDefinition {
+ id                  String                  @id @default(uuid()) @db.Uuid
+ organizationId      String                  @db.Uuid
+ locationId          String?                 @db.Uuid
+ createdByUserId     String?                 @db.Uuid
+ createdByAdminId    String?                 @db.Uuid
+ creatorActorType    AuditActorType          @default(USER)
+ title               String
+ description         String?                 @db.Text
+ category            String                  @default("executive")
+ reportType          ReportType
+ datePreset          String                  @default("30d")
+ customStartDate     String?
+ customEndDate       String?
+ scheduleFrequency   ReportScheduleFrequency @default(NONE)
+ timezone            String                  @default("UTC")
+ scheduleDayOfWeek   Int?
+ scheduleDayOfMonth  Int?
+ scheduleHourUtc     Int                     @default(8)
+ scheduleMinuteUtc   Int                     @default(0)
+ runOnceAt           DateTime?
+ nextRunAt           DateTime?
+ lastRunAt           DateTime?
+ lastStatus          ReportRunStatus?
+ lastError           String?                 @db.Text
+ isActive            Boolean                 @default(true)
+ createdAt           DateTime                @default(now())
+ updatedAt           DateTime                @updatedAt
+
+ organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+ location       Location?      @relation(fields: [locationId], references: [id], onDelete: SetNull)
+ createdByUser  User?          @relation("ReportDefCreatorUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+ createdByAdmin PlatformAdmin? @relation("ReportDefCreatorAdmin", fields: [createdByAdminId], references: [id], onDelete: SetNull)
+ runs           ReportRun[]
+
+ @@index([organizationId, isActive, reportType])
+ @@index([organizationId, scheduleFrequency, isActive])
+ @@index([scheduleFrequency, isActive, nextRunAt])
+}
+
+model ReportRun {
+ id                 String          @id @default(uuid()) @db.Uuid
+ reportDefinitionId String          @db.Uuid
+ organizationId     String          @db.Uuid
+ locationId         String?         @db.Uuid
+ triggeredByUserId  String?         @db.Uuid
+ triggeredByAdminId String?         @db.Uuid
+ triggerSource      String          @default("MANUAL")
+ status             ReportRunStatus @default(QUEUED)
+ startDate          String
+ endDate            String
+ payloadJson        Json?
+ partialSources     String[]
+ summaryText        String?         @db.Text
+ jobId              String?
+ errorMessage       String?         @db.Text
+ startedAt          DateTime?
+ completedAt        DateTime?
+ createdAt          DateTime        @default(now())
+
+ reportDefinition ReportDefinition @relation(fields: [reportDefinitionId], references: [id], onDelete: Cascade)
+ organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+ location         Location?        @relation(fields: [locationId], references: [id], onDelete: SetNull)
+ triggeredByUser  User?            @relation("ReportRunTriggerUser", fields: [triggeredByUserId], references: [id], onDelete: SetNull)
+ triggeredByAdmin PlatformAdmin?   @relation("ReportRunTriggerAdmin", fields: [triggeredByAdminId], references: [id], onDelete: SetNull)
+
+ @@index([reportDefinitionId, createdAt(sort: Desc)])
+ @@index([organizationId, status, createdAt(sort: Desc)])
+}
+
+model RankingProject {
+ id               String                @id @default(uuid()) @db.Uuid
+ organizationId   String                @db.Uuid
+ locationId       String?               @db.Uuid
+ createdByUserId  String?               @db.Uuid
+ createdByAdminId String?               @db.Uuid
+ creatorActorType AuditActorType        @default(USER)
+ projectName      String
+ businessType     String
+ websiteDomain    String
+ googleRegion     String                @default("google.com")
+ languageCode     String                @default("en")
+ countryCode      String                @default("us")
+ deviceType       RankingDeviceType     @default(MOBILE)
+ searchLocation   String
+ latitude         Float?
+ longitude        Float?
+ checkFrequency   RankingCheckFrequency @default(MANUAL)
+ timezone         String                @default("UTC")
+ nextCheckAt      DateTime?
+ lastCheckedAt    DateTime?
+ lastTaskStatus   RankingTaskStatus?
+ lastError        String?               @db.Text
+ isActive         Boolean               @default(true)
+ createdAt        DateTime              @default(now())
+ updatedAt        DateTime              @updatedAt
+
+ organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+ location       Location?            @relation(fields: [locationId], references: [id], onDelete: SetNull)
+ createdByUser  User?                @relation("RankingProjCreatorUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+ createdByAdmin PlatformAdmin?       @relation("RankingProjCreatorAdmin", fields: [createdByAdminId], references: [id], onDelete: SetNull)
+ keywords       RankingKeyword[]
+ tasks          RankingTask[]
+ results        RankingCheckResult[]
+
+ @@index([organizationId, isActive])
+ @@index([organizationId, locationId])
+ @@index([checkFrequency, isActive, nextCheckAt])
+}
+
+model RankingKeyword {
+ id                String               @id @default(uuid()) @db.Uuid
+ projectId         String               @db.Uuid
+ organizationId    String               @db.Uuid
+ keyword           String
+ isActive          Boolean              @default(true)
+ currentPosition   Int?
+ previousPosition  Int?
+ positionChange    Int?
+ bestPosition      Int?
+ localPackPosition Int?
+ matchedUrl        String?              @db.Text
+ providerName      RankingProviderType?
+ lastCheckedAt     DateTime?
+ createdAt         DateTime             @default(now())
+ updatedAt         DateTime             @updatedAt
+
+ project      RankingProject       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+ organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+ results      RankingCheckResult[]
+
+ @@unique([projectId, keyword])
+ @@index([organizationId, projectId, isActive])
+}
+
+model RankingTask {
+ id              String              @id @default(uuid()) @db.Uuid
+ projectId       String              @db.Uuid
+ organizationId  String              @db.Uuid
+ triggerSource   String              @default("MANUAL")
+ providerName    RankingProviderType @default(NONE)
+ status          RankingTaskStatus   @default(QUEUED)
+ keywordsTotal   Int                 @default(0)
+ keywordsChecked Int                 @default(0)
+ keywordsFailed  Int                 @default(0)
+ jobId           String?
+ errorMessage    String?             @db.Text
+ startedAt       DateTime?
+ completedAt     DateTime?
+ createdAt       DateTime            @default(now())
+
+ project      RankingProject       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+ organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+ results      RankingCheckResult[]
+
+ @@index([projectId, createdAt(sort: Desc)])
+ @@index([organizationId, status, createdAt(sort: Desc)])
+}
+
+model RankingCheckResult {
+ id                String              @id @default(uuid()) @db.Uuid
+ taskId            String?             @db.Uuid
+ projectId         String              @db.Uuid
+ keywordId         String              @db.Uuid
+ organizationId    String              @db.Uuid
+ checkedDate       String
+ checkedAt         DateTime            @default(now())
+ position          Int?
+ previousPosition  Int?
+ positionChange    Int?
+ localPackPosition Int?
+ matchedUrl        String?             @db.Text
+ checkUrl          String?             @db.Text
+ providerName      RankingProviderType @default(NONE)
+ isMockData        Boolean             @default(false)
+
+ task         RankingTask?   @relation(fields: [taskId], references: [id], onDelete: SetNull)
+ project      RankingProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+ keyword      RankingKeyword @relation(fields: [keywordId], references: [id], onDelete: Cascade)
+ organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+ @@index([projectId, checkedDate])
+ @@index([keywordId, checkedAt(sort: Desc)])
+ @@index([organizationId, projectId])
 }

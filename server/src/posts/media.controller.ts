@@ -27,6 +27,17 @@ import { OrganizationMemberGuard } from '../common/guards/organization-member.gu
 import type { RequestWithContext } from '../common/types/auth.types.js';
 import { PlatformRole } from '../generated/prisma/enums.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import {
+  DeleteGoogleMediaDto,
+  GenerateMediaAiDto,
+  ListMediaQueryDto,
+  MediaActionDto,
+  PublishMediaDto,
+  SaveBrandProfileDto,
+  STUDIO_MEDIA_CATEGORIES,
+  UpdateMediaDto,
+  UploadStudioAssetDto,
+} from './dto/studio.dto.js';
 
 type D = Record<string, any>;
 const json = (v: unknown) => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue;
@@ -99,20 +110,7 @@ export function validateStudioImageBuffer(b: Buffer): 'image/jpeg' | 'image/png'
   return mime;
 }
 
-export const mediaCategories = [
-  'Logo',
-  'Cover Photo',
-  'Exterior',
-  'Interior',
-  'Products',
-  'Services',
-  'Team',
-  'Food and Drink',
-  'Promotional Graphics',
-  'Festival Banners',
-  'AI Generated',
-  'Other',
-];
+export const mediaCategories = [...STUDIO_MEDIA_CATEGORIES];
 
 export class MediaControllerBase {
   constructor(protected s: PostsService) {}
@@ -132,7 +130,7 @@ export class MediaControllerBase {
   }
 
   @Get()
-  async list(@Req() r: RequestWithContext, @Param('org') o: string, @Param('loc') l: string, @Query() q: D) {
+  async list(@Req() r: RequestWithContext, @Param('org') o: string, @Param('loc') l: string, @Query() q: ListMediaQueryDto) {
     await this.s.access(r, o, l, 'media.view');
     const [assets, synced, postsWithAsset, gates] = await Promise.all([
       this.s.db.mediaAsset.findMany({ where: { organizationId: o, locationId: l }, orderBy: { createdAt: 'desc' } }),
@@ -224,7 +222,7 @@ export class MediaControllerBase {
     @Req() r: RequestWithContext,
     @Param('org') o: string,
     @Param('loc') l: string,
-    @Body() d: D,
+    @Body() d: UploadStudioAssetDto,
     @UploadedFile() file?: { buffer?: Buffer; originalname?: string; mimetype?: string },
   ) {
     await this.s.access(r, o, l, 'media.upload');
@@ -268,7 +266,7 @@ export class MediaControllerBase {
       locationId: l,
     });
     const metaPayload = {
-      category: mediaCategories.includes(d?.category) ? d.category : 'Other',
+      category: d?.category && mediaCategories.includes(d.category as (typeof STUDIO_MEDIA_CATEGORIES)[number]) ? d.category : 'Other',
       source: d?.demo ? 'DEMO' : 'UPLOAD',
       approvalStatus: 'DRAFT',
       publishStatus: 'NOT_PUBLISHED',
@@ -317,12 +315,12 @@ export class MediaControllerBase {
     @Param('org') o: string,
     @Param('loc') l: string,
     @Param('id') id: string,
-    @Body() d: D,
+    @Body() d: UpdateMediaDto,
   ) {
     await this.s.access(r, o, l, 'media.edit');
     const a = await this.asset(o, l, id);
     const m = (a.metadata || {}) as D;
-    if (d.category && !mediaCategories.includes(d.category)) {
+    if (d.category && !mediaCategories.includes(d.category as (typeof STUDIO_MEDIA_CATEGORIES)[number])) {
       throw new BadRequestException('Invalid internal category');
     }
     const updated = await this.s.db.mediaAsset.update({
@@ -393,7 +391,7 @@ export class MediaControllerBase {
     @Param('org') o: string,
     @Param('loc') l: string,
     @Param('id') id: string,
-    @Body() d: D,
+    @Body() d: MediaActionDto,
   ) {
     const actionMap: Record<string, string> = {
       submit: 'media.upload',
@@ -460,11 +458,11 @@ export class MediaControllerBase {
     @Param('org') o: string,
     @Param('loc') l: string,
     @Param('id') id: string,
-    @Body() d: D,
+    @Body() d: PublishMediaDto,
   ) {
     await this.s.access(r, o, l, 'media.publish');
     return this.s.publishMediaAssetToGoogle(o, l, id, {
-      category: d.category,
+      category: d.category ?? d.googleCategory,
       confirmed: d.confirmed === true,
       actorAdminId: r.platformAdmin?.id,
       actorUserId: r.user?.id,
@@ -478,7 +476,7 @@ export class MediaControllerBase {
     @Param('org') o: string,
     @Param('loc') l: string,
     @Param('id') id: string,
-    @Body() d: D,
+    @Body() d: DeleteGoogleMediaDto,
   ) {
     await this.s.access(r, o, l, 'media.delete');
     return this.s.deleteGoogleMediaAsset(o, l, id, {
@@ -508,9 +506,11 @@ export class MediaControllerBase {
   }
 
   @Post('brand/profile')
-  async saveBrand(@Req() r: RequestWithContext, @Param('org') o: string, @Param('loc') l: string, @Body() d: D) {
+  async saveBrand(@Req() r: RequestWithContext, @Param('org') o: string, @Param('loc') l: string, @Body() d: SaveBrandProfileDto) {
     await this.s.access(r, o, l, 'media.manage_brand');
-    for (const id of [d.logoAssetId, d.coverAssetId, ...(d.templateAssetIds || [])].filter(Boolean)) {
+    for (const id of [d.logoAssetId, d.coverAssetId, ...(d.templateAssetIds || [])].filter(
+      (value): value is string => Boolean(value),
+    )) {
       await this.asset(o, l, id);
     }
     const old = await this.s.db.businessBrandProfile.findUnique({ where: { organizationId: o } });
@@ -529,7 +529,7 @@ export class MediaControllerBase {
   }
 
   @Post('ai/generate')
-  async generate(@Req() r: RequestWithContext, @Param('org') o: string, @Param('loc') l: string, @Body() d: D) {
+  async generate(@Req() r: RequestWithContext, @Param('org') o: string, @Param('loc') l: string, @Body() d: GenerateMediaAiDto) {
     await this.s.access(r, o, l, 'media.generate_ai');
     await this.s.access(r, o, l, 'media.upload');
     const brand = await this.s.db.businessBrandProfile.findUnique({ where: { organizationId: o } });

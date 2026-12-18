@@ -39,10 +39,10 @@ export function PlatformActivityPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
+          <h1 className="text-xl font-semibold tracking-tight text-ink">
             Platform Activity Logs
           </h1>
-          <p className="mt-0.5 text-xs text-[#6B7280]">
+          <p className="mt-0.5 text-xs text-muted">
             Immutable audit trail across platform operators, businesses, GBP
             connections, and subscriptions.
           </p>
@@ -56,7 +56,7 @@ export function PlatformActivityPage() {
               setResourceFilter(e.target.value);
               setPage(1);
             }}
-            className="h-8 rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+            className="h-8 rounded-lg border border-border-input bg-surface px-2.5 text-xs text-ink focus:border-primary focus:outline-none"
           >
             <option value="">All resource types</option>
             <option value="Organization">Organization</option>
@@ -93,7 +93,7 @@ export function PlatformActivityPage() {
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </Button>
-            <span className="px-2 text-xs text-[#6B7280]">
+            <span className="px-2 text-xs text-muted">
               Page {page} {meta ? `of ${Math.max(1, meta.totalPages)}` : ''}
             </span>
             <Button
@@ -120,7 +120,7 @@ export function PlatformActivityPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
+                  <tr className="border-b border-border-subtle text-[11px] uppercase tracking-wider text-muted">
                     <th className="py-2 pr-4 font-semibold">Action</th>
                     <th className="py-2 pr-4 font-semibold">Actor Type</th>
                     <th className="py-2 pr-4 font-semibold">Resource</th>
@@ -128,23 +128,23 @@ export function PlatformActivityPage() {
                     <th className="py-2 font-semibold">Timestamp</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ECEEF1]">
+                <tbody className="divide-y divide-border-subtle">
                   {items.map((log) => (
                     <tr key={log.id}>
-                      <td className="py-2.5 pr-4 font-medium text-[#17181C]">
+                      <td className="py-2.5 pr-4 font-medium text-ink">
                         {log.action}
                       </td>
                       <td className="py-2.5 pr-4">
                         <Badge tone="neutral">{log.actorType}</Badge>
                       </td>
-                      <td className="py-2.5 pr-4 text-[#4B5563]">
+                      <td className="py-2.5 pr-4 text-ink-secondary">
                         {log.resourceType}
                         {log.resourceId ? ` · ${log.resourceId.slice(0, 8)}...` : ''}
                       </td>
-                      <td className="py-2.5 pr-4 text-[#6B7280]">
+                      <td className="py-2.5 pr-4 text-muted">
                         {log.ipAddress ?? '—'}
                       </td>
-                      <td className="py-2.5 text-[#6B7280]">
+                      <td className="py-2.5 text-muted">
                         {new Date(log.createdAt).toLocaleString()}
                       </td>
                     </tr>

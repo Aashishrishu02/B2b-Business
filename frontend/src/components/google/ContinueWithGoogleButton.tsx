@@ -45,7 +45,7 @@ export function ContinueWithGoogleButton({
       variant={variant}
       className={cn(
         variant === 'secondary' &&
-          'border-[#E5E7EB] bg-white font-medium text-[#17181C] shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:bg-[#F5F6F8]',
+          'border-border bg-surface font-medium text-ink shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:bg-surface-subtle',
         'gap-2',
         className,
       )}

@@ -1,7 +1,7 @@
-import {useEffect,useRef,useState} from 'react';
-import {Bell} from 'lucide-react';
-import {Link,useNavigate} from 'react-router-dom';
-import {useNotificationApi,type NotificationItem} from '../../hooks/useNotifications';
+import { useEffect, useRef, useState } from 'react';
+import { Bell } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useNotificationApi, type NotificationItem } from '../../hooks/useNotifications';
 
 interface BellState {
   scope: string;
@@ -27,12 +27,12 @@ const BASE_POLL_MS = 20_000;
 const MAX_BACKOFF_MS = 120_000;
 
 export function NotificationBell() {
-  const {identity,get,open} = useNotificationApi();
+  const { identity, get, open } = useNotificationApi();
   const navigate = useNavigate();
-  const [expanded,setExpanded] = useState(false);
-  const [panelTop,setPanelTop] = useState<number>(64);
+  const [expanded, setExpanded] = useState(false);
+  const [panelTop, setPanelTop] = useState<number>(64);
   const bellButtonRef = useRef<HTMLButtonElement>(null);
-  const [state,setState] = useState<BellState>(INITIAL_BELL_STATE);
+  const [state, setState] = useState<BellState>(INITIAL_BELL_STATE);
   const lastScopeRef = useRef<string>(identity);
 
   useEffect(() => {
@@ -65,7 +65,7 @@ export function NotificationBell() {
       abortController = controller;
 
       try {
-        const d = await get('', {limit: 5}, controller.signal);
+        const d = await get('', { limit: 5 }, controller.signal);
         if (!live || controller.signal.aborted) return;
         failureCount = 0;
         lastScopeRef.current = identity;
@@ -81,7 +81,7 @@ export function NotificationBell() {
         scheduleNext(BASE_POLL_MS);
       } catch (e: unknown) {
         if (!live || controller.signal.aborted) return;
-        const status = (e as {response?: {status?: number}} | null)?.response?.status;
+        const status = (e as { response?: { status?: number } } | null)?.response?.status;
         if (status === 403 || status === 401) {
           setState({
             scope: identity,
@@ -148,7 +148,7 @@ export function NotificationBell() {
       abortController?.abort();
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [identity,get]);
+  }, [identity, get]);
 
   const sameScope = state.scope === identity;
   const items = sameScope ? state.items : [];
@@ -165,7 +165,7 @@ export function NotificationBell() {
       <button
         ref={bellButtonRef}
         type="button"
-        className="relative rounded-lg border border-gray-200 bg-white p-2 text-gray-600 hover:bg-gray-50"
+        className="ui-press relative inline-flex h-8 w-8 items-center justify-center rounded-[7px] border border-border bg-surface text-ink-secondary hover:bg-surface-muted hover:text-ink cursor-pointer"
         aria-label={`Notifications, ${count} unread`}
         aria-expanded={expanded}
         onClick={() => {
@@ -175,9 +175,9 @@ export function NotificationBell() {
           setExpanded((v) => !v);
         }}
       >
-        <Bell size={18} />
+        <Bell className="h-4 w-4" />
         {count > 0 && (
-          <span className="absolute -right-1 -top-1 rounded-full bg-indigo-600 px-1 text-[10px] text-white">
+          <span className="absolute -right-1 -top-1 rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-white tabular-nums">
             {count > 99 ? '99+' : count}
           </span>
         )}
@@ -185,6 +185,7 @@ export function NotificationBell() {
       {expanded && (
         <>
           <button
+            type="button"
             className="fixed inset-0 z-40 cursor-default"
             aria-label="Close notifications"
             onClick={() => setExpanded(false)}
@@ -192,55 +193,65 @@ export function NotificationBell() {
           <section
             aria-label="Recent notifications"
             style={{ '--bell-top': `${panelTop}px` } as React.CSSProperties}
-            className="fixed inset-x-4 top-[var(--bell-top)] z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[350px]"
+            className="ui-pop fixed inset-x-4 top-[var(--bell-top)] z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-[10px] border border-border bg-surface-elevated text-ink shadow-[var(--shadow-lg)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[350px]"
           >
-            <div className="border-b p-4 font-semibold">Notifications</div>
+            <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3 text-xs font-semibold text-ink">
+              <span>Notifications</span>
+              {count > 0 && (
+                <span className="rounded-full bg-primary-tint px-2 py-0.5 text-[10px] font-semibold text-primary-ink tabular-nums">
+                  {count} unread
+                </span>
+              )}
+            </div>
             {refreshWarning && (
-              <p role="status" className="border-b bg-amber-50 px-4 py-2 text-xs text-amber-800">
+              <p role="status" className="border-b border-warning-border bg-warning-bg px-4 py-2 text-xs text-warning-ink">
                 {refreshWarning}
               </p>
             )}
             {loading ? (
-              <p className="p-4 text-sm">Loading notifications…</p>
+              <p className="p-4 text-xs text-muted">Loading notifications…</p>
             ) : error ? (
-              <p role="alert" className="p-4 text-sm text-red-600">
+              <p role="alert" className="p-4 text-xs text-danger-ink">
                 {error}
               </p>
             ) : !items.length ? (
-              <p className="p-4 text-sm text-gray-500">You&apos;re all caught up.</p>
+              <p className="p-4 text-xs text-muted">You&apos;re all caught up.</p>
             ) : (
-              items.map((n) => (
-                <button
-                  key={n.id}
-                  className="block w-full border-b p-4 text-left text-sm hover:bg-gray-50"
-                  onClick={() =>
-                    void open(n.id)
-                      .then((url) => {
-                        setExpanded(false);
-                        navigate(url);
-                      })
-                      .catch(() =>
-                        setState((prev) => ({
-                          ...prev,
-                          error: 'This resource is no longer available.',
-                        })),
-                      )
-                  }
-                >
-                  <span className={!n.readAt ? 'font-semibold' : ''}>
-                    {!n.readAt && '• '}
-                    {n.title}
-                  </span>
-                  <small className="mt-1 block text-gray-500">
-                    {new Date(n.createdAt).toLocaleString()}
-                  </small>
-                </button>
-              ))
+              <div className="divide-y divide-border-subtle">
+                {items.map((n) => (
+                  <button
+                    key={n.id}
+                    type="button"
+                    className="block w-full px-4 py-3 text-left text-xs transition-colors hover:bg-surface-subtle cursor-pointer"
+                    onClick={() =>
+                      void open(n.id)
+                        .then((url) => {
+                          setExpanded(false);
+                          navigate(url);
+                        })
+                        .catch(() =>
+                          setState((prev) => ({
+                            ...prev,
+                            error: 'This resource is no longer available.',
+                          })),
+                        )
+                    }
+                  >
+                    <span className={!n.readAt ? 'font-semibold text-ink' : 'text-ink-secondary'}>
+                      {!n.readAt && <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-primary align-middle" />}
+                      {n.title}
+                    </span>
+                    <small className="mt-1 block text-[11px] text-muted">
+                      {new Date(n.createdAt).toLocaleString()}
+                    </small>
+                  </button>
+                ))}
+              </div>
             )}
             <Link
               to="/notifications"
               onClick={() => setExpanded(false)}
-              className="block p-3 text-center text-sm font-medium text-indigo-600"
+              className="block border-t border-border-subtle px-4 py-2.5 text-center text-xs font-medium text-primary-ink hover:bg-surface-subtle"
             >
               View all notifications
             </Link>

@@ -9,24 +9,24 @@ const toneMap: Record<
   { box: string; icon: typeof Info; iconColor: string }
 > = {
   info: {
-    box: 'border-[#D4D8FA] bg-[#EEF0FF]/70 text-[#2E368F]',
+    box: 'border-primary-tint-border bg-primary-tint text-primary-ink',
     icon: Info,
-    iconColor: 'text-[#5E6AD2]',
+    iconColor: 'text-primary-ink',
   },
   success: {
-    box: 'border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]',
+    box: 'border-success-border bg-success-bg text-success-ink',
     icon: CheckCircle2,
-    iconColor: 'text-[#16A34A]',
+    iconColor: 'text-success-ink',
   },
   warning: {
-    box: 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]',
+    box: 'border-warning-border bg-warning-bg text-warning-ink',
     icon: TriangleAlert,
-    iconColor: 'text-[#D97706]',
+    iconColor: 'text-warning-ink',
   },
   error: {
-    box: 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]',
+    box: 'border-danger-border bg-danger-bg text-danger-ink',
     icon: AlertCircle,
-    iconColor: 'text-[#DC2626]',
+    iconColor: 'text-danger-ink',
   },
 };
 
@@ -56,7 +56,7 @@ export function Alert({
       <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', cfg.iconColor)} />
       <div className="min-w-0 flex-1 space-y-0.5">
         {title && <p className="text-xs font-semibold">{title}</p>}
-        <div className="text-xs leading-relaxed opacity-90">{children}</div>
+        <div className="text-xs leading-relaxed opacity-95">{children}</div>
       </div>
     </div>
   );

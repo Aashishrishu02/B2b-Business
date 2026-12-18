@@ -109,10 +109,10 @@ export function PlatformSubscriptionsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
+        <h1 className="text-xl font-semibold tracking-tight text-ink">
           Subscriptions &amp; Platform Settings
         </h1>
-        <p className="mt-0.5 text-xs text-[#6B7280]">
+        <p className="mt-0.5 text-xs text-muted">
           Assign plans to customer organizations and manage non-secret platform
           settings.
         </p>
@@ -241,7 +241,7 @@ export function PlatformSubscriptionsPage() {
                   onChange={(e) => setCfgValue(e.target.value)}
                   required
                 />
-                <label className="flex h-9 items-center gap-2 text-xs text-[#374151]">
+                <label className="flex h-9 items-center gap-2 text-xs text-ink-secondary">
                   <input
                     type="checkbox"
                     checked={cfgPublic}
@@ -260,19 +260,19 @@ export function PlatformSubscriptionsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#ECEEF1] text-[11px] uppercase tracking-wider text-[#6B7280]">
+                    <tr className="border-b border-border-subtle text-[11px] uppercase tracking-wider text-muted">
                       <th className="py-2 pr-4 font-semibold">Key</th>
                       <th className="py-2 pr-4 font-semibold">Value</th>
                       <th className="py-2 font-semibold">Visibility</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ECEEF1]">
+                  <tbody className="divide-y divide-border-subtle">
                     {configs.map((cfg) => (
                       <tr key={cfg.id}>
-                        <td className="py-2 pr-4 font-medium text-[#17181C]">
+                        <td className="py-2 pr-4 font-medium text-ink">
                           {cfg.key}
                         </td>
-                        <td className="py-2 pr-4 text-[#4B5563]">
+                        <td className="py-2 pr-4 text-ink-secondary">
                           {cfg.value}
                         </td>
                         <td className="py-2">

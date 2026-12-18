@@ -1,16 +1,17 @@
+import { type ReactNode } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import {
   hasPlatformPermission,
   hasTenantPermission,
 } from '../../constants/permissions';
-import { useAuth } from '../../contexts/auth-context';
-import { usePlatformAuth } from '../../contexts/platform-auth-context';
+import { useTenantSession } from '../../contexts/auth-context';
+import { usePlatformSession } from '../../contexts/platform-auth-context';
 import { Card } from '../ui/Card';
 import { LoadingState } from '../ui/LoadingState';
 
 export function ProtectedTenantRoute() {
-  const { user, isInitialized } = useAuth();
+  const { user, isInitialized } = useTenantSession();
   const location = useLocation();
 
   if (!isInitialized) {
@@ -25,7 +26,7 @@ export function ProtectedTenantRoute() {
 }
 
 export function PublicOnlyTenantRoute() {
-  const { user, isInitialized } = useAuth();
+  const { user, isInitialized } = useTenantSession();
 
   if (!isInitialized) {
     return <LoadingState fullScreen label="Loading..." />;
@@ -39,7 +40,7 @@ export function PublicOnlyTenantRoute() {
 }
 
 export function ProtectedPlatformRoute() {
-  const { admin, isInitialized } = usePlatformAuth();
+  const { admin, isInitialized } = usePlatformSession();
   const location = useLocation();
 
   if (!isInitialized) {
@@ -56,7 +57,7 @@ export function ProtectedPlatformRoute() {
 }
 
 export function PublicOnlyPlatformRoute() {
-  const { admin, isInitialized } = usePlatformAuth();
+  const { admin, isInitialized } = usePlatformSession();
 
   if (!isInitialized) {
     return <LoadingState fullScreen label="Loading..." />;
@@ -82,18 +83,18 @@ function AccessDeniedPanel({
     <div className="mx-auto max-w-xl py-10">
       <Card>
         <div className="flex flex-col items-center py-6 text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#FEF2F2] text-[#DC2626]">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-danger-bg text-danger-ink">
             <ShieldAlert className="h-6 w-6" />
           </div>
-          <h2 className="text-base font-semibold tracking-[-0.01em] text-[#17181C]">{title}</h2>
-          <p className="mt-1.5 max-w-md text-[13px] text-[#6B7280]">
+          <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+          <p className="mt-1.5 max-w-md text-[13px] text-muted">
             Your account does not currently have the required permission to
             access this module. Contact your administrator if you need access
             updated.
           </p>
           <Link
             to={backTo}
-            className="mt-5 inline-flex h-9 items-center rounded-[8px] bg-[#5E6AD2] px-4 text-[13px] font-medium text-white transition-colors hover:bg-[#505BC0]"
+            className="mt-5 inline-flex h-9 items-center rounded-[8px] bg-primary px-4 text-[13px] font-medium text-white transition-colors hover:bg-primary-hover"
           >
             {backLabel}
           </Link>
@@ -108,7 +109,7 @@ export function RequireTenantPermission({
 }: {
   permission: string | string[];
 }) {
-  const { activeOrg } = useAuth();
+  const { activeOrg } = useTenantSession();
   if (!activeOrg) {
     return <Outlet />;
   }
@@ -130,7 +131,7 @@ export function RequirePlatformPermission({
 }: {
   permission: string | string[];
 }) {
-  const { admin } = usePlatformAuth();
+  const { admin } = usePlatformSession();
   if (!admin) {
     return (
       <AccessDeniedPanel
@@ -153,8 +154,8 @@ export function RequirePlatformPermission({
 }
 
 export function ProtectedUnifiedRoute() {
-  const { admin, isInitialized: platformInit } = usePlatformAuth();
-  const { user, isInitialized: tenantInit } = useAuth();
+  const { admin, isInitialized: platformInit } = usePlatformSession();
+  const { user, isInitialized: tenantInit } = useTenantSession();
   const location = useLocation();
 
   if (!platformInit || !tenantInit) {
@@ -162,10 +163,24 @@ export function ProtectedUnifiedRoute() {
   }
 
   if (admin) {
+    if (
+      admin.mustChangePassword &&
+      location.pathname !== '/force-change-password' &&
+      location.pathname !== '/platform-admin/change-password'
+    ) {
+      return <Navigate to="/force-change-password" replace />;
+    }
     return <Outlet />;
   }
 
   if (user) {
+    if (
+      user.mustChangePassword &&
+      location.pathname !== '/force-change-password' &&
+      location.pathname !== '/platform-admin/change-password'
+    ) {
+      return <Navigate to="/force-change-password" replace />;
+    }
     return <Outlet />;
   }
 
@@ -173,11 +188,15 @@ export function ProtectedUnifiedRoute() {
 }
 
 export function PublicOnlyTeamRoute() {
-  const { admin, isInitialized: platformInit } = usePlatformAuth();
-  const { user, isInitialized: tenantInit } = useAuth();
+  const { admin, isInitialized: platformInit } = usePlatformSession();
+  const { user, isInitialized: tenantInit } = useTenantSession();
 
   if (!platformInit || !tenantInit) {
     return <LoadingState fullScreen label="Loading..." />;
+  }
+
+  if (admin?.mustChangePassword || user?.mustChangePassword) {
+    return <Navigate to="/force-change-password" replace />;
   }
 
   if (admin || user) {
@@ -187,13 +206,43 @@ export function PublicOnlyTeamRoute() {
   return <Outlet />;
 }
 
+export function ForceChangePasswordGuard({
+  children,
+}: {
+  children: (mode: 'platform' | 'tenant') => ReactNode;
+}) {
+  const { admin, isInitialized: platformInit } = usePlatformSession();
+  const { user, isInitialized: tenantInit } = useTenantSession();
+
+  if (!platformInit || !tenantInit) {
+    return <LoadingState fullScreen label="Verifying workspace session..." />;
+  }
+
+  if (!admin && !user) {
+    return <Navigate to="/team-login" replace />;
+  }
+
+  if (admin) {
+    if (!admin.mustChangePassword) {
+      return <Navigate to="/dashboard" replace />;
+    }
+    return <>{children('platform')}</>;
+  }
+
+  if (user && !user.mustChangePassword) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <>{children('tenant')}</>;
+}
+
 export function RequireUnifiedPermission({
   permission,
 }: {
   permission: string | string[];
 }) {
-  const { admin } = usePlatformAuth();
-  const { activeOrg } = useAuth();
+  const { admin } = usePlatformSession();
+  const { activeOrg } = useTenantSession();
 
   if (admin) {
     if (!hasPlatformPermission(admin, permission)) {

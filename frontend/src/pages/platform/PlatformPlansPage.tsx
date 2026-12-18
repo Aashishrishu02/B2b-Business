@@ -95,10 +95,10 @@ export function PlatformPlansPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
+        <h1 className="text-xl font-semibold tracking-tight text-ink">
           SaaS Plans &amp; Quota Entitlements
         </h1>
-        <p className="mt-0.5 text-xs text-[#6B7280]">
+        <p className="mt-0.5 text-xs text-muted">
           Create commercial plan tiers and configure normalized quota limits per
           usage metric.
         </p>
@@ -168,17 +168,17 @@ export function PlatformPlansPage() {
                 onChange={(e) => setDescription(e.target.value)}
               />
 
-              <div className="space-y-2 rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] p-3">
-                <p className="text-xs font-semibold text-[#17181C]">
+              <div className="space-y-2 rounded-lg border border-border bg-surface-subtle p-3">
+                <p className="text-xs font-semibold text-ink">
                   Metric Limits
                 </p>
                 <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
                   {limits.map((lim, idx) => (
                     <div
                       key={lim.metricType}
-                      className="rounded-lg border border-[#E5E7EB] bg-white p-3"
+                      className="rounded-lg border border-border bg-surface p-3"
                     >
-                      <p className="text-[11px] font-semibold text-[#374151]">
+                      <p className="text-[11px] font-semibold text-ink-secondary">
                         {lim.metricType}
                       </p>
                       <div className="mt-2 flex items-center gap-2">
@@ -193,9 +193,9 @@ export function PlatformPlansPage() {
                             setLimits(next);
                           }}
                           aria-label={`Limit for ${lim.metricType}`}
-                          className="h-8 w-24 rounded-md border border-[#D1D5DB] bg-white px-2 text-xs text-[#17181C] transition-colors focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/15 disabled:bg-[#F7F8FA] disabled:text-[#6B7280]"
+                          className="h-8 w-24 rounded-md border border-border-input bg-surface px-2 text-xs text-ink transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15 disabled:bg-canvas disabled:text-muted"
                         />
-                        <label className="flex items-center gap-1.5 text-xs text-[#4B5563]">
+                        <label className="flex items-center gap-1.5 text-xs text-ink-secondary">
                           <input
                             type="checkbox"
                             checked={lim.isUnlimited}
@@ -248,24 +248,24 @@ export function PlatformPlansPage() {
               {plans.map((plan) => (
                 <div
                   key={plan.id}
-                  className="rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-4"
+                  className="rounded-xl border border-border bg-surface-subtle p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-sm font-semibold text-[#17181C]">
+                    <h4 className="text-sm font-semibold text-ink">
                       {plan.name}
                     </h4>
                     <Badge tone={plan.isActive ? 'success' : 'neutral'}>
                       {plan.isActive ? 'ACTIVE' : 'INACTIVE'}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-xs text-[#6B7280]">
+                  <p className="mt-1 text-xs text-muted">
                     {plan.code} · {plan.interval} · {plan.trialDays}d trial
                   </p>
-                  <ul className="mt-3 space-y-1 border-t border-[#E5E7EB] pt-2.5 text-xs">
+                  <ul className="mt-3 space-y-1 border-t border-border pt-2.5 text-xs">
                     {plan.limits.map((lim) => (
                       <li
                         key={lim.id}
-                        className="flex items-center justify-between text-[#374151]"
+                        className="flex items-center justify-between text-ink-secondary"
                       >
                         <span className="truncate pr-2">{lim.metricType}</span>
                         <span className="font-semibold">

@@ -773,7 +773,7 @@ describe('Module 7 Phase 5 — Permissions, Authorization & Business Isolation (
       .set('x-organization-id', orgAId)
       .expect(200);
 
-    // SUPER_ADMIN resets staff password (bumps sessionVersion, keeps mustChangePassword=false)
+    // SUPER_ADMIN resets staff temporary password (bumps sessionVersion, sets mustChangePassword=true)
     await request(app.getHttpServer())
       .patch(`/api/v1/platform/users/BUSINESS_USER/${bizStaffId}`)
       .set('Authorization', `Bearer ${superAdminToken}`)
@@ -787,11 +787,11 @@ describe('Module 7 Phase 5 — Permissions, Authorization & Business Isolation (
       .set('x-organization-id', orgAId)
       .expect(401);
 
-    // New password logs in directly without mandatory password change
+    // Temporary password logs in with mustChangePassword=true until changed
     const newLogin = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
       .send({ email: 'staff@alpha.local', password: 'NewPermanentPass123!' })
       .expect(200);
-    expect(newLogin.body.data.user.mustChangePassword).toBe(false);
+    expect(newLogin.body.data.user.mustChangePassword).toBe(true);
   });
 });

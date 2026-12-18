@@ -1,8 +1,11 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { platformApi, tenantApi } from '../../api/client';
-import { platformApiService } from '../../api/platform.api';
-import { googleApi } from '../../api/google.api';
+import { extractApiError } from '../../api/errors';
+import { useAsyncQuery } from '../../hooks/useAsyncQuery';
+import { useStudioLocation, type StudioProps } from '../../hooks/useBusinessLocations';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
+import { LoadingState } from '../../components/ui/LoadingState';
 import { replyPublishingApi } from '../../api/reply-publishing.api';
 import { PlatformAuthContext } from '../../contexts/platform-auth-context';
 import { useToast } from '../../components/ui/toast-context';
@@ -15,7 +18,6 @@ import {
   invalidateSwrPrefix,
   isSwrFresh,
   readSwrCache,
-  revalidateSwr,
   setCachedImageUrl,
   subscribeSwrInvalidation,
   writeSwrCache,
@@ -81,11 +83,6 @@ interface StudioPublishingGateStatus {
   scheduledPosts?: { effectiveEnabled?: boolean };
 }
 
-interface StudioLocation {
-  id: string;
-  name: string;
-}
-
 interface StudioAsset {
   id: string;
   filename?: string;
@@ -123,8 +120,11 @@ interface StudioAutoConfig {
 type StudioBrandConfig = Record<string, string | undefined>;
 
 function extractErrMsg(err: unknown): string {
-  const e = err as { response?: { data?: { message?: string } }; message?: string } | null;
-  return String(e?.response?.data?.message || e?.message || 'Request failed');
+  const apiErr = extractApiError(err);
+  if (apiErr.isForbidden && !apiErr.message) {
+    return 'You do not have permission to perform this action on this location.';
+  }
+  return apiErr.message || 'Request failed';
 }
 
 function unwrapRes<T>(r: { data: { data: T } }): T {
@@ -162,6 +162,64 @@ const blank: StudioDraft = {
   image: '',
   assetId: null,
 };
+
+function pickEditableDraft(post: StudioPost): StudioDraft {
+  const s = (post.studioData ?? {}) as Record<string, unknown>;
+  const rawType = String(s.type || post.topicType || 'UPDATE').toUpperCase();
+  const aiRaw =
+    s.ai && typeof s.ai === 'object' && !Array.isArray(s.ai)
+      ? (s.ai as Record<string, unknown>)
+      : undefined;
+  return {
+    type: rawType === 'STANDARD' ? 'UPDATE' : rawType,
+    caption: post.summary || (typeof s.caption === 'string' ? s.caption : ''),
+    language: typeof s.language === 'string' ? s.language : 'English',
+    tone: typeof s.tone === 'string' ? s.tone : 'Professional',
+    objective: typeof s.objective === 'string' ? s.objective : objectives[0],
+    cta: typeof s.cta === 'string' ? s.cta : 'NONE',
+    ctaUrl: typeof s.ctaUrl === 'string' ? s.ctaUrl : '',
+    title: typeof s.title === 'string' ? s.title : '',
+    startsAt: typeof s.startsAt === 'string' ? s.startsAt : '',
+    endsAt: typeof s.endsAt === 'string' ? s.endsAt : '',
+    coupon: typeof s.coupon === 'string' ? s.coupon : typeof s.couponCode === 'string' ? s.couponCode : '',
+    terms: typeof s.terms === 'string' ? s.terms : typeof s.termsConditions === 'string' ? s.termsConditions : '',
+    redemptionUrl:
+      typeof s.redemptionUrl === 'string'
+        ? s.redemptionUrl
+        : typeof s.redeemOnlineUrl === 'string'
+          ? s.redeemOnlineUrl
+          : '',
+    instructions: typeof s.instructions === 'string' ? s.instructions : '',
+    image: typeof s.image === 'string' ? s.image : '',
+    assetId: typeof s.assetId === 'string' && s.assetId ? s.assetId : null,
+    ...(typeof s.timezone === 'string' && s.timezone ? { timezone: s.timezone } : {}),
+    ...(aiRaw
+      ? {
+          ai: {
+            ...(typeof aiRaw.caption === 'string' ? { caption: aiRaw.caption } : {}),
+            ...(Array.isArray(aiRaw.alternatives) ? { alternatives: aiRaw.alternatives } : {}),
+            ...(Array.isArray(aiRaw.ctaSuggestions) ? { ctaSuggestions: aiRaw.ctaSuggestions } : {}),
+          },
+        }
+      : {}),
+  };
+}
+
+function toAutoSettingsPayload(auto: StudioAutoConfig) {
+  return {
+    enabled: Boolean(auto.enabled),
+    mode: auto.mode,
+    postsPerWeek: Number(auto.postsPerWeek),
+    days: Array.isArray(auto.days) ? auto.days : [],
+    time: auto.time,
+    timezone: auto.timezone,
+    categories: Array.isArray(auto.categories) ? auto.categories : [],
+    language: auto.language,
+    tone: auto.tone,
+    generateImages: Boolean(auto.generateImages),
+    instructions: auto.instructions ?? '',
+  };
+}
 
 const BRAND_FIELDS: Array<[string, string]> = [
   ['description', 'Brand description'],
@@ -216,17 +274,14 @@ function toLocalDateKey(iso: string | Date): string {
   return `${y}-${m}-${day}`;
 }
 
-export function PostsStudio({
-  businessId,
-  locationId,
-  mediaOnly = false,
-  tenant = false,
-}: {
-  businessId: string;
-  locationId?: string | null;
-  mediaOnly?: boolean;
-  tenant?: boolean;
-}) {
+export function PostsStudio(props: StudioProps & { mediaOnly?: boolean }) {
+  const location = useStudioLocation(props);
+  return <PostsWorkspace key={location.loc} {...location} mediaOnly={props.mediaOnly ?? false} />;
+}
+
+function PostsWorkspace({
+  businessId, tenant, loc, setLoc, locations, locationsLoading, locationError, mediaOnly,
+}: ReturnType<typeof useStudioLocation> & { mediaOnly: boolean }) {
   const navigate = useNavigate();
   const toast = useToast();
   const platformAdmin = useContext(PlatformAuthContext)?.admin;
@@ -236,38 +291,26 @@ export function PostsStudio({
   const api = tenant ? tenantApi : platformApi;
 
   const [initialStudioBundle] = useState(() => {
-    const locCache = readSwrCache<StudioLocation[]>(
-      buildSwrKey('studio-locations', [businessId, tenant]),
-    );
-    const resolvedLoc = locationId || locCache?.data?.[0]?.id || '';
-    const studioCache = resolvedLoc
+    const studioCache = loc
       ? readSwrCache<{
           posts: StudioPost[];
           brand: StudioBrandConfig;
           auto?: StudioAutoConfig;
           assets: StudioAsset[];
           synced: StudioAsset[];
-        }>(buildSwrKey('studio-data', [businessId, resolvedLoc, tenant]))
+        }>(buildSwrKey('studio-data', [businessId, loc, tenant]))
       : null;
-    return {
-      locs: locCache?.data ?? null,
-      loc: resolvedLoc,
-      studio: studioCache?.data ?? null,
-    };
+    return studioCache?.data;
   });
 
-  const [synced, setSynced] = useState<StudioAsset[]>(() => initialStudioBundle.studio?.synced ?? []);
-  const [locations, setLocations] = useState<StudioLocation[]>(() => initialStudioBundle.locs ?? []);
-  const [locationsLoading, setLocationsLoading] = useState(() => !initialStudioBundle.locs);
-  const [loc, setLoc] = useState(() => initialStudioBundle.loc);
-  const [posts, setPosts] = useState<StudioPost[]>(() => initialStudioBundle.studio?.posts ?? []);
-  const [assets, setAssets] = useState<StudioAsset[]>(() => initialStudioBundle.studio?.assets ?? []);
+  const [synced, setSynced] = useState<StudioAsset[]>([]);
+  const [posts, setPosts] = useState<StudioPost[]>(() => initialStudioBundle?.posts ?? []);
+  const [assets, setAssets] = useState<StudioAsset[]>([]);
   const [draft, setDraft] = useState<StudioDraft>(blank);
   const [editing, setEditing] = useState('');
   const [editingLive, setEditingLive] = useState(false);
   const [confirmLiveEdit, setConfirmLiveEdit] = useState(false);
   const [editor, setEditor] = useState(false);
-  const [gateStatus, setGateStatus] = useState<StudioPublishingGateStatus | null>(null);
   const [confirmPublishId, setConfirmPublishId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [tab, setTab] = useState(mediaOnly ? 'Media' : 'Posts');
@@ -285,10 +328,32 @@ export function PostsStudio({
   const [confirmEditorPublish, setConfirmEditorPublish] = useState(false);
   const [assetThumbUrls, setAssetThumbUrls] = useState<Record<string, string>>({});
   const editorRef = useRef<HTMLDivElement | null>(null);
-  const [loadingStudio, setLoadingStudio] = useState(false);
+  const pendingPostIdsRef = useRef(new Set<string>());
+  const pendingGlobalRef = useRef(false);
+  const [draftBaseline, setDraftBaseline] = useState<string>('');
+  const draftDirty = Boolean(
+    editor &&
+      draftBaseline &&
+      JSON.stringify({
+        type: draft.type,
+        caption: draft.caption,
+        cta: draft.cta,
+        ctaUrl: draft.ctaUrl,
+        title: draft.title,
+        startsAt: draft.startsAt,
+        endsAt: draft.endsAt,
+        coupon: draft.coupon,
+        assetId: draft.assetId,
+      }) !== draftBaseline,
+  );
+  useUnsavedChanges(
+    draftDirty,
+    'You have unsaved post changes in the studio editor. Discard and leave?',
+  );
+  const [loadingStudio, setLoadingStudio] = useState(!initialStudioBundle);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [brand, setBrand] = useState<StudioBrandConfig>(() => initialStudioBundle.studio?.brand ?? {});
+  const [brand, setBrand] = useState<StudioBrandConfig>(() => initialStudioBundle?.brand ?? {});
   const [auto, setAuto] = useState<StudioAutoConfig>({
     enabled: false,
     mode: 'APPROVAL',
@@ -313,50 +378,38 @@ export function PostsStudio({
   const [selectedDate, setSelectedDate] = useState(() => toLocalDateKey(new Date()));
   const [scheduleInputs, setScheduleInputs] = useState<Record<string, string>>({});
 
-  const loadedKeyRef = useRef<string>('');
+  const [prevEditorOpen, setPrevEditorOpen] = useState(editor);
+  if (editor !== prevEditorOpen) {
+    setPrevEditorOpen(editor);
+    setDraftBaseline(
+      editor
+        ? JSON.stringify({
+            type: draft.type,
+            caption: draft.caption,
+            cta: draft.cta,
+            ctaUrl: draft.ctaUrl,
+            title: draft.title,
+            startsAt: draft.startsAt,
+            endsAt: draft.endsAt,
+            coupon: draft.coupon,
+            assetId: draft.assetId,
+          })
+        : '',
+    );
+  }
+  const editorOpen = useRef(editor);
+  useEffect(() => {
+    editorOpen.current = editor;
+  }, [editor]);
+  const imageScope = buildSwrKey('studio-images', [businessId, loc, tenant]);
   const base = `${tenant ? '' : '/platform'}/studio/${businessId}/${loc}`;
 
-  useEffect(() => {
-    let live = true;
-    const locCacheKey = buildSwrKey('studio-locations', [businessId, tenant]);
-    const cachedLocs = readSwrCache<StudioLocation[]>(locCacheKey);
-    const resetAndLoad = async () => {
-      setEditor(false);
-      if (cachedLocs) {
-        setLocations(cachedLocs.data);
-        const resolved = locationId || cachedLocs.data?.[0]?.id || '';
-        setLoc(resolved);
-        setLocationsLoading(false);
-        if (isSwrFresh(cachedLocs)) return;
-      } else {
-        setLocationsLoading(true);
-        setLoc(locationId || '');
-        setPosts([]);
-        setAssets([]);
-        loadedKeyRef.current = '';
-      }
-      try {
-        const v = await revalidateSwr<StudioLocation[]>(locCacheKey, async () =>
-          tenant
-            ? ((await googleApi.listLocations(businessId)) as StudioLocation[])
-            : ((await platformApiService.listBusinessLocations(businessId)) as StudioLocation[]),
-        );
-        if (!live) return;
-        setLocations(v || []);
-        if (!locationId) {
-          setLoc((prev) => prev || v?.[0]?.id || '');
-        }
-      } catch (e: unknown) {
-        if (live && !cachedLocs) setError(extractErrMsg(e));
-      } finally {
-        if (live) setLocationsLoading(false);
-      }
-    };
-    void resetAndLoad();
-    return () => {
-      live = false;
-    };
-  }, [businessId, locationId, tenant]);
+  const gate = useAsyncQuery(
+    async () => unwrapRes<StudioPublishingGateStatus>(await api.get(`${base}/publishing/status`)),
+    [base, editor],
+    { enabled: Boolean(loc), live: true },
+  );
+  const gateStatus = gate.data;
 
   const studioDataKey = useMemo(
     () => (loc ? buildSwrKey('studio-data', [businessId, loc, tenant]) : null),
@@ -402,7 +455,7 @@ export function PostsStudio({
         }));
         return;
       }
-      const cached = getCachedImageUrl(a.id);
+      const cached = getCachedImageUrl(imageScope, a.id);
       if (cached) {
         setAssetThumbUrls((prev) => ({ ...prev, [a.id]: cached }));
         setDraft((d) => ({
@@ -418,7 +471,7 @@ export function PostsStudio({
           responseType: 'blob',
         });
         const objUrl = URL.createObjectURL(r.data);
-        setCachedImageUrl(a.id, objUrl);
+        setCachedImageUrl(imageScope, a.id, objUrl);
         setAssetThumbUrls((prev) => ({ ...prev, [a.id]: objUrl }));
         setDraft((d) => ({
           ...d,
@@ -431,7 +484,7 @@ export function PostsStudio({
         toast.error(msg);
       }
     },
-    [api, base, toast],
+    [api, base, imageScope, toast],
   );
 
   useEffect(() => {
@@ -439,14 +492,14 @@ export function PostsStudio({
     let active = true;
     const missing = assets
       .slice(0, 12)
-      .filter((a) => !(a.metadata?.publicUrl || a.metadata?.googleUrl) && !getCachedImageUrl(a.id));
+      .filter((a) => !(a.metadata?.publicUrl || a.metadata?.googleUrl) && !getCachedImageUrl(imageScope, a.id));
     if (!missing.length) return;
     void Promise.all(
       missing.map(async (a) => {
         try {
           const r = await api.get(`${base}/assets/${a.id}/file`, { responseType: 'blob' });
           const url = URL.createObjectURL(r.data);
-          setCachedImageUrl(a.id, url);
+          setCachedImageUrl(imageScope, a.id, url);
           if (active) {
             setAssetThumbUrls((prev) => ({ ...prev, [a.id]: url }));
           }
@@ -458,7 +511,7 @@ export function PostsStudio({
     return () => {
       active = false;
     };
-  }, [api, assets, base, editor]);
+  }, [api, assets, base, editor, imageScope]);
 
   useEffect(() => {
     if (editor && editorRef.current) {
@@ -468,7 +521,6 @@ export function PostsStudio({
 
   useEffect(() => {
     if (!loc) return;
-    const scopeKey = `${businessId}:${loc}:${tenant ? 't' : 'p'}`;
     const studioDataKey = buildSwrKey('studio-data', [businessId, loc, tenant]);
     type CachedStudioData = {
       posts: StudioPost[];
@@ -483,30 +535,24 @@ export function PostsStudio({
 
     async function loadStudioScope() {
       if (cachedStudio) {
-        loadedKeyRef.current = scopeKey;
         setLoadingStudio(false);
         setPosts(cachedStudio.data.posts);
         setBrand(cachedStudio.data.brand);
         if (cachedStudio.data.auto) setAuto(cachedStudio.data.auto);
-        setAssets(cachedStudio.data.assets);
-        setSynced(cachedStudio.data.synced);
+
         setError('');
-      } else if (loadedKeyRef.current !== scopeKey) {
+      } else {
         setLoadingStudio(true);
         setPosts([]);
         setPermissions([]);
         setError('');
       }
       try {
-        const [keysRes, gs] = await Promise.all([
-          api.get(`${base}/permissions`),
-          api.get(`${base}/publishing/status`).catch(() => null),
-        ]);
+        const keysRes = await api.get(`${base}/permissions`);
         if (!live) return;
         const keys = unwrapRes<string[]>(keysRes);
         canViewMedia = keys.includes('media.view');
         setPermissions(keys);
-        if (gs?.data?.data) setGateStatus(unwrapRes<StudioPublishingGateStatus>(gs));
 
         const chosen = JSON.parse(
           localStorage.getItem('studio-selected-media') || 'null',
@@ -546,13 +592,12 @@ export function PostsStudio({
           });
         }
 
-        loadedKeyRef.current = scopeKey;
         setPosts(postList);
         setBrand(brandObj);
         if (autoObj) setAuto(autoObj);
-        setAssets(assetList);
-        setSynced(syncedList);
-        if (chosen && chosen.businessId === businessId && chosen.locationId === loc) {
+        setAssets(canViewMedia ? assetList : []);
+        setSynced(canViewMedia ? syncedList : []);
+        if (canViewMedia && chosen && chosen.businessId === businessId && chosen.locationId === loc) {
           localStorage.removeItem('studio-selected-media');
           const asset = assetList.find((x) => x.id === chosen.assetId);
           if (asset) {
@@ -572,7 +617,7 @@ export function PostsStudio({
     void loadStudioScope();
 
     const timer = setInterval(() => {
-      if (document.hidden || editor) return;
+      if (document.hidden || editorOpen.current) return;
       void loadPosts().catch(() => {});
     }, 30000);
 
@@ -600,12 +645,19 @@ export function PostsStudio({
       unsubscribe();
       clearInterval(timer);
     };
-  }, [api, base, businessId, loc, tenant, editor, loadPosts, selectAsset]);
+  }, [api, base, businessId, loc, tenant, loadPosts, selectAsset]);
 
 
   async function run(label: string, fn: () => Promise<unknown>, postId?: string) {
-    if (postId) setBusyPostId(postId);
-    else setBusy(label);
+    if (postId) {
+      if (pendingPostIdsRef.current.has(postId)) return;
+      pendingPostIdsRef.current.add(postId);
+      setBusyPostId(postId);
+    } else {
+      if (pendingGlobalRef.current) return;
+      pendingGlobalRef.current = true;
+      setBusy(label);
+    }
     setError('');
     setNotice('');
     try {
@@ -615,8 +667,13 @@ export function PostsStudio({
       setError(msg);
       toast.error(msg);
     } finally {
-      if (postId) setBusyPostId((cur) => (cur === postId ? null : cur));
-      else setBusy('');
+      if (postId) {
+        pendingPostIdsRef.current.delete(postId);
+        setBusyPostId((cur) => (cur === postId ? null : cur));
+      } else {
+        pendingGlobalRef.current = false;
+        setBusy('');
+      }
     }
   }
 
@@ -625,16 +682,13 @@ export function PostsStudio({
     setGateUpdating(true);
     setError('');
     try {
-      await replyPublishingApi.setControl('posts', true, 'Enabled manually from Posts Studio');
-      const gs = await api.get(`${base}/publishing/status`).catch(() => null);
-      if (gs?.data?.data) setGateStatus(unwrapRes<StudioPublishingGateStatus>(gs));
-      else {
-        setGateStatus((prev) => ({
-          ...prev,
-          posts: { ...prev?.posts, configEnabled: true, effectiveEnabled: prev?.posts?.envEnabled !== false },
-        }));
+      const controls = await replyPublishingApi.setControl('posts', true, 'Enabled manually from Posts Studio');
+      await gate.reload();
+      if (controls.gates.posts.effectiveEnabled && !controls.emergencyStop.active) {
+        toast.success('Live Google post publishing enabled');
+      } else {
+        toast.info('Post publishing settings saved. Live publishing remains paused.');
       }
-      toast.success('Live Google post publishing enabled');
     } catch (e: unknown) {
       const msg = extractErrMsg(e);
       setError(msg);
@@ -647,12 +701,29 @@ export function PostsStudio({
   const update = (k: string, v: string | null | undefined) => setDraft((d) => ({ ...d, [k]: v }));
 
   async function save() {
-    const payload = editingLive ? { ...draft, confirmed: confirmLiveEdit } : draft;
+    const cleanDraft = {
+      ...draft,
+      ...(draft.scheduledAt ? { scheduledAt: draft.scheduledAt } : {}),
+    };
+    const payload = editingLive ? { ...cleanDraft, confirmed: confirmLiveEdit } : cleanDraft;
     const r = editing
       ? await api.patch(`${base}/${editing}`, payload)
-      : await api.post(base, draft);
+      : await api.post(base, cleanDraft);
     const saved = unwrapRes<StudioPost>(r);
     setEditing(saved.id);
+    setDraftBaseline(
+      JSON.stringify({
+        type: draft.type,
+        caption: draft.caption,
+        cta: draft.cta,
+        ctaUrl: draft.ctaUrl,
+        title: draft.title,
+        startsAt: draft.startsAt,
+        endsAt: draft.endsAt,
+        coupon: draft.coupon,
+        assetId: draft.assetId,
+      }),
+    );
     const msg = editingLive ? 'Live Google post updated & verified' : 'Draft saved';
     setNotice(msg);
     toast.success(msg);
@@ -695,13 +766,7 @@ export function PostsStudio({
       setSearch('');
       setStatus('ALL');
       setTab('Posts');
-      setDraft({
-        ...blank,
-        ...updatedPost.studioData,
-        type: updatedPost.topicType || 'UPDATE',
-        caption: updatedPost.summary || '',
-        scheduledAt: '',
-      });
+      setDraft(pickEditableDraft(updatedPost));
       setEditing(updatedPost.id);
       setEditingLive(false);
       setConfirmLiveEdit(false);
@@ -795,7 +860,7 @@ export function PostsStudio({
           onProgress: (pct) => setProgress(pct >= 90 ? 94 : Math.max(15, pct)),
         });
       const objUrl = URL.createObjectURL(uploadFile);
-      setCachedImageUrl(a.id, objUrl);
+      setCachedImageUrl(imageScope, a.id, objUrl);
       setAssetThumbUrls((prev) => ({ ...prev, [a.id]: objUrl }));
       const previewUrl = a.metadata?.publicUrl || a.metadata?.googleUrl || objUrl;
       setAssets((v) => {
@@ -974,7 +1039,7 @@ export function PostsStudio({
             {p.searchUrl ? (
               <>
                 {' · '}
-                <a href={p.searchUrl} target="_blank" rel="noreferrer" style={{ color: '#5e6ad2' }}>
+                <a href={p.searchUrl} target="_blank" rel="noreferrer" style={{ color: 'var(--chart-brand)' }}>
                   View on Google ↗
                 </a>
               </>
@@ -982,7 +1047,7 @@ export function PostsStudio({
           </small>
         )}
         {p.studioData?.lastPublishError && (
-          <small style={{ display: 'block', color: '#b33838' }}>
+          <small style={{ display: 'block', color: 'var(--color-danger-ink)' }}>
             {p.studioData.lastPublishError}
           </small>
         )}
@@ -1036,7 +1101,7 @@ export function PostsStudio({
               disabled={!can('posts.edit') || cardBusy}
               onClick={() => {
                 setMoreMenuId(null);
-                setDraft({ ...blank, ...p.studioData, type: p.topicType || 'UPDATE', caption: p.summary || '' });
+                setDraft(pickEditableDraft(p));
                 setEditing(p.id);
                 setEditingLive(false);
                 setConfirmLiveEdit(false);
@@ -1109,7 +1174,7 @@ export function PostsStudio({
               disabled={!can('posts.edit') || !gateStatus?.posts?.effectiveEnabled || cardBusy}
               onClick={() => {
                 setMoreMenuId(null);
-                setDraft({ ...blank, ...p.studioData, type: p.topicType || 'UPDATE', caption: p.summary || '' });
+                setDraft(pickEditableDraft(p));
                 setEditing(p.id);
                 setEditingLive(true);
                 setConfirmLiveEdit(false);
@@ -1363,6 +1428,7 @@ export function PostsStudio({
 
       </>}
 
+      {gate.error && <div role="alert" className="studio-error">{gate.error}</div>}
       {gateStatus?.emergencyStop?.active && (
         <div role="alert" className="studio-error">
           <strong>Global Emergency Stop active:</strong>{' '}
@@ -1409,15 +1475,13 @@ export function PostsStudio({
 
       {!loc ? (
         <div className="studio-panel">
-          <p>
-            {locationsLoading
-              ? 'Loading business locations…'
-              : 'Select a business location to begin.'}
-          </p>
+          {locationsLoading ? <LoadingState label="Loading business locations…" /> : (
+            <p>{locationError || 'Select a business location to begin.'}</p>
+          )}
         </div>
       ) : loadingStudio && !posts.length && !editor ? (
         <div className="studio-panel">
-          <p>Loading Content Studio for this location…</p>
+          <LoadingState label="Loading Content Studio for this location…" />
         </div>
       ) : (
         <>
@@ -1546,7 +1610,7 @@ export function PostsStudio({
                   disabled={!can('posts.manage_auto')}
                   onClick={() =>
                     run('Saving settings', async () => {
-                      await api.post(`${base}/settings/auto`, auto);
+                      await api.post(`${base}/settings/auto`, toAutoSettingsPayload(auto));
                       setNotice(
                         'Recurring generation enabled according to your local timezone.',
                       );
@@ -1764,7 +1828,7 @@ export function PostsStudio({
                 role="dialog"
                 aria-modal="true"
                 aria-label="Publishing history"
-                className="studio-panel w-full max-w-xl max-h-[85dvh] overflow-y-auto rounded-xl bg-white p-5 shadow-2xl"
+                className="studio-panel w-full max-w-xl max-h-[85dvh] overflow-y-auto rounded-xl bg-surface p-5 shadow-2xl"
                 onClick={(event) => event.stopPropagation()}
               >
               <button onClick={() => setHistory(null)}>Close history</button>
@@ -2180,14 +2244,17 @@ export function PostsStudio({
                 </div>
               </div>
               <aside className="studio-panel studio-preview">
-                <small>POST PREVIEW</small>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
+                  <small>LIVE GBP PREVIEW</small>
+                  <span className="studio-pill">{draft.type}</span>
+                </div>
                 <h3>
                   {locations.find((l) => l.id === loc)?.name || 'Your business'}
                 </h3>
                 {draft.image && (
                   <img className="studio-image" decoding="async" alt="Post preview" src={optimizeImageUrl(draft.image, 720)} />
                 )}
-                <h4>{draft.title}</h4>
+                {draft.title && <h4>{draft.title}</h4>}
                 <p className="studio-copy">
                   {draft.caption || 'Your post preview appears here.'}
                 </p>
@@ -2196,9 +2263,11 @@ export function PostsStudio({
                     {draft.startsAt} – {draft.endsAt}
                   </p>
                 )}
-                {draft.coupon && <p>Code: {draft.coupon}</p>}
+                {draft.coupon && <p>Code: <strong>{draft.coupon}</strong></p>}
                 {draft.cta !== 'NONE' && (
-                  <button>{draft.cta.replaceAll('_', ' ')}</button>
+                  <button type="button" className="primary" style={{ marginTop: 8 }}>
+                    {draft.cta.replaceAll('_', ' ')}
+                  </button>
                 )}
               </aside>
             </div>

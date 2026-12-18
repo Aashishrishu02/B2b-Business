@@ -6,6 +6,8 @@ export const QUEUE_NAMES = {
   AI_REPLY_GENERATION: 'ai-reply-generation',
   REPLY_PUBLISHING: 'reply-publishing',
   NOTIFICATIONS: 'notifications',
+  REPORTS_GENERATION: 'reports-generation',
+  RANKING_CHECKS: 'ranking-checks',
 } as const;
 
 export type QueueName = (typeof QUEUE_NAMES)[keyof typeof QUEUE_NAMES];

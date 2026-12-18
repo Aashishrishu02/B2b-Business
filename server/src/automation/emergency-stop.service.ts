@@ -12,6 +12,7 @@ import {
 } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RedisService } from '../queue/redis.service.js';
+import { invalidateAnalyticsCache } from '../analytics/analytics-cache.util.js';
 
 export const GLOBAL_EMERGENCY_STOP_KEY = 'automation.global_emergency_stop';
 const REDIS_EMERGENCY_STOP_KEY = 'automation:emergency_stop:v1';
@@ -192,6 +193,7 @@ export class EmergencyStopService {
     });
 
     await this.syncRedisHint(statePayload);
+    await invalidateAnalyticsCache(this.redisService);
     return statePayload;
   }
 

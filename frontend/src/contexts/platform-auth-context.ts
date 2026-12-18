@@ -49,3 +49,12 @@ export function usePlatformAuth(): PlatformAuthContextValue {
   }
   return ctx;
 }
+
+type PlatformSession = Pick<PlatformAuthContextValue, 'admin' | 'isInitialized'>;
+export const PlatformSessionContext = createContext<PlatformSession | null>(null);
+
+export function usePlatformSession() {
+  const session = useContext(PlatformSessionContext);
+  if (!session) throw new Error('Missing PlatformAuthProvider');
+  return session;
+}

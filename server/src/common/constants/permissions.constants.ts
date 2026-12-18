@@ -299,8 +299,8 @@ export const PERMISSION_CATALOG: readonly PermissionCatalogModule[] = [
   {
     module: 'search_console',
     label: 'Search Console',
-    description: 'Google Search Console property telemetry (planned in Phase 5)',
-    implemented: false,
+    description: 'Google Search Console property telemetry and search analytics',
+    implemented: true,
     actions: [
       { key: PERMISSION_KEYS.SEARCH_CONSOLE_VIEW, action: 'view', label: 'View Search Console' },
       {
@@ -313,8 +313,8 @@ export const PERMISSION_CATALOG: readonly PermissionCatalogModule[] = [
   {
     module: 'ranking',
     label: 'Local Ranking',
-    description: 'Tracked local search keywords & ranks (planned in Phase 5)',
-    implemented: false,
+    description: 'Tracked local search keywords, projects, and rank history',
+    implemented: true,
     actions: [
       { key: PERMISSION_KEYS.RANKING_VIEW, action: 'view', label: 'View ranking' },
       {
@@ -328,8 +328,8 @@ export const PERMISSION_CATALOG: readonly PermissionCatalogModule[] = [
   {
     module: 'reports',
     label: 'Reports',
-    description: 'Scheduled & downloadable reports (planned in Phase 5)',
-    implemented: false,
+    description: 'Scheduled & downloadable performance, reviews, GA4, and Search Console reports',
+    implemented: true,
     actions: [
       { key: PERMISSION_KEYS.REPORTS_VIEW, action: 'view', label: 'View reports' },
       { key: PERMISSION_KEYS.REPORTS_GENERATE, action: 'generate', label: 'Generate reports' },
@@ -389,6 +389,38 @@ export const PERMISSION_CATALOG: readonly PermissionCatalogModule[] = [
 export const BUSINESS_ASSIGNABLE_PERMISSIONS: readonly PermissionKey[] =
   ALL_PERMISSION_KEYS.filter((k) => !PLATFORM_ONLY_PERMISSIONS.has(k));
 
+/**
+ * Planned modules (GA4, Search Console, Reports, Ranking, Instagram) are represented
+ * in the permission architecture via `implemented: false` catalog modules or reserved
+ * module identifiers, and are never granted as active access before implementation.
+ */
+export const UNIMPLEMENTED_PERMISSION_KEYS: readonly PermissionKey[] =
+  PERMISSION_CATALOG.filter((m) => !m.implemented).flatMap((m) =>
+    m.actions.map((a) => a.key),
+  );
+
+export const UNIMPLEMENTED_PERMISSIONS = new Set<PermissionKey>(
+  UNIMPLEMENTED_PERMISSION_KEYS,
+);
+
+export const FUTURE_PLANNED_MODULES = [
+  'ga4',
+  'search_console',
+  'reports',
+  'ranking',
+  'instagram',
+] as const;
+
+export const TENANT_DISALLOWED_PERMISSIONS = new Set<PermissionKey>([
+  ...PLATFORM_ONLY_PERMISSIONS,
+  ...UNIMPLEMENTED_PERMISSIONS,
+]);
+
+export const IMPLEMENTED_BUSINESS_PERMISSIONS: readonly PermissionKey[] =
+  BUSINESS_ASSIGNABLE_PERMISSIONS.filter(
+    (k) => !UNIMPLEMENTED_PERMISSIONS.has(k),
+  );
+
 const MANAGER_BASE: PermissionKey[] = [
  PERMISSION_KEYS.NOTIFICATIONS_VIEW, PERMISSION_KEYS.NOTIFICATIONS_PREFERENCES, PERMISSION_KEYS.NOTIFICATIONS_BUSINESS,
   PERMISSION_KEYS.DASHBOARD_VIEW,
@@ -416,11 +448,6 @@ const MANAGER_BASE: PermissionKey[] = [
   PERMISSION_KEYS.MEDIA_DELETE,
   PERMISSION_KEYS.ANALYTICS_VIEW,
   PERMISSION_KEYS.ANALYTICS_EXPORT,
-  PERMISSION_KEYS.SEARCH_CONSOLE_VIEW,
-  PERMISSION_KEYS.RANKING_VIEW,
-  PERMISSION_KEYS.REPORTS_VIEW,
-  PERMISSION_KEYS.REPORTS_GENERATE,
-  PERMISSION_KEYS.REPORTS_EXPORT,
   PERMISSION_KEYS.BILLING_VIEW_SUBSCRIPTION,
   PERMISSION_KEYS.BILLING_VIEW_INVOICES,
   PERMISSION_KEYS.TEAM_VIEW,
@@ -454,15 +481,12 @@ const VIEWER_BASE: PermissionKey[] = [
   PERMISSION_KEYS.POSTS_VIEW,
   PERMISSION_KEYS.MEDIA_VIEW,
   PERMISSION_KEYS.ANALYTICS_VIEW,
-  PERMISSION_KEYS.SEARCH_CONSOLE_VIEW,
-  PERMISSION_KEYS.RANKING_VIEW,
-  PERMISSION_KEYS.REPORTS_VIEW,
   PERMISSION_KEYS.BILLING_VIEW_SUBSCRIPTION,
 ];
 
 export const BUSINESS_ROLE_PRESETS: Record<OrganizationRole, readonly PermissionKey[]> = {
-  [OrganizationRole.OWNER]: BUSINESS_ASSIGNABLE_PERMISSIONS,
-  [OrganizationRole.ADMIN]: BUSINESS_ASSIGNABLE_PERMISSIONS,
+  [OrganizationRole.OWNER]: IMPLEMENTED_BUSINESS_PERMISSIONS,
+  [OrganizationRole.ADMIN]: IMPLEMENTED_BUSINESS_PERMISSIONS,
   [OrganizationRole.MANAGER]: MANAGER_BASE,
   [OrganizationRole.BUSINESS_MANAGER]: MANAGER_BASE,
   [OrganizationRole.STAFF]: STAFF_BASE,
@@ -491,7 +515,11 @@ export const PLATFORM_MANAGER_DEFAULT_PERMISSIONS: readonly PermissionKey[] = [
 
 export const PLATFORM_ROLE_PRESETS: Record<PlatformRole, readonly PermissionKey[]> = {
   [PlatformRole.SUPER_ADMIN]: ALL_PERMISSION_KEYS,
-  [PlatformRole.PLATFORM_ADMIN]: ALL_PERMISSION_KEYS,
+  [PlatformRole.PLATFORM_ADMIN]: ALL_PERMISSION_KEYS.filter(
+    (k) =>
+      k !== PERMISSION_KEYS.AUTOMATION_EMERGENCY_STOP &&
+      !UNIMPLEMENTED_PERMISSIONS.has(k),
+  ),
   [PlatformRole.PLATFORM_MANAGER]: PLATFORM_MANAGER_DEFAULT_PERMISSIONS,
   [PlatformRole.SUPPORT]: VIEWER_BASE,
 };

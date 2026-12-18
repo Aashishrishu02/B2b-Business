@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import {
   AlertTriangle,
   Bot,
@@ -26,6 +27,7 @@ import {
   buildSwrKey,
   isSwrFresh,
   readSwrCache,
+  revalidateSwr,
   writeSwrCache,
 } from '../../lib/query-cache';
 import { Alert } from '../../components/ui/Alert';
@@ -94,26 +96,6 @@ export function AutomationSettingsPage() {
   const platformAuth = usePlatformAuth();
   const tenantAuth = useAuth();
   const isPlatformMode = Boolean(platformAuth.admin);
-  const isSuperAdmin =
-    platformAuth.admin?.role === PlatformRole.SUPER_ADMIN;
-
-  const canManage = isPlatformMode
-    ? hasPlatformPermission(platformAuth.admin, PERMISSION_KEYS.AUTOMATION_MANAGE)
-    : hasTenantPermission(
-        tenantAuth.activeOrg?.membership.effectivePermissions,
-        PERMISSION_KEYS.AUTOMATION_MANAGE,
-      );
-
-  const canViewLogs = isPlatformMode
-    ? hasPlatformPermission(
-        platformAuth.admin,
-        PERMISSION_KEYS.AUTOMATION_VIEW_LOGS,
-      )
-    : hasTenantPermission(
-        tenantAuth.activeOrg?.membership.effectivePermissions,
-        PERMISSION_KEYS.AUTOMATION_VIEW_LOGS,
-      );
-
   const businesses = useMemo(() => {
     if (isPlatformMode) {
       return platformAuth.businesses.map((b) => ({ id: b.id, name: b.name }));
@@ -134,6 +116,51 @@ export function AutomationSettingsPage() {
   const selectedOrgId = selectedOrgIdState || businesses[0]?.id || '';
   const setSelectedOrgId = setSelectedOrgIdState;
   const [selectedLocationId, setSelectedLocationId] = useState<string>('');
+  return (
+    <AutomationPolicyEditor
+      key={JSON.stringify([selectedOrgId, selectedLocationId])}
+      businesses={businesses}
+      selectedOrgId={selectedOrgId}
+      selectedLocationId={selectedLocationId}
+      setSelectedOrgId={setSelectedOrgId}
+      setSelectedLocationId={setSelectedLocationId}
+    />
+  );
+}
+
+// An editor, its confirmations and any late save responses belong to just one policy.
+function AutomationPolicyEditor({
+  businesses, selectedOrgId, selectedLocationId, setSelectedOrgId, setSelectedLocationId,
+}: {
+  businesses: SimpleLocationOption[];
+  selectedOrgId: string;
+  selectedLocationId: string;
+  setSelectedOrgId: (id: string) => void;
+  setSelectedLocationId: (id: string) => void;
+}) {
+  const platformAuth = usePlatformAuth();
+  const tenantAuth = useAuth();
+  const isPlatformMode = Boolean(platformAuth.admin);
+  const isSuperAdmin =
+    platformAuth.admin?.role === PlatformRole.SUPER_ADMIN;
+
+  const canManage = isPlatformMode
+    ? hasPlatformPermission(platformAuth.admin, PERMISSION_KEYS.AUTOMATION_MANAGE)
+    : hasTenantPermission(
+        tenantAuth.activeOrg?.membership.effectivePermissions,
+        PERMISSION_KEYS.AUTOMATION_MANAGE,
+      );
+
+  const canViewLogs = isPlatformMode
+    ? hasPlatformPermission(
+        platformAuth.admin,
+        PERMISSION_KEYS.AUTOMATION_VIEW_LOGS,
+      )
+    : hasTenantPermission(
+        tenantAuth.activeOrg?.membership.effectivePermissions,
+        PERMISSION_KEYS.AUTOMATION_VIEW_LOGS,
+      );
+
   const [locations, setLocations] = useState<SimpleLocationOption[]>([]);
 
   const [orgData, setOrgData] = useState<OrganizationAutomationResponse | null>(
@@ -165,6 +192,24 @@ export function AutomationSettingsPage() {
   const [changeReason, setChangeReason] = useState('');
   const [consentConfirmed, setConsentConfirmed] = useState(false);
   const [emergencyReason, setEmergencyReason] = useState('');
+  const [formBaseline, setFormBaseline] = useState('');
+  const actionPendingRef = useRef(false);
+
+  const policyFingerprint = JSON.stringify({
+    useOrgDefaults,
+    replyMode,
+    autoPilotEnabled,
+    minRating,
+    maxRating,
+    defaultTone,
+    matchLanguage,
+    customInstructions,
+  });
+  const formDirty = Boolean(formBaseline && policyFingerprint !== formBaseline);
+  useUnsavedChanges(
+    formDirty,
+    'You have unsaved automation policy changes. Discard and leave?',
+  );
 
   const hydrateFormFromOrg = useCallback((res: OrganizationAutomationResponse) => {
     setReplyMode(res.policy.replyMode);
@@ -176,6 +221,18 @@ export function AutomationSettingsPage() {
     setCustomInstructions(res.policy.customInstructions ?? '');
     setConsentConfirmed(false);
     setChangeReason('');
+    setFormBaseline(
+      JSON.stringify({
+        useOrgDefaults: true,
+        replyMode: res.policy.replyMode,
+        autoPilotEnabled: res.policy.autoPilotEnabled,
+        minRating: res.policy.minAutoPublishRating,
+        maxRating: res.policy.maxAutoPublishRating,
+        defaultTone: res.policy.defaultTone,
+        matchLanguage: res.policy.matchReviewerLanguage,
+        customInstructions: res.policy.customInstructions ?? '',
+      }),
+    );
   }, []);
 
   const hydrateFormFromLocation = useCallback((res: EffectiveLocationPolicy) => {
@@ -189,9 +246,21 @@ export function AutomationSettingsPage() {
     setCustomInstructions(res.locationPolicy.customInstructions ?? '');
     setConsentConfirmed(false);
     setChangeReason('');
+    setFormBaseline(
+      JSON.stringify({
+        useOrgDefaults: res.useOrganizationDefaults,
+        replyMode: res.locationPolicy.replyMode,
+        autoPilotEnabled: res.locationPolicy.autoPilotEnabled,
+        minRating: res.locationPolicy.minAutoPublishRating,
+        maxRating: res.locationPolicy.maxAutoPublishRating,
+        defaultTone: res.locationPolicy.defaultTone,
+        matchLanguage: res.locationPolicy.matchReviewerLanguage,
+        customInstructions: res.locationPolicy.customInstructions ?? '',
+      }),
+    );
   }, []);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (signal?: AbortSignal) => {
     if (!selectedOrgId) {
       setLoading(false);
       return;
@@ -224,16 +293,21 @@ export function AutomationSettingsPage() {
     }
     try {
       const emergency = await automationApi.getEmergencyStop(isPlatformMode);
+      if (signal?.aborted) return;
       setEmergencyStop(emergency);
       if (cached && isSwrFresh(cached)) return;
 
       const [orgSettings, locList] = await Promise.all([
         automationApi.getOrganizationSettings(isPlatformMode, selectedOrgId),
-        isPlatformMode
-          ? platformApiService.listBusinessLocations(selectedOrgId)
-          : googleApi.listLocations(selectedOrgId),
+        revalidateSwr(
+          buildSwrKey(isPlatformMode ? 'biz-locations' : 'tenant-location-list', [selectedOrgId, '']),
+          async () => isPlatformMode
+            ? platformApiService.listBusinessLocations(selectedOrgId)
+            : googleApi.listLocations(selectedOrgId),
+        ),
       ]);
 
+      if (signal?.aborted) return;
       const mappedLocs = locList.map((l) => ({ id: l.id, name: l.name }));
       setOrgData(orgSettings);
       setLocations(mappedLocs);
@@ -245,6 +319,7 @@ export function AutomationSettingsPage() {
           selectedOrgId,
           selectedLocationId,
         );
+        if (signal?.aborted) return;
         setLocData(locSettings);
         hydrateFormFromLocation(locSettings);
       } else {
@@ -260,6 +335,7 @@ export function AutomationSettingsPage() {
             selectedLocationId || undefined,
           )
         : [];
+      if (signal?.aborted) return;
       setHistory(logs);
       writeSwrCache(swrKey, {
         orgData: orgSettings,
@@ -279,17 +355,16 @@ export function AutomationSettingsPage() {
     isPlatformMode,
     selectedLocationId,
     selectedOrgId,
+    setSelectedLocationId,
   ]);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      if (active) {
-        void loadData();
-      }
+      void loadData(controller.signal);
     }, 0);
     return () => {
-      active = false;
+      controller.abort();
       window.clearTimeout(timer);
     };
   }, [loadData]);
@@ -306,7 +381,8 @@ export function AutomationSettingsPage() {
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
-    if (!selectedOrgId || !canManage) return;
+    if (!selectedOrgId || !canManage || actionPendingRef.current) return;
+    actionPendingRef.current = true;
     setSaving(true);
     setError(null);
     setSuccessMsg(null);
@@ -367,12 +443,14 @@ export function AutomationSettingsPage() {
     } catch (err) {
       setError(extractApiError(err).message);
     } finally {
+      actionPendingRef.current = false;
       setSaving(false);
     }
   };
 
   const handleConsentAction = async (grant: boolean) => {
-    if (!selectedOrgId || !isSuperAdmin) return;
+    if (!selectedOrgId || !isSuperAdmin || actionPendingRef.current) return;
+    actionPendingRef.current = true;
     setConsentSaving(true);
     setError(null);
     setSuccessMsg(null);
@@ -422,12 +500,14 @@ export function AutomationSettingsPage() {
     } catch (err) {
       setError(extractApiError(err).message);
     } finally {
+      actionPendingRef.current = false;
       setConsentSaving(false);
     }
   };
 
   const handleEmergencyStop = async (active: boolean) => {
-    if (!isSuperAdmin) return;
+    if (!isSuperAdmin || actionPendingRef.current) return;
+    actionPendingRef.current = true;
     setEmergencySaving(true);
     setError(null);
     setSuccessMsg(null);
@@ -472,10 +552,10 @@ export function AutomationSettingsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#17181C]">
+          <h1 className="text-xl font-semibold tracking-tight text-ink">
             Review Automation Settings
           </h1>
-          <p className="mt-1 text-xs text-[#6B7280]">
+          <p className="mt-1 text-xs text-muted">
             Configure default AI reply modes, rating eligibility, brand voice, and
             explicit Auto-Pilot publishing safeguards.
           </p>
@@ -491,7 +571,7 @@ export function AutomationSettingsPage() {
                 : 'success'
             }
           >
-            {emergencyStop?.active
+            {!emergencyStop || emergencyStop.verified === false ? 'Verifying automation status' : emergencyStop.active
               ? 'Emergency Stop Active'
               : 'Automation Operational'}
           </Badge>
@@ -502,25 +582,25 @@ export function AutomationSettingsPage() {
       <Card
         className={
           emergencyStop?.active || emergencyStop?.verified === false
-            ? 'border-[#FCA5A5] bg-[#FEF2F2]'
+            ? 'border-danger-border bg-danger-bg'
             : undefined
         }
       >
         <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#17181C]">
+            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-ink">
               {emergencyStop?.active ? (
-                <ShieldAlert className="h-4 w-4 text-[#DC2626]" />
+                <ShieldAlert className="h-4 w-4 text-danger-ink" />
               ) : (
-                <Power className="h-4 w-4 text-[#059669]" />
+                <Power className="h-4 w-4 text-success-ink" />
               )}
             </div>
             <div className="space-y-0.5">
-              <p className="text-sm font-semibold text-[#17181C]">
+              <p className="text-sm font-semibold text-ink">
                 Global Automation Emergency Stop
               </p>
-              <p className="text-xs text-[#6B7280]">
-                {emergencyStop?.active
+              <p className="text-xs text-muted">
+                {!emergencyStop || emergencyStop.verified === false ? 'Emergency stop status is unverified.' : emergencyStop.active
                   ? `ACTIVE${emergencyStop.reason ? ` — ${emergencyStop.reason}` : ''}. All automatic review processing and publishing is halted.`
                   : 'Inactive. Only Super Admin can trigger an immediate platform-wide halt.'}
               </p>
@@ -534,7 +614,7 @@ export function AutomationSettingsPage() {
                 placeholder="Reason (optional)"
                 value={emergencyReason}
                 onChange={(e) => setEmergencyReason(e.target.value)}
-                className="h-8 rounded-lg border border-[#E5E7EB] bg-white px-2.5 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+                className="h-8 rounded-lg border border-border bg-surface px-2.5 text-xs text-ink focus:border-primary focus:outline-none"
               />
               {emergencyStop?.active ? (
                 <Button
@@ -571,7 +651,7 @@ export function AutomationSettingsPage() {
           <div>
             <label
               htmlFor="automation-business-select"
-              className="mb-1.5 block text-xs font-medium text-[#374151]"
+              className="mb-1.5 block text-xs font-medium text-ink-secondary"
             >
               Business
             </label>
@@ -582,7 +662,7 @@ export function AutomationSettingsPage() {
                 setSelectedOrgId(e.target.value);
                 setSelectedLocationId('');
               }}
-              className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+              className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-ink focus:border-primary focus:outline-none"
             >
               {businesses.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -595,7 +675,7 @@ export function AutomationSettingsPage() {
           <div>
             <label
               htmlFor="automation-location-select"
-              className="mb-1.5 block text-xs font-medium text-[#374151]"
+              className="mb-1.5 block text-xs font-medium text-ink-secondary"
             >
               Scope (Business Defaults or Specific Location)
             </label>
@@ -603,7 +683,7 @@ export function AutomationSettingsPage() {
               id="automation-location-select"
               value={selectedLocationId}
               onChange={(e) => setSelectedLocationId(e.target.value)}
-              className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+              className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-ink focus:border-primary focus:outline-none"
             >
               <option value="">Business-wide Defaults</option>
               {locations.map((loc) => (
@@ -621,7 +701,7 @@ export function AutomationSettingsPage() {
 
       {loading ? (
         <LoadingState label="Loading automation policy..." />
-      ) : (
+      ) : !orgData || (selectedLocationId && !locData) ? null : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <form onSubmit={handleSave} className="space-y-6 lg:col-span-2">
             <Card>
@@ -639,12 +719,12 @@ export function AutomationSettingsPage() {
               </CardHeader>
               <CardContent className="space-y-5">
                 {selectedLocationId && (
-                  <label className="flex items-start justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] p-3">
+                  <label className="flex items-start justify-between gap-3 rounded-lg border border-border bg-surface-subtle p-3">
                     <div>
-                      <p className="text-xs font-semibold text-[#17181C]">
+                      <p className="text-xs font-semibold text-ink">
                         Inherit business-wide defaults
                       </p>
-                      <p className="text-[11px] text-[#6B7280]">
+                      <p className="text-[11px] text-muted">
                         When enabled, this location uses the parent business
                         automation policy.
                       </p>
@@ -654,7 +734,7 @@ export function AutomationSettingsPage() {
                       checked={useOrgDefaults}
                       disabled={!canManage}
                       onChange={(e) => setUseOrgDefaults(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 accent-[#5E6AD2]"
+                      className="mt-0.5 h-4 w-4 accent-primary"
                     />
                   </label>
                 )}
@@ -662,7 +742,7 @@ export function AutomationSettingsPage() {
                 {(!selectedLocationId || !useOrgDefaults) && (
                   <>
                     <div className="space-y-2">
-                      <span className="block text-xs font-medium text-[#374151]">
+                      <span className="block text-xs font-medium text-ink-secondary">
                         Automation Mode
                       </span>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -681,14 +761,14 @@ export function AutomationSettingsPage() {
                               }}
                               className={`rounded-lg border p-3 text-left transition ${
                                 selected
-                                  ? 'border-[#5E6AD2] bg-[#EEF2FF]/60'
-                                  : 'border-[#E5E7EB] bg-white hover:bg-[#F9FAFB]'
+                                  ? 'border-primary bg-primary-tint/60'
+                                  : 'border-border bg-surface hover:bg-surface-subtle'
                               } disabled:cursor-not-allowed disabled:opacity-60`}
                             >
-                              <p className="text-xs font-semibold text-[#17181C]">
+                              <p className="text-xs font-semibold text-ink">
                                 {opt.label}
                               </p>
-                              <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                              <p className="mt-0.5 text-[11px] text-muted">
                                 {opt.description}
                               </p>
                             </button>
@@ -698,13 +778,13 @@ export function AutomationSettingsPage() {
                     </div>
 
                     {replyMode === 'AUTO_PILOT' && (
-                      <div className="space-y-4 rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] p-4">
+                      <div className="space-y-4 rounded-lg border border-border bg-surface-subtle p-4">
                         <label className="flex items-start justify-between gap-3">
                           <div>
-                            <p className="text-xs font-semibold text-[#17181C]">
+                            <p className="text-xs font-semibold text-ink">
                               Enable Auto-Pilot routing
                             </p>
-                            <p className="text-[11px] text-[#6B7280]">
+                            <p className="text-[11px] text-muted">
                               Still requires explicit Super Admin consent below
                               before any reply can auto-publish.
                             </p>
@@ -716,7 +796,7 @@ export function AutomationSettingsPage() {
                             onChange={(e) =>
                               setAutoPilotEnabled(e.target.checked)
                             }
-                            className="mt-0.5 h-4 w-4 accent-[#5E6AD2]"
+                            className="mt-0.5 h-4 w-4 accent-primary"
                           />
                         </label>
 
@@ -724,7 +804,7 @@ export function AutomationSettingsPage() {
                           <div>
                             <label
                               htmlFor="min-rating"
-                              className="mb-1 block text-xs font-medium text-[#374151]"
+                              className="mb-1 block text-xs font-medium text-ink-secondary"
                             >
                               Minimum Auto-Publish Rating
                             </label>
@@ -735,7 +815,7 @@ export function AutomationSettingsPage() {
                               onChange={(e) =>
                                 setMinRating(Number(e.target.value))
                               }
-                              className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C]"
+                              className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-ink"
                             >
                               <option value={4}>4 Stars</option>
                               <option value={5}>5 Stars</option>
@@ -744,7 +824,7 @@ export function AutomationSettingsPage() {
                           <div>
                             <label
                               htmlFor="max-rating"
-                              className="mb-1 block text-xs font-medium text-[#374151]"
+                              className="mb-1 block text-xs font-medium text-ink-secondary"
                             >
                               Maximum Auto-Publish Rating
                             </label>
@@ -755,7 +835,7 @@ export function AutomationSettingsPage() {
                               onChange={(e) =>
                                 setMaxRating(Number(e.target.value))
                               }
-                              className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C]"
+                              className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-ink"
                             >
                               <option value={4} disabled={minRating > 4}>
                                 4 Stars
@@ -771,7 +851,7 @@ export function AutomationSettingsPage() {
                       <div>
                         <label
                           htmlFor="default-tone"
-                          className="mb-1.5 block text-xs font-medium text-[#374151]"
+                          className="mb-1.5 block text-xs font-medium text-ink-secondary"
                         >
                           Default AI Response Tone
                         </label>
@@ -782,7 +862,7 @@ export function AutomationSettingsPage() {
                           onChange={(e) =>
                             setDefaultTone(e.target.value as BrandTone)
                           }
-                          className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C]"
+                          className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-ink"
                         >
                           {TONE_OPTIONS.map((t) => (
                             <option key={t.value} value={t.value}>
@@ -792,12 +872,12 @@ export function AutomationSettingsPage() {
                         </select>
                       </div>
 
-                      <label className="flex items-center justify-between gap-3 rounded-lg border border-[#E5E7EB] px-3 py-2">
+                      <label className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2">
                         <div>
-                          <p className="text-xs font-medium text-[#17181C]">
+                          <p className="text-xs font-medium text-ink">
                             Match reviewer language
                           </p>
-                          <p className="text-[11px] text-[#6B7280]">
+                          <p className="text-[11px] text-muted">
                             Reply in the customer’s detected language
                           </p>
                         </div>
@@ -806,7 +886,7 @@ export function AutomationSettingsPage() {
                           checked={matchLanguage}
                           disabled={!canManage}
                           onChange={(e) => setMatchLanguage(e.target.checked)}
-                          className="h-4 w-4 accent-[#5E6AD2]"
+                          className="h-4 w-4 accent-primary"
                         />
                       </label>
                     </div>
@@ -814,7 +894,7 @@ export function AutomationSettingsPage() {
                     <div>
                       <label
                         htmlFor="custom-instructions"
-                        className="mb-1.5 block text-xs font-medium text-[#374151]"
+                        className="mb-1.5 block text-xs font-medium text-ink-secondary"
                       >
                         Business-Specific Response Instructions
                       </label>
@@ -826,7 +906,7 @@ export function AutomationSettingsPage() {
                         placeholder="e.g. Thank guests by name when available, invite feedback via our official support email, never promise discounts or refunds."
                         value={customInstructions}
                         onChange={(e) => setCustomInstructions(e.target.value)}
-                        className="w-full rounded-lg border border-[#E5E7EB] bg-white p-3 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none disabled:bg-[#F9FAFB]"
+                        className="w-full rounded-lg border border-border bg-surface p-3 text-xs text-ink focus:border-primary focus:outline-none disabled:bg-surface-subtle"
                       />
                     </div>
                   </>
@@ -835,7 +915,7 @@ export function AutomationSettingsPage() {
                 <div>
                   <label
                     htmlFor="policy-reason"
-                    className="mb-1.5 block text-xs font-medium text-[#374151]"
+                    className="mb-1.5 block text-xs font-medium text-ink-secondary"
                   >
                     Audit Note (Optional)
                   </label>
@@ -847,12 +927,12 @@ export function AutomationSettingsPage() {
                     placeholder="Reason for policy change"
                     value={changeReason}
                     onChange={(e) => setChangeReason(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none disabled:bg-[#F9FAFB]"
+                    className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-ink focus:border-primary focus:outline-none disabled:bg-surface-subtle"
                   />
                 </div>
 
                 {canManage && (
-                  <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#E5E7EB] pt-4">
+                  <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
                     <Button
                       type="button"
                       variant="secondary"
@@ -883,7 +963,7 @@ export function AutomationSettingsPage() {
                 </CardHeader>
                 <CardContent className="space-y-2.5 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-[#6B7280]">Source</span>
+                    <span className="text-muted">Source</span>
                     <Badge tone="neutral">
                       {locData.useOrganizationDefaults
                         ? 'Inherited from Business'
@@ -891,13 +971,13 @@ export function AutomationSettingsPage() {
                     </Badge>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#6B7280]">Effective Mode</span>
-                    <span className="font-semibold text-[#17181C]">
+                    <span className="text-muted">Effective Mode</span>
+                    <span className="font-semibold text-ink">
                       {locData.effective.replyMode}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#6B7280]">Auto-Publish Eligible</span>
+                    <span className="text-muted">Auto-Publish Eligible</span>
                     {locData.effective.autoPublishEligible ? (
                       <Badge tone="success">
                         <CheckCircle2 className="mr-1 h-3 w-3" />
@@ -908,7 +988,7 @@ export function AutomationSettingsPage() {
                     )}
                   </div>
                   {locData.effective.eligibilityBlockReason && (
-                    <p className="rounded-md bg-[#FAFBFC] p-2 text-[11px] text-[#6B7280]">
+                    <p className="rounded-md bg-surface-subtle p-2 text-[11px] text-muted">
                       {locData.effective.eligibilityBlockReason}
                     </p>
                   )}
@@ -925,8 +1005,8 @@ export function AutomationSettingsPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="flex items-center justify-between rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] px-3 py-2">
-                  <span className="text-xs font-medium text-[#374151]">
+                <div className="flex items-center justify-between rounded-lg border border-border bg-surface-subtle px-3 py-2">
+                  <span className="text-xs font-medium text-ink-secondary">
                     Consent Status
                   </span>
                   {activeConsentGranted ? (
@@ -954,14 +1034,14 @@ export function AutomationSettingsPage() {
                     </Button>
                   ) : (
                     <div className="space-y-3">
-                      <label className="flex items-start gap-2 text-[11px] text-[#4B5563]">
+                      <label className="flex items-start gap-2 text-[11px] text-ink-secondary">
                         <input
                           type="checkbox"
                           checked={consentConfirmed}
                           onChange={(e) =>
                             setConsentConfirmed(e.target.checked)
                           }
-                          className="mt-0.5 h-3.5 w-3.5 accent-[#5E6AD2]"
+                          className="mt-0.5 h-3.5 w-3.5 accent-primary"
                         />
                         <span>
                           I confirm that 4–5★ low-risk AI replies may be queued
@@ -979,7 +1059,7 @@ export function AutomationSettingsPage() {
                     </div>
                   )
                 ) : (
-                  <p className="text-[11px] text-[#6B7280]">
+                  <p className="text-[11px] text-muted">
                     Only the Super Admin can grant or revoke automatic
                     publishing consent.
                   </p>
@@ -991,35 +1071,35 @@ export function AutomationSettingsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-1.5">
-                    <History className="h-4 w-4 text-[#6B7280]" />
+                    <History className="h-4 w-4 text-muted" />
                     Policy History
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2.5">
                   {history.length === 0 ? (
-                    <p className="text-xs text-[#6B7280]">
+                    <p className="text-xs text-muted">
                       No policy changes recorded yet.
                     </p>
                   ) : (
                     history.slice(0, 8).map((item) => (
                       <div
                         key={item.id}
-                        className="rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] p-2.5 text-[11px]"
+                        className="rounded-lg border border-border bg-surface-subtle p-2.5 text-[11px]"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-[#17181C]">
+                          <span className="font-semibold text-ink">
                             {item.action}
                           </span>
                           <Badge tone="neutral">v{item.policyVersion}</Badge>
                         </div>
-                        <p className="mt-0.5 text-[#6B7280]">
+                        <p className="mt-0.5 text-muted">
                           {item.actorAdmin?.name ??
                             item.actorUser?.name ??
                             'System'}{' '}
                           · {new Date(item.createdAt).toLocaleString()}
                         </p>
                         {item.reason && (
-                          <p className="mt-1 text-[#4B5563]">{item.reason}</p>
+                          <p className="mt-1 text-ink-secondary">{item.reason}</p>
                         )}
                       </div>
                     ))

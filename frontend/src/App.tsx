@@ -1,12 +1,7 @@
-
-
-
-
-import {useAuth} from './contexts/auth-context';
-
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import {
+  ForceChangePasswordGuard,
   ProtectedUnifiedRoute,
   PublicOnlyTeamRoute,
   RequirePlatformPermission,
@@ -16,10 +11,41 @@ import { UnifiedShell } from './components/layout/UnifiedShell';
 import { Button } from './components/ui/Button';
 import { LoadingState } from './components/ui/LoadingState';
 import { ToastProvider } from './components/ui/Toast';
+import { ThemeProvider } from './contexts/ThemeProvider';
 import { PERMISSION_KEYS } from './constants/permissions';
+import { useTenantSession } from './contexts/auth-context';
 import { AuthProvider } from './contexts/AuthProvider';
 import { PlatformAuthProvider } from './contexts/PlatformAuthProvider';
-import { usePlatformAuth } from './contexts/platform-auth-context';
+import { usePlatformSession } from './contexts/platform-auth-context';
+
+import {
+  GoogleAccountsPage,
+  PlatformActivityPage,
+  PlatformBusinessDetailPage,
+  PlatformBusinessTabPage,
+  PlatformDashboardPage,
+  PlatformOrganizationsPage,
+  PlatformUserManagementPage,
+  PlatformAiAssistantPage,
+  AiAssistantPage,
+  DashboardPage,
+  LocationsPage,
+  ReviewsPage,
+  SettingsPage,
+  AutomationSettingsPage,
+  AutomationOverviewPage,
+  ApprovalQueuePage,
+  PublishingHistoryPage,
+  NotificationCenterPage,
+  NotificationSettingsPage,
+  AdvancedAnalyticsPage,
+  WebsiteAnalyticsPage,
+  SearchConsolePage,
+  ReportsPage,
+  RankingPage,
+  MediaStudio,
+  PostsStudio,
+} from './workspace-routes';
 
 const GoogleAuthCallbackPage = lazy(() =>
   import('./pages/auth/GoogleAuthCallbackPage').then((m) => ({
@@ -36,102 +62,28 @@ const HomePage = lazy(() =>
     default: m.HomePage,
   })),
 );
-
-const GoogleAccountsPage = lazy(() =>
-  import('./pages/platform/GoogleAccountsPage').then((m) => ({
-    default: m.GoogleAccountsPage,
-  })),
-);
-const PlatformActivityPage = lazy(() =>
-  import('./pages/platform/PlatformActivityPage').then((m) => ({
-    default: m.PlatformActivityPage,
-  })),
-);
-const PlatformBusinessDetailPage = lazy(() =>
-  import('./pages/platform/PlatformBusinessDetailPage').then((m) => ({
-    default: m.PlatformBusinessDetailPage,
-  })),
-);
-const PlatformBusinessTabPage = lazy(() =>
-  import('./pages/platform/PlatformBusinessTabPage').then((m) => ({
-    default: m.PlatformBusinessTabPage,
-  })),
-);
-const PlatformDashboardPage = lazy(() =>
-  import('./pages/platform/PlatformDashboardPage').then((m) => ({
-    default: m.PlatformDashboardPage,
-  })),
-);
-const PlatformOrganizationsPage = lazy(() =>
-  import('./pages/platform/PlatformOrganizationsPage').then((m) => ({
-    default: m.PlatformOrganizationsPage,
-  })),
-);
-const PlatformUserManagementPage = lazy(() =>
-  import('./pages/platform/PlatformUserManagementPage').then((m) => ({
-    default: m.PlatformUserManagementPage,
-  })),
-);
-const PlatformAiAssistantPage = lazy(() =>
-  import('./pages/platform/PlatformAiAssistantPage').then((m) => ({
-    default: m.PlatformAiAssistantPage,
-  })),
-);
-const AiAssistantPage = lazy(() =>
-  import('./pages/tenant/AiAssistantPage').then((m) => ({
-    default: m.AiAssistantPage,
-  })),
-);
-const DashboardPage = lazy(() =>
-  import('./pages/tenant/DashboardPage').then((m) => ({
-    default: m.DashboardPage,
-  })),
-);
-const LocationsPage = lazy(() =>
-  import('./pages/tenant/LocationsPage').then((m) => ({
-    default: m.LocationsPage,
-  })),
-);
-const ReviewsPage = lazy(() =>
-  import('./pages/tenant/ReviewsPage').then((m) => ({
-    default: m.ReviewsPage,
-  })),
-);
-const SettingsPage = lazy(() =>
-  import('./pages/tenant/SettingsPage').then((m) => ({
-    default: m.SettingsPage,
-  })),
-);
-const AutomationSettingsPage = lazy(() =>
-  import('./pages/automation/AutomationSettingsPage').then((m) => ({
-    default: m.AutomationSettingsPage,
-  })),
-);
-const AutomationOverviewPage = lazy(() =>
-  import('./pages/automation/AutomationOverviewPage').then((m) => ({
-    default: m.AutomationOverviewPage,
-  })),
-);
-const ApprovalQueuePage = lazy(() =>
-  import('./pages/automation/ApprovalQueuePage').then((m) => ({
-    default: m.ApprovalQueuePage,
-  })),
-);
-const PublishingHistoryPage = lazy(() =>
-  import('./pages/automation/PublishingHistoryPage').then((m) => ({
-    default: m.PublishingHistoryPage,
+const ForceChangePasswordPage = lazy(() =>
+  import('./pages/ForceChangePasswordPage').then((m) => ({
+    default: m.ForceChangePasswordPage,
   })),
 );
 
-function UnifiedPostsSwitch({media=false}:{media?:boolean}){const {admin}=usePlatformAuth();const {activeOrg}=useAuth();return admin?<PlatformBusinessTabPage tab={media?'media':'posts'}/>:activeOrg?(media?<MediaStudio key={activeOrg.organization.id} businessId={activeOrg.organization.id} tenant/>:<PostsStudio key={activeOrg.organization.id} businessId={activeOrg.organization.id} tenant/>):<p>Select a workspace to open Content Studio.</p>;}
+function UnifiedPostsSwitch({ media = false }: { media?: boolean }) {
+  const { admin } = usePlatformSession();
+  const { activeOrg } = useTenantSession();
+  if (admin) return <PlatformBusinessTabPage tab={media ? 'media' : 'posts'} />;
+  if (!activeOrg) return <p>Select a workspace to open Content Studio.</p>;
+  const Studio = media ? MediaStudio : PostsStudio;
+  return <Studio key={activeOrg.organization.id} businessId={activeOrg.organization.id} tenant />;
+}
 
 function UnifiedDashboardSwitch() {
-  const { admin } = usePlatformAuth();
+  const { admin } = usePlatformSession();
   return admin ? <PlatformDashboardPage /> : <DashboardPage />;
 }
 
 function UnifiedLocationsSwitch() {
-  const { admin } = usePlatformAuth();
+  const { admin } = usePlatformSession();
   return admin ? (
     <PlatformBusinessTabPage tab="locations" />
   ) : (
@@ -140,32 +92,32 @@ function UnifiedLocationsSwitch() {
 }
 
 function UnifiedReviewsSwitch() {
-  const { admin } = usePlatformAuth();
+  const { admin } = usePlatformSession();
   return admin ? <PlatformBusinessTabPage tab="reviews" /> : <ReviewsPage />;
 }
 
 function UnifiedAiAssistantSwitch() {
-  const { admin } = usePlatformAuth();
+  const { admin } = usePlatformSession();
   return admin ? <PlatformAiAssistantPage /> : <AiAssistantPage />;
 }
 
 function UnifiedAnalyticsSwitch(){return <AdvancedAnalyticsPage/>;}
 
 function UnifiedSettingsSwitch() {
-  const { admin } = usePlatformAuth();
-  return <><div className="mb-3"><Link to="/settings/notifications" className="text-xs font-medium text-[#5E6AD2] hover:underline">Notification preferences →</Link></div>{admin ? <PlatformBusinessTabPage tab="settings" /> : <SettingsPage />}</>;
+  const { admin } = usePlatformSession();
+  return <><div className="mb-3"><Link to="/settings/notifications" className="text-xs font-medium text-primary-ink hover:underline">Notification preferences →</Link></div>{admin ? <PlatformBusinessTabPage tab="settings" /> : <SettingsPage />}</>;
 }
 
 function NotFoundPage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F8FA] px-4 text-center">
-      <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 text-center">
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted">
         404
       </p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-[#17181C]">
+      <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-ink">
         Page not found
       </h1>
-      <p className="mt-1 text-sm text-[#6B7280]">
+      <p className="mt-1 text-sm text-muted">
         The route you requested does not exist.
       </p>
       <Link to="/" className="mt-5">
@@ -177,7 +129,8 @@ function NotFoundPage() {
 
 export function App() {
   return (
-    <BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
           <PlatformAuthProvider>
@@ -198,14 +151,25 @@ export function App() {
                 <Route path="/login" element={<Navigate to="/team-login" replace />} />
                 <Route path="/platform-admin/login" element={<Navigate to="/team-login" replace />} />
 
-                {/* Legacy forced password change routes redirect directly to dashboard */}
-                <Route path="/force-change-password" element={<Navigate to="/dashboard" replace />} />
+                {/* Forced password change route (outside UnifiedShell to isolate restricted sessions) */}
+                <Route
+                  path="/force-change-password"
+                  element={
+                    <ForceChangePasswordGuard>
+                      {(mode) => <ForceChangePasswordPage mode={mode} />}
+                    </ForceChangePasswordGuard>
+                  }
+                />
 
                 {/* Unified Internal Platform Shell (Super Admin & Internal Employees) */}
                 <Route element={<ProtectedUnifiedRoute />}>
                   <Route
                     path="/platform-admin/change-password"
-                    element={<Navigate to="/dashboard" replace />}
+                    element={
+                      <ForceChangePasswordGuard>
+                        {(mode) => <ForceChangePasswordPage mode={mode} />}
+                      </ForceChangePasswordGuard>
+                    }
                   />
 
                   <Route element={<UnifiedShell />}>
@@ -339,6 +303,52 @@ export function App() {
 
                     <Route
                       element={
+                        <RequireUnifiedPermission
+                          permission={PERMISSION_KEYS.ANALYTICS_GOOGLE}
+                        />
+                      }
+                    >
+                      <Route
+                        path="/website-analytics"
+                        element={<WebsiteAnalyticsPage />}
+                      />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequireUnifiedPermission
+                          permission={PERMISSION_KEYS.SEARCH_CONSOLE_VIEW}
+                        />
+                      }
+                    >
+                      <Route
+                        path="/search-console"
+                        element={<SearchConsolePage />}
+                      />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequireUnifiedPermission
+                          permission={PERMISSION_KEYS.REPORTS_VIEW}
+                        />
+                      }
+                    >
+                      <Route path="/reports" element={<ReportsPage />} />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequireUnifiedPermission
+                          permission={PERMISSION_KEYS.RANKING_VIEW}
+                        />
+                      }
+                    >
+                      <Route path="/ranking" element={<RankingPage />} />
+                    </Route>
+
+                    <Route
+                      element={
                         <RequirePlatformPermission
                           permission={PERMISSION_KEYS.TEAM_VIEW}
                         />
@@ -405,17 +415,8 @@ export function App() {
         </AuthProvider>
       </ToastProvider>
     </BrowserRouter>
+    </ThemeProvider>
   );
 }
 
 export default App;
-
-const NotificationCenterPage = lazy(() => import('./pages/tenant/NotificationCenterPage').then(m => ({default: m.NotificationCenterPage})));
-
-const NotificationSettingsPage = lazy(() => import('./components/notifications/NotificationPreferences').then(m => ({default: m.NotificationSettingsPage})));
-
-const AdvancedAnalyticsPage = lazy(() => import('./pages/tenant/AdvancedAnalyticsPage').then(m => ({default: m.AdvancedAnalyticsPage})));
-
-const MediaStudio = lazy(() => import('./pages/platform/MediaStudio').then(m => ({default: m.MediaStudio})));
-
-const PostsStudio = lazy(() => import('./pages/platform/PostsStudio').then(m => ({default: m.PostsStudio})));

@@ -523,6 +523,8 @@ export class PlatformAdminService {
       metadata: { revokedSessionsCount: revokedResult.count },
     });
 
+    await invalidateAnalyticsCache(this.redisService);
+
     return {
       revokedSessionsCount: revokedResult.count,
       mustChangePassword: false,

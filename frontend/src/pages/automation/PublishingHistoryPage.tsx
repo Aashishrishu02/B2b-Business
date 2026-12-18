@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -11,20 +11,12 @@ import {
   XCircle,
 } from 'lucide-react';
 import { extractApiError } from '../../api/errors';
-import { googleApi } from '../../api/google.api';
-import { platformApiService } from '../../api/platform.api';
-import {
-  buildSwrKey,
-  isSwrFresh,
-  readSwrCache,
-  writeSwrCache,
-} from '../../lib/query-cache';
+import { useAsyncQuery } from '../../hooks/useAsyncQuery';
+import { useBusinessLocations } from '../../hooks/useBusinessLocations';
 import {
   replyPublishingApi,
   type ApprovalSource,
-  type LivePublishingStatus,
   type PublishAttemptStatus,
-  type ReplyPublishAttemptItem,
 } from '../../api/reply-publishing.api';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
@@ -45,11 +37,6 @@ import {
 } from '../../constants/permissions';
 import { useAuth } from '../../contexts/auth-context';
 import { usePlatformAuth } from '../../contexts/platform-auth-context';
-
-interface SimpleOption {
-  id: string;
-  name: string;
-}
 
 const STATUS_BADGE_MAP: Record<
   PublishAttemptStatus,
@@ -92,21 +79,13 @@ export function PublishingHistoryPage() {
     tenantAuth.activeOrg?.membership.effectivePermissions,
   ]);
 
-  const [liveStatus, setLiveStatus] = useState<LivePublishingStatus | null>(
-    null,
-  );
-  const [items, setItems] = useState<ReplyPublishAttemptItem[]>([]);
-  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [loading, setLoading] = useState(true);
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
   const [toggleBusy, setToggleBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  const [organizations, setOrganizations] = useState<SimpleOption[]>([]);
-  const [locations, setLocations] = useState<SimpleOption[]>([]);
+  const organizations = platformAuth.businesses;
   const [organizationId, setOrganizationId] = useState('');
   const [locationId, setLocationId] = useState('');
   const [approvalSource, setApprovalSource] = useState<ApprovalSource | ''>('');
@@ -114,119 +93,37 @@ export function PublishingHistoryPage() {
 
   const activeTenantOrgId = tenantAuth.activeOrg?.organization.id ?? null;
 
-  const loadFilters = useCallback(async () => {
-    try {
-      if (isPlatformMode) {
-        const res = await platformApiService.listOrganizations({ limit: 100 });
-        setOrganizations(
-          res.items.map((o) => ({ id: o.id, name: o.name })),
-        );
-      } else if (activeTenantOrgId) {
-        const locs = await googleApi.listLocations(activeTenantOrgId);
-        setLocations(locs.map((l) => ({ id: l.id, name: l.name })));
-      }
-    } catch {
-      // ignore optional filter list errors
-    }
-  }, [isPlatformMode, activeTenantOrgId]);
-
-  useEffect(() => {
-    if (!isPlatformMode || !organizationId) {
-      return;
-    }
-    let cancelled = false;
-    platformApiService
-      .listBusinessLocations(organizationId)
-      .then((res) => {
-        if (!cancelled) {
-          setLocations(res.map((l) => ({ id: l.id, name: l.name })));
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setLocations([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [isPlatformMode, organizationId]);
-
-  const loadData = useCallback(async () => {
-    const swrKey = buildSwrKey('publishing-history', [
-      mode,
-      organizationId,
-      locationId,
-      approvalSource,
-      statusFilter,
+  const locations = useBusinessLocations(
+    isPlatformMode ? organizationId : activeTenantOrgId ?? '',
+    !isPlatformMode,
+  ).data ?? [];
+  const status = useAsyncQuery(
+    () => replyPublishingApi.getLiveStatus(mode),
+    [mode],
+    { live: true },
+  );
+  const history = useAsyncQuery(
+    () => replyPublishingApi.listHistory(mode, {
+      organizationId: organizationId || undefined,
+      locationId: locationId || undefined,
+      approvalSource: approvalSource || undefined,
+      status: statusFilter || undefined,
       page,
-    ]);
-    type CachedHistory = {
-      items: ReplyPublishAttemptItem[];
-      total: number;
-      totalPages: number;
-    };
-    const cached = readSwrCache<CachedHistory>(swrKey);
-    if (cached) {
-      setItems(cached.data.items);
-      setTotal(cached.data.total);
-      setTotalPages(cached.data.totalPages);
-      setLoading(false);
-      setError(null);
-    } else {
-      setLoading(true);
-      setError(null);
-    }
-    try {
-      const statusReq = replyPublishingApi.getLiveStatus(mode);
-      const historyReq =
-        cached && isSwrFresh(cached)
-          ? Promise.resolve(null)
-          : replyPublishingApi.listHistory(mode, {
-              organizationId: organizationId || undefined,
-              locationId: locationId || undefined,
-              approvalSource: approvalSource || undefined,
-              status: statusFilter || undefined,
-              page,
-              limit: 20,
-            });
-      const [statusRes, historyRes] = await Promise.all([statusReq, historyReq]);
-      setLiveStatus(statusRes);
-      if (historyRes) {
-        writeSwrCache(swrKey, {
-          items: historyRes.items,
-          total: historyRes.pagination.total,
-          totalPages: historyRes.pagination.totalPages,
-        });
-        setItems(historyRes.items);
-        setTotal(historyRes.pagination.total);
-        setTotalPages(historyRes.pagination.totalPages);
-      }
-    } catch (err) {
-      if (!cached) setError(extractApiError(err).message);
-    } finally {
-      setLoading(false);
-    }
-  }, [
-    mode,
-    organizationId,
-    locationId,
-    approvalSource,
-    statusFilter,
-    page,
-  ]);
-
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      void loadFilters();
-    }, 0);
-    return () => window.clearTimeout(t);
-  }, [loadFilters]);
-
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      void loadData();
-    }, 0);
-    return () => window.clearTimeout(t);
-  }, [loadData]);
+      limit: 20,
+    }),
+    [mode, organizationId, locationId, approvalSource, statusFilter, page],
+    { cacheKey: 'publishing-history' },
+  );
+  const liveStatus = status.data;
+  const items = history.data?.items ?? [];
+  const total = history.data?.pagination.total ?? 0;
+  const totalPages = history.data?.pagination.totalPages ?? 1;
+  const loading = history.loading;
+  const error = actionError ?? history.error ?? status.error;
+  const loadData = () => {
+    setError(null);
+    return Promise.all([status.reload(), history.reload()]);
+  };
 
   const handleToggleLivePublishing = async (nextEnabled: boolean) => {
     if (!isSuperAdmin || toggleBusy || !liveStatus) return;
@@ -251,7 +148,7 @@ export function PublishingHistoryPage() {
           ? 'Enabled by Super Admin from Publishing History'
           : 'Disabled by Super Admin from Publishing History',
       );
-      setLiveStatus(updated);
+      await status.reload();
       setFeedback(
         updated.effectiveEnabled
           ? 'Live Google reply publishing is now active.'
@@ -313,10 +210,10 @@ export function PublishingHistoryPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-xl font-semibold tracking-tight text-ink">
             Reply Publishing History
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-muted">
             Track human-approved and Auto-Pilot Google Business Profile reply
             publishing attempts, retries, and reconciliation states.
           </p>
@@ -325,9 +222,9 @@ export function PublishingHistoryPage() {
           variant="secondary"
           size="sm"
           onClick={() => void loadData()}
-          disabled={loading}
+          disabled={loading || history.refreshing}
         >
-          <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${loading || history.refreshing ? 'animate-spin' : ''}`} />
           Refresh
         </Button>
       </div>
@@ -344,13 +241,13 @@ export function PublishingHistoryPage() {
           <CardContent className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               {liveStatus.effectiveEnabled ? (
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-success-ink" />
               ) : (
-                <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+                <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-warning-ink" />
               )}
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-medium text-slate-900">
+                  <span className="text-sm font-medium text-ink">
                     Live GBP Reply Publishing Gate
                   </span>
                   <Badge
@@ -367,7 +264,7 @@ export function PublishingHistoryPage() {
                     Platform: {liveStatus.configEnabled ? 'ON' : 'OFF'}
                   </Badge>
                 </div>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted">
                   {liveStatus.reason ||
                     (liveStatus.effectiveEnabled
                       ? 'Both environment flag and platform configuration permit live publishing.'
@@ -412,7 +309,7 @@ export function PublishingHistoryPage() {
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-medium text-slate-900">
+          <CardTitle className="text-sm font-medium text-ink">
             Filters
           </CardTitle>
           <CardDescription>
@@ -428,10 +325,9 @@ export function PublishingHistoryPage() {
                   const nextOrgId = e.target.value;
                   setOrganizationId(nextOrgId);
                   setLocationId('');
-                  if (!nextOrgId) setLocations([]);
                   setPage(1);
                 }}
-                className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-slate-400 focus:outline-none"
+                className="h-9 rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-border-input focus:outline-none"
               >
                 <option value="">All Businesses</option>
                 {organizations.map((org) => (
@@ -448,7 +344,7 @@ export function PublishingHistoryPage() {
                 setLocationId(e.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-slate-400 focus:outline-none"
+              className="h-9 rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-border-input focus:outline-none"
             >
               <option value="">All Locations</option>
               {locations.map((loc) => (
@@ -464,7 +360,7 @@ export function PublishingHistoryPage() {
                 setApprovalSource(e.target.value as ApprovalSource | '');
                 setPage(1);
               }}
-              className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-slate-400 focus:outline-none"
+              className="h-9 rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-border-input focus:outline-none"
             >
               <option value="">All Sources</option>
               <option value="HUMAN">Human Approved</option>
@@ -477,7 +373,7 @@ export function PublishingHistoryPage() {
                 setStatusFilter(e.target.value as PublishAttemptStatus | '');
                 setPage(1);
               }}
-              className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-slate-400 focus:outline-none"
+              className="h-9 rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-border-input focus:outline-none"
             >
               <option value="">All Statuses</option>
               <option value="QUEUED">Queued</option>
@@ -505,18 +401,18 @@ export function PublishingHistoryPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <div>
-              <CardTitle className="text-sm font-medium text-slate-900">
+              <CardTitle className="text-sm font-medium text-ink">
                 Publish Attempts ({total})
               </CardTitle>
             </div>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-muted">
               Page {page} of {totalPages}
             </span>
           </CardHeader>
           <CardContent className="p-0">
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-sm">
-                <thead className="border-y border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+                <thead className="border-y border-border bg-surface-subtle text-xs font-medium text-muted">
                   <tr>
                     <th className="px-4 py-2.5">Review & Business</th>
                     <th className="px-4 py-2.5">Source</th>
@@ -527,7 +423,7 @@ export function PublishingHistoryPage() {
                     <th className="px-4 py-2.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200">
+                <tbody className="divide-y divide-border">
                   {items.map((item) => {
                     const badge = STATUS_BADGE_MAP[item.status] ?? {
                       label: item.status,
@@ -551,17 +447,17 @@ export function PublishingHistoryPage() {
                         item.status === 'FAILED');
 
                     return (
-                      <tr key={item.id} className="hover:bg-slate-50/70">
+                      <tr key={item.id} className="hover:bg-surface-subtle/70">
                         <td className="px-4 py-3 align-top">
-                          <div className="font-medium text-slate-900">
+                          <div className="font-medium text-ink">
                             {item.review?.reviewerName || 'Google Reviewer'} (
                             {item.review?.starRating ?? '-'}★)
                           </div>
-                          <div className="mt-0.5 text-xs text-slate-500">
+                          <div className="mt-0.5 text-xs text-muted">
                             {item.organization?.name || 'Business'} ·{' '}
                             {item.location?.name || 'Location'}
                           </div>
-                          <div className="mt-1 text-xs text-slate-400">
+                          <div className="mt-1 text-xs text-muted">
                             Rev {item.reviewRevision} · Draft v{item.draftVersion}
                           </div>
                         </td>
@@ -581,36 +477,36 @@ export function PublishingHistoryPage() {
                         <td className="px-4 py-3 align-top">
                           <Badge tone={badge.tone}>{badge.label}</Badge>
                           {item.lastErrorMessage && (
-                            <p className="mt-1 max-w-xs text-xs text-rose-600">
+                            <p className="mt-1 max-w-xs text-xs text-danger-ink">
                               {item.lastErrorMessage}
                             </p>
                           )}
                         </td>
-                        <td className="px-4 py-3 align-top text-xs text-slate-600">
+                        <td className="px-4 py-3 align-top text-xs text-ink-secondary">
                           <div>
                             {item.attemptCount} / {item.maxAttempts}
                           </div>
                           {item.publishedAt && (
-                            <div className="mt-0.5 text-emerald-700">
+                            <div className="mt-0.5 text-success-ink">
                               {new Date(item.publishedAt).toLocaleString()}
                             </div>
                           )}
                         </td>
                         <td className="px-4 py-3 align-top">
-                          <p className="line-clamp-2 max-w-xs text-xs text-slate-700">
+                          <p className="line-clamp-2 max-w-xs text-xs text-ink-secondary">
                             {item.replyTextSnapshot}
                           </p>
                         </td>
-                        <td className="px-4 py-3 align-top text-xs text-slate-600">
+                        <td className="px-4 py-3 align-top text-xs text-ink-secondary">
                           {actor ? (
                             <div>
-                              <div className="font-medium text-slate-800">
+                              <div className="font-medium text-ink">
                                 {actor.name}
                               </div>
-                              <div className="text-slate-400">{actor.email}</div>
+                              <div className="text-muted">{actor.email}</div>
                             </div>
                           ) : (
-                            <span className="text-slate-400">Automation</span>
+                            <span className="text-muted">Automation</span>
                           )}
                         </td>
                         <td className="px-4 py-3 align-top text-right">
@@ -657,7 +553,7 @@ export function PublishingHistoryPage() {
               </table>
             </div>
 
-            <div className="divide-y divide-slate-200 md:hidden">
+            <div className="divide-y divide-border md:hidden">
               {items.map((item) => {
                 const badge = STATUS_BADGE_MAP[item.status] ?? {
                   label: item.status,
@@ -682,18 +578,18 @@ export function PublishingHistoryPage() {
                   <div key={item.id} className="space-y-2.5 p-4">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="text-sm font-medium text-slate-900">
+                        <div className="text-sm font-medium text-ink">
                           {item.review?.reviewerName || 'Google Reviewer'} (
                           {item.review?.starRating ?? '-'}★)
                         </div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-muted">
                           {item.organization?.name || 'Business'} ·{' '}
                           {item.location?.name || 'Location'}
                         </div>
                       </div>
                       <Badge tone={badge.tone}>{badge.label}</Badge>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                       <Badge
                         tone={
                           item.approvalSource === 'AUTOMATION'
@@ -710,11 +606,11 @@ export function PublishingHistoryPage() {
                         Attempt {item.attemptCount}/{item.maxAttempts}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-700">
+                    <p className="text-xs text-ink-secondary">
                       {item.replyTextSnapshot}
                     </p>
                     {item.lastErrorMessage && (
-                      <div className="flex items-start gap-1.5 rounded bg-rose-50 p-2 text-xs text-rose-700">
+                      <div className="flex items-start gap-1.5 rounded bg-danger-bg p-2 text-xs text-danger-ink">
                         <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                         <span>{item.lastErrorMessage}</span>
                       </div>
@@ -759,7 +655,7 @@ export function PublishingHistoryPage() {
             </div>
 
             {totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3">
+              <div className="flex items-center justify-between border-t border-border px-4 py-3">
                 <Button
                   size="sm"
                   variant="secondary"
@@ -768,7 +664,7 @@ export function PublishingHistoryPage() {
                 >
                   Previous
                 </Button>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-muted">
                   Page {page} of {totalPages}
                 </span>
                 <Button

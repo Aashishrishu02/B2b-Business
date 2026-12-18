@@ -12,14 +12,13 @@ import {
 } from '../api/client';
 import { extractApiError } from '../api/errors';
 import { platformApiService } from '../api/platform.api';
-import { setAuthorizedCacheScope } from '../lib/query-cache';
 import type {
   PlatformAdminProfile,
   PlatformLocationPortfolioItem,
   PlatformOrganizationItem,
 } from '../types/api';
 import {
-  PlatformAuthContext,
+  PlatformAuthContext, PlatformSessionContext,
   type GbpAuthNotice,
   type PlatformAuthContextValue,
 } from './platform-auth-context';
@@ -78,7 +77,10 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
     setGbpAuthNotice(null);
   }, []);
 
+  const portfolioVersion = useRef(0);
   const clearState = useCallback(() => {
+    portfolioVersion.current++;
+    setLocationsLoading(false);
     locationsAbort.current?.abort();
     locationsRequest.current += 1;
     platformTokenStorage.clearTokens();
@@ -87,9 +89,9 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
     activeBusinessIdRef.current = null;
     activeLocationIdRef.current = null;
     setAdmin(null);
+    setGbpAuthNotice(null);
     setBusinesses([]);
     setActiveBusinessId(null);
-    setAuthorizedCacheScope('');
     setActiveBusinessLocations([]);
     setActiveLocationId(null);
   }, []);
@@ -101,6 +103,7 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
       locationsAbort.current = controller;
       const request = ++locationsRequest.current;
       if (!organizationId) {
+        setLocationsLoading(false);
         setActiveBusinessLocations([]);
         setActiveLocationId(null);
         writeStoredId(PLATFORM_ACTIVE_LOCATION_KEY, null);
@@ -115,11 +118,12 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
           limit: 100,
         }, controller.signal);
         if (request !== locationsRequest.current || activeBusinessIdRef.current !== organizationId) return;
-        setActiveBusinessLocations(res.items);
+        const authorized = res.items.filter((item) => item.organizationId === organizationId);
+        setActiveBusinessLocations(authorized);
         // null explicitly means All Locations; never resurrect a stored location hint.
         const currentLocId = activeLocationIdRef.current;
         if (currentLocId) {
-          const valid = res.items.some(
+          const valid = authorized.some(
             (loc) =>
               loc.id === currentLocId &&
               loc.organizationId === organizationId,
@@ -142,10 +146,12 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
   );
 
   const loadBusinesses = useCallback(async () => {
+    const version = ++portfolioVersion.current;
     const res = await platformApiService.listOrganizations({
       page: 1,
       limit: 100,
     });
+    if (version !== portfolioVersion.current) return;
     setBusinesses(res.items);
 
     const currentBizId =
@@ -190,14 +196,16 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
 
       setIsLoading(true);
       try {
-        const [profile, orgsRes] = await Promise.all([
-          platformApiService.getMe(),
-          platformApiService.listOrganizations({ page: 1, limit: 100 }),
-        ]);
+        const profile = await platformApiService.getMe();
         if (!active) return;
-        const permSig = [...(profile.effectivePermissions ?? [])].sort().join(',');
-        setAuthorizedCacheScope(`p:${profile.id}:${profile.role}:${permSig}`);
         setAdmin(profile);
+        if (profile.mustChangePassword) {
+          setBusinesses([]);
+          setActiveBusinessLocations([]);
+          return;
+        }
+        const orgsRes = await platformApiService.listOrganizations({ page: 1, limit: 100 });
+        if (!active) return;
         setBusinesses(orgsRes.items);
         const currentBizId =
           activeBusinessIdRef.current ?? readStoredId(PLATFORM_ACTIVE_BUSINESS_KEY);
@@ -242,9 +250,13 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
       try {
         const res = await platformApiService.login(payload);
         platformTokenStorage.setTokens(res.tokens);
-        setAuthorizedCacheScope(`p:${res.admin.id}:${res.admin.role}:${[...(res.admin.effectivePermissions ?? [])].sort().join(',')}`);
         setAdmin(res.admin);
-        await loadBusinesses();
+        if (res.admin.mustChangePassword) {
+          setBusinesses([]);
+          setActiveBusinessLocations([]);
+        } else {
+          await loadBusinesses();
+        }
       } catch (err) {
         const apiErr = extractApiError(err);
         setError(apiErr.message);
@@ -267,7 +279,6 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
         performance.measure('google-session-exchange', 'google-session-exchange-start', 'google-session-exchange-end');
         platformTokenStorage.setTokens(res.tokens);
         // The exchange already returns the verified session profile.
-        setAuthorizedCacheScope(`p:${res.admin.id}:${res.admin.role}:${[...(res.admin.effectivePermissions ?? [])].sort().join(',')}`);
         setAdmin(res.admin);
         setGbpAuthNotice(res.gbpAuthorization);
         // Portfolio loading must not hold the OAuth redirect or dashboard shell.
@@ -304,22 +315,22 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
   const selectBusiness = useCallback(
     (businessId: string | null, locationId?: string | null) => {
       const normalizedBiz = businessId && businesses.some((business) => business.id === businessId) ? businessId : null;
-      setActiveBusinessLocations([]);
+      const changed = activeBusinessIdRef.current !== normalizedBiz;
       const normalizedLoc =
         normalizedBiz && locationId ? locationId : null;
+      if (!changed && normalizedLoc === activeLocationIdRef.current) return;
       activeBusinessIdRef.current = normalizedBiz;
       activeLocationIdRef.current = normalizedLoc;
       setActiveBusinessId(normalizedBiz);
       writeStoredId(PLATFORM_ACTIVE_BUSINESS_KEY, normalizedBiz);
       setActiveLocationId(normalizedLoc);
       writeStoredId(PLATFORM_ACTIVE_LOCATION_KEY, normalizedLoc);
-      if (normalizedBiz) {
+      if (changed) setActiveBusinessLocations([]);
+      if (changed || (normalizedLoc && !activeBusinessLocations.some((loc) => loc.id === normalizedLoc))) {
         void loadLocationsForBusiness(normalizedBiz);
-      } else {
-        setActiveBusinessLocations([]);
       }
     },
-    [businesses, loadLocationsForBusiness],
+    [activeBusinessLocations, businesses, loadLocationsForBusiness],
   );
 
   const selectLocation = useCallback((locationId: string | null) => {
@@ -344,8 +355,12 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
 
   const refreshSession = useCallback(async () => {
     const profile = await platformApiService.getMe();
-    setAuthorizedCacheScope(`p:${profile.id}:${profile.role}:${[...(profile.effectivePermissions ?? [])].sort().join(',')}`);
     setAdmin(profile);
+    if (profile.mustChangePassword) {
+      setBusinesses([]);
+      setActiveBusinessLocations([]);
+      return;
+    }
     await loadBusinesses();
   }, [loadBusinesses]);
 
@@ -360,7 +375,8 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
     [activeBusinessLocations, activeLocationId],
   );
 
-  const value: PlatformAuthContextValue = {
+  const session = useMemo(() => ({ admin, isInitialized }), [admin, isInitialized]);
+  const value = useMemo<PlatformAuthContextValue>(() => ({
     admin,
     businesses,
     activeBusinessId,
@@ -382,11 +398,33 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
     refreshBusinesses,
     refreshBusinessLocations,
     refreshSession,
-  };
+  }), [
+    admin,
+    businesses,
+    activeBusinessId,
+    activeBusiness,
+    activeBusinessLocations,
+    activeLocationId,
+    activeLocation,
+    locationsLoading,
+    isInitialized,
+    isLoading,
+    error,
+    gbpAuthNotice,
+    clearGbpAuthNotice,
+    login,
+    completeGoogleLogin,
+    logout,
+    selectBusiness,
+    selectLocation,
+    refreshBusinesses,
+    refreshBusinessLocations,
+    refreshSession,
+  ]);
 
   return (
-    <PlatformAuthContext.Provider value={value}>
-      {children}
-    </PlatformAuthContext.Provider>
+    <PlatformSessionContext.Provider value={session}>
+      <PlatformAuthContext.Provider value={value}>{children}</PlatformAuthContext.Provider>
+    </PlatformSessionContext.Provider>
   );
 }

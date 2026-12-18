@@ -6,6 +6,7 @@ import {
   NotFoundException,
   Optional,
   ServiceUnavailableException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectQueue } from '@nestjs/bullmq';
@@ -102,13 +103,16 @@ export class PostsService {
     } else {
       const u = req.user;
       const c = req.organizationContext;
-      if (!u || !c || c.organizationId !== org) {
-        throw new BadRequestException('Workspace session required');
+      if (!u) {
+        throw new UnauthorizedException('Authentication is required');
+      }
+      if (!c || c.organizationId !== org) {
+        throw new ForbiddenException('You do not have access to this business workspace');
       }
       await this.permissions.assertTenantPermissions(u.id, org, c.role, [permission as PermissionKey]);
       const scope = await this.policy.resolveLocationAccessScope(c, u.id);
       if (!scope.unrestricted && !scope.allowedLocationIds?.includes(loc)) {
-        throw new BadRequestException('Location is not assigned to this user');
+        throw new ForbiddenException('Location is not assigned to this user');
       }
     }
     if (!(await this.db.location.findFirst({ where: { id: loc, organizationId: org } }))) {
@@ -210,6 +214,18 @@ export class PostsService {
     const row = await this.db.postAutoSettings.findUnique({ where: { id } });
     if (!row) return;
     if (!(await this.db.organization.findFirst({ where: { id: row.organizationId, status: 'ACTIVE' } }))) return;
+    if (this.emergencyStop) {
+      const emergency = await this.emergencyStop.getStatus();
+      if (!emergency.verified || emergency.active) {
+        await this.notificationEvent(
+          row.organizationId,
+          row.locationId,
+          'Recurring AI post generation paused by Emergency Stop',
+          'WARNING',
+        );
+        return;
+      }
+    }
     const d = row.data as Data;
     if (expected && (!d.enabled || d.mode === 'MANUAL' || d.nextGenerationAt !== expected)) return;
     const claim = await this.db.postAutoSettings.updateMany({

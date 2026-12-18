@@ -118,6 +118,23 @@ export class SyncTriggerDto {
   async?: boolean = false;
 }
 
+export class RetryFailedSyncDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  connectionId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  locationId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  jobId?: string;
+}
+
 export class ListLocationsQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

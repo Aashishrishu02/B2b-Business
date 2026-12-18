@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
@@ -42,8 +41,11 @@ import {
 } from '../subscriptions/dto/subscriptions.dto.js';
 import {
   CreatePlatformBusinessDto,
+  PlatformGoogleExchangeDto,
   PlatformLoginDto,
   PlatformRefreshDto,
+  PlatformRetryFailedSyncDto,
+  PlatformSyncGoogleDto,
   QueryBusinessAnalyticsDto,
   QueryBusinessLocationsDto,
   QueryBusinessMediaDto,
@@ -101,8 +103,8 @@ export class PlatformAdminController {
   @Post('auth/google/exchange')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Exchange single-use Super Admin Google OAuth code for session tokens' })
-  async exchangeGoogleCode(@Body('code') code: string) {
-    return this.platformAdminService.exchangeSuperAdminGoogleCode(code);
+  async exchangeGoogleCode(@Body() dto: PlatformGoogleExchangeDto) {
+    return this.platformAdminService.exchangeSuperAdminGoogleCode(dto.code);
   }
 
   @ApiBearerAuth()
@@ -142,12 +144,12 @@ export class PlatformAdminController {
   @ApiOperation({ summary: 'Trigger idempotent GBP FULL_SYNC across authorized active Google connections' })
   async syncGoogleConnections(
     @CurrentPlatformAdmin() admin: AuthenticatedPlatformAdmin,
-    @Body('connectionId') connectionId?: string,
+    @Body() dto: PlatformSyncGoogleDto,
   ) {
     return this.platformAdminService.syncPlatformGoogleConnections(
       admin.id,
       admin.role,
-      connectionId,
+      dto.connectionId,
     );
   }
 
@@ -160,13 +162,12 @@ export class PlatformAdminController {
   @ApiOperation({ summary: 'Retry only failed GBP sync scopes for partial or failed connections' })
   async retryFailedGoogleConnections(
     @CurrentPlatformAdmin() admin: AuthenticatedPlatformAdmin,
-    @Body('connectionId') connectionId?: string,
-    @Body('jobId') jobId?: string,
+    @Body() dto: PlatformRetryFailedSyncDto,
   ) {
     return this.platformAdminService.retryPlatformFailedSync(
       admin.id,
       admin.role,
-      { connectionId, jobId },
+      { connectionId: dto.connectionId, jobId: dto.jobId },
     );
   }
 
@@ -216,13 +217,14 @@ export class PlatformAdminController {
     summary: 'Change own Platform Admin password and clear temporary password requirement',
   })
   async changeOwnPassword(
-    @CurrentPlatformAdmin() _admin: AuthenticatedPlatformAdmin,
-    @Body() _dto: PlatformChangePasswordDto,
-    @Req() _req: RequestWithContext,
+    @CurrentPlatformAdmin() admin: AuthenticatedPlatformAdmin,
+    @Body() dto: PlatformChangePasswordDto,
+    @Req() req: RequestWithContext,
   ) {
-    throw new ForbiddenException(
-      'Self-service password changes are disabled. Contact your Super Admin to reset your password.',
-    );
+    return this.platformAdminService.changeOwnPassword(admin.id, dto, {
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
   }
 
   @ApiBearerAuth()

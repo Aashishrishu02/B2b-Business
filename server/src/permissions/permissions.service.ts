@@ -6,6 +6,8 @@ import {
   PERMISSION_TEMPLATES,
   PLATFORM_ONLY_PERMISSIONS,
   PLATFORM_ROLE_PRESETS,
+  TENANT_DISALLOWED_PERMISSIONS,
+  UNIMPLEMENTED_PERMISSIONS,
   resolveEffectivePermissionSet,
   type PermissionKey,
 } from '../common/constants/permissions.constants.js';
@@ -72,7 +74,7 @@ export class PermissionsService {
     const effectivePermissions = resolveEffectivePermissionSet(
       base,
       grants,
-      PLATFORM_ONLY_PERMISSIONS,
+      TENANT_DISALLOWED_PERMISSIONS,
     );
 
     return {
@@ -139,7 +141,11 @@ export class PermissionsService {
       }),
     ]);
 
-    const effectivePermissions = resolveEffectivePermissionSet(base, grants);
+    const effectivePermissions = resolveEffectivePermissionSet(
+      base,
+      grants,
+      UNIMPLEMENTED_PERMISSIONS,
+    );
 
     // Deny-by-default: only SUPER_ADMIN has unrestricted cross-business access.
     // All non-SUPER_ADMIN platform operators (PLATFORM_MANAGER, PLATFORM_ADMIN, SUPPORT)
@@ -238,7 +244,7 @@ export class PermissionsService {
       const effectivePermissions = resolveEffectivePermissionSet(
         base,
         orgGrants,
-        PLATFORM_ONLY_PERMISSIONS,
+        TENANT_DISALLOWED_PERMISSIONS,
       );
 
       return {

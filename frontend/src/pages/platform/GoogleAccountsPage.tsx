@@ -74,17 +74,18 @@ export function GoogleAccountsPage() {
     connections.some((c) => c.syncHealth === 'SYNCING') ||
     recentJobs.some((j) => j.status === 'QUEUED' || j.status === 'RUNNING');
 
+  const reloadConnections = query.reload;
   useEffect(() => {
     if (!isAnyJobActive) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) {
-        void query.reload();
+        void reloadConnections();
       }
     }, 4000);
     return () => {
       window.clearInterval(timer);
     };
-  }, [isAnyJobActive, query]);
+  }, [isAnyJobActive, reloadConnections]);
 
   const handleConnectNew = async () => {
     setConnecting(true);
@@ -291,7 +292,7 @@ export function GoogleAccountsPage() {
       ) : (
         <DataTable>
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#ECEEF1] bg-[#FAFBFC] text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">
+            <thead className="border-b border-border-subtle bg-surface-subtle text-[11px] font-medium uppercase tracking-wider text-muted">
               <tr>
                 <th className="px-4 py-3">Google Account</th>
                 <th className="px-4 py-3">Business Scope</th>
@@ -301,24 +302,24 @@ export function GoogleAccountsPage() {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ECEEF1]">
+            <tbody className="divide-y divide-border-subtle">
               {connections.map((conn) => (
-                <tr key={conn.id} className="hover:bg-[#FAFBFC]">
+                <tr key={conn.id} className="hover:bg-surface-subtle">
                   <td className="px-4 py-3">
-                    <p className="font-medium text-[#17181C]">
+                    <p className="font-medium text-ink">
                       {conn.googleEmail ?? conn.googleSubjectId}
                     </p>
                     {conn.lastError &&
                       (conn.syncHealth === 'FAILED' ||
                         conn.syncHealth === 'PERMISSION_REQUIRED' ||
                         conn.status === 'REAUTH_REQUIRED') && (
-                        <p className="mt-0.5 flex items-center gap-1 text-[11px] text-[#DC2626]">
+                        <p className="mt-0.5 flex items-center gap-1 text-[11px] text-danger-ink">
                           <AlertTriangle className="h-3 w-3 shrink-0" />
                           <span className="max-w-xs truncate">{conn.lastError}</span>
                         </p>
                       )}
                   </td>
-                  <td className="px-4 py-3 text-[#4B5563]">
+                  <td className="px-4 py-3 text-ink-secondary">
                     {conn.organization.name}
                   </td>
                   <td className="px-4 py-3">
@@ -331,10 +332,10 @@ export function GoogleAccountsPage() {
                       {conn.syncHealthLabel ?? conn.status}
                     </Badge>
                   </td>
-                  <td className="px-4 py-3 tabular-nums text-[#17181C]">
+                  <td className="px-4 py-3 tabular-nums text-ink">
                     {conn.accountsCount}
                   </td>
-                  <td className="px-4 py-3 text-[#6B7280]">
+                  <td className="px-4 py-3 text-muted">
                     {conn.lastSyncedAt
                       ? new Date(conn.lastSyncedAt).toLocaleString()
                       : 'Not synced yet'}
@@ -394,7 +395,7 @@ export function GoogleAccountsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="divide-y divide-[#ECEEF1]">
+            <div className="divide-y divide-border-subtle">
               {recentJobs.slice(0, 10).map((job) => {
                 const isSupersededFailure =
                   job.status === 'FAILED' && Boolean(job.superseded);
@@ -406,13 +407,13 @@ export function GoogleAccountsPage() {
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-2">
                         {job.status === 'COMPLETED' ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-success-ink" />
                         ) : isSupersededFailure ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-[#6B7280]" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-muted" />
                         ) : (
-                          <RefreshCw className="h-3.5 w-3.5 text-[#6B7280]" />
+                          <RefreshCw className="h-3.5 w-3.5 text-muted" />
                         )}
-                        <span className="font-medium text-[#17181C]">
+                        <span className="font-medium text-ink">
                           {job.jobType}
                         </span>
                         <Badge
@@ -437,7 +438,7 @@ export function GoogleAccountsPage() {
                         )}
                       </div>
                       {job.metadata?.scopeSummary?.succeededScopes?.length ? (
-                        <p className="text-[11px] text-[#059669]">
+                        <p className="text-[11px] text-success-ink">
                           Synced: {job.metadata.scopeSummary.succeededScopes.join(', ')}
                         </p>
                       ) : null}
@@ -445,10 +446,10 @@ export function GoogleAccountsPage() {
                         <p
                           className={`text-[11px] ${
                             isSupersededFailure
-                              ? 'text-[#6B7280]'
+                              ? 'text-muted'
                               : job.metadata?.retryScheduled
-                                ? 'text-[#B45309]'
-                                : 'text-[#DC2626]'
+                                ? 'text-warning-ink'
+                                : 'text-danger-ink'
                           }`}
                         >
                           {job.errorMessage}
@@ -470,7 +471,7 @@ export function GoogleAccountsPage() {
                             Retry Failed
                           </Button>
                         )}
-                      <span className="text-[11px] text-[#6B7280] tabular-nums">
+                      <span className="text-[11px] text-muted tabular-nums">
                         {new Date(job.createdAt).toLocaleString()}
                       </span>
                     </div>

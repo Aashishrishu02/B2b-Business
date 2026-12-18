@@ -165,31 +165,31 @@ export function PermissionBuilderMatrix({
     return (
       <div
         key={mod.module}
-        className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-3.5"
+        className="flex flex-col justify-between rounded-xl border border-border bg-surface p-3.5"
       >
         <div>
-          <div className="flex items-start justify-between gap-2 border-b border-[#F1EFE9] pb-2.5">
+          <div className="flex items-start justify-between gap-2 border-b border-border-subtle pb-2.5">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
-                <h4 className="text-xs font-semibold text-[#17181C]">
+                <h4 className="text-xs font-semibold text-ink">
                   {mod.label}
                 </h4>
                 {mod.implemented ? (
-                  <span className="rounded bg-[#ECFDF5] px-1.5 py-0.5 text-[10px] font-medium text-[#047857]">
+                  <span className="rounded bg-success-bg px-1.5 py-0.5 text-[10px] font-medium text-success-ink">
                     Active module
                   </span>
                 ) : (
-                  <span className="rounded bg-[#F3F4F6] px-1.5 py-0.5 text-[10px] font-medium text-[#6B7280]">
+                  <span className="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] font-medium text-muted">
                     Planned module
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 text-[11px] text-[#6B7280]">
+              <p className="mt-0.5 text-[11px] text-muted">
                 {mod.description}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <span className="text-[11px] font-medium text-[#6B7280]">
+              <span className="text-[11px] font-medium text-muted">
                 {selectedInModule}/{mod.actions.length}
               </span>
               {selectableKeys.length > 0 && (
@@ -199,7 +199,7 @@ export function PermissionBuilderMatrix({
                   onClick={() =>
                     toggleModule(mod.actions.map((a) => a.key))
                   }
-                  className="rounded border border-[#DEDAD2] px-2 py-0.5 text-[11px] font-medium text-[#374151] hover:bg-[#F7F8FA] disabled:opacity-50"
+                  className="rounded border border-border-input px-2 py-0.5 text-[11px] font-medium text-ink-secondary hover:bg-canvas disabled:opacity-50"
                 >
                   {allModSelected ? 'Clear' : 'All'}
                 </button>
@@ -228,15 +228,15 @@ export function PermissionBuilderMatrix({
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition-colors',
                     !allowed || disabled
-                      ? 'cursor-not-allowed border-[#ECEEF1] bg-[#F9F8F5] text-[#9CA3AF]'
+                      ? 'cursor-not-allowed border-border-subtle bg-surface-subtle text-muted-light'
                       : checked
-                        ? 'cursor-pointer border-[#5E6AD2]/45 bg-[#EEF0FF] font-medium text-[#5E6AD2]'
-                        : 'cursor-pointer border-[#E5E7EB] bg-white text-[#374151] hover:bg-[#F7F8FA]',
+                        ? 'cursor-pointer border-primary/45 bg-primary-tint font-medium text-primary-ink'
+                        : 'cursor-pointer border-border bg-surface text-ink-secondary hover:bg-canvas',
                   )}
                 >
                   <input
                     type="checkbox"
-                    className="h-3.5 w-3.5 accent-[#5E6AD2]"
+                    className="h-3.5 w-3.5 accent-primary"
                     checked={checked}
                     disabled={disabled || !allowed}
                     onChange={() => toggleKey(act.key)}
@@ -284,12 +284,12 @@ export function PermissionBuilderMatrix({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-3">
+      <div className="rounded-xl border border-border bg-surface-subtle p-3">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-xs font-semibold text-[#17181C]">
+          <span className="text-xs font-semibold text-ink">
             Module 7 &amp; Operations Capability Summary
           </span>
-          <span className="text-[11px] text-[#6B7280]">
+          <span className="text-[11px] text-muted">
             Super Admin-only controls cannot be delegated
           </span>
         </div>
@@ -299,9 +299,9 @@ export function PermissionBuilderMatrix({
             return (
               <div
                 key={sec.title}
-                className="flex items-center justify-between rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs"
+                className="flex items-center justify-between rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs"
               >
-                <span className="font-medium text-[#374151]">{sec.title}</span>
+                <span className="font-medium text-ink-secondary">{sec.title}</span>
                 <Badge tone={activeCount > 0 ? 'primary' : 'neutral'}>
                   {activeCount}/{sec.keys.length}
                 </Badge>
@@ -313,13 +313,13 @@ export function PermissionBuilderMatrix({
 
       {/* Reusable Permission Templates */}
       {visibleTemplates.length > 0 && onSelectTemplate && (
-        <div className="space-y-2 rounded-xl border border-[#E5E7EB] bg-white p-3">
+        <div className="space-y-2 rounded-xl border border-border bg-surface p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#17181C]">
-              <Sparkles className="h-3.5 w-3.5 text-[#5E6AD2]" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+              <Sparkles className="h-3.5 w-3.5 text-primary-ink" />
               Permission Presets & Templates
             </span>
-            <span className="text-[11px] text-[#6B7280]">
+            <span className="text-[11px] text-muted">
               Populates editable module selections bounded by your own authority
             </span>
           </div>
@@ -336,8 +336,8 @@ export function PermissionBuilderMatrix({
                   className={cn(
                     'rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors',
                     isSelected
-                      ? 'border-[#5E6AD2] bg-[#5E6AD2] text-white'
-                      : 'border-[#DEDAD2] bg-[#FAFBFC] text-[#374151] hover:border-[#5E6AD2]/40 hover:bg-[#EEF0FF]',
+                      ? 'border-primary bg-primary text-white'
+                      : 'border-border-input bg-surface-subtle text-ink-secondary hover:border-primary/40 hover:bg-primary-tint',
                     disabled && 'cursor-not-allowed opacity-60',
                   )}
                 >
@@ -350,10 +350,10 @@ export function PermissionBuilderMatrix({
       )}
 
       {/* Toolbar + Summary */}
-      <div className="flex flex-col gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-surface-subtle p-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-[#17181C]">
+            <span className="text-xs font-semibold text-ink">
               Custom Permission Matrix
             </span>
             <Badge tone="info">
@@ -366,7 +366,7 @@ export function PermissionBuilderMatrix({
               <Badge tone="warning">-{removedFromPreset} removed</Badge>
             )}
           </div>
-          <p className="text-[11px] text-[#6B7280]">
+          <p className="text-[11px] text-muted">
             Role presets populate baseline access. Individual selections override
             any module action before saving.
           </p>
@@ -408,7 +408,7 @@ export function PermissionBuilderMatrix({
 
       {/* Currently Implemented Modules */}
       <div className="space-y-2">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5E6AD2]">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-primary-ink">
           Enforced Active Modules ({implementedModules.length})
         </p>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -419,7 +419,7 @@ export function PermissionBuilderMatrix({
       {/* Planned Future Modules */}
       {plannedModules.length > 0 && (
         <div className="space-y-2 pt-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
             Planned Future Modules ({plannedModules.length}) — Stored Now,
             Enforced Upon Rollout
           </p>

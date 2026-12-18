@@ -1,3 +1,4 @@
+import { useDebouncedSearch } from '../../hooks/useDebouncedSearch';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -41,7 +42,6 @@ import {
   type ManagedAccountKind,
   type ManagedUserDetail,
   type ManagedUserSummary,
-  type PermissionCatalogResponse,
 } from '../../types/api';
 
 const BUSINESS_ROLE_OPTIONS: Array<{
@@ -148,9 +148,15 @@ export function PlatformUserManagementPage() {
   const [createBaseline, setCreateBaseline] = useState('');
 
   // Directory State
-  const [catalog, setCatalog] = useState<PermissionCatalogResponse | null>(null);
+  const catalogQuery = useAsyncQuery(
+    () => platformApiService.getPermissionCatalog(),
+    [],
+    { cacheKey: 'platform-permission-catalog' },
+  );
+  const catalog = catalogQuery.data;
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const appliedSearch = useDebouncedSearch(search);
   const [accountKindFilter, setAccountKindFilter] = useState<
     'ALL' | ManagedAccountKind
   >('ALL');
@@ -205,30 +211,21 @@ export function PlatformUserManagementPage() {
   const [showResetTempPass, setShowResetTempPass] = useState(false);
   const [securitySaving, setSecuritySaving] = useState(false);
 
-  const {
-    data: directoryData,
-    loading,
-    error,
-    reload: loadDirectory,
-  } = useAsyncQuery(async () => {
-    const [catRes, usersRes] = await Promise.all([
-      catalog
-        ? Promise.resolve(catalog)
-        : platformApiService.getPermissionCatalog(),
-      platformApiService.listManagedUsers({
-        page,
-        limit: 15,
-        search: search.trim() || undefined,
-        accountKind: accountKindFilter,
-        status: statusFilter,
-        organizationId: businessFilter || undefined,
-      }),
-    ]);
-    if (!catalog) {
-      setCatalog(catRes);
-    }
-    return usersRes;
-  }, [accountKindFilter, businessFilter, page, search, statusFilter], { cacheKey: 'platform-users-directory' });
+  const directory = useAsyncQuery(
+    () => platformApiService.listManagedUsers({
+      page,
+      limit: 15,
+      search: appliedSearch || undefined,
+      accountKind: accountKindFilter,
+      status: statusFilter,
+      organizationId: businessFilter || undefined,
+    }),
+    [accountKindFilter, businessFilter, page, appliedSearch, statusFilter],
+    { cacheKey: 'platform-users-directory' },
+  );
+  const { data: directoryData, reload: loadDirectory } = directory;
+  const loading = directory.loading || catalogQuery.loading;
+  const error = directory.error ?? catalogQuery.error;
 
   const users = directoryData?.items ?? [];
   const totalUsers = directoryData?.meta?.total ?? users.length;
@@ -560,13 +557,13 @@ export function PlatformUserManagementPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5E6AD2]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-primary-ink">
             Settings · User & Access Management
           </p>
-          <h1 className="mt-0.5 text-xl font-semibold text-[#17181C] sm:text-2xl">
+          <h1 className="mt-0.5 text-xl font-semibold text-ink sm:text-2xl">
             Users, Roles & Custom Permissions
           </h1>
-          <p className="mt-1 text-sm text-[#6B7280]">
+          <p className="mt-1 text-sm text-muted">
             Provision accounts with temporary passwords, assign one or multiple
             businesses, and tailor granular permissions across 14 modules.
           </p>
@@ -607,14 +604,14 @@ export function PlatformUserManagementPage() {
       )}
 
       {/* Internal Workspace Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#E5E7EB] pb-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border pb-2">
         <button
           type="button"
           onClick={() => setActiveTab('users')}
           className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
             activeTab === 'users'
-              ? 'bg-[#5E6AD2] text-white'
-              : 'border border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F5F6F8]'
+              ? 'bg-primary text-white'
+              : 'border border-border bg-surface text-ink-secondary hover:bg-surface-subtle'
           }`}
         >
           Users ({totalUsers})
@@ -625,8 +622,8 @@ export function PlatformUserManagementPage() {
             onClick={() => setActiveTab('roles')}
             className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'roles'
-                ? 'bg-[#5E6AD2] text-white'
-                : 'border border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F5F6F8]'
+                ? 'bg-primary text-white'
+                : 'border border-border bg-surface text-ink-secondary hover:bg-surface-subtle'
             }`}
           >
             Roles and Permissions
@@ -639,15 +636,15 @@ export function PlatformUserManagementPage() {
           <div className="grid gap-4 lg:grid-cols-12">
             <Card className="p-4 lg:col-span-4 space-y-3">
               <div>
-                <h2 className="text-sm font-semibold text-[#17181C]">
+                <h2 className="text-sm font-semibold text-ink">
                   System & Business Roles
                 </h2>
-                <p className="text-xs text-[#6B7280]">
+                <p className="text-xs text-muted">
                   Select a role to inspect its default module and action permissions.
                 </p>
               </div>
               <div className="space-y-1.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
                   Platform Roles
                 </p>
                 {Object.entries(catalog.presets.platform).map(([roleKey, keys]) => {
@@ -664,8 +661,8 @@ export function PlatformUserManagementPage() {
                       }}
                       className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
                         selected
-                          ? 'border-[#5E6AD2] bg-[#EEF0FF] text-[#3E48A8]'
-                          : 'border-[#ECEEF1] bg-white text-[#17181C] hover:bg-[#F7F8FA]'
+                          ? 'border-primary bg-primary-tint text-primary-ink'
+                          : 'border-border-subtle bg-surface text-ink hover:bg-canvas'
                       }`}
                     >
                       <span className="font-medium">{roleKey.replaceAll('_', ' ')}</span>
@@ -675,7 +672,7 @@ export function PlatformUserManagementPage() {
                 })}
               </div>
               <div className="space-y-1.5 pt-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
                   Business Roles
                 </p>
                 {Object.entries(catalog.presets.business).map(([roleKey, keys]) => {
@@ -692,8 +689,8 @@ export function PlatformUserManagementPage() {
                       }}
                       className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
                         selected
-                          ? 'border-[#5E6AD2] bg-[#EEF0FF] text-[#3E48A8]'
-                          : 'border-[#ECEEF1] bg-white text-[#17181C] hover:bg-[#F7F8FA]'
+                          ? 'border-primary bg-primary-tint text-primary-ink'
+                          : 'border-border-subtle bg-surface text-ink hover:bg-canvas'
                       }`}
                     >
                       <span className="font-medium">{roleKey.replaceAll('_', ' ')}</span>
@@ -705,14 +702,14 @@ export function PlatformUserManagementPage() {
             </Card>
 
             <Card className="p-4 lg:col-span-8 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ECEEF1] pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-3">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#17181C]">
+                  <h2 className="text-sm font-semibold text-ink">
                     {roleUserId
                       ? `Editing Permissions: ${users.find((u) => u.id === roleUserId)?.name ?? 'User'}`
                       : `Role Blueprint: ${selectedRolePreset.role.replaceAll('_', ' ')}`}
                   </h2>
-                  <p className="text-xs text-[#6B7280]">
+                  <p className="text-xs text-muted">
                     {roleUserId
                       ? 'Toggle module or action permissions and save to apply immediately.'
                       : 'Select a user below to customize and save individual permissions.'}
@@ -736,7 +733,7 @@ export function PlatformUserManagementPage() {
                           setBanner({ tone: 'error', text: extractApiError(err).message });
                         }
                       }}
-                      className="h-8 rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs text-[#17181C]"
+                      className="h-8 rounded-lg border border-border-input bg-surface px-2.5 text-xs text-ink"
                     >
                       <option value="">Inspecting Role Preset (Select user to edit...)</option>
                       {users.map((u) => (
@@ -811,28 +808,28 @@ export function PlatformUserManagementPage() {
       {/* Summary Strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Card className="p-4">
-          <p className="text-xs font-medium text-[#6B7280]">Total Accounts</p>
-          <p className="mt-1 text-2xl font-semibold text-[#17181C]">
+          <p className="text-xs font-medium text-muted">Total Accounts</p>
+          <p className="mt-1 text-2xl font-semibold text-ink">
             {totalUsers}
           </p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs font-medium text-[#6B7280]">Active on Page</p>
-          <p className="mt-1 text-2xl font-semibold text-[#5E6AD2]">
+          <p className="text-xs font-medium text-muted">Active on Page</p>
+          <p className="mt-1 text-2xl font-semibold text-primary-ink">
             {activeCount}
           </p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs font-medium text-[#6B7280]">
+          <p className="text-xs font-medium text-muted">
             Pending Password Set
           </p>
-          <p className="mt-1 text-2xl font-semibold text-[#B45309]">
+          <p className="mt-1 text-2xl font-semibold text-warning-ink">
             {pendingPasswordCount}
           </p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs font-medium text-[#6B7280]">Suspended</p>
-          <p className="mt-1 text-2xl font-semibold text-[#DC2626]">
+          <p className="text-xs font-medium text-muted">Suspended</p>
+          <p className="mt-1 text-2xl font-semibold text-danger-ink">
             {suspendedCount}
           </p>
         </Card>
@@ -842,7 +839,7 @@ export function PlatformUserManagementPage() {
       <Card className="p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="relative">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8B919D]" />
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-muted-light" />
             <input
               type="search"
               placeholder="Search name or email..."
@@ -851,7 +848,7 @@ export function PlatformUserManagementPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="h-9 w-full rounded-lg border border-[#DEDAD2] bg-white pr-3 pl-9 text-sm text-[#17181C] placeholder:text-[#9CA3AF] focus:border-[#5E6AD2] focus:outline-none"
+              className="h-9 w-full rounded-lg border border-border-input bg-surface pr-3 pl-9 text-sm text-ink placeholder:text-muted-light focus:border-primary focus:outline-none"
             />
           </div>
 
@@ -864,7 +861,7 @@ export function PlatformUserManagementPage() {
               );
               setPage(1);
             }}
-            className="h-9 rounded-lg border border-[#DEDAD2] bg-white px-3 text-sm text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+            className="h-9 rounded-lg border border-border-input bg-surface px-3 text-sm text-ink focus:border-primary focus:outline-none"
           >
             <option value="ALL">All Account Types</option>
             <option value="BUSINESS_USER">Business Users</option>
@@ -886,7 +883,7 @@ export function PlatformUserManagementPage() {
               );
               setPage(1);
             }}
-            className="h-9 rounded-lg border border-[#DEDAD2] bg-white px-3 text-sm text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+            className="h-9 rounded-lg border border-border-input bg-surface px-3 text-sm text-ink focus:border-primary focus:outline-none"
           >
             <option value="ALL">All Statuses</option>
             <option value="ACTIVE">Active</option>
@@ -901,7 +898,7 @@ export function PlatformUserManagementPage() {
               setBusinessFilter(e.target.value);
               setPage(1);
             }}
-            className="h-9 rounded-lg border border-[#DEDAD2] bg-white px-3 text-sm text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+            className="h-9 rounded-lg border border-border-input bg-surface px-3 text-sm text-ink focus:border-primary focus:outline-none"
           >
             <option value="">All Assigned Businesses</option>
             {businesses.map((biz) => (
@@ -919,7 +916,7 @@ export function PlatformUserManagementPage() {
 
       {/* Users Directory */}
       {loading ? (
-        <div role="status" aria-label="Loading managed users and permission grants" className="space-y-3 rounded-xl border border-[#E5E7EB] bg-white p-4">{Array.from({ length: 5 }, (_, i) => <div key={i} className="h-12 animate-pulse rounded-lg bg-[#F1EFE9]" />)}</div>
+        <div role="status" aria-label="Loading managed users and permission grants" className="space-y-3 rounded-xl border border-border bg-surface p-4">{Array.from({ length: 5 }, (_, i) => <div key={i} className="h-12 animate-pulse rounded-lg bg-surface-muted" />)}</div>
       ) : error ? (
         <Alert tone="error">{error}</Alert>
       ) : users.length === 0 ? (
@@ -944,7 +941,7 @@ export function PlatformUserManagementPage() {
           <Card className="hidden overflow-hidden p-0 lg:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-[#ECEEF1] bg-[#FAFBFC] text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                <thead className="border-b border-border-subtle bg-surface-subtle text-[11px] font-semibold uppercase tracking-wider text-muted">
                   <tr>
                     <th className="px-4 py-3">User</th>
                     <th className="px-4 py-3">Role & Scope</th>
@@ -955,7 +952,7 @@ export function PlatformUserManagementPage() {
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ECEEF1]">
+                <tbody className="divide-y divide-border-subtle">
                   {users.map((row) => {
                     const isSelf = row.id === admin?.id;
                     const allowMutate =
@@ -965,13 +962,13 @@ export function PlatformUserManagementPage() {
                     return (
                       <tr
                         key={`${row.accountKind}-${row.id}`}
-                        className="hover:bg-[#FAFBFC]/70"
+                        className="hover:bg-surface-subtle/70"
                       >
                         <td className="px-4 py-3">
-                          <div className="font-medium text-[#17181C]">
+                          <div className="font-medium text-ink">
                             {row.name}
                           </div>
-                          <div className="text-xs text-[#6B7280]">
+                          <div className="text-xs text-muted">
                             {row.email}
                           </div>
                         </td>
@@ -986,21 +983,21 @@ export function PlatformUserManagementPage() {
                             >
                               {row.role}
                             </Badge>
-                            <span className="text-[11px] text-[#6B7280]">
+                            <span className="text-[11px] text-muted">
                               {row.effectivePermissionsCount} perms
                             </span>
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-1.5 text-xs text-[#17181C]">
-                            <Building2 className="h-3.5 w-3.5 text-[#6B7280]" />
+                          <div className="flex items-center gap-1.5 text-xs text-ink">
+                            <Building2 className="h-3.5 w-3.5 text-muted" />
                             <span>
                               {row.assignedBusinessesCount} business
                               {row.assignedBusinessesCount === 1 ? '' : 'es'}
                             </span>
                           </div>
                           {row.assignedBusinesses.length > 0 && (
-                            <p className="mt-0.5 max-w-[200px] truncate text-[11px] text-[#6B7280]">
+                            <p className="mt-0.5 max-w-[200px] truncate text-[11px] text-muted">
                               {row.assignedBusinesses
                                 .map((b) => `${b.name} (${b.locationAccessMode === 'SELECTED_LOCATIONS' ? `${b.assignedLocationsCount ?? 0} locations` : 'all locations'})`)
                                 .join(', ')}
@@ -1017,10 +1014,10 @@ export function PlatformUserManagementPage() {
                             )}
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-xs text-[#6B7280]">
+                        <td className="px-4 py-3 text-xs text-muted">
                           {formatDateTime(row.lastLoginAt)}
                         </td>
-                        <td className="px-4 py-3 text-xs text-[#6B7280]">
+                        <td className="px-4 py-3 text-xs text-muted">
                           {formatShortDate(row.createdAt)}
                           {row.updatedAt && <div>Updated {formatDateTime(row.updatedAt)}</div>}
                         </td>
@@ -1048,9 +1045,9 @@ export function PlatformUserManagementPage() {
                                 }
                               >
                                 {row.status === 'ACTIVE' ? (
-                                  <UserX className="h-3.5 w-3.5 text-[#DC2626]" />
+                                  <UserX className="h-3.5 w-3.5 text-danger-ink" />
                                 ) : (
-                                  <UserCheck className="h-3.5 w-3.5 text-[#5E6AD2]" />
+                                  <UserCheck className="h-3.5 w-3.5 text-primary-ink" />
                                 )}
                               </Button>
                             )}
@@ -1079,10 +1076,10 @@ export function PlatformUserManagementPage() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-[#17181C]">
+                      <p className="truncate font-semibold text-ink">
                         {row.name}
                       </p>
-                      <p className="truncate text-xs text-[#6B7280]">
+                      <p className="truncate text-xs text-muted">
                         {row.email}
                       </p>
                     </div>
@@ -1112,7 +1109,7 @@ export function PlatformUserManagementPage() {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#ECEEF1] pt-2.5 text-xs text-[#6B7280]">
+                  <div className="flex items-center justify-between border-t border-border-subtle pt-2.5 text-xs text-muted">
                     <span>Last login: {formatDateTime(row.lastLoginAt)}</span>
                     <div className="flex items-center gap-1.5">
                       <Button
@@ -1141,7 +1138,7 @@ export function PlatformUserManagementPage() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between text-xs text-[#6B7280]">
+            <div className="flex items-center justify-between text-xs text-muted">
               <span>
                 Page {page} of {totalPages} ({totalUsers} total)
               </span>
@@ -1206,7 +1203,7 @@ export function PlatformUserManagementPage() {
             <div>
               <label
                 htmlFor="create-temp-password"
-                className="mb-1.5 block text-xs font-medium text-[#374151]"
+                className="mb-1.5 block text-xs font-medium text-ink-secondary"
               >
                 Assigned password
               </label>
@@ -1219,12 +1216,12 @@ export function PlatformUserManagementPage() {
                     onChange={(e) => setCreateTempPass(e.target.value)}
                     minLength={10}
                     required
-                    className="h-9 w-full rounded-lg border border-[#DEDAD2] bg-white pr-9 pl-3 font-mono text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+                    className="h-9 w-full rounded-lg border border-border-input bg-surface pr-9 pl-3 font-mono text-xs text-ink focus:border-primary focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowCreateTempPass((s) => !s)}
-                    className="absolute top-2.5 right-2.5 text-[#6B7280] hover:text-[#17181C]"
+                    className="absolute top-2.5 right-2.5 text-muted hover:text-ink"
                     aria-label="Toggle password visibility"
                   >
                     {showCreateTempPass ? (
@@ -1247,7 +1244,7 @@ export function PlatformUserManagementPage() {
                   Generate
                 </Button>
               </div>
-              <p className="mt-1 text-[11px] text-[#6B7280]">
+              <p className="mt-1 text-[11px] text-muted">
                 Copy now if needed — passwords are hashed and never shown again
                 after save. Remains valid until reset by Super Admin.
               </p>
@@ -1256,7 +1253,7 @@ export function PlatformUserManagementPage() {
             <div className="space-y-3">
               {isSuperAdmin && (
                 <div>
-                  <span className="mb-1.5 block text-xs font-medium text-[#374151]">
+                  <span className="mb-1.5 block text-xs font-medium text-ink-secondary">
                     Portal Scope
                   </span>
                   <div className="grid grid-cols-2 gap-2">
@@ -1273,8 +1270,8 @@ export function PlatformUserManagementPage() {
                         className={cn(
                           'h-9 rounded-lg border px-3 text-xs font-medium transition-colors',
                           createKind === kindVal
-                            ? 'border-[#5E6AD2] bg-[#EEF0FF] text-[#5E6AD2]'
-                            : 'border-[#DEDAD2] bg-white text-[#4B5563] hover:bg-[#F7F8FA]',
+                            ? 'border-primary bg-primary-tint text-primary-ink'
+                            : 'border-border-input bg-surface text-ink-secondary hover:bg-canvas',
                         )}
                       >
                         {label}
@@ -1287,12 +1284,12 @@ export function PlatformUserManagementPage() {
               <div>
                 <label
                   htmlFor="create-role-preset"
-                  className="mb-1.5 block text-xs font-medium text-[#374151]"
+                  className="mb-1.5 block text-xs font-medium text-ink-secondary"
                 >
                   Role Preset
                 </label>
                 {createKind === 'PLATFORM_MANAGER' ? (
-                  <div className="rounded-lg border border-[#DEDAD2] bg-[#FAFBFC] px-3 py-2 text-xs font-medium text-[#17181C]">
+                  <div className="rounded-lg border border-border-input bg-surface-subtle px-3 py-2 text-xs font-medium text-ink">
                     PLATFORM_MANAGER (Scoped Operator)
                   </div>
                 ) : (
@@ -1300,7 +1297,7 @@ export function PlatformUserManagementPage() {
                     id="create-role-preset"
                     value={createRole}
                     onChange={(e) => handleCreateRoleChange(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-[#DEDAD2] bg-white px-3 text-sm text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+                    className="h-9 w-full rounded-lg border border-border-input bg-surface px-3 text-sm text-ink focus:border-primary focus:outline-none"
                   >
                     {BUSINESS_ROLE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -1331,8 +1328,8 @@ export function PlatformUserManagementPage() {
           )}
 
           {/* Footer Summary */}
-          <div className="flex flex-col gap-3 border-t border-[#ECEEF1] pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-xs text-[#6B7280]">
+          <div className="flex flex-col gap-3 border-t border-border-subtle pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-xs text-muted">
               Ready to provision <strong>{createEmail || 'new user'}</strong> as{' '}
               <strong>{createRole}</strong> across{' '}
               <strong>{createBusinessIds.length}</strong> business(es) with{' '}
@@ -1380,7 +1377,7 @@ export function PlatformUserManagementPage() {
             {detailError && <Alert tone="error">{detailError}</Alert>}
 
             {/* Sub-tabs */}
-            <div className="flex flex-wrap gap-1 border-b border-[#ECEEF1] pb-2">
+            <div className="flex flex-wrap gap-1 border-b border-border-subtle pb-2">
               {(
                 [
                   ['access', 'Access & Permissions', Shield],
@@ -1396,8 +1393,8 @@ export function PlatformUserManagementPage() {
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
                     detailTab === tabKey
-                      ? 'bg-[#5E6AD2] text-white'
-                      : 'text-[#4B5563] hover:bg-[#F3F1EC]',
+                      ? 'bg-primary text-white'
+                      : 'text-ink-secondary hover:bg-surface-muted',
                   )}
                 >
                   <TabIcon className="h-3.5 w-3.5" />
@@ -1429,12 +1426,12 @@ export function PlatformUserManagementPage() {
                         <div>
                           <label
                             htmlFor="edit-user-role"
-                            className="mb-1.5 block text-xs font-medium text-[#374151]"
+                            className="mb-1.5 block text-xs font-medium text-ink-secondary"
                           >
                             Role Preset
                           </label>
                           {activeDetail.accountKind === 'PLATFORM_MANAGER' ? (
-                            <div className="flex h-9 items-center rounded-lg border border-[#DEDAD2] bg-[#FAFBFC] px-3 text-xs font-medium text-[#17181C]">
+                            <div className="flex h-9 items-center rounded-lg border border-border-input bg-surface-subtle px-3 text-xs font-medium text-ink">
                               PLATFORM_MANAGER
                             </div>
                           ) : (
@@ -1445,7 +1442,7 @@ export function PlatformUserManagementPage() {
                               onChange={(e) =>
                                 handleEditRoleChange(e.target.value)
                               }
-                              className="h-9 w-full rounded-lg border border-[#DEDAD2] bg-white px-3 text-sm text-[#17181C] focus:border-[#5E6AD2] focus:outline-none disabled:bg-[#F9F8F5]"
+                              className="h-9 w-full rounded-lg border border-border-input bg-surface px-3 text-sm text-ink focus:border-primary focus:outline-none disabled:bg-surface-subtle"
                             >
                               {BUSINESS_ROLE_OPTIONS.map((opt) => (
                                 <option key={opt.value} value={opt.value}>
@@ -1472,8 +1469,8 @@ export function PlatformUserManagementPage() {
                         />
                       )}
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#ECEEF1] pt-3">
-                        <div className="text-xs text-[#6B7280]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-3">
+                        <div className="text-xs text-muted">
                           Status:{' '}
                           <Badge tone={statusBadgeTone(activeDetail.user.status)}>
                             {activeDetail.user.status}
@@ -1521,10 +1518,10 @@ export function PlatformUserManagementPage() {
               <div className="space-y-5">
                 {/* Reset Password */}
                 <Card className="space-y-3 p-4">
-                  <h3 className="text-sm font-semibold text-[#17181C]">
+                  <h3 className="text-sm font-semibold text-ink">
                     Reset User Password
                   </h3>
-                  <p className="text-xs text-[#6B7280]">
+                  <p className="text-xs text-muted">
                     Assigning a new password immediately invalidates all active
                     sessions and remains valid until you change it again.
                   </p>
@@ -1540,12 +1537,12 @@ export function PlatformUserManagementPage() {
                         onChange={(e) => setResetTempPass(e.target.value)}
                         minLength={10}
                         required
-                        className="h-9 w-full rounded-lg border border-[#DEDAD2] bg-white pr-9 pl-3 font-mono text-xs text-[#17181C] focus:border-[#5E6AD2] focus:outline-none"
+                        className="h-9 w-full rounded-lg border border-border-input bg-surface pr-9 pl-3 font-mono text-xs text-ink focus:border-primary focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => setShowResetTempPass((s) => !s)}
-                        className="absolute top-2.5 right-2.5 text-[#6B7280]"
+                        className="absolute top-2.5 right-2.5 text-muted"
                         aria-label="Toggle temp password visibility"
                       >
                         {showResetTempPass ? (
@@ -1580,10 +1577,10 @@ export function PlatformUserManagementPage() {
                 <Card className="space-y-3 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-semibold text-[#17181C]">
+                      <h3 className="text-sm font-semibold text-ink">
                         Business Access Revocation
                       </h3>
-                      <p className="text-xs text-[#6B7280]">
+                      <p className="text-xs text-muted">
                         Remove individual business memberships or revoke all
                         access and active sessions immediately.
                       </p>
@@ -1601,21 +1598,21 @@ export function PlatformUserManagementPage() {
                   </div>
 
                   {activeDetail.assignedBusinesses.length === 0 ? (
-                    <p className="text-xs text-[#6B7280]">
+                    <p className="text-xs text-muted">
                       No active business assignments on this account.
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#ECEEF1] rounded-lg border border-[#E5E7EB]">
+                    <div className="divide-y divide-border-subtle rounded-lg border border-border">
                       {activeDetail.assignedBusinesses.map((biz) => (
                         <div
                           key={biz.id}
                           className="flex items-center justify-between gap-3 px-3 py-2.5 text-xs"
                         >
                           <div>
-                            <p className="font-medium text-[#17181C]">
+                            <p className="font-medium text-ink">
                               {biz.name}
                             </p>
-                            <p className="text-[#6B7280]">
+                            <p className="text-muted">
                               {biz.role ?? 'PLATFORM_MANAGER'} · {biz.status}
                             </p>
                           </div>
@@ -1653,13 +1650,13 @@ export function PlatformUserManagementPage() {
                   activeDetail.permissionHistory.map((item) => (
                     <div
                       key={item.id}
-                      className="rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-3 text-xs"
+                      className="rounded-xl border border-border bg-surface-subtle p-3 text-xs"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-[#17181C]">
+                        <span className="font-semibold text-ink">
                           {item.summary ?? `${item.previousRole ?? ''} → ${item.newRole ?? ''}`}
                         </span>
-                        <span className="text-[#6B7280]">
+                        <span className="text-muted">
                           {formatDateTime(item.createdAt)}
                         </span>
                       </div>
@@ -1693,17 +1690,17 @@ export function PlatformUserManagementPage() {
                   activeDetail.recentActivity.map((log) => (
                     <div
                       key={log.id}
-                      className="flex flex-col justify-between gap-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-xs sm:flex-row sm:items-center"
+                      className="flex flex-col justify-between gap-1 rounded-lg border border-border bg-surface px-3 py-2 text-xs sm:flex-row sm:items-center"
                     >
                       <div>
-                        <span className="font-semibold text-[#17181C]">
+                        <span className="font-semibold text-ink">
                           {log.action}
                         </span>{' '}
-                        <span className="text-[#6B7280]">
+                        <span className="text-muted">
                           ({log.resourceType})
                         </span>
                       </div>
-                      <span className="text-[#6B7280]">
+                      <span className="text-muted">
                         {formatDateTime(log.createdAt)}
                       </span>
                     </div>

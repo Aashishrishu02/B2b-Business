@@ -180,13 +180,6 @@ export class AiReviewService {
     locationId: string,
     dto: BatchGenerateDraftsDto,
   ) {
-    await this.accessPolicy.assertLocationPermission(
-      org,
-      actorUserId,
-      locationId,
-      'canDraftReply',
-    );
-
     const location = await this.prisma.location.findFirst({
       where: { id: locationId, organizationId: org.organizationId },
       select: { id: true, name: true },
@@ -194,6 +187,13 @@ export class AiReviewService {
     if (!location) {
       throw new NotFoundException('Location not found in this organization');
     }
+
+    await this.accessPolicy.assertLocationPermission(
+      org,
+      actorUserId,
+      locationId,
+      'canDraftReply',
+    );
 
     this.geminiService.ensureConfigured();
     this.requireRedisClient();
@@ -446,11 +446,17 @@ export class AiReviewService {
         locationId: true,
         aiDraft: true,
         publishedReply: true,
+        remoteDeletedAt: true,
       },
     });
 
     if (!review) {
       throw new NotFoundException('Review not found in this organization');
+    }
+    if (review.remoteDeletedAt) {
+      throw new ConflictException(
+        'This review was deleted on Google and cannot be processed.',
+      );
     }
 
     await this.accessPolicy.assertLocationPermission(

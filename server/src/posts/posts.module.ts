@@ -4,6 +4,17 @@ export { PostsService } from './posts.service.js';
 export { AssetStorage, LocalAssetStorage } from './asset-storage.service.js';
 import { ImageGenerationProvider } from './image-provider.js';
 export { ImageGenerationProvider } from './image-provider.js';
+import {
+  CreatePostDto,
+  DeletePostBodyDto,
+  DeletePostQueryDto,
+  GeneratePostAiTextDto,
+  PostActionDto,
+  SaveBrandProfileDto,
+  SavePostAutoSettingsDto,
+  UpdatePostDto,
+  UploadStudioAssetDto,
+} from './dto/studio.dto.js';
 import { PlatformMediaController, TenantMediaController, validateStudioImageBuffer } from './media.controller.js';
 import { BullModule, Processor, WorkerHost } from '@nestjs/bullmq';
 import type { Job } from 'bullmq';
@@ -83,7 +94,7 @@ export class StudioControllerBase {
   }
 
   @Post()
-  async create(@Req() r: RequestWithContext, @Param('org') o: string, @Param('loc') l: string, @Body() d: Data) {
+  async create(@Req() r: RequestWithContext, @Param('org') o: string, @Param('loc') l: string, @Body() d: CreatePostDto) {
     await this.s.access(r, o, l, 'posts.create');
     const res = await this.s.create(o, l, d);
     await invalidateAnalyticsCache(this.s.redis);
@@ -96,7 +107,7 @@ export class StudioControllerBase {
     @Param('org') o: string,
     @Param('loc') l: string,
     @Param('id') id: string,
-    @Body() d: Data,
+    @Body() d: UpdatePostDto,
   ) {
     await this.s.access(r, o, l, 'posts.edit');
     const p = await this.s.item(o, l, id);
@@ -135,13 +146,13 @@ export class StudioControllerBase {
     @Param('org') o: string,
     @Param('loc') l: string,
     @Param('id') id: string,
-    @Query('confirmed') confirmedQuery?: string,
-    @Body() body?: Data,
+    @Query() query?: DeletePostQueryDto,
+    @Body() body?: DeletePostBodyDto,
   ) {
     await this.s.access(r, o, l, 'posts.delete');
     const p = await this.s.item(o, l, id);
     if (p.state === 'LIVE' && p.googlePostName.startsWith('accounts/')) {
-      const confirmed = confirmedQuery === 'true' || body?.confirmed === true;
+      const confirmed = query?.confirmed === true || body?.confirmed === true;
       return this.s.deleteLivePostOnGoogle(o, l, id, confirmed, {
         adminId: r.platformAdmin?.id,
         userId: r.user?.id,
@@ -161,7 +172,7 @@ export class StudioControllerBase {
     @Param('org') o: string,
     @Param('loc') l: string,
     @Param('id') id: string,
-    @Body() d: Data,
+    @Body() d: PostActionDto,
   ) {
     const key: Data = {
       duplicate: 'create',
@@ -238,10 +249,13 @@ export class StudioControllerBase {
     }
     const brand = await this.s.db.businessBrandProfile.findUnique({ where: { organizationId: o } });
     const timezone = zone(d.timezone || data.timezone || (brand?.data as Data)?.timezone);
-    const scheduled = d.action === 'schedule' ? localInstant(d.scheduledAt, timezone) : null;
+    const scheduled =
+      d.action === 'schedule' && d.scheduledAt
+        ? localInstant(d.scheduledAt, timezone)
+        : null;
     if (
       d.action === 'schedule' &&
-      (!d.scheduledAt || scheduled!.getTime() <= Date.now() || !Number.isFinite(Date.parse(d.scheduledAt)))
+      (!d.scheduledAt || !scheduled || scheduled.getTime() <= Date.now() || !Number.isFinite(Date.parse(d.scheduledAt)))
     ) {
       throw new BadRequestException('Choose a future schedule');
     }
@@ -285,7 +299,7 @@ export class StudioControllerBase {
   }
 
   @Post('settings/brand')
-  async saveBrand(@Req() r: RequestWithContext, @Param('org') o: string, @Param('loc') l: string, @Body() d: Data) {
+  async saveBrand(@Req() r: RequestWithContext, @Param('org') o: string, @Param('loc') l: string, @Body() d: SaveBrandProfileDto) {
     await this.s.access(r, o, l, 'posts.manage_auto');
     return this.s.db.businessBrandProfile.upsert({
       where: { organizationId: o },
@@ -301,7 +315,7 @@ export class StudioControllerBase {
   }
 
   @Post('settings/auto')
-  async saveAuto(@Req() r: RequestWithContext, @Param('org') o: string, @Param('loc') l: string, @Body() d: Data) {
+  async saveAuto(@Req() r: RequestWithContext, @Param('org') o: string, @Param('loc') l: string, @Body() d: SavePostAutoSettingsDto) {
     await this.s.access(r, o, l, 'posts.manage_auto');
     if (d.enabled) {
       await this.s.access(r, o, l, 'posts.generate_ai');
@@ -342,7 +356,7 @@ export class StudioControllerBase {
   }
 
   @Post('ai/text')
-  async ai(@Req() r: RequestWithContext, @Param('org') o: string, @Param('loc') l: string, @Body() d: Data) {
+  async ai(@Req() r: RequestWithContext, @Param('org') o: string, @Param('loc') l: string, @Body() d: GeneratePostAiTextDto) {
     await this.s.access(r, o, l, 'posts.generate_ai');
     const brand = await this.s.db.businessBrandProfile.findUnique({ where: { organizationId: o } });
     const business = await this.s.db.organization.findUniqueOrThrow({ where: { id: o }, select: { name: true } });
@@ -387,7 +401,7 @@ export class StudioControllerBase {
     @Req() r: RequestWithContext,
     @Param('org') o: string,
     @Param('loc') l: string,
-    @Body() d: Data,
+    @Body() d: UploadStudioAssetDto,
     @UploadedFile() file?: { buffer?: Buffer; originalname?: string },
   ) {
     await this.s.access(r, o, l, 'media.upload');
