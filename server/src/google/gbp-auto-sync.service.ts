@@ -277,6 +277,47 @@ export class GbpAutoSyncService
           break;
         }
 
+        // Batch the "latest job per location/schedule" lookup for the whole page instead of
+        // issuing one findFirst per location × schedule (previously up to 150 queries per tick).
+        // Only jobs that could still suppress a schedule are relevant: created or completed
+        // inside the longest schedule window. Older QUEUED/RUNNING jobs are still caught by
+        // the per-candidate active-job check below before anything is enqueued.
+        const windowStart = new Date(
+          Date.now() - Math.max(...schedules.map((s) => s.minutes)) * 60_000,
+        );
+        const recentJobs = await this.prisma.syncJob.findMany({
+          where: {
+            locationId: { in: locations.map((l) => l.id) },
+            jobType: { in: schedules.map((s) => s.type) },
+            OR: [
+              { createdAt: { gte: windowStart } },
+              { completedAt: { gte: windowStart } },
+              {
+                status: {
+                  in: [SyncJobStatus.QUEUED, SyncJobStatus.RUNNING],
+                },
+              },
+            ],
+          },
+          orderBy: { createdAt: 'desc' },
+          select: {
+            organizationId: true,
+            locationId: true,
+            jobType: true,
+            status: true,
+            createdAt: true,
+            completedAt: true,
+          },
+        });
+        const latestByKey = new Map<
+          string,
+          { status: SyncJobStatus; createdAt: Date; completedAt: Date | null }
+        >();
+        for (const job of recentJobs) {
+          const key = `${job.organizationId}:${job.locationId}:${job.jobType}`;
+          if (!latestByKey.has(key)) latestByKey.set(key, job);
+        }
+
         for (const loc of locations) {
           if (this.stopped || queued >= 20) break;
           cursor = loc.id;
@@ -290,19 +331,9 @@ export class GbpAutoSyncService
           for (const schedule of schedules) {
             if (this.stopped || queued >= 20) break;
 
-            const latest = await this.prisma.syncJob.findFirst({
-              where: {
-                organizationId: loc.organizationId,
-                locationId: loc.id,
-                jobType: schedule.type,
-              },
-              orderBy: { createdAt: 'desc' },
-              select: {
-                status: true,
-                createdAt: true,
-                completedAt: true,
-              },
-            });
+            const latest = latestByKey.get(
+              `${loc.organizationId}:${loc.id}:${schedule.type}`,
+            );
 
             if (
               latest?.status === SyncJobStatus.QUEUED ||

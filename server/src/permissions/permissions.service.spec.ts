@@ -24,15 +24,15 @@ describe('PermissionsService & Permission Guards (Phase 3)', () => {
     permissionsService = new PermissionsService(prisma as never);
   });
 
-  it('exposes all 16 modules and blocks platform-only permissions from business assignment', () => {
+  it('exposes all 17 modules and blocks platform-only permissions from business assignment', () => {
     const catalog = permissionsService.getCatalogAndPresets();
-    expect(catalog.modules).toHaveLength(16);
+    expect(catalog.modules).toHaveLength(17);
     const totalKeys = catalog.modules.reduce(
       (sum, mod) => sum + mod.actions.length,
       0,
     );
     expect(totalKeys).toBe(ALL_PERMISSION_KEYS.length);
-    expect(PERMISSION_CATALOG.length).toBe(16);
+    expect(PERMISSION_CATALOG.length).toBe(17);
     expect(catalog.platformOnlyKeys).toEqual(
       expect.arrayContaining([
         PERMISSION_KEYS.BUSINESSES_CREATE,

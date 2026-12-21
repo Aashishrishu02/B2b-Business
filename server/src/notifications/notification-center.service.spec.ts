@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { NotificationCenterService } from './notification-center.service.js';
+import { NotificationCenterService, notificationActionRoute } from './notification-center.service.js';
 import type { RequestWithContext } from '../common/types/auth.types.js';
 import { PERMISSION_KEYS as P } from '../common/constants/permissions.constants.js';
 
@@ -147,5 +147,34 @@ describe('NotificationCenterService stability and caching', () => {
     await svc.readAll(req);
     await svc.list(req, { limit: '5' });
     expect(findMany).toHaveBeenCalledTimes(2);
+  });
+});
+
+
+describe('notificationActionRoute', () => {
+  // Every destination must be a route the recipient's workspace renders, guarded by
+  // the same permission the frontend route requires.
+  const tenantRoutes = new Set(['reviews', 'ai-assistant', 'automation-overview', 'posts', 'media', 'locations', 'settings', 'reports', 'analytics']);
+  const platformOnlyRoutes = new Set(['google-accounts', 'users']);
+
+  it('opens report notifications in the Reports module', () => {
+    expect(notificationActionRoute('REPORTS', false)).toEqual(['reports', P.REPORTS_VIEW]);
+    expect(notificationActionRoute('REPORTS', true)).toEqual(['reports', P.REPORTS_VIEW]);
+  });
+
+  it('never sends business users to platform-only routes', () => {
+    for (const category of ['REVIEWS', 'AI', 'AUTOMATION', 'POSTS', 'MEDIA', 'GOOGLE', 'TEAM', 'SECURITY', 'REPORTS', 'ANALYTICS', 'SYSTEM', 'UNKNOWN']) {
+      const [path] = notificationActionRoute(category, false);
+      expect(platformOnlyRoutes.has(path)).toBe(false);
+      expect(tenantRoutes.has(path)).toBe(true);
+    }
+    expect(notificationActionRoute('GOOGLE', false)).toEqual(['locations', P.LOCATIONS_MANAGE_CONNECTIONS]);
+    expect(notificationActionRoute('TEAM', false)).toEqual(['settings', P.SETTINGS_VIEW]);
+  });
+
+  it('keeps platform-only destinations for platform admins', () => {
+    expect(notificationActionRoute('GOOGLE', true)).toEqual(['google-accounts', P.LOCATIONS_MANAGE_CONNECTIONS]);
+    expect(notificationActionRoute('TEAM', true)).toEqual(['users', P.TEAM_VIEW]);
+    expect(notificationActionRoute('UNKNOWN', true)).toEqual(['settings', P.SETTINGS_VIEW]);
   });
 });

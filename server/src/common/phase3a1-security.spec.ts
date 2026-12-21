@@ -427,7 +427,7 @@ describe('Phase 3A.1 Mandatory Security & Hardening Regressions', () => {
 
       // Future module permission is stripped even if manually inserted into grants
       const futureUnimplementedKey =
-        UNIMPLEMENTED_PERMISSION_KEYS[0] ?? 'instagram.view';
+        UNIMPLEMENTED_PERMISSION_KEYS[0] ?? 'future_module.view';
       grants.push({
         userId: 'user-viewer',
         organizationId: ORG_ID,

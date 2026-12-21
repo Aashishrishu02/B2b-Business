@@ -90,8 +90,7 @@ export class NotificationCenterService {
  }
  async action(r:RequestWithContext,id:string){if(!/^[0-9a-f-]{36}$/i.test(id))throw new NotFoundException();
   const row=await this.db.notification.findFirst({where:{AND:[await this.scope(r),{id,archivedAt:null}]}});if(!row)throw new NotFoundException();
-  const routes:Record<string,[string,string]>={REVIEWS:['reviews','reviews.view'],AI:['ai-assistant','ai.view'],AUTOMATION:['automation-overview','automation.view'],POSTS:['posts','posts.view'],MEDIA:['media','media.view'],GOOGLE:['google-accounts','locations.manage_connections'],TEAM:['users','team.view'],SECURITY:['settings','settings.view'],REPORTS:['analytics','analytics.view'],ANALYTICS:['analytics','analytics.view'],SYSTEM:['settings','settings.view']};
-  const [path,key]=routes[row.category]||routes.SYSTEM;
+  const [path,key]=notificationActionRoute(row.category,Boolean(r.platformAdmin));
   if(r.platformAdmin)await this.permissions.assertPlatformAccess(r.platformAdmin.id,r.platformAdmin.role,[key as PermissionKey],row.organizationId||undefined);else await this.access(r,key as PermissionKey);
   const query=new URLSearchParams();if(row.organizationId)query.set('businessId',row.organizationId);if(row.locationId)query.set('locationId',row.locationId);return {url:'/'+path+(query.size?'?'+query:'') ,organizationId:row.organizationId,locationId:row.locationId};
  }
@@ -130,4 +129,18 @@ export class NotificationCenterService {
   const deduplicationKey=e.id+':'+ownerKey;await this.db.notification.upsert({where:{deduplicationKey},update:{},create:{...recipient,organizationId:e.organizationId,locationId:location,type:e.category,category:e.category,severity,title:e.title,body:e.category==='SECURITY'?'Security activity recorded. Contact your administrator if unexpected.':'Open the related workspace to review this activity.',entityType:e.entityType,entityId:e.entityId,deduplicationKey}});
   await this.bumpOwnerEpoch(ownerKey);
  }
+}
+
+/**
+ * Frontend route + required permission for a notification's "open" action.
+ * Destinations must be routes the recipient's workspace actually renders:
+ * `/google-accounts` and `/users` exist only in the Platform Admin workspace, so
+ * business (tenant) users are sent to the equivalent tenant modules instead of an
+ * access-denied page. Report notifications open the Reports module.
+ */
+export function notificationActionRoute(category:string,isPlatformAdmin:boolean):[string,string]{
+ const shared:Record<string,[string,string]>={REVIEWS:['reviews','reviews.view'],AI:['ai-assistant','ai.view'],AUTOMATION:['automation-overview','automation.view'],POSTS:['posts','posts.view'],MEDIA:['media','media.view'],SECURITY:['settings','settings.view'],REPORTS:['reports','reports.view'],ANALYTICS:['analytics','analytics.view'],SYSTEM:['settings','settings.view']};
+ const platform:Record<string,[string,string]>={GOOGLE:['google-accounts','locations.manage_connections'],TEAM:['users','team.view']};
+ const tenant:Record<string,[string,string]>={GOOGLE:['locations','locations.manage_connections'],TEAM:['settings','settings.view']};
+ return (isPlatformAdmin?platform:tenant)[category]??shared[category]??shared.SYSTEM;
 }
