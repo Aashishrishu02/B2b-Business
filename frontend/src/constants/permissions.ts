@@ -78,6 +78,10 @@ export const PERMISSION_KEYS = {
   SEARCH_CONSOLE_VIEW: 'search_console.view',
   SEARCH_CONSOLE_MANAGE: 'search_console.manage',
 
+  // Instagram
+  INSTAGRAM_VIEW: 'instagram.view',
+  INSTAGRAM_MANAGE: 'instagram.manage',
+
   // Ranking
   RANKING_VIEW: 'ranking.view',
   RANKING_MANAGE_KEYWORDS: 'ranking.manage_keywords',

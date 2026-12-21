@@ -1,18 +1,6 @@
-import { lazy, type ElementType } from 'react';
+import { loadable } from './lib/loadable';
 
 // Route rendering and intent prefetch use the exact same import promise.
-function loadable<T extends Exclude<ElementType, string>>(
-  load: () => Promise<{ default: T }>,
-) {
-  let pending: ReturnType<typeof load> | undefined;
-  const preload = () =>
-    (pending ??= load().catch((error) => {
-      pending = undefined;
-      throw error;
-    }));
-  return Object.assign(lazy(preload), { preload });
-}
-
 export const GoogleAccountsPage = loadable(() =>
   import('./pages/platform/GoogleAccountsPage').then((m) => ({
     default: m.GoogleAccountsPage,
@@ -123,6 +111,11 @@ export const SearchConsolePage = loadable(() =>
     default: m.SearchConsolePage,
   })),
 );
+export const InstagramIntegrationsPage = loadable(() =>
+  import('./pages/instagram/InstagramIntegrationsPage').then((m) => ({
+    default: m.InstagramIntegrationsPage,
+  })),
+);
 export const ReportsPage = loadable(() =>
   import('./pages/reports/ReportsPage').then((m) => ({
     default: m.ReportsPage,
@@ -131,6 +124,21 @@ export const ReportsPage = loadable(() =>
 export const RankingPage = loadable(() =>
   import('./pages/ranking/RankingPage').then((m) => ({
     default: m.RankingPage,
+  })),
+);
+export const SubscriptionPage = loadable(() =>
+  import('./pages/tenant/SubscriptionPage').then((m) => ({
+    default: m.SubscriptionPage,
+  })),
+);
+export const PlatformPlansPage = loadable(() =>
+  import('./pages/platform/PlatformPlansPage').then((m) => ({
+    default: m.PlatformPlansPage,
+  })),
+);
+export const PlatformSubscriptionsPage = loadable(() =>
+  import('./pages/platform/PlatformSubscriptionsPage').then((m) => ({
+    default: m.PlatformSubscriptionsPage,
   })),
 );
 export const MediaStudio = loadable(() =>
@@ -152,6 +160,7 @@ const shared: Record<string, Page> = {
   '/analytics': AdvancedAnalyticsPage,
   '/website-analytics': WebsiteAnalyticsPage,
   '/search-console': SearchConsolePage,
+  '/instagram': InstagramIntegrationsPage,
   '/reports': ReportsPage,
   '/ranking': RankingPage,
   '/notifications': NotificationCenterPage,
@@ -172,12 +181,15 @@ const platform: Record<string, Page> = {
   '/settings': PlatformBusinessTabPage,
   '/ai-assistant': PlatformAiAssistantPage,
   '/users': PlatformUserManagementPage,
+  '/plans': PlatformPlansPage,
+  '/subscriptions': PlatformSubscriptionsPage,
   '/activity': PlatformActivityPage,
 };
 const tenant: Record<string, Page> = {
   '/dashboard': DashboardPage,
   '/locations': LocationsPage,
   '/reviews': ReviewsPage,
+  '/subscription': SubscriptionPage,
   '/settings': SettingsPage,
   '/ai-assistant': AiAssistantPage,
 };

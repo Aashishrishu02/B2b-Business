@@ -237,7 +237,11 @@ export interface Plan {
   name: string;
   description: string | null;
   interval: PlanInterval;
+  amountPaise: number;
+  currency: string;
   trialDays: number;
+  features?: string[];
+  allowedModules?: string[];
   isActive: boolean;
   isDefault: boolean;
   createdAt: string;
@@ -257,6 +261,18 @@ export interface Subscription {
   currentPeriodStart: string;
   currentPeriodEnd: string;
   canceledAt: string | null;
+  cancelAtPeriodEnd?: boolean;
+  cancellationReason?: string | null;
+  pastDueAt?: string | null;
+  gracePeriodEndsAt?: string | null;
+  lastRenewedAt?: string | null;
+  renewalCount?: number;
+  expiredAt?: string | null;
+  scheduledPlanId?: string | null;
+  scheduledPlan?: Pick<
+    Plan,
+    'id' | 'code' | 'name' | 'interval' | 'amountPaise' | 'currency'
+  > | null;
   createdAt: string;
   updatedAt: string;
   plan: Plan;
@@ -280,11 +296,125 @@ export interface UsageSummary {
 export interface BillingStatus {
   organizationId: string;
   subscription: Subscription | null;
+  billingMode?: 'MANUAL_ORDER';
+  gracePeriodDays?: number;
   paymentGateway: {
     configured: boolean;
     provider: string | null;
+    mode?: 'test';
+    keyId?: string | null;
     message: string;
   };
+}
+
+export interface PaymentTransactionItem {
+  id: string;
+  organizationId: string;
+  subscriptionId: string | null;
+  planId: string;
+  provider: string;
+  purpose: 'INITIAL_PURCHASE' | 'RENEWAL' | 'PLAN_UPGRADE';
+  status:
+    | 'CREATED'
+    | 'ATTEMPTED'
+    | 'AUTHORIZED'
+    | 'CAPTURED'
+    | 'FAILED'
+    | 'REFUNDED'
+    | 'EXPIRED';
+  receipt: string;
+  razorpayOrderId: string;
+  razorpayPaymentId: string | null;
+  amountPaise: number;
+  currency: string;
+  periodDays: number;
+  failureCode: string | null;
+  failureReason: string | null;
+  capturedAt: string | null;
+  expiresAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  plan?: { id: string; code: string; name: string; interval: PlanInterval };
+  organization?: { id: string; name: string; slug: string };
+  invoice?: { id: string; invoiceNumber: string; status: 'PAID' | 'REFUNDED' | 'VOID' } | null;
+}
+
+export interface InvoiceItem {
+  id: string;
+  invoiceNumber: string;
+  organizationId: string;
+  subscriptionId: string | null;
+  paymentTransactionId: string;
+  planId: string;
+  status: 'PAID' | 'REFUNDED' | 'VOID';
+  amountPaise: number;
+  subtotalPaise: number;
+  taxPaise: number;
+  currency: string;
+  description: string;
+  billingName: string | null;
+  billingEmail: string | null;
+  periodStart: string;
+  periodEnd: string;
+  razorpayOrderId: string;
+  razorpayPaymentId: string | null;
+  issuedAt: string;
+  refundedAt: string | null;
+  plan?: { id: string; code: string; name: string; interval: PlanInterval };
+  organization?: { id: string; name: string; slug: string };
+}
+
+export interface AdminBillingOverview {
+  billingMode: 'MANUAL_ORDER';
+  gateway: BillingStatus['paymentGateway'];
+  subscriptions: {
+    active: number;
+    trialing: number;
+    pastDue: number;
+    canceled: number;
+    expired: number;
+  };
+  payments: {
+    capturedCount: number;
+    capturedRevenuePaise: number;
+    currency: string;
+    failedOrAttemptedCount: number;
+  };
+  webhooks: {
+    pendingCount: number;
+    failedCount: number;
+  };
+}
+
+export interface AdminSubscriptionItem extends Subscription {
+  organization?: {
+    id: string;
+    name: string;
+    slug: string;
+    status: OrganizationStatus;
+  };
+}
+
+export interface AdminWebhookEventItem {
+  id: string;
+  provider: string;
+  externalEventId: string;
+  eventType: string;
+  razorpayOrderId: string | null;
+  razorpayPaymentId: string | null;
+  signatureVerified: boolean;
+  status: 'RECEIVED' | 'PROCESSING' | 'PROCESSED' | 'IGNORED' | 'FAILED';
+  processingAttempts: number;
+  lastError: string | null;
+  receivedAt: string;
+  processedAt: string | null;
+}
+
+export interface PaginatedBillingList<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
 }
 
 export interface AuditLogEntry {
@@ -850,6 +980,14 @@ export interface BusinessLocationItem {
     reviews: number;
     mediaItems: number;
     posts: number;
+  };
+  verificationStatus?: 'VERIFIED' | 'UNVERIFIED' | 'UNKNOWN';
+  profileStrength?: {
+    score: number;
+    label: 'Strong' | 'Good' | 'Fair' | 'Needs Attention';
+    completedCount: number;
+    totalChecks: number;
+    missingItems: string[];
   };
 }
 

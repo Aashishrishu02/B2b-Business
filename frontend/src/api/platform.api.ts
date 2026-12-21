@@ -12,8 +12,14 @@ import type {
   Organization,
   OrganizationRole,
   OrganizationStatus,
+  AdminBillingOverview,
+  AdminSubscriptionItem,
+  AdminWebhookEventItem,
+  InvoiceItem,
   OrganizationType,
+  PaginatedBillingList,
   PaginationMeta,
+  PaymentTransactionItem,
   PermissionCatalogResponse,
   Plan,
   PlanInterval,
@@ -42,7 +48,29 @@ export interface CreatePlanPayload {
   name: string;
   description?: string;
   interval: PlanInterval;
+  amountPaise?: number;
+  currency?: string;
   trialDays?: number;
+  features?: string[];
+  allowedModules?: string[];
+  isActive?: boolean;
+  isDefault?: boolean;
+  limits?: Array<{
+    metricType: UsageMetricType;
+    limitValue?: number | null;
+    isUnlimited?: boolean;
+  }>;
+}
+
+export interface UpdatePlanPayload {
+  name?: string;
+  description?: string | null;
+  interval?: PlanInterval;
+  amountPaise?: number;
+  currency?: string;
+  trialDays?: number;
+  features?: string[];
+  allowedModules?: string[];
   isActive?: boolean;
   isDefault?: boolean;
   limits?: Array<{
@@ -56,6 +84,17 @@ export interface AssignSubscriptionPayload {
   planId: string;
   status?: SubscriptionStatus;
   periodDays?: number;
+  trialDays?: number;
+}
+
+export interface UpdateSubscriptionPayload {
+  status?: SubscriptionStatus;
+  currentPeriodEnd?: string;
+  trialEndDate?: string | null;
+  gracePeriodEndsAt?: string | null;
+  cancelAtPeriodEnd?: boolean;
+  cancellationReason?: string | null;
+  clearScheduledPlan?: boolean;
 }
 
 export interface CreatePlatformBusinessPayload {
@@ -336,6 +375,146 @@ export const platformApiService = {
       '/platform/plans',
       payload,
     );
+    return res.data.data;
+  },
+
+  async updatePlan(planId: string, payload: UpdatePlanPayload): Promise<Plan> {
+    const res = await platformApi.patch<ApiSuccessResponse<Plan>>(
+      `/platform/plans/${planId}`,
+      payload,
+    );
+    return res.data.data;
+  },
+
+  async getBillingOverview(): Promise<AdminBillingOverview> {
+    const res = await platformApi.get<ApiSuccessResponse<AdminBillingOverview>>(
+      '/platform/billing/overview',
+    );
+    return res.data.data;
+  },
+
+  async listBillingSubscriptions(params?: {
+    page?: number;
+    limit?: number;
+    status?: SubscriptionStatus;
+  }): Promise<PaginatedBillingList<AdminSubscriptionItem>> {
+    const res = await platformApi.get<
+      ApiSuccessResponse<PaginatedBillingList<AdminSubscriptionItem>>
+    >('/platform/billing/subscriptions', { params });
+    return res.data.data;
+  },
+
+  async updateBillingSubscription(
+    subscriptionId: string,
+    payload: UpdateSubscriptionPayload,
+  ): Promise<AdminSubscriptionItem> {
+    const res = await platformApi.patch<ApiSuccessResponse<AdminSubscriptionItem>>(
+      `/platform/billing/subscriptions/${subscriptionId}`,
+      payload,
+    );
+    return res.data.data;
+  },
+
+  async listBillingPayments(params?: {
+    page?: number;
+    limit?: number;
+  }): Promise<PaginatedBillingList<PaymentTransactionItem>> {
+    const res = await platformApi.get<
+      ApiSuccessResponse<PaginatedBillingList<PaymentTransactionItem>>
+    >('/platform/billing/payments', { params });
+    return res.data.data;
+  },
+
+  async reconcileBillingPayment(transactionId: string): Promise<{
+    reconciled: boolean;
+    changed: boolean;
+    status: string;
+    invoiceNumber?: string | null;
+    message?: string;
+  }> {
+    const res = await platformApi.post<
+      ApiSuccessResponse<{
+        reconciled: boolean;
+        changed: boolean;
+        status: string;
+        invoiceNumber?: string | null;
+        message?: string;
+      }>
+    >(`/platform/billing/payments/${transactionId}/reconcile`);
+    return res.data.data;
+  },
+
+  async listBillingInvoices(params?: {
+    page?: number;
+    limit?: number;
+  }): Promise<PaginatedBillingList<InvoiceItem>> {
+    const res = await platformApi.get<
+      ApiSuccessResponse<PaginatedBillingList<InvoiceItem>>
+    >('/platform/billing/invoices', { params });
+    return res.data.data;
+  },
+
+  async downloadBillingInvoicePdf(
+    invoiceId: string,
+    invoiceNumber: string,
+  ): Promise<void> {
+    const res = await platformApi.get<Blob>(
+      `/platform/billing/invoices/${invoiceId}/download`,
+      { responseType: 'blob' },
+    );
+    const url = URL.createObjectURL(res.data);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${invoiceNumber}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  },
+
+  async listBillingWebhooks(params?: {
+    page?: number;
+    limit?: number;
+  }): Promise<PaginatedBillingList<AdminWebhookEventItem>> {
+    const res = await platformApi.get<
+      ApiSuccessResponse<PaginatedBillingList<AdminWebhookEventItem>>
+    >('/platform/billing/webhooks', { params });
+    return res.data.data;
+  },
+
+  async retryBillingWebhook(eventId: string): Promise<{
+    eventId: string;
+    status: string;
+    deduplicated: boolean;
+  }> {
+    const res = await platformApi.post<
+      ApiSuccessResponse<{
+        eventId: string;
+        status: string;
+        deduplicated: boolean;
+      }>
+    >(`/platform/billing/webhooks/${eventId}/retry`);
+    return res.data.data;
+  },
+
+  async runBillingLifecycle(): Promise<{
+    runAt: string;
+    trialsExpired: number;
+    canceledAtPeriodEnd: number;
+    downgradedToFree: number;
+    movedToPastDue: number;
+    gracePeriodsExpired: number;
+  }> {
+    const res = await platformApi.post<
+      ApiSuccessResponse<{
+        runAt: string;
+        trialsExpired: number;
+        canceledAtPeriodEnd: number;
+        downgradedToFree: number;
+        movedToPastDue: number;
+        gracePeriodsExpired: number;
+      }>
+    >('/platform/billing/lifecycle/run');
     return res.data.data;
   },
 

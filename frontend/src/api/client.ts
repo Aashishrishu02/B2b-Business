@@ -90,6 +90,7 @@ function createAuthApiClient(options: {
   clearTokens: () => void;
   refreshPath: string;
   onSessionExpired: () => void;
+  getActiveOrganizationId?: () => string | null;
 }): AxiosInstance {
   const instance = axios.create({
     baseURL: API_BASE_URL,
@@ -178,6 +179,20 @@ function createAuthApiClient(options: {
     }
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    if (options.getActiveOrganizationId) {
+      const hasOrgHeader =
+        Boolean(config.headers['x-organization-id']) ||
+        Boolean(config.headers['X-Organization-Id']);
+      const urlPath = (config.url ?? '').split('?')[0];
+      const hasOrgParam = /^\/?organizations\/[0-9a-f-]{36}(\/|$)/i.test(urlPath);
+      const isGlobalPath = /^\/?(auth|users|plans)(\/|$)/i.test(urlPath);
+      if (!hasOrgHeader && !hasOrgParam && !isGlobalPath) {
+        const activeOrgId = options.getActiveOrganizationId();
+        if (activeOrgId) {
+          config.headers['X-Organization-Id'] = activeOrgId;
+        }
+      }
     }
     if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
       if (typeof config.headers.delete === 'function') {
@@ -300,6 +315,7 @@ export const tenantApi = createAuthApiClient({
   getRefreshToken: tenantTokenStorage.getRefreshToken,
   setTokens: tenantTokenStorage.setTokens,
   clearTokens: tenantTokenStorage.clearTokens,
+  getActiveOrganizationId: tenantTokenStorage.getActiveOrganizationId,
   refreshPath: '/auth/refresh',
   onSessionExpired: () => {
     onTenantSessionExpired?.();
