@@ -54,6 +54,9 @@ export interface RazorpaySdkLike {
   orders: {
     create(params: RazorpayOrderCreateParams): Promise<RazorpayOrderEntity>;
     fetch(orderId: string): Promise<RazorpayOrderEntity>;
+    fetchPayments?(
+      orderId: string,
+    ): Promise<{ items?: RazorpayPaymentEntity[] }>;
   };
   payments: {
     fetch(paymentId: string): Promise<RazorpayPaymentEntity>;
@@ -265,6 +268,17 @@ export class RazorpayClientService {
     return this.executeWithTimeout('payments.fetch', () =>
       client.payments.fetch(paymentId),
     );
+  }
+
+  async fetchOrderPayments(orderId: string): Promise<RazorpayPaymentEntity[]> {
+    const { client } = this.getClient();
+    if (typeof client.orders.fetchPayments !== 'function') {
+      return [];
+    }
+    const res = await this.executeWithTimeout('orders.fetchPayments', () =>
+      client.orders.fetchPayments!(orderId),
+    );
+    return Array.isArray(res?.items) ? res.items : [];
   }
 
   verifyCheckoutSignature(params: {

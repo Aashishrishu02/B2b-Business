@@ -24,13 +24,14 @@ import {
 import type { PermissionKey } from '../common/constants/permissions.constants.js';
 import type { RequestWithContext } from '../common/types/auth.types.js';
 import type { Prisma } from '../generated/prisma/client.js';
-import { AuditActorType } from '../generated/prisma/enums.js';
+import { AuditActorType, UsageMetricType } from '../generated/prisma/enums.js';
 import { GbpApiClientService } from '../google/gbp-api-client.service.js';
 import { parseGoogleApiError } from '../google/gbp-error.util.js';
 import { GoogleOAuthService } from '../google/google-oauth.service.js';
 import { PermissionsService } from '../permissions/permissions.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RedisService } from '../queue/redis.service.js';
+import { UsageService } from '../usage/usage.service.js';
 import { LocalAssetStorage } from './asset-storage.service.js';
 import {
   buildGoogleLocalPostPayload,
@@ -49,6 +50,9 @@ const cleanPost = (d: Data) => ({
 });
 
 const GBP_MEDIA_CATEGORY_MAP: Record<string, string> = {
+  WORK: 'AT_WORK',
+  'AT WORK': 'AT_WORK',
+  AT_WORK: 'AT_WORK',
   COVER: 'COVER',
   'COVER PHOTO': 'COVER',
   PROFILE: 'PROFILE',
@@ -57,7 +61,6 @@ const GBP_MEDIA_CATEGORY_MAP: Record<string, string> = {
   INTERIOR: 'INTERIOR',
   PRODUCT: 'PRODUCT',
   PRODUCTS: 'PRODUCT',
-  AT_WORK: 'AT_WORK',
   SERVICES: 'AT_WORK',
   TEAM: 'TEAMS',
   TEAMS: 'TEAMS',
@@ -72,6 +75,32 @@ const GBP_MEDIA_CATEGORY_MAP: Record<string, string> = {
   'AI GENERATED': 'ADDITIONAL',
   OTHER: 'ADDITIONAL',
 };
+
+export const GBP_PHOTO_ONLY_CATEGORIES = new Set(['COVER', 'PROFILE', 'LOGO']);
+
+export const GBP_MEDIA_CAPABILITIES = {
+  localPosts: {
+    supportedTopicTypes: ['STANDARD', 'EVENT', 'OFFER'],
+    maxSummaryChars: 1500,
+    maxPhotosPerPost: 1,
+    photoFormats: ['image/jpeg', 'image/png', 'image/webp'],
+    maxPhotoBytes: 5 * 1024 * 1024,
+    supportsVideo: false,
+    videoUnsupportedReason:
+      'Google Business Profile Local Posts API (v4) only supports a single PHOTO attachment via public HTTPS sourceUrl. Video attachments are not supported in localPosts API; upload videos to the location Media Library instead.',
+  },
+  locationMedia: {
+    photoFormats: ['image/jpeg', 'image/png', 'image/webp'],
+    maxPhotoBytes: 5 * 1024 * 1024,
+    videoFormats: ['video/mp4', 'video/quicktime', 'video/webm'],
+    maxVideoBytes: 75 * 1024 * 1024,
+    maxVideoDurationSeconds: 30,
+    minVideoResolution: '720p',
+    photoOnlyCategories: ['COVER', 'PROFILE', 'LOGO'],
+    logoAliasNote:
+      'Google Business Profile API v4 treats LOGO as a deprecated alias for PROFILE on location media.',
+  },
+} as const;
 
 export function normalizeGoogleMediaCategory(raw?: string | null): string {
   const key = (raw ?? 'ADDITIONAL').trim().toUpperCase();
@@ -94,6 +123,7 @@ export class PostsService {
     @Optional() readonly apiClient?: GbpApiClientService,
     @Optional() readonly oauthService?: GoogleOAuthService,
     @Optional() readonly auditService?: AuditService,
+    @Optional() readonly usageService?: UsageService,
   ) {}
 
   async access(req: RequestWithContext, org: string, loc: string, permission: string) {
@@ -120,16 +150,24 @@ export class PostsService {
     }
   }
 
-  async enqueuePost(id: string, at: Date) {
+  async enqueuePost(id: string, at: Date, previousJobId?: string | null) {
+    if (previousJobId && typeof this.clock.getJob === 'function') {
+      const existing = await this.clock.getJob(previousJobId).catch(() => null);
+      if (existing && typeof existing.remove === 'function') {
+        await existing.remove().catch(() => undefined);
+      }
+    }
+    const jobId = 'post-' + id + '-' + at.getTime();
     await this.clock.add(
       'publish',
       { id, at: at.toISOString() },
       {
-        jobId: 'post-' + id + '-' + at.getTime(),
+        jobId,
         delay: Math.max(0, at.getTime() - Date.now()),
         removeOnComplete: 100,
       },
     );
+    return jobId;
   }
 
   async enqueueAuto(row: Data) {
@@ -189,12 +227,43 @@ export class PostsService {
         'SUCCESS',
       );
     } catch (err) {
+      const parsed = parseGoogleApiError(err);
+      const message = err instanceof Error ? err.message : 'Publishing failed';
+      const keepScheduled = err instanceof ServiceUnavailableException;
+      const latest = await this.db.businessPost.findUnique({ where: { id: post.id } });
+      if (latest && latest.state === 'SCHEDULED') {
+        const latestData = (latest.studioData || {}) as Data;
+        await this.db.businessPost.update({
+          where: { id: post.id },
+          data: {
+            state: keepScheduled ? 'SCHEDULED' : 'FAILED',
+            studioData: json({
+              ...latestData,
+              publishStatus: keepScheduled ? 'SCHEDULED' : 'FAILED',
+              lastPublishError: message,
+              lastErrorCategory: parsed.category,
+              lastErrorStatus: parsed.statusCode ?? null,
+              history: [
+                ...(latestData.history || []),
+                {
+                  action: keepScheduled
+                    ? `Scheduled publication blocked (${parsed.category})`
+                    : `Scheduled publication failed (${parsed.category})`,
+                  error: message,
+                  at: new Date().toISOString(),
+                },
+              ],
+            }),
+          },
+        });
+      }
       await this.notificationEvent(
         post.organizationId,
         post.locationId,
-        `Scheduled publication blocked: ${err instanceof Error ? err.message : 'Publishing failed'}`,
+        `Scheduled publication blocked: ${message}`,
         'WARNING',
       );
+      await invalidateAnalyticsCache(this.redis);
     }
   }
 
@@ -234,9 +303,20 @@ export class PostsService {
     });
     if (!claim.count) return;
     let history = d.history || [];
+    let reservationId: string | null = null;
     try {
       const brand = await this.db.businessBrandProfile.findUnique({ where: { organizationId: row.organizationId } });
       const business = await this.db.organization.findUniqueOrThrow({ where: { id: row.organizationId }, select: { name: true } });
+      if (this.usageService) {
+        reservationId = randomUUID();
+        await this.usageService.reserveQuota({
+          reservationId,
+          organizationId: row.organizationId,
+          metricType: UsageMetricType.AI_RESPONSES_GENERATED,
+          amount: 1,
+          mode: 'AUTO_POST_GENERATE',
+        });
+      }
       const result = await this.gemini.generatePostContent({
         business,
         brand: brand?.data,
@@ -244,6 +324,17 @@ export class PostsService {
         objective: d.categories?.[history.length % (d.categories?.length || 1)],
         action: 'Generate complete post',
       });
+      if (this.usageService && reservationId) {
+        await this.usageService.settleOrChargeReservation(
+          {
+            reservationId,
+            organizationId: row.organizationId,
+            metricType: UsageMetricType.AI_RESPONSES_GENERATED,
+            amount: 1,
+          },
+          this.db,
+        );
+      }
       const p = await this.create(row.organizationId, row.locationId, {
         type: 'UPDATE',
         caption: result.caption,
@@ -256,6 +347,11 @@ export class PostsService {
       }
       history = [...history, { at: new Date().toISOString(), postId: p.id, status: d.mode === 'MANUAL' ? 'DRAFT' : 'PENDING_APPROVAL' }];
     } catch (e) {
+      if (this.usageService && reservationId) {
+        await this.usageService
+          .releaseQuotaReservation(reservationId, e instanceof Error ? e.message : 'Auto-post generation failed')
+          .catch(() => undefined);
+      }
       history = [...history, { at: new Date().toISOString(), status: 'FAILED', message: e instanceof Error ? e.message : 'Generation failed' }];
     }
     await this.notificationEvent(
@@ -281,6 +377,58 @@ export class PostsService {
     await invalidateAnalyticsCache(this.redis);
   }
 
+  async generatePostAiWithQuota(org: string, payload: Data) {
+    const reservationId =
+      typeof payload.idempotencyKey === 'string' && payload.idempotencyKey.trim()
+        ? payload.idempotencyKey.trim()
+        : randomUUID();
+    let reserved = false;
+    if (this.usageService) {
+      const reservation = await this.usageService.reserveQuota({
+        reservationId,
+        organizationId: org,
+        metricType: UsageMetricType.AI_RESPONSES_GENERATED,
+        amount: 1,
+        mode: 'STUDIO_POST_AI_TEXT',
+      });
+      if (reservation.deduplicated) {
+        throw new ConflictException(
+          'This AI generation request was already processed. Please click generate again for a fresh variation.',
+        );
+      }
+      reserved = true;
+    }
+
+    try {
+      const brand = await this.db.businessBrandProfile.findUnique({ where: { organizationId: org } });
+      const business = await this.db.organization.findUniqueOrThrow({ where: { id: org }, select: { name: true } });
+      const result = await this.gemini.generatePostContent({
+        ...payload,
+        business,
+        brand: brand?.data,
+      });
+      if (this.usageService && reserved) {
+        await this.usageService.settleOrChargeReservation(
+          {
+            reservationId,
+            organizationId: org,
+            metricType: UsageMetricType.AI_RESPONSES_GENERATED,
+            amount: 1,
+          },
+          this.db,
+        );
+      }
+      return result;
+    } catch (err) {
+      if (this.usageService && reserved) {
+        await this.usageService
+          .releaseQuotaReservation(reservationId, err instanceof Error ? err.message : 'Post AI generation failed')
+          .catch(() => undefined);
+      }
+      throw err;
+    }
+  }
+
   validate(d: Data) {
     if (!['UPDATE', 'OFFER', 'EVENT'].includes(d.type)) {
       throw new BadRequestException('Choose Update, Offer or Event');
@@ -295,20 +443,36 @@ export class PostsService {
       try {
         if (!['http:', 'https:'].includes(new URL(d.ctaUrl).protocol)) throw Error();
       } catch {
-        throw new BadRequestException('CTA requires a valid website URL');
+        throw new BadRequestException('CTA requires a valid http:// or https:// website URL');
+      }
+    }
+    if (d.type === 'OFFER') {
+      const redemptionUrl = d.redemptionUrl ?? d.redeemOnlineUrl;
+      if (redemptionUrl && String(redemptionUrl).trim()) {
+        try {
+          if (!['http:', 'https:'].includes(new URL(String(redemptionUrl).trim()).protocol)) throw Error();
+        } catch {
+          throw new BadRequestException('Offer redemption URL must be a valid http:// or https:// URL');
+        }
       }
     }
     if (
       d.type !== 'UPDATE' &&
-      (!d.title || !d.startsAt || !d.endsAt || !Number.isFinite(Date.parse(d.startsAt)) || Date.parse(d.endsAt) <= Date.parse(d.startsAt))
+      (!d.title || !String(d.title).trim() || !d.startsAt || !d.endsAt || !Number.isFinite(Date.parse(d.startsAt)) || Date.parse(d.endsAt) <= Date.parse(d.startsAt))
     ) {
       throw new BadRequestException('Event and offer require title and valid start/end dates');
     }
   }
 
   async validateAsset(org: string, loc: string, d: Data) {
-    if (d.assetId && !(await this.db.mediaAsset.findFirst({ where: { id: d.assetId, organizationId: org, locationId: loc } }))) {
-      throw new BadRequestException('Select an image from this location');
+    if (d.assetId) {
+      const asset = await this.db.mediaAsset.findFirst({ where: { id: d.assetId, organizationId: org, locationId: loc } });
+      if (!asset) {
+        throw new BadRequestException('Select an image from this location');
+      }
+      if (asset.mimeType?.startsWith('video/')) {
+        throw new BadRequestException(GBP_MEDIA_CAPABILITIES.localPosts.videoUnsupportedReason);
+      }
     }
   }
 
@@ -353,6 +517,7 @@ export class PostsService {
       media: mediaGate,
       scheduledPosts: scheduledGate,
       storage: this.storage.getDescriptor(),
+      gbpCapabilities: GBP_MEDIA_CAPABILITIES,
     };
   }
 
@@ -367,6 +532,9 @@ export class PostsService {
       });
       if (!asset) {
         throw new BadRequestException('Attached media asset was not found for this business/location');
+      }
+      if (asset.mimeType?.startsWith('video/')) {
+        throw new BadRequestException(GBP_MEDIA_CAPABILITIES.localPosts.videoUnsupportedReason);
       }
       const meta = (asset.metadata || {}) as Data;
       const candidates = [meta.publicUrl, meta.googleUrl, studioData.image];
@@ -581,6 +749,7 @@ export class PostsService {
             publishStatus: nextState,
             lastPublishError: parsed.message,
             lastErrorCategory: parsed.category,
+            lastErrorStatus: parsed.statusCode ?? null,
             history: [
               ...(studioData.history || []),
               {
@@ -710,12 +879,27 @@ export class PostsService {
     const maskFields = ['summary', 'callToAction'];
     if (payload.media) maskFields.push('media');
 
-    const patched = await this.apiClient.patchLocalPost(
-      ctx.auth,
-      p.googlePostName,
-      maskFields.join(','),
-      payload,
-    );
+    let patched: Awaited<ReturnType<GbpApiClientService['patchLocalPost']>>;
+    try {
+      patched = await this.apiClient.patchLocalPost(
+        ctx.auth,
+        p.googlePostName,
+        maskFields.join(','),
+        payload,
+      );
+    } catch (err) {
+      const parsed = parseGoogleApiError(err);
+      if (parsed.isAuthRevoked) {
+        throw new ForbiddenException('Google authorization expired or was revoked. Reconnect your Google account before editing live posts.');
+      }
+      if (parsed.isQuotaZero || parsed.isQuotaZeroOrDisabled || parsed.statusCode === 403) {
+        throw new ForbiddenException(`Google denied post update (${parsed.category}): ${parsed.message}`);
+      }
+      if (parsed.isRateLimited || parsed.isTransient) {
+        throw new ServiceUnavailableException(`Google Business Profile API temporarily unavailable (${parsed.category}): ${parsed.message}`);
+      }
+      throw new BadRequestException(parsed.message);
+    }
     const verified = await this.apiClient.getLocalPost(ctx.auth, p.googlePostName).catch(() => patched);
     const now = new Date();
     const updated = await this.db.businessPost.update({
@@ -864,135 +1048,203 @@ export class PostsService {
     if (meta.publishStatus === 'PUBLISHED' && meta.googleMediaName) {
       throw new ConflictException('This asset has already been published to Google Business Profile');
     }
+    if (meta.publishStatus === 'PUBLISHING') {
+      throw new ConflictException('This asset is currently being uploaded to Google Business Profile');
+    }
 
-    const bytes = await this.storage.getObject(asset.storageKey, meta.publicUrl);
+    const isVideo = Boolean(asset.mimeType?.startsWith('video/'));
     const googleCategory = normalizeGoogleMediaCategory(options.category || meta.googleCategory || meta.category);
-
-    const startRes = await this.apiClient.startMediaUpload(
-      ctx.auth,
-      ctx.googleAccount.accountResourceName,
-      ctx.location.googleLocationId,
-    );
-    if (!startRes.resourceName) {
-      throw new BadRequestException('Google media:startUpload did not return a dataRef resourceName');
+    if (isVideo && GBP_PHOTO_ONLY_CATEGORIES.has(googleCategory)) {
+      throw new BadRequestException(
+        `Google Business Profile only accepts photos for the ${googleCategory} category. Choose Work, Exterior, Interior, Team, or Additional for videos.`,
+      );
     }
-    await this.apiClient.uploadMediaBytes(ctx.auth, startRes.resourceName, bytes, asset.mimeType);
-
-    const created = await this.apiClient.createMediaItem(
-      ctx.auth,
-      ctx.googleAccount.accountResourceName,
-      ctx.location.googleLocationId,
-      {
-        mediaFormat: 'PHOTO',
-        locationAssociation: { category: googleCategory },
-        description: asset.filename,
-        dataRef: { resourceName: startRes.resourceName },
-      },
-    );
-    if (!created.name) {
-      throw new BadRequestException('Google media.create did not return a media resource name');
+    if (isVideo && asset.size > GBP_MEDIA_CAPABILITIES.locationMedia.maxVideoBytes) {
+      throw new BadRequestException('Video exceeds the 75 MB Google Business Profile limit.');
     }
 
-    // Independent remote verification through Google media listing / read
-    let verifiedItem: Awaited<ReturnType<GbpApiClientService['getMediaItem']>> | null = null;
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      try {
-        const listed = await this.apiClient.listMedia(
-          ctx.auth,
-          ctx.googleAccount.accountResourceName,
-          ctx.location.googleLocationId,
-        );
-        verifiedItem = listed.find((m) => m.name === created.name) ?? null;
-        if (verifiedItem) break;
-      } catch {
-        // retry once
-      }
-      if (attempt === 0) await new Promise((r) => setTimeout(r, 500));
-    }
-
-    const mediaRes = verifiedItem ?? created;
-    const now = new Date();
-    const gMedia = await this.db.businessMedia.upsert({
-      where: {
-        locationId_googleMediaName: {
-          locationId: loc,
-          googleMediaName: mediaRes.name!,
-        },
-      },
-      create: {
-        organizationId: org,
-        locationId: loc,
-        googleMediaName: mediaRes.name!,
-        mediaFormat: mediaRes.mediaFormat || 'PHOTO',
-        category: mediaRes.locationAssociation?.category || googleCategory,
-        googleUrl: mediaRes.googleUrl ?? null,
-        thumbnailUrl: mediaRes.thumbnailUrl ?? null,
-        description: mediaRes.description || asset.filename,
-        widthPx: mediaRes.dimensions?.widthPixels ?? null,
-        heightPx: mediaRes.dimensions?.heightPixels ?? null,
-        googleCreatedAt: mediaRes.createTime ? new Date(mediaRes.createTime) : now,
-        contentCachedAt: now,
-      },
-      update: {
-        category: mediaRes.locationAssociation?.category || googleCategory,
-        googleUrl: mediaRes.googleUrl ?? undefined,
-        thumbnailUrl: mediaRes.thumbnailUrl ?? undefined,
-        contentCachedAt: now,
-      },
-    });
-
-    const updatedAsset = await this.db.mediaAsset.update({
+    // Mark asset as PUBLISHING to prevent duplicate concurrent uploads to Google
+    await this.db.mediaAsset.update({
       where: { id: asset.id },
       data: {
         metadata: json({
           ...meta,
           googleCategory,
-          publishStatus: verifiedItem ? 'PUBLISHED' : 'PUBLISHED_UNVERIFIED',
-          googleMediaName: mediaRes.name,
-          googleUrl: mediaRes.googleUrl ?? null,
-          thumbnailUrl: mediaRes.thumbnailUrl ?? null,
-          publishedAt: now.toISOString(),
-          remoteVerifiedAt: verifiedItem ? now.toISOString() : null,
-          googleResponse: sanitizeGoogleApiResponse(mediaRes as Record<string, any>),
-          history: [
-            ...(meta.history || []),
-            {
-              action: verifiedItem
-                ? `Published photo to Google (${googleCategory}) & remotely verified`
-                : `Uploaded photo to Google (${googleCategory})`,
-              googleMediaName: mediaRes.name,
-              at: now.toISOString(),
-            },
-          ],
+          publishStatus: 'PUBLISHING',
+          lastPublishError: null,
+          lastErrorCategory: null,
         }),
       },
     });
 
-    if (this.auditService) {
-      await this.auditService.record({
-        actorType: options.actorAdminId ? AuditActorType.PLATFORM_ADMIN : AuditActorType.USER,
-        platformAdminId: options.actorAdminId,
-        userId: options.actorUserId,
-        organizationId: org,
-        action: 'GBP_MEDIA_PUBLISHED',
-        resourceType: 'MediaAsset',
-        resourceId: asset.id,
-        metadata: {
+    try {
+      const bytes = await this.storage.getObject(asset.storageKey, meta.publicUrl);
+      const startRes = await this.apiClient.startMediaUpload(
+        ctx.auth,
+        ctx.googleAccount.accountResourceName,
+        ctx.location.googleLocationId,
+      );
+      if (!startRes.resourceName) {
+        throw new BadRequestException('Google media:startUpload did not return a dataRef resourceName');
+      }
+      await this.apiClient.uploadMediaBytes(ctx.auth, startRes.resourceName, bytes, asset.mimeType);
+
+      const created = await this.apiClient.createMediaItem(
+        ctx.auth,
+        ctx.googleAccount.accountResourceName,
+        ctx.location.googleLocationId,
+        {
+          mediaFormat: isVideo ? 'VIDEO' : 'PHOTO',
+          locationAssociation: { category: googleCategory },
+          description: asset.filename,
+          dataRef: { resourceName: startRes.resourceName },
+        },
+      );
+      if (!created.name) {
+        throw new BadRequestException('Google media.create did not return a media resource name');
+      }
+
+      // Independent remote verification through Google media listing / read
+      let verifiedItem: Awaited<ReturnType<GbpApiClientService['getMediaItem']>> | null = null;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          const listed = await this.apiClient.listMedia(
+            ctx.auth,
+            ctx.googleAccount.accountResourceName,
+            ctx.location.googleLocationId,
+          );
+          verifiedItem = listed.find((m) => m.name === created.name) ?? null;
+          if (verifiedItem) break;
+        } catch {
+          // retry once
+        }
+        if (attempt === 0) await new Promise((r) => setTimeout(r, 500));
+      }
+
+      const mediaRes = verifiedItem ?? created;
+      const now = new Date();
+      const gMedia = await this.db.businessMedia.upsert({
+        where: {
+          locationId_googleMediaName: {
+            locationId: loc,
+            googleMediaName: mediaRes.name!,
+          },
+        },
+        create: {
+          organizationId: org,
           locationId: loc,
-          googleMediaName: mediaRes.name,
+          googleMediaName: mediaRes.name!,
+          mediaFormat: mediaRes.mediaFormat || (isVideo ? 'VIDEO' : 'PHOTO'),
+          category: mediaRes.locationAssociation?.category || googleCategory,
           googleUrl: mediaRes.googleUrl ?? null,
-          googleCategory,
-          remoteVerified: Boolean(verifiedItem),
+          thumbnailUrl: mediaRes.thumbnailUrl ?? null,
+          description: mediaRes.description || asset.filename,
+          widthPx: mediaRes.dimensions?.widthPixels ?? null,
+          heightPx: mediaRes.dimensions?.heightPixels ?? null,
+          googleCreatedAt: mediaRes.createTime ? new Date(mediaRes.createTime) : now,
+          contentCachedAt: now,
+        },
+        update: {
+          category: mediaRes.locationAssociation?.category || googleCategory,
+          googleUrl: mediaRes.googleUrl ?? undefined,
+          thumbnailUrl: mediaRes.thumbnailUrl ?? undefined,
+          contentCachedAt: now,
         },
       });
+
+      const updatedAsset = await this.db.mediaAsset.update({
+        where: { id: asset.id },
+        data: {
+          metadata: json({
+            ...meta,
+            googleCategory,
+            publishStatus: verifiedItem ? 'PUBLISHED' : 'PUBLISHED_UNVERIFIED',
+            lastPublishError: null,
+            lastErrorCategory: null,
+            googleMediaName: mediaRes.name,
+            googleUrl: mediaRes.googleUrl ?? null,
+            thumbnailUrl: mediaRes.thumbnailUrl ?? null,
+            publishedAt: now.toISOString(),
+            remoteVerifiedAt: verifiedItem ? now.toISOString() : null,
+            googleResponse: sanitizeGoogleApiResponse(mediaRes as Record<string, any>),
+            history: [
+              ...(meta.history || []),
+              {
+                action: verifiedItem
+                  ? `Published ${isVideo ? 'video' : 'photo'} to Google (${googleCategory}) & remotely verified`
+                  : `Uploaded ${isVideo ? 'video' : 'photo'} to Google (${googleCategory})`,
+                googleMediaName: mediaRes.name,
+                at: now.toISOString(),
+              },
+            ],
+          }),
+        },
+      });
+
+      if (this.auditService) {
+        await this.auditService.record({
+          actorType: options.actorAdminId ? AuditActorType.PLATFORM_ADMIN : AuditActorType.USER,
+          platformAdminId: options.actorAdminId,
+          userId: options.actorUserId,
+          organizationId: org,
+          action: 'GBP_MEDIA_PUBLISHED',
+          resourceType: 'MediaAsset',
+          resourceId: asset.id,
+          metadata: {
+            locationId: loc,
+            mediaFormat: isVideo ? 'VIDEO' : 'PHOTO',
+            googleMediaName: mediaRes.name,
+            googleUrl: mediaRes.googleUrl ?? null,
+            googleCategory,
+            remoteVerified: Boolean(verifiedItem),
+          },
+        });
+      }
+      await invalidateAnalyticsCache(this.redis);
+      return {
+        asset: updatedAsset,
+        googleMedia: gMedia,
+        verified: Boolean(verifiedItem),
+        googleResponse: sanitizeGoogleApiResponse(mediaRes as Record<string, any>),
+      };
+    } catch (err) {
+      const parsed = parseGoogleApiError(err);
+      const message = err instanceof Error ? err.message : parsed.message;
+      await this.db.mediaAsset.update({
+        where: { id: asset.id },
+        data: {
+          metadata: json({
+            ...meta,
+            googleCategory,
+            publishStatus: 'FAILED',
+            lastPublishError: message,
+            lastErrorCategory: parsed.category,
+            history: [
+              ...(meta.history || []),
+              {
+                action: `Google media publishing failed (${parsed.category})`,
+                error: message,
+                at: new Date().toISOString(),
+              },
+            ],
+          }),
+        },
+      });
+      await invalidateAnalyticsCache(this.redis);
+      if (parsed.isAuthRevoked) {
+        throw new ForbiddenException('Google authorization expired or was revoked. Reconnect your Google account before publishing media.');
+      }
+      if (parsed.isQuotaZero || parsed.isQuotaZeroOrDisabled || parsed.statusCode === 403) {
+        throw new ForbiddenException(`Google denied media upload (${parsed.category}): ${parsed.message}`);
+      }
+      if (parsed.isRateLimited || parsed.isTransient) {
+        throw new ServiceUnavailableException(`Google Business Profile API temporarily unavailable (${parsed.category}): ${parsed.message}`);
+      }
+      if (err instanceof BadRequestException || err instanceof ForbiddenException || err instanceof ServiceUnavailableException) {
+        throw err;
+      }
+      throw new BadRequestException(message);
     }
-    await invalidateAnalyticsCache(this.redis);
-    return {
-      asset: updatedAsset,
-      googleMedia: gMedia,
-      verified: Boolean(verifiedItem),
-      googleResponse: sanitizeGoogleApiResponse(mediaRes as Record<string, any>),
-    };
   }
 
   async deleteGoogleMediaAsset(

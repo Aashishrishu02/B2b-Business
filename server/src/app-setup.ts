@@ -82,7 +82,8 @@ export function configureApp(app: INestApplication): void {
   const urlencodedParser = express.urlencoded({ extended: true });
 
   app.use((req: Request, res: Response, next: NextFunction) => {
-    const requestPath = (req.originalUrl ?? req.url ?? '').split('?')[0];
+    const rawPath = (req.originalUrl ?? req.url ?? '').split('?')[0];
+    const requestPath = rawPath.replace(/\/+$/, '');
     if (req.method === 'POST' && requestPath === webhookPath) {
       webhookRawParser(req, res, next);
       return;
@@ -119,6 +120,7 @@ export function configureApp(app: INestApplication): void {
       'Authorization',
       'X-Organization-Id',
       'X-Request-Id',
+      'Idempotency-Key',
     ],
   });
 

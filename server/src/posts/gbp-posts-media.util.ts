@@ -175,9 +175,18 @@ export function buildGoogleLocalPostPayload(
 
   if (topicType === 'OFFER') {
     const offer: Record<string, string> = {};
-    if (d.coupon) offer.couponCode = String(d.coupon).trim();
-    if (d.redemptionUrl) offer.redeemOnlineUrl = String(d.redemptionUrl).trim();
-    if (d.terms) offer.termsConditions = String(d.terms).trim();
+    const coupon = d.coupon ?? d.couponCode;
+    const redemptionUrl = d.redemptionUrl ?? d.redeemOnlineUrl;
+    const terms = d.terms ?? d.termsConditions;
+    if (coupon) offer.couponCode = String(coupon).trim();
+    if (redemptionUrl) {
+      const trimmed = String(redemptionUrl).trim();
+      if (!/^https?:\/\//i.test(trimmed)) {
+        throw new BadRequestException('Offer redemption URL must start with http:// or https://');
+      }
+      offer.redeemOnlineUrl = trimmed;
+    }
+    if (terms) offer.termsConditions = String(terms).trim();
     if (Object.keys(offer).length > 0) {
       payload.offer = offer;
     }

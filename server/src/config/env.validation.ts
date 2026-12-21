@@ -106,6 +106,22 @@ export class EnvironmentVariables {
   @IsString()
   GOOGLE_REDIRECT_URI?: string;
 
+  @IsOptional()
+  @IsString()
+  META_APP_ID?: string;
+
+  @IsOptional()
+  @IsString()
+  META_APP_SECRET?: string;
+
+  @IsOptional()
+  @IsString()
+  META_REDIRECT_URI?: string;
+
+  @IsOptional()
+  @IsString()
+  META_GRAPH_API_VERSION?: string;
+
   @ValidateIf(
     (o: EnvironmentVariables) =>
       o.NODE_ENV === 'production' || Boolean(o.GOOGLE_TOKEN_ENCRYPTION_KEY),
@@ -207,6 +223,34 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   CLOUDINARY_API_SECRET?: string;
+
+  @IsOptional()
+  @IsString()
+  S3_BUCKET?: string;
+
+  @IsOptional()
+  @IsString()
+  S3_ACCESS_KEY_ID?: string;
+
+  @IsOptional()
+  @IsString()
+  S3_SECRET_ACCESS_KEY?: string;
+
+  @IsOptional()
+  @IsString()
+  S3_ENDPOINT?: string;
+
+  @IsOptional()
+  @IsString()
+  S3_REGION?: string;
+
+  @IsOptional()
+  @IsString()
+  S3_PUBLIC_BASE_URL?: string;
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  BILLING_LIFECYCLE_ENABLED?: string;
 }
 
 export function validateEnv(
@@ -340,6 +384,56 @@ export function validateEnv(
     ) {
       throw new Error(
         'Environment validation failed: CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET must all be configured together',
+      );
+    }
+  }
+
+  const anyS3 = Boolean(
+    validatedConfig.S3_BUCKET?.trim() ||
+      validatedConfig.S3_ACCESS_KEY_ID?.trim() ||
+      validatedConfig.S3_SECRET_ACCESS_KEY?.trim() ||
+      validatedConfig.S3_ENDPOINT?.trim(),
+  );
+  if (
+    validatedConfig.MEDIA_STORAGE_PROVIDER === 's3' ||
+    validatedConfig.MEDIA_STORAGE_PROVIDER === 'r2' ||
+    anyS3
+  ) {
+    if (
+      !validatedConfig.S3_BUCKET?.trim() ||
+      !validatedConfig.S3_ACCESS_KEY_ID?.trim() ||
+      !validatedConfig.S3_SECRET_ACCESS_KEY?.trim() ||
+      !validatedConfig.S3_ENDPOINT?.trim()
+    ) {
+      throw new Error(
+        'Environment validation failed: S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, and S3_ENDPOINT must all be configured together when using S3/R2 storage',
+      );
+    }
+  }
+
+  const metaAppId = validatedConfig.META_APP_ID?.trim() ?? '';
+  const metaAppSecret = validatedConfig.META_APP_SECRET?.trim() ?? '';
+  const metaRedirectUri = validatedConfig.META_REDIRECT_URI?.trim() ?? '';
+  if (metaAppId || metaAppSecret || metaRedirectUri) {
+    if (!metaAppId || !metaAppSecret || !metaRedirectUri) {
+      throw new Error(
+        'Environment validation failed: META_APP_ID, META_APP_SECRET, and META_REDIRECT_URI must all be configured together',
+      );
+    }
+    let parsedMetaRedirect: URL;
+    try {
+      parsedMetaRedirect = new URL(metaRedirectUri);
+    } catch {
+      throw new Error(
+        'Environment validation failed: META_REDIRECT_URI must be a valid URL',
+      );
+    }
+    if (
+      validatedConfig.NODE_ENV === 'production' &&
+      parsedMetaRedirect.protocol !== 'https:'
+    ) {
+      throw new Error(
+        'Environment validation failed: META_REDIRECT_URI must use https:// in production',
       );
     }
   }

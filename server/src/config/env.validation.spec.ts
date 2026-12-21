@@ -129,4 +129,44 @@ describe('Environment Validation', () => {
       }),
     ).toThrow(/must all be configured together/);
   });
+
+  it('validates Meta Instagram partial-group configuration and HTTPS redirect in production', () => {
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        META_APP_ID: '1234567890',
+      }),
+    ).toThrow(/META_APP_ID/);
+
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        NODE_ENV: 'production',
+        GOOGLE_TOKEN_ENCRYPTION_KEY: 'a-distinct-32-character-token-enc-key!',
+        META_APP_ID: '1234567890',
+        META_APP_SECRET: 'meta-secret',
+        META_REDIRECT_URI: 'http://example.com/api/v1/instagram/callback',
+      }),
+    ).toThrow(/https:\/\//);
+
+    const ok = validateEnv({
+      ...validEnv,
+      NODE_ENV: 'production',
+      GOOGLE_TOKEN_ENCRYPTION_KEY: 'a-distinct-32-character-token-enc-key!',
+      META_APP_ID: '1234567890',
+      META_APP_SECRET: 'meta-secret',
+      META_REDIRECT_URI: 'https://api.example.com/api/v1/instagram/callback',
+    });
+    expect(ok.META_APP_ID).toBe('1234567890');
+  });
+
+  it('validates S3/R2 partial-group configuration when selected', () => {
+    expect(() =>
+      validateEnv({
+        ...validEnv,
+        MEDIA_STORAGE_PROVIDER: 'r2',
+        S3_BUCKET: 'my-bucket',
+      }),
+    ).toThrow(/S3_BUCKET/);
+  });
 });

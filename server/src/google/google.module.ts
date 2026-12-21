@@ -12,6 +12,10 @@ import { GbpAutoSyncService } from './gbp-auto-sync.service.js';
 import { GbpSyncService } from './gbp-sync.service.js';
 import { GoogleOAuthService } from './google-oauth.service.js';
 import { GoogleController } from './google.controller.js';
+import {
+  LocationGroupsController,
+  PlatformLocationGroupsController,
+} from './location-groups.controller.js';
 import { TokenEncryptionService } from './token-encryption.service.js';
 
 @Module({
@@ -24,7 +28,11 @@ import { TokenEncryptionService } from './token-encryption.service.js';
     forwardRef(() => PlatformAdminModule),
     forwardRef(() => AutomationModule),
   ],
-  controllers: [GoogleController],
+  controllers: [
+    GoogleController,
+    LocationGroupsController,
+    PlatformLocationGroupsController,
+  ],
   providers: [
     TokenEncryptionService,
     GoogleOAuthService,

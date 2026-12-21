@@ -28,6 +28,7 @@ import { Ga4Module } from './ga4/ga4.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { RankingModule } from './ranking/ranking.module.js';
 import { SearchConsoleModule } from './search-console/search-console.module.js';
+import { InstagramModule } from './instagram/instagram.module.js';
 import { MembershipsModule } from './memberships/memberships.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { OrganizationsModule } from './organizations/organizations.module.js';
@@ -101,6 +102,7 @@ const hasValidObserveConfig = isValidObserveTelemetryConfig(
     GoogleModule,
     Ga4Module,
     SearchConsoleModule,
+    InstagramModule,
     ReportsModule,
     RankingModule,
     AiModule,

@@ -20,18 +20,19 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { invalidateAnalyticsCache } from '../analytics/analytics-cache.util.js';
 import type { Response } from 'express';
 import { randomUUID, createHash } from 'node:crypto';
-import { PostsService } from './posts.service.js';
+import { PostsService, GBP_MEDIA_CAPABILITIES } from './posts.service.js';
 import { PlatformRoute } from '../common/decorators/platform-route.decorator.js';
 import { PlatformAdminAuthGuard } from '../common/guards/platform-admin-auth.guard.js';
 import { OrganizationMemberGuard } from '../common/guards/organization-member.guard.js';
 import type { RequestWithContext } from '../common/types/auth.types.js';
-import { PlatformRole } from '../generated/prisma/enums.js';
+import { PlatformRole, UsageMetricType } from '../generated/prisma/enums.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import {
   DeleteGoogleMediaDto,
   GenerateMediaAiDto,
   ListMediaQueryDto,
   MediaActionDto,
+  PRIMARY_STUDIO_MEDIA_CATEGORIES,
   PublishMediaDto,
   SaveBrandProfileDto,
   STUDIO_MEDIA_CATEGORIES,
@@ -43,6 +44,77 @@ type D = Record<string, any>;
 const json = (v: unknown) => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue;
 
 export const MAX_MEDIA_UPLOAD_BYTES = 5 * 1024 * 1024;
+export const MAX_VIDEO_UPLOAD_BYTES = 75 * 1024 * 1024;
+
+export type SupportedStudioImageMime = 'image/jpeg' | 'image/png' | 'image/webp';
+export type SupportedStudioVideoMime = 'video/mp4' | 'video/quicktime' | 'video/webm';
+export type SupportedStudioMediaMime = SupportedStudioImageMime | SupportedStudioVideoMime;
+
+export function detectStudioVideoFormat(b: Buffer): SupportedStudioVideoMime | null {
+  if (b.length >= 12 && b.toString('ascii', 4, 8) === 'ftyp') {
+    const brand = b.toString('ascii', 8, 12).toLowerCase();
+    // Exclude HEIF/AVIF still image containers using ISO BMFF ftyp box
+    if (
+      brand.includes('avif') ||
+      brand.includes('avis') ||
+      brand.includes('heic') ||
+      brand.includes('heix') ||
+      brand.includes('heif') ||
+      brand.includes('mif1') ||
+      brand.includes('msf1')
+    ) {
+      return null;
+    }
+    if (brand.startsWith('qt')) {
+      return 'video/quicktime';
+    }
+    if (
+      brand.includes('isom') ||
+      brand.includes('iso2') ||
+      brand.includes('mp41') ||
+      brand.includes('mp42') ||
+      brand.includes('mp4v') ||
+      brand.includes('avc1') ||
+      brand.includes('m4v') ||
+      brand.includes('dash') ||
+      brand.includes('3gp') ||
+      brand.includes('3g2')
+    ) {
+      return 'video/mp4';
+    }
+  }
+  // WebM / Matroska EBML header (1A 45 DF A3)
+  if (b.length >= 4 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) {
+    const headLatin = b.subarray(0, Math.min(b.length, 64)).toString('latin1').toLowerCase();
+    if (headLatin.includes('webm')) {
+      return 'video/webm';
+    }
+  }
+  return null;
+}
+
+export function validateStudioMediaBuffer(b: Buffer): {
+  mime: SupportedStudioMediaMime;
+  mediaFormat: 'PHOTO' | 'VIDEO';
+} {
+  if (!b || b.length === 0) {
+    throw new BadRequestException(
+      'Uploaded media file is empty. Select a valid image (JPG, PNG, WebP up to 5 MB) or video (MP4, MOV, WebM up to 75 MB).',
+    );
+  }
+  const videoMime = detectStudioVideoFormat(b);
+  if (videoMime) {
+    if (b.length > MAX_VIDEO_UPLOAD_BYTES) {
+      const mb = (b.length / (1024 * 1024)).toFixed(2);
+      throw new BadRequestException(
+        `Video size (${mb} MB) exceeds the 75 MB Google Business Profile upload limit.`,
+      );
+    }
+    return { mime: videoMime, mediaFormat: 'VIDEO' };
+  }
+  const imageMime = validateStudioImageBuffer(b);
+  return { mime: imageMime, mediaFormat: 'PHOTO' };
+}
 
 export function detectStudioImageFormat(b: Buffer): {
   mime: 'image/jpeg' | 'image/png' | 'image/webp' | null;
@@ -151,13 +223,17 @@ export class MediaControllerBase {
     const all = [
       ...assets.map((a) => {
         const meta = (a.metadata || {}) as D;
+        const isVideo = Boolean(a.mimeType?.startsWith('video/'));
         return {
           ...a,
+          mediaFormat: isVideo ? 'VIDEO' : 'PHOTO',
           source: meta.source || 'UPLOAD',
           attachedToPost: attachedAssetIds.has(a.id),
           studioStatus: 'UPLOADED_TO_STUDIO',
           approvalStatus: String(meta.approvalStatus || 'DRAFT'),
           publishStatus: meta.publishStatus || 'NOT_PUBLISHED',
+          lastPublishError: meta.lastPublishError || null,
+          lastErrorCategory: meta.lastErrorCategory || null,
           storageProvider: meta.storageProvider || gates.storage.provider,
           publicUrl: meta.publicUrl || null,
           googleMediaName: meta.googleMediaName || null,
@@ -166,6 +242,7 @@ export class MediaControllerBase {
       }),
       ...synced.map((a) => ({
         ...a,
+        mediaFormat: a.mediaFormat || 'PHOTO',
         filename: a.description || a.category || 'Google photo',
         source: 'GOOGLE',
         size: 0,
@@ -173,36 +250,94 @@ export class MediaControllerBase {
         studioStatus: 'GOOGLE_IMPORTED',
         approvalStatus: 'APPROVED',
         publishStatus: 'PUBLISHED',
+        lastPublishError: null,
+        lastErrorCategory: null,
         metadata: { category: a.category, publishStatus: 'PUBLISHED', googleUrl: a.googleUrl },
         remote: true,
       })),
     ];
 
+    const categoryCounts: Record<string, number> = {};
+    for (const cat of PRIMARY_STUDIO_MEDIA_CATEGORIES) {
+      categoryCounts[cat] = 0;
+    }
+    const normalizeCountCategory = (raw?: string | null): string => {
+      const val = String(raw || '').trim();
+      if (!val) return 'Additional';
+      const upper = val.toUpperCase();
+      if (upper === 'AT_WORK' || upper === 'WORK') return 'Work';
+      if (upper === 'EXTERIOR') return 'Exterior';
+      if (upper === 'INTERIOR') return 'Interior';
+      if (upper === 'TEAM' || upper === 'TEAMS') return 'Team';
+      if (upper === 'ADDITIONAL' || upper === 'OTHER') return 'Additional';
+      if (upper === 'COVER' || upper === 'COVER PHOTO') return 'Cover';
+      if (upper === 'PROFILE') return 'Profile';
+      if (upper === 'LOGO') return 'Logo';
+      return val;
+    };
+    for (const item of all) {
+      const rawCat = String((item.metadata as D)?.category || ('category' in item ? item.category : '') || '');
+      const normalized = normalizeCountCategory(rawCat);
+      categoryCounts[normalized] = (categoryCounts[normalized] || 0) + 1;
+      if (rawCat && rawCat !== normalized) {
+        categoryCounts[rawCat] = (categoryCounts[rawCat] || 0) + 1;
+      }
+    }
+
+    const matchesCategory = (item: (typeof all)[number], requested?: string) => {
+      if (!requested) return true;
+      const rawCat = String((item.metadata as D)?.category || ('category' in item ? item.category : '') || '');
+      return rawCat === requested || normalizeCountCategory(rawCat) === requested;
+    };
+
     const filtered = all.filter(
       (a) =>
         (!q.search || a.filename.toLowerCase().includes(String(q.search).toLowerCase())) &&
         (!q.source || q.source === a.source) &&
-        (!q.category || q.category === (a.metadata as D)?.category),
+        (!q.mediaType || String(a.mediaFormat || 'PHOTO').toUpperCase() === q.mediaType) &&
+        matchesCategory(a, q.category),
     );
-    filtered.sort((a, b) =>
-      q.sort === 'name'
-        ? a.filename.localeCompare(b.filename)
-        : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
+    filtered.sort((a, b) => {
+      if (q.sort === 'name') return a.filename.localeCompare(b.filename);
+      if (q.sort === 'oldest') return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      if (q.sort === 'size') return (Number(b.size) || 0) - (Number(a.size) || 0);
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+
+    const totalFiltered = filtered.length;
+    const usePagination = q.page !== undefined || q.pageSize !== undefined;
+    const page = usePagination ? Math.max(1, Number(q.page) || 1) : 1;
+    const pageSize = usePagination ? Math.min(100, Math.max(1, Number(q.pageSize) || 24)) : Math.max(1, totalFiltered || 24);
+    const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
+    const pagedItems = usePagination ? filtered.slice((page - 1) * pageSize, page * pageSize) : filtered;
+
+    const videos = all.filter((a) => String(a.mediaFormat || '').toUpperCase() === 'VIDEO').length;
+    const photos = all.length - videos;
 
     return {
-      items: filtered,
+      items: pagedItems,
       categories: mediaCategories,
+      primaryCategories: PRIMARY_STUDIO_MEDIA_CATEGORIES,
+      pagination: {
+        page,
+        pageSize,
+        total: totalFiltered,
+        totalPages,
+      },
       stats: {
         total: all.length,
+        photos,
+        videos,
         uploaded: assets.filter((a) => !(a.metadata as D)?.source || (a.metadata as D)?.source === 'UPLOAD').length,
         ai: assets.filter((a) => (a.metadata as D)?.source === 'AI').length,
         google: synced.length,
         bytes: assets.reduce((n, a) => n + a.size, 0),
+        categoryCounts,
       },
       storage: gates.storage,
       publishingGate: gates.media,
       emergencyStop: gates.emergencyStop,
+      gbpCapabilities: GBP_MEDIA_CAPABILITIES,
       sync: {
         status: gates.media.effectiveEnabled ? 'READY' : 'GATE_DISABLED',
         message: gates.media.effectiveEnabled
@@ -215,7 +350,7 @@ export class MediaControllerBase {
   @Post('upload')
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: 8 * 1024 * 1024 },
+      limits: { fileSize: MAX_VIDEO_UPLOAD_BYTES },
     }),
   )
   async upload(
@@ -239,13 +374,14 @@ export class MediaControllerBase {
         .replace(/\s+/g, '');
       b = Buffer.from(rawBase64, 'base64');
     }
-    const mime = validateStudioImageBuffer(b);
+    const { mime, mediaFormat } = validateStudioMediaBuffer(b);
     const checksum = createHash('sha256').update(b).digest('hex');
     const existing = await this.s.db.mediaAsset.findFirst({ where: { organizationId: o, locationId: l, checksum } });
     if (existing) {
       const existingMeta = (existing.metadata || {}) as D;
       return {
         ...existing,
+        mediaFormat: existing.mimeType?.startsWith('video/') ? 'VIDEO' : 'PHOTO',
         source: existingMeta.source || 'UPLOAD',
         studioStatus: 'UPLOADED_TO_STUDIO',
         approvalStatus: String(existingMeta.approvalStatus || 'DRAFT'),
@@ -258,7 +394,7 @@ export class MediaControllerBase {
       };
     }
     const key = randomUUID();
-    const filename = String(d?.filename || file?.originalname || 'Image').slice(0, 200);
+    const filename = String(d?.filename || file?.originalname || (mediaFormat === 'VIDEO' ? 'Video' : 'Image')).slice(0, 200);
     const stored = await this.s.storage.putObject(key, b, {
       mimeType: mime,
       filename,
@@ -266,7 +402,8 @@ export class MediaControllerBase {
       locationId: l,
     });
     const metaPayload = {
-      category: d?.category && mediaCategories.includes(d.category as (typeof STUDIO_MEDIA_CATEGORIES)[number]) ? d.category : 'Other',
+      category: d?.category && mediaCategories.includes(d.category as (typeof STUDIO_MEDIA_CATEGORIES)[number]) ? d.category : 'Additional',
+      mediaFormat,
       source: d?.demo ? 'DEMO' : 'UPLOAD',
       approvalStatus: 'DRAFT',
       publishStatus: 'NOT_PUBLISHED',
@@ -277,7 +414,7 @@ export class MediaControllerBase {
       parentId: d?.parentId || null,
       history: [
         {
-          action: d?.parentId ? 'Edited copy saved' : d?.demo ? 'Demo artwork saved' : 'Uploaded to Media Studio',
+          action: d?.parentId ? 'Edited copy saved' : d?.demo ? 'Demo artwork saved' : `Uploaded ${mediaFormat.toLowerCase()} to Media Studio`,
           at: new Date().toISOString(),
         },
       ],
@@ -297,6 +434,7 @@ export class MediaControllerBase {
     await invalidateAnalyticsCache(this.s.redis);
     return {
       ...created,
+      mediaFormat,
       source: metaPayload.source,
       attachedToPost: false,
       studioStatus: 'UPLOADED_TO_STUDIO',
@@ -363,7 +501,10 @@ export class MediaControllerBase {
     if (referenced || JSON.stringify(brand?.data || {}).includes(id)) {
       throw new BadRequestException('Asset is referenced by a post or brand profile');
     }
-    await this.s.storage.deleteObject(asset.storageKey, (asset.metadata || {}) as D);
+    await this.s.storage.deleteObject(asset.storageKey, {
+      ...((asset.metadata || {}) as D),
+      mimeType: asset.mimeType,
+    });
     const deleted = await this.s.db.mediaAsset.delete({ where: { id } });
     await invalidateAnalyticsCache(this.s.redis);
     return deleted;
@@ -381,8 +522,28 @@ export class MediaControllerBase {
     await this.s.access(r, o, l, download ? 'media.download' : 'media.view');
     const a = await this.asset(o, l, id);
     const meta = (a.metadata || {}) as D;
+    const data = await this.s.storage.getObject(a.storageKey, meta.publicUrl);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Accept-Ranges', 'bytes');
     if (download) res.attachment(a.filename.replace(/[^\w. -]/g, '_'));
-    res.type(a.mimeType).send(await this.s.storage.getObject(a.storageKey, meta.publicUrl));
+    const rangeHeader = typeof r.headers?.range === 'string' ? r.headers.range : '';
+    if (!download && rangeHeader && a.mimeType?.startsWith('video/')) {
+      const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+      if (match) {
+        const start = match[1] ? Number(match[1]) : 0;
+        const end = match[2] ? Math.min(data.length - 1, Number(match[2])) : data.length - 1;
+        if (Number.isInteger(start) && Number.isInteger(end) && start >= 0 && start <= end && end < data.length) {
+          res.status(206);
+          res.setHeader('Content-Range', `bytes ${start}-${end}/${data.length}`);
+          res.setHeader('Content-Length', String(end - start + 1));
+          res.type(a.mimeType).send(data.subarray(start, end + 1));
+          return;
+        }
+        res.status(416).setHeader('Content-Range', `bytes */${data.length}`).end();
+        return;
+      }
+    }
+    res.type(a.mimeType).send(data);
   }
 
   @Post(':id/action')
@@ -533,8 +694,44 @@ export class MediaControllerBase {
     await this.s.access(r, o, l, 'media.generate_ai');
     await this.s.access(r, o, l, 'media.upload');
     const brand = await this.s.db.businessBrandProfile.findUnique({ where: { organizationId: o } });
-    const result = await this.s.images.generate({ ...d, brand: brand?.data as D, prompt: String(d.prompt || '') });
-    if (!('generated' in result) || !result.generated) return result;
+    const reservationId = d.idempotencyKey?.trim() || randomUUID();
+    let reserved = false;
+    if (this.s.usageService && this.s.images.status().configured) {
+      await this.s.usageService.reserveQuota({
+        reservationId,
+        organizationId: o,
+        metricType: UsageMetricType.AI_RESPONSES_GENERATED,
+        amount: 1,
+        mode: 'MEDIA_AI_IMAGE',
+      });
+      reserved = true;
+    }
+    let result: Awaited<ReturnType<typeof this.s.images.generate>>;
+    try {
+      result = await this.s.images.generate({ ...d, brand: brand?.data as D, prompt: String(d.prompt || '') });
+    } catch (err) {
+      if (this.s.usageService && reserved) {
+        await this.s.usageService.releaseQuotaReservation(reservationId, err instanceof Error ? err.message : 'Image generation failed').catch(() => undefined);
+      }
+      throw err;
+    }
+    if (!('generated' in result) || !result.generated) {
+      if (this.s.usageService && reserved) {
+        await this.s.usageService.releaseQuotaReservation(reservationId, 'Image provider unavailable').catch(() => undefined);
+      }
+      return result;
+    }
+    if (this.s.usageService && reserved) {
+      await this.s.usageService.settleOrChargeReservation(
+        {
+          reservationId,
+          organizationId: o,
+          metricType: UsageMetricType.AI_RESPONSES_GENERATED,
+          amount: 1,
+        },
+        this.s.db,
+      );
+    }
     const asset = await this.upload(r, o, l, {
       base64: result.base64,
       filename: 'AI promotional creative.png',

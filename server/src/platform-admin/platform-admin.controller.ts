@@ -11,8 +11,10 @@ import {
   Put,
   Query,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -35,9 +37,17 @@ import type {
 } from '../common/types/auth.types.js';
 import { PlatformRole } from '../generated/prisma/enums.js';
 import { PlatformPermissionsGuard } from '../permissions/permissions.guard.js';
+import { SkipResponseEnvelope } from '../common/decorators/skip-response-envelope.decorator.js';
+import {
+  QueryAdminSubscriptionsDto,
+  QueryAdminWebhooksDto,
+  QueryBillingListDto,
+} from '../billing/dto/billing.dto.js';
 import {
   AssignSubscriptionDto,
   CreatePlanDto,
+  UpdatePlanDto,
+  UpdateSubscriptionDto,
 } from '../subscriptions/dto/subscriptions.dto.js';
 import {
   CreatePlatformBusinessDto,
@@ -605,6 +615,205 @@ export class PlatformAdminController {
       ipAddress: req.ip,
       userAgent: req.headers['user-agent'],
     });
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(PlatformAdminAuthGuard, PlatformPermissionsGuard)
+  @PlatformRoles(
+    PlatformRole.SUPER_ADMIN,
+    PlatformRole.PLATFORM_MANAGER,
+    PlatformRole.PLATFORM_ADMIN,
+  )
+  @RequirePermissions(PERMISSION_KEYS.BILLING_MANAGE_SUBSCRIPTION)
+  @Patch('plans/:planId')
+  @ApiParam({ name: 'planId', format: 'uuid' })
+  @ApiOperation({ summary: 'Edit a SaaS plan, pricing, features, limits, or active status' })
+  async updatePlan(
+    @CurrentPlatformAdmin() admin: AuthenticatedPlatformAdmin,
+    @Param('planId', ParseUUIDPipe) planId: string,
+    @Body() dto: UpdatePlanDto,
+    @Req() req: RequestWithContext,
+  ) {
+    return this.platformAdminService.updatePlan(admin.id, planId, dto, {
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(PlatformAdminAuthGuard, PlatformPermissionsGuard)
+  @PlatformRoles(
+    PlatformRole.SUPER_ADMIN,
+    PlatformRole.PLATFORM_MANAGER,
+    PlatformRole.PLATFORM_ADMIN,
+    PlatformRole.SUPPORT,
+  )
+  @RequirePermissions(PERMISSION_KEYS.BILLING_VIEW_SUBSCRIPTION)
+  @Get('billing/overview')
+  @ApiOperation({ summary: 'Get platform billing and subscription overview telemetry' })
+  async getBillingOverview() {
+    return this.platformAdminService.getAdminBillingOverview();
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(PlatformAdminAuthGuard, PlatformPermissionsGuard)
+  @PlatformRoles(
+    PlatformRole.SUPER_ADMIN,
+    PlatformRole.PLATFORM_MANAGER,
+    PlatformRole.PLATFORM_ADMIN,
+    PlatformRole.SUPPORT,
+  )
+  @RequirePermissions(PERMISSION_KEYS.BILLING_VIEW_SUBSCRIPTION)
+  @Get('billing/subscriptions')
+  @ApiOperation({ summary: 'List all organization subscriptions' })
+  async listBillingSubscriptions(@Query() query: QueryAdminSubscriptionsDto) {
+    return this.platformAdminService.listAdminSubscriptions(query);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(PlatformAdminAuthGuard, PlatformPermissionsGuard)
+  @PlatformRoles(
+    PlatformRole.SUPER_ADMIN,
+    PlatformRole.PLATFORM_MANAGER,
+    PlatformRole.PLATFORM_ADMIN,
+  )
+  @RequirePermissions(PERMISSION_KEYS.BILLING_MANAGE_SUBSCRIPTION)
+  @Patch('billing/subscriptions/:subscriptionId')
+  @ApiParam({ name: 'subscriptionId', format: 'uuid' })
+  @ApiOperation({ summary: 'Update subscription status, trial end, expiry, or grace period' })
+  async updateBillingSubscription(
+    @CurrentPlatformAdmin() admin: AuthenticatedPlatformAdmin,
+    @Param('subscriptionId', ParseUUIDPipe) subscriptionId: string,
+    @Body() dto: UpdateSubscriptionDto,
+    @Req() req: RequestWithContext,
+  ) {
+    return this.platformAdminService.updateOrganizationSubscription(
+      admin.id,
+      subscriptionId,
+      dto,
+      {
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+      },
+    );
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(PlatformAdminAuthGuard, PlatformPermissionsGuard)
+  @PlatformRoles(
+    PlatformRole.SUPER_ADMIN,
+    PlatformRole.PLATFORM_MANAGER,
+    PlatformRole.PLATFORM_ADMIN,
+    PlatformRole.SUPPORT,
+  )
+  @RequirePermissions(PERMISSION_KEYS.BILLING_VIEW_INVOICES)
+  @Get('billing/payments')
+  @ApiOperation({ summary: 'List all payment transactions across organizations' })
+  async listBillingPayments(@Query() query: QueryBillingListDto) {
+    return this.platformAdminService.listAdminPayments(query);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(PlatformAdminAuthGuard, PlatformPermissionsGuard)
+  @PlatformRoles(
+    PlatformRole.SUPER_ADMIN,
+    PlatformRole.PLATFORM_MANAGER,
+    PlatformRole.PLATFORM_ADMIN,
+  )
+  @RequirePermissions(PERMISSION_KEYS.BILLING_MANAGE_SUBSCRIPTION)
+  @Post('billing/payments/:transactionId/reconcile')
+  @ApiParam({ name: 'transactionId', format: 'uuid' })
+  @ApiOperation({ summary: 'Reconcile a payment transaction with Razorpay Test Mode API' })
+  async reconcileBillingPayment(
+    @CurrentPlatformAdmin() admin: AuthenticatedPlatformAdmin,
+    @Param('transactionId', ParseUUIDPipe) transactionId: string,
+  ) {
+    return this.platformAdminService.reconcileAdminPayment(
+      transactionId,
+      admin.id,
+    );
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(PlatformAdminAuthGuard, PlatformPermissionsGuard)
+  @PlatformRoles(
+    PlatformRole.SUPER_ADMIN,
+    PlatformRole.PLATFORM_MANAGER,
+    PlatformRole.PLATFORM_ADMIN,
+    PlatformRole.SUPPORT,
+  )
+  @RequirePermissions(PERMISSION_KEYS.BILLING_VIEW_INVOICES)
+  @Get('billing/invoices')
+  @ApiOperation({ summary: 'List all billing invoices' })
+  async listBillingInvoices(@Query() query: QueryBillingListDto) {
+    return this.platformAdminService.listAdminInvoices(query);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(PlatformAdminAuthGuard, PlatformPermissionsGuard)
+  @PlatformRoles(
+    PlatformRole.SUPER_ADMIN,
+    PlatformRole.PLATFORM_MANAGER,
+    PlatformRole.PLATFORM_ADMIN,
+    PlatformRole.SUPPORT,
+  )
+  @RequirePermissions(PERMISSION_KEYS.BILLING_VIEW_INVOICES)
+  @SkipResponseEnvelope()
+  @Get('billing/invoices/:invoiceId/download')
+  @ApiParam({ name: 'invoiceId', format: 'uuid' })
+  @ApiOperation({ summary: 'Download any invoice PDF (Platform Admin)' })
+  async downloadBillingInvoice(
+    @Param('invoiceId', ParseUUIDPipe) invoiceId: string,
+    @Res() res: Response,
+  ) {
+    const file = await this.platformAdminService.downloadAdminInvoicePdf(invoiceId);
+    res.setHeader('Content-Type', file.mimeType);
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${file.filename.replace(/[^a-zA-Z0-9._-]/g, '_')}"`,
+    );
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(file.buffer);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(PlatformAdminAuthGuard, PlatformPermissionsGuard)
+  @PlatformRoles(
+    PlatformRole.SUPER_ADMIN,
+    PlatformRole.PLATFORM_ADMIN,
+  )
+  @RequirePermissions(PERMISSION_KEYS.BILLING_MANAGE_SUBSCRIPTION)
+  @Get('billing/webhooks')
+  @ApiOperation({ summary: 'List Razorpay webhook audit events' })
+  async listBillingWebhooks(@Query() query: QueryAdminWebhooksDto) {
+    return this.platformAdminService.listAdminWebhooks(query);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(PlatformAdminAuthGuard, PlatformPermissionsGuard)
+  @PlatformRoles(
+    PlatformRole.SUPER_ADMIN,
+    PlatformRole.PLATFORM_ADMIN,
+  )
+  @RequirePermissions(PERMISSION_KEYS.BILLING_MANAGE_SUBSCRIPTION)
+  @Post('billing/webhooks/:eventId/retry')
+  @ApiParam({ name: 'eventId', format: 'uuid' })
+  @ApiOperation({ summary: 'Retry processing a failed or pending webhook event' })
+  async retryBillingWebhook(@Param('eventId', ParseUUIDPipe) eventId: string) {
+    return this.platformAdminService.retryAdminWebhook(eventId);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(PlatformAdminAuthGuard, PlatformPermissionsGuard)
+  @PlatformRoles(
+    PlatformRole.SUPER_ADMIN,
+    PlatformRole.PLATFORM_ADMIN,
+  )
+  @RequirePermissions(PERMISSION_KEYS.BILLING_MANAGE_SUBSCRIPTION)
+  @Post('billing/lifecycle/run')
+  @ApiOperation({ summary: 'Run subscription trial expiry and grace-period sweep now' })
+  async runBillingLifecycle() {
+    return this.platformAdminService.runBillingLifecycleSweep();
   }
 
   @ApiBearerAuth()

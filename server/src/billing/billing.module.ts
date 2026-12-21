@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuditModule } from '../audit/audit.module.js';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module.js';
+import { BillingLifecycleService } from './billing-lifecycle.service.js';
 import {
   BillingController,
   OrganizationBillingController,
@@ -21,6 +22,7 @@ import {
     },
     RazorpayClientService,
     BillingService,
+    BillingLifecycleService,
   ],
   exports: [RazorpayClientService, BillingService],
 })

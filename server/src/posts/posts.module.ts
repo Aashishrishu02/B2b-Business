@@ -1,4 +1,4 @@
-import { PostsService } from './posts.service.js';
+import { PostsService, GBP_MEDIA_CAPABILITIES } from './posts.service.js';
 import { LocalAssetStorage } from './asset-storage.service.js';
 export { PostsService } from './posts.service.js';
 export { AssetStorage, LocalAssetStorage } from './asset-storage.service.js';
@@ -15,7 +15,7 @@ import {
   UpdatePostDto,
   UploadStudioAssetDto,
 } from './dto/studio.dto.js';
-import { PlatformMediaController, TenantMediaController, validateStudioImageBuffer } from './media.controller.js';
+import { PlatformMediaController, TenantMediaController, validateStudioImageBuffer, detectStudioVideoFormat } from './media.controller.js';
 import { BullModule, Processor, WorkerHost } from '@nestjs/bullmq';
 import type { Job } from 'bullmq';
 import { OrganizationMemberGuard } from '../common/guards/organization-member.guard.js';
@@ -50,6 +50,7 @@ import type { RequestWithContext } from '../common/types/auth.types.js';
 import { PlatformRoute } from '../common/decorators/platform-route.decorator.js';
 import { PlatformAdminAuthGuard } from '../common/guards/platform-admin-auth.guard.js';
 import { AiModule } from '../ai/ai.module.js';
+import { UsageModule } from '../usage/usage.module.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PlatformRole } from '../generated/prisma/enums.js';
 
@@ -237,11 +238,27 @@ export class StudioControllerBase {
         directlyAuthorized: isSuperAdmin,
       });
     }
+    const wasPreviouslyApproved = Boolean(
+      data.approvedAt ||
+        data.approvedByAdminId ||
+        data.approvedByUserId ||
+        (Array.isArray(data.history) &&
+          data.history.some(
+            (h: Data) =>
+              h?.action === 'approve' ||
+              h?.action === 'schedule' ||
+              h?.action === 'Queued scheduled publication to Google',
+          )),
+    );
     const allowed: Data = {
       submit: ['DRAFT', 'FAILED'],
       approve: ['PENDING_APPROVAL'],
       reject: ['PENDING_APPROVAL'],
-      schedule: isSuperAdmin ? ['DRAFT', 'APPROVED', 'SCHEDULED'] : ['APPROVED', 'SCHEDULED'],
+      schedule: isSuperAdmin
+        ? ['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'FAILED']
+        : wasPreviouslyApproved
+          ? ['APPROVED', 'SCHEDULED', 'FAILED']
+          : ['APPROVED', 'SCHEDULED'],
       cancel: ['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'FAILED'],
     };
     if (!allowed[d.action]?.includes(p.state)) {
@@ -268,6 +285,14 @@ export class StudioControllerBase {
         cancel: 'CANCELLED',
       } as Data
     )[d.action];
+    const previousJobId = typeof data.scheduledJobId === 'string' ? data.scheduledJobId : null;
+    if (d.action === 'cancel' && previousJobId && typeof this.s.clock.getJob === 'function') {
+      const existing = await this.s.clock.getJob(previousJobId).catch(() => null);
+      if (existing && typeof existing.remove === 'function') {
+        await existing.remove().catch(() => undefined);
+      }
+    }
+    const nextJobId = scheduled ? await this.s.enqueuePost(id, scheduled, previousJobId) : null;
     const updated = await this.s.db.businessPost.update({
       where: { id },
       data: {
@@ -276,6 +301,14 @@ export class StudioControllerBase {
         studioData: json({
           ...data,
           timezone,
+          ...(d.action === 'schedule'
+            ? {
+                scheduledJobId: nextJobId,
+                lastPublishError: null,
+                lastErrorCategory: null,
+                lastErrorStatus: null,
+              }
+            : {}),
           ...(d.action === 'approve'
             ? {
                 approvedAt: new Date().toISOString(),
@@ -287,7 +320,6 @@ export class StudioControllerBase {
         }),
       },
     });
-    if (scheduled) await this.s.enqueuePost(id, scheduled);
     await invalidateAnalyticsCache(this.s.redis);
     return updated;
   }
@@ -358,9 +390,7 @@ export class StudioControllerBase {
   @Post('ai/text')
   async ai(@Req() r: RequestWithContext, @Param('org') o: string, @Param('loc') l: string, @Body() d: GeneratePostAiTextDto) {
     await this.s.access(r, o, l, 'posts.generate_ai');
-    const brand = await this.s.db.businessBrandProfile.findUnique({ where: { organizationId: o } });
-    const business = await this.s.db.organization.findUniqueOrThrow({ where: { id: o }, select: { name: true } });
-    return this.s.gemini.generatePostContent({ ...d, business, brand: brand?.data });
+    return this.s.generatePostAiWithQuota(o, d);
   }
 
   @Post('ai/now')
@@ -407,6 +437,9 @@ export class StudioControllerBase {
     await this.s.access(r, o, l, 'media.upload');
     const rawBase64 = typeof d?.base64 === 'string' ? d.base64.replace(/^data:[^;]+;base64,/, '') : '';
     const b = file?.buffer && file.buffer.length > 0 ? file.buffer : Buffer.from(rawBase64, 'base64');
+    if (detectStudioVideoFormat(b)) {
+      throw new BadRequestException(GBP_MEDIA_CAPABILITIES.localPosts.videoUnsupportedReason);
+    }
     const mime = validateStudioImageBuffer(b);
     const filename = String(file?.originalname || d?.filename || 'image').slice(0, 200);
     const key = randomUUID();
@@ -443,6 +476,7 @@ export class StudioControllerBase {
     const a = await this.s.db.mediaAsset.findFirst({ where: { id, organizationId: o, locationId: l } });
     if (!a) throw new NotFoundException();
     const meta = (a.metadata || {}) as Data;
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     res.type(a.mimeType).send(await this.s.storage.getObject(a.storageKey, meta.publicUrl));
   }
 }
@@ -478,6 +512,7 @@ export class StudioClockProcessor extends WorkerHost {
 @Module({
   imports: [
     AiModule,
+    UsageModule,
     AgencyModule,
     GoogleModule,
     AutomationModule,

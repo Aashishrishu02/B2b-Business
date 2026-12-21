@@ -78,6 +78,10 @@ export const PERMISSION_KEYS = {
   SEARCH_CONSOLE_VIEW: 'search_console.view',
   SEARCH_CONSOLE_MANAGE: 'search_console.manage',
 
+  // Instagram
+  INSTAGRAM_VIEW: 'instagram.view',
+  INSTAGRAM_MANAGE: 'instagram.manage',
+
   // Ranking
   RANKING_VIEW: 'ranking.view',
   RANKING_MANAGE_KEYWORDS: 'ranking.manage_keywords',
@@ -307,6 +311,20 @@ export const PERMISSION_CATALOG: readonly PermissionCatalogModule[] = [
         key: PERMISSION_KEYS.SEARCH_CONSOLE_MANAGE,
         action: 'manage',
         label: 'Manage connection',
+      },
+    ],
+  },
+  {
+    module: 'instagram',
+    label: 'Instagram',
+    description: 'Meta Instagram Professional account connection and insights',
+    implemented: true,
+    actions: [
+      { key: PERMISSION_KEYS.INSTAGRAM_VIEW, action: 'view', label: 'View Instagram insights' },
+      {
+        key: PERMISSION_KEYS.INSTAGRAM_MANAGE,
+        action: 'manage',
+        label: 'Manage Instagram connections',
       },
     ],
   },
@@ -609,6 +627,7 @@ export const PERMISSION_TEMPLATES: readonly PermissionTemplateDefinition[] = [
       PERMISSION_KEYS.ANALYTICS_VIEW,
       PERMISSION_KEYS.ANALYTICS_EXPORT,
       PERMISSION_KEYS.SEARCH_CONSOLE_VIEW,
+      PERMISSION_KEYS.INSTAGRAM_VIEW,
       PERMISSION_KEYS.RANKING_VIEW,
       PERMISSION_KEYS.RANKING_EXPORT,
       PERMISSION_KEYS.REPORTS_VIEW,

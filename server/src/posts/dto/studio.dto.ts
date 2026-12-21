@@ -21,18 +21,33 @@ import {
 } from 'class-validator';
 
 export const STUDIO_MEDIA_CATEGORIES = [
-  'Logo',
-  'Cover Photo',
+  'Work',
   'Exterior',
   'Interior',
+  'Team',
+  'Additional',
+  'Cover',
+  'Profile',
+  'Logo',
+  'Cover Photo',
   'Products',
   'Services',
-  'Team',
   'Food and Drink',
   'Promotional Graphics',
   'Festival Banners',
   'AI Generated',
   'Other',
+] as const;
+
+export const PRIMARY_STUDIO_MEDIA_CATEGORIES = [
+  'Work',
+  'Exterior',
+  'Interior',
+  'Team',
+  'Additional',
+  'Cover',
+  'Profile',
+  'Logo',
 ] as const;
 
 export const STUDIO_POST_TYPES = ['UPDATE', 'OFFER', 'EVENT'] as const;
@@ -582,6 +597,12 @@ export class GeneratePostAiTextDto {
   @ValidateNested()
   @Type(() => PostAiMetadataDto)
   ai?: PostAiMetadataDto;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  idempotencyKey?: string;
 }
 
 export class UploadStudioAssetDto {
@@ -635,11 +656,34 @@ export class ListMediaQueryDto {
   @IsIn([...STUDIO_MEDIA_CATEGORIES])
   category?: string;
 
-  @ApiPropertyOptional({ enum: ['date', 'name'] })
+  @ApiPropertyOptional({ enum: ['PHOTO', 'VIDEO'] })
   @IsOptional()
   @Transform(emptyToUndefined)
-  @IsIn(['date', 'name'])
-  sort?: 'date' | 'name';
+  @IsIn(['PHOTO', 'VIDEO'])
+  mediaType?: 'PHOTO' | 'VIDEO';
+
+  @ApiPropertyOptional({ enum: ['date', 'oldest', 'name', 'size'] })
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsIn(['date', 'oldest', 'name', 'size'])
+  sort?: 'date' | 'oldest' | 'name' | 'size';
+
+  @ApiPropertyOptional({ minimum: 1 })
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: 100 })
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  pageSize?: number;
 }
 
 export class UpdateMediaDto {
@@ -719,4 +763,10 @@ export class GenerateMediaAiDto {
   @ValidateNested()
   @Type(() => SaveBrandProfileDto)
   brand?: SaveBrandProfileDto;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  idempotencyKey?: string;
 }

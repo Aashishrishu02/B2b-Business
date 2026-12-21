@@ -64,9 +64,17 @@ import { GoogleOAuthService } from '../google/google-oauth.service.js';
 import { PermissionsService } from '../permissions/permissions.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RedisService } from '../queue/redis.service.js';
+import { BillingService } from '../billing/billing.service.js';
+import {
+  QueryAdminSubscriptionsDto,
+  QueryAdminWebhooksDto,
+  QueryBillingListDto,
+} from '../billing/dto/billing.dto.js';
 import {
   AssignSubscriptionDto,
   CreatePlanDto,
+  UpdatePlanDto,
+  UpdateSubscriptionDto,
 } from '../subscriptions/dto/subscriptions.dto.js';
 import { SubscriptionsService } from '../subscriptions/subscriptions.service.js';
 import { UsageService } from '../usage/usage.service.js';
@@ -133,6 +141,7 @@ export class PlatformAdminService {
     private readonly configService: ConfigService,
     private readonly auditService: AuditService,
     private readonly subscriptionsService: SubscriptionsService,
+    private readonly billingService: BillingService,
     private readonly usageService: UsageService,
     @Inject(forwardRef(() => GbpSyncService))
     private readonly gbpSyncService: GbpSyncService,
@@ -2395,6 +2404,97 @@ export class PlatformAdminService {
     });
 
     return plan;
+  }
+
+  async updatePlan(
+    adminId: string,
+    planId: string,
+    dto: UpdatePlanDto,
+    meta: { ipAddress?: string; userAgent?: string },
+  ) {
+    const plan = await this.subscriptionsService.updatePlan(planId, dto);
+
+    await this.auditService.record({
+      actorType: AuditActorType.PLATFORM_ADMIN,
+      platformAdminId: adminId,
+      action: 'PLATFORM_PLAN_UPDATED',
+      resourceType: 'Plan',
+      resourceId: plan.id,
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      metadata: {
+        code: plan.code,
+        isActive: plan.isActive,
+        amountPaise: plan.amountPaise,
+      },
+    });
+
+    return plan;
+  }
+
+  async updateOrganizationSubscription(
+    adminId: string,
+    subscriptionId: string,
+    dto: UpdateSubscriptionDto,
+    meta: { ipAddress?: string; userAgent?: string },
+  ) {
+    const updated = await this.subscriptionsService.updateSubscription(
+      subscriptionId,
+      dto,
+    );
+
+    await this.auditService.record({
+      actorType: AuditActorType.PLATFORM_ADMIN,
+      platformAdminId: adminId,
+      organizationId: updated.organizationId,
+      action: 'PLATFORM_SUBSCRIPTION_UPDATED',
+      resourceType: 'Subscription',
+      resourceId: updated.id,
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      metadata: { status: updated.status },
+    });
+
+    return updated;
+  }
+
+  async getAdminBillingOverview() {
+    return this.billingService.getAdminBillingOverview();
+  }
+
+  async listAdminSubscriptions(query: QueryAdminSubscriptionsDto) {
+    return this.billingService.listAdminSubscriptions(query);
+  }
+
+  async listAdminPayments(query: QueryBillingListDto) {
+    return this.billingService.listAdminPayments(query);
+  }
+
+  async reconcileAdminPayment(transactionId: string, adminId: string) {
+    return this.billingService.reconcileTransactionByAdmin(
+      transactionId,
+      adminId,
+    );
+  }
+
+  async listAdminInvoices(query: QueryBillingListDto) {
+    return this.billingService.listAdminInvoices(query);
+  }
+
+  async downloadAdminInvoicePdf(invoiceId: string) {
+    return this.billingService.downloadAdminInvoicePdf(invoiceId);
+  }
+
+  async listAdminWebhooks(query: QueryAdminWebhooksDto) {
+    return this.billingService.listAdminWebhooks(query);
+  }
+
+  async retryAdminWebhook(eventId: string) {
+    return this.billingService.processWebhookEvent(eventId);
+  }
+
+  async runBillingLifecycleSweep() {
+    return this.billingService.runSubscriptionLifecycleSweep();
   }
 
   async assignOrganizationSubscription(

@@ -628,8 +628,9 @@ describe('Phase 2 Razorpay Test Mode Billing (Unit)', () => {
       expect(h.prisma.paymentAttempts[0].status).toBe(
         PaymentAttemptStatus.CAPTURED,
       );
-      // Phase 2 strict rule: do NOT activate subscription on verify
-      expect(h.prisma.subscriptions).toHaveLength(0);
+      // Phase 4: verified CAPTURED payment atomically activates the subscription.
+      expect(h.prisma.subscriptions).toHaveLength(1);
+      expect(h.prisma.subscriptions[0].status).toBe('ACTIVE');
 
       // Duplicate verification is idempotent
       const secondVerify = await h.billingService.verifyPayment({
@@ -873,7 +874,8 @@ describe('Phase 2 Razorpay Test Mode Billing (Unit)', () => {
       expect(h.prisma.paymentAttempts[0].status).toBe(
         PaymentAttemptStatus.CAPTURED,
       );
-      expect(h.prisma.subscriptions).toHaveLength(0);
+      expect(h.prisma.subscriptions).toHaveLength(1);
+      expect(h.prisma.subscriptions[0].status).toBe('ACTIVE');
     });
 
     it('rejects verification for REFUNDED, FAILED, and EXPIRED transactions and expired checkout orders', async () => {

@@ -116,8 +116,10 @@ export class LocalAssetStorage extends AssetStorage {
       form.append('timestamp', String(timestamp));
       form.append('public_id', publicId);
       form.append('signature', signature);
+      const isVideo = Boolean(opts?.mimeType?.startsWith('video/'));
+      const resourceType = isVideo ? 'video' : 'image';
       const resp = await fetch(
-        `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`,
+        `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/${resourceType}/upload`,
         { method: 'POST', body: form },
       );
       if (!resp.ok) {
@@ -215,7 +217,7 @@ export class LocalAssetStorage extends AssetStorage {
 
   async deleteObject(
     key: string,
-    metadata?: { storageProvider?: string; publicId?: string; publicUrl?: string } | null,
+    metadata?: { storageProvider?: string; publicId?: string; publicUrl?: string; mimeType?: string } | null,
   ): Promise<void> {
     if (!/^[a-f0-9-]+$/.test(key)) throw new BadRequestException();
     const provider = metadata?.storageProvider;
@@ -239,8 +241,13 @@ export class LocalAssetStorage extends AssetStorage {
         form.append('api_key', apiKey);
         form.append('timestamp', String(timestamp));
         form.append('signature', signature);
+        const isVideo = Boolean(
+          metadata?.mimeType?.startsWith('video/') ||
+            metadata?.publicUrl?.includes('/video/upload/'),
+        );
+        const resourceType = isVideo ? 'video' : 'image';
         const resp = await fetch(
-          `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/destroy`,
+          `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/${resourceType}/destroy`,
           { method: 'POST', body: form },
         );
         if (!resp.ok) {

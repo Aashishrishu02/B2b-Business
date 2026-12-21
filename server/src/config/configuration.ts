@@ -42,6 +42,12 @@ export interface AppConfiguration {
     keySecret?: string;
     webhookSecret?: string;
   };
+  meta: {
+    appId?: string;
+    appSecret?: string;
+    redirectUri?: string;
+    graphApiVersion: string;
+  };
 }
 
 export default (): AppConfiguration => ({
@@ -101,5 +107,11 @@ export default (): AppConfiguration => ({
     keyId: process.env.RAZORPAY_KEY_ID?.trim() || undefined,
     keySecret: process.env.RAZORPAY_KEY_SECRET?.trim() || undefined,
     webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET?.trim() || undefined,
+  },
+  meta: {
+    appId: process.env.META_APP_ID?.trim() || undefined,
+    appSecret: process.env.META_APP_SECRET?.trim() || undefined,
+    redirectUri: process.env.META_REDIRECT_URI?.trim() || undefined,
+    graphApiVersion: process.env.META_GRAPH_API_VERSION?.trim() || 'v22.0',
   },
 });

@@ -24,6 +24,10 @@ import {
 import { QuotaExceededException } from '../common/exceptions/app.exceptions.js';
 import type { OrganizationContext } from '../common/types/auth.types.js';
 import { DatabaseService } from '../database/database.service.js';
+import {
+  computeLocationProfileStrength,
+  resolveLocationVerificationStatus,
+} from './profile-strength.util.js';
 import { Prisma } from '../generated/prisma/client.js';
 import {
   AuditActorType,
@@ -1989,7 +1993,7 @@ export class GbpSyncService {
         : {}),
     };
 
-    return this.prisma.location.findMany({
+    const rows = await this.prisma.location.findMany({
       where,
       include: {
         googleAccount: {
@@ -1999,6 +2003,7 @@ export class GbpSyncService {
             accountResourceName: true,
             googleEmail: true,
             status: true,
+            verificationState: true,
           },
         },
         agencyClient: {
@@ -2021,6 +2026,15 @@ export class GbpSyncService {
       },
       orderBy: { name: 'asc' },
     });
+
+    return rows.map((loc) => ({
+      ...loc,
+      verificationStatus: resolveLocationVerificationStatus(
+        loc.metadata,
+        loc.googleAccount?.verificationState,
+      ),
+      profileStrength: computeLocationProfileStrength(loc, loc._count?.mediaItems ?? 0),
+    }));
   }
 
   async getLocationDetails(

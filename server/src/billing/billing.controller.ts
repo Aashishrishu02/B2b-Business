@@ -6,8 +6,12 @@ import {
   Headers,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseUUIDPipe,
   Post,
+  Query,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -18,7 +22,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { CurrentOrganization } from '../common/decorators/current-organization.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { PERMISSION_KEYS } from '../common/constants/permissions.constants.js';
@@ -32,7 +36,14 @@ import type {
   OrganizationContext,
 } from '../common/types/auth.types.js';
 import { BillingService } from './billing.service.js';
-import { CreateCheckoutDto, VerifyPaymentDto } from './dto/billing.dto.js';
+import {
+  CancelSubscriptionDto,
+  ChangePlanDto,
+  CreateCheckoutDto,
+  QueryBillingListDto,
+  ReconcilePaymentDto,
+  VerifyPaymentDto,
+} from './dto/billing.dto.js';
 
 @ApiTags('Organization Billing')
 @ApiBearerAuth()
@@ -51,6 +62,147 @@ export class OrganizationBillingController {
     return this.billingService.getOrganizationBillingStatus(
       org.organizationId,
     );
+  }
+
+  @Get('payments')
+  @RequirePermissions(PERMISSION_KEYS.BILLING_VIEW_INVOICES)
+  @ApiParam({ name: 'organizationId', format: 'uuid' })
+  @ApiOperation({ summary: 'List organization payment history' })
+  async listPayments(
+    @CurrentOrganization() org: OrganizationContext,
+    @Query() query: QueryBillingListDto,
+  ) {
+    return this.billingService.listOrganizationPayments(
+      org.organizationId,
+      query,
+    );
+  }
+
+  @Get('invoices')
+  @RequirePermissions(PERMISSION_KEYS.BILLING_VIEW_INVOICES)
+  @ApiParam({ name: 'organizationId', format: 'uuid' })
+  @ApiOperation({ summary: 'List organization billing invoices' })
+  async listInvoices(
+    @CurrentOrganization() org: OrganizationContext,
+    @Query() query: QueryBillingListDto,
+  ) {
+    return this.billingService.listOrganizationInvoices(
+      org.organizationId,
+      query,
+    );
+  }
+
+  @Get('invoices/:invoiceId')
+  @RequirePermissions(PERMISSION_KEYS.BILLING_VIEW_INVOICES)
+  @ApiParam({ name: 'organizationId', format: 'uuid' })
+  @ApiParam({ name: 'invoiceId', format: 'uuid' })
+  @ApiOperation({ summary: 'Get organization invoice details' })
+  async getInvoice(
+    @CurrentOrganization() org: OrganizationContext,
+    @Param('invoiceId', ParseUUIDPipe) invoiceId: string,
+  ) {
+    return this.billingService.getOrganizationInvoice(
+      org.organizationId,
+      invoiceId,
+    );
+  }
+
+  @Get('invoices/:invoiceId/download')
+  @SkipResponseEnvelope()
+  @RequirePermissions(PERMISSION_KEYS.BILLING_VIEW_INVOICES)
+  @ApiParam({ name: 'organizationId', format: 'uuid' })
+  @ApiParam({ name: 'invoiceId', format: 'uuid' })
+  @ApiOperation({ summary: 'Download organization invoice PDF' })
+  async downloadInvoice(
+    @CurrentOrganization() org: OrganizationContext,
+    @Param('invoiceId', ParseUUIDPipe) invoiceId: string,
+    @Res() res: Response,
+  ) {
+    const file = await this.billingService.downloadOrganizationInvoicePdf(
+      org.organizationId,
+      invoiceId,
+    );
+    res.setHeader('Content-Type', file.mimeType);
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${file.filename.replace(/[^a-zA-Z0-9._-]/g, '_')}"`,
+    );
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(file.buffer);
+  }
+
+  @Post('cancel')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions(PERMISSION_KEYS.BILLING_MANAGE_SUBSCRIPTION)
+  @ApiParam({ name: 'organizationId', format: 'uuid' })
+  @ApiOperation({
+    summary: 'Cancel organization subscription (immediate or at period end)',
+  })
+  async cancelSubscription(
+    @CurrentOrganization() org: OrganizationContext,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: CancelSubscriptionDto,
+  ) {
+    return this.billingService.cancelOrganizationSubscription({
+      org,
+      userId: user.id,
+      dto,
+    });
+  }
+
+  @Post('resume')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions(PERMISSION_KEYS.BILLING_MANAGE_SUBSCRIPTION)
+  @ApiParam({ name: 'organizationId', format: 'uuid' })
+  @ApiOperation({ summary: 'Resume a subscription scheduled for cancellation' })
+  async resumeSubscription(
+    @CurrentOrganization() org: OrganizationContext,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.billingService.resumeOrganizationSubscription({
+      org,
+      userId: user.id,
+    });
+  }
+
+  @Post('change-plan')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions(PERMISSION_KEYS.BILLING_MANAGE_SUBSCRIPTION)
+  @ApiParam({ name: 'organizationId', format: 'uuid' })
+  @ApiOperation({
+    summary: 'Request plan upgrade, renewal, or scheduled downgrade',
+  })
+  async changePlan(
+    @CurrentOrganization() org: OrganizationContext,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: ChangePlanDto,
+  ) {
+    return this.billingService.requestPlanChange({
+      org,
+      userId: user.id,
+      dto,
+    });
+  }
+
+  @Post('reconcile')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions(PERMISSION_KEYS.BILLING_MANAGE_SUBSCRIPTION)
+  @Throttle({ default: { ttl: 60_000, limit: 15 } })
+  @ApiParam({ name: 'organizationId', format: 'uuid' })
+  @ApiOperation({
+    summary:
+      'Reconcile a pending/delayed payment transaction against Razorpay Test Mode API',
+  })
+  async reconcilePayment(
+    @CurrentOrganization() org: OrganizationContext,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: ReconcilePaymentDto,
+  ) {
+    return this.billingService.reconcileOrganizationPayment({
+      org,
+      userId: user.id,
+      dto,
+    });
   }
 }
 
@@ -92,7 +244,7 @@ export class BillingController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Verify Razorpay Checkout HMAC signature and confirm payment status with provider',
+      'Verify Razorpay Checkout HMAC signature, confirm captured payment, activate subscription, and issue invoice',
   })
   async verifyPayment(
     @CurrentOrganization() org: OrganizationContext,
@@ -113,7 +265,7 @@ export class BillingController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Receive, HMAC-verify, sanitize, and persist Razorpay webhook events',
+      'Receive, HMAC-verify, sanitize, persist, and process Razorpay webhook events',
   })
   async handleRazorpayWebhook(
     @Req() req: RawBodyRequest<Request>,
