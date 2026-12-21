@@ -19,7 +19,8 @@ import {
   ShieldAlert,
   Star,
   Trash2,
-  TrendingUp,
+  FileChartColumn,
+  AlertTriangle,
 } from 'lucide-react';
 import { extractApiError } from '../../api/errors';
 import {
@@ -44,6 +45,7 @@ import { Modal } from '../../components/ui/Modal';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Tabs } from '../../components/ui/Tabs';
 import { useToast } from '../../components/ui/toast-context';
+import { StatCard, StatGrid } from '../../components/ui/StatCard';
 import {
   hasPlatformPermission,
   hasTenantPermission,
@@ -368,6 +370,7 @@ export function ReportsPage() {
       return;
     }
     const timer = window.setInterval(() => {
+      if (document.hidden) return;
       void loadDetail(activeSelectedId);
       void loadReports();
     }, 3000);
@@ -568,6 +571,8 @@ export function ReportsPage() {
       <div className="space-y-6">
         <PageHeader
           title="Reports & Scheduled Reporting"
+        icon={FileChartColumn}
+        eyebrow="Insights"
           description="Generate, schedule, preview, and export multi-channel business reports."
         />
         <EmptyState
@@ -584,6 +589,8 @@ export function ReportsPage() {
       <div className="space-y-6">
         <PageHeader
           title="Reports & Scheduled Reporting"
+        icon={FileChartColumn}
+        eyebrow="Insights"
           description="Scheduled and downloadable business performance reports."
         />
         <EmptyState
@@ -612,6 +619,8 @@ export function ReportsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Reports & Scheduled Reporting"
+        icon={FileChartColumn}
+        eyebrow="Insights"
         description={
           mode === 'platform' && activeBusiness
             ? `Scheduled & downloadable reports for ${activeBusiness.name}`
@@ -645,28 +654,27 @@ export function ReportsPage() {
       )}
 
       {/* Summary KPI Cards */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <SummaryStatCard
-          label="Saved Reports"
-          value={String(summary.totalReports)}
-          icon={Layers}
-        />
-        <SummaryStatCard
+      <StatGrid>
+        <StatCard label="Saved Reports" value={summary.totalReports} icon={Layers} />
+        <StatCard
           label="Active Schedules"
-          value={String(summary.scheduledReports)}
+          value={summary.scheduledReports}
           icon={CalendarClock}
+          tone="info"
         />
-        <SummaryStatCard
+        <StatCard
           label="Completed Runs"
-          value={String(summary.completedRuns)}
+          value={summary.completedRuns}
           icon={CheckCircle2}
+          tone="success"
         />
-        <SummaryStatCard
+        <StatCard
           label="Partial / Failed"
-          value={String(summary.failedOrPartialRuns)}
-          icon={TrendingUp}
+          value={summary.failedOrPartialRuns}
+          icon={AlertTriangle}
+          tone={summary.failedOrPartialRuns > 0 ? 'danger' : 'neutral'}
         />
-      </div>
+      </StatGrid>
 
       <Tabs
         items={[
@@ -681,8 +689,8 @@ export function ReportsPage() {
         <div className="space-y-6">
           {/* Filters */}
           <Card>
-            <CardContent className="grid grid-cols-1 gap-3 py-3.5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-              <div className="relative min-w-0 sm:col-span-2 lg:col-span-2">
+            <CardContent className="grid grid-cols-2 gap-2.5 py-3.5 lg:grid-cols-4 xl:grid-cols-7">
+              <div className="relative col-span-2 min-w-0">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
                 <input
                   id="reports-search-input"
@@ -770,6 +778,27 @@ export function ReportsPage() {
                 <option value="FAILED">Failed</option>
               </select>
             </CardContent>
+            {(searchTerm || filterType || filterCategory || filterLocationId || filterSchedule || filterStatus) && (
+              <div className="flex items-center justify-between gap-2 border-t border-border-subtle px-5 py-2 text-xs text-muted">
+                <span>
+                  {reports.length} matching report{reports.length === 1 ? '' : 's'}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => {
+                    setSearchTerm('');
+                    setFilterType('');
+                    setFilterCategory('');
+                    setFilterLocationId('');
+                    setFilterSchedule('');
+                    setFilterStatus('');
+                  }}
+                >
+                  Clear filters
+                </Button>
+              </div>
+            )}
           </Card>
 
           {/* Report List */}
@@ -1604,32 +1633,6 @@ export function ReportsPage() {
         </div>
       </Modal>
     </div>
-  );
-}
-
-function SummaryStatCard({
-  label,
-  value,
-  icon: Icon,
-}: {
-  label: string;
-  value: string;
-  icon: typeof Layers;
-}) {
-  return (
-    <Card>
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-muted">{label}</span>
-          <span className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-primary-tint text-primary-ink">
-            <Icon className="h-3.5 w-3.5" />
-          </span>
-        </div>
-        <p className="mt-2 text-2xl font-semibold tracking-tight text-ink tabular-nums">
-          {value}
-        </p>
-      </CardContent>
-    </Card>
   );
 }
 

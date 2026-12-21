@@ -15,6 +15,7 @@ import {
   UserCheck,
   UserPlus,
   UserX,
+  Users,
 } from 'lucide-react';
 import { extractApiError } from '../../api/errors';
 import { platformApiService } from '../../api/platform.api';
@@ -28,6 +29,8 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Input } from '../../components/ui/Input';
 import { LoadingState } from '../../components/ui/LoadingState';
 import { Modal } from '../../components/ui/Modal';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { StatCard } from '../../components/ui/StatCard';
 import {
   PERMISSION_KEYS,
   hasPlatformPermission,
@@ -555,21 +558,13 @@ export function PlatformUserManagementPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-primary-ink">
-            Settings · User & Access Management
-          </p>
-          <h1 className="mt-0.5 text-xl font-semibold text-ink sm:text-2xl">
-            Users, Roles & Custom Permissions
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Provision accounts with temporary passwords, assign one or multiple
-            businesses, and tailor granular permissions across 14 modules.
-          </p>
-        </div>
-
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+      <PageHeader
+        icon={Users}
+        eyebrow="Settings · User & Access Management"
+        title="Users, Roles & Custom Permissions"
+        description="Provision accounts with temporary passwords, assign one or multiple businesses, and tailor granular permissions for every module."
+        actions={
+          <>
           <Button
             variant="secondary"
             size="sm"
@@ -580,13 +575,14 @@ export function PlatformUserManagementPage() {
             Refresh
           </Button>
           {canCreate && (
-            <Button size="md" onClick={openCreateModal}>
-              <UserPlus className="h-4 w-4" />
+            <Button size="sm" onClick={openCreateModal}>
+              <UserPlus className="h-3.5 w-3.5" />
               Create User
             </Button>
           )}
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {banner && (
         <Alert tone={banner.tone}>
@@ -807,32 +803,20 @@ export function PlatformUserManagementPage() {
         <>
       {/* Summary Strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Card className="p-4">
-          <p className="text-xs font-medium text-muted">Total Accounts</p>
-          <p className="mt-1 text-2xl font-semibold text-ink">
-            {totalUsers}
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs font-medium text-muted">Active on Page</p>
-          <p className="mt-1 text-2xl font-semibold text-primary-ink">
-            {activeCount}
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs font-medium text-muted">
-            Pending Password Set
-          </p>
-          <p className="mt-1 text-2xl font-semibold text-warning-ink">
-            {pendingPasswordCount}
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs font-medium text-muted">Suspended</p>
-          <p className="mt-1 text-2xl font-semibold text-danger-ink">
-            {suspendedCount}
-          </p>
-        </Card>
+        <StatCard label="Total Accounts" value={totalUsers} icon={Users} />
+        <StatCard label="Active on Page" value={activeCount} icon={UserCheck} tone="success" />
+        <StatCard
+          label="Pending Password Set"
+          value={pendingPasswordCount}
+          icon={KeyRound}
+          tone={pendingPasswordCount > 0 ? 'warning' : 'neutral'}
+        />
+        <StatCard
+          label="Suspended"
+          value={suspendedCount}
+          icon={UserX}
+          tone={suspendedCount > 0 ? 'danger' : 'neutral'}
+        />
       </div>
 
       {/* Filters Toolbar */}

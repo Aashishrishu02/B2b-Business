@@ -17,3 +17,6 @@ export * from './Tabs';
 export * from './Toast';
 export * from './toast-context';
 export * from './Tooltip';
+export * from './StatCard';
+export * from './FilterBar';
+export * from './GuardedLink';

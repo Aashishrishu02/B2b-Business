@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ShieldAlert } from 'lucide-react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { extractApiError } from '../../api/errors';
 import { AuthLayout } from '../../components/layout/AuthLayout';
 import { Alert } from '../../components/ui/Alert';
-import { Button } from '../../components/ui/Button';
+import { ButtonLink } from '../../components/ui/Button';
 import { LoadingState } from '../../components/ui/LoadingState';
 import { usePlatformAuth } from '../../contexts/platform-auth-context';
 
@@ -61,17 +61,13 @@ export function GoogleAuthCallbackPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <Link to="/">
-            <Button variant="primary" size="sm">
+          <ButtonLink to="/" variant="primary" size="sm">
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to Home
-            </Button>
-          </Link>
-          <Link to="/team-login">
-            <Button variant="secondary" size="sm">
+            </ButtonLink>
+          <ButtonLink to="/team-login" variant="secondary" size="sm">
               Team Sign In
-            </Button>
-          </Link>
+            </ButtonLink>
         </div>
       </div>
     </AuthLayout>

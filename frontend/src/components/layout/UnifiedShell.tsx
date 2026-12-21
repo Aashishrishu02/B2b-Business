@@ -16,15 +16,18 @@ import {
   BarChart3,
   BotMessageSquare,
   Building2,
+  Camera,
   Check,
   CheckSquare,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Command,
+  CreditCard,
   FileText,
   Globe,
   Image,
+  Layers,
   LayoutDashboard,
   Link2,
   LogOut,
@@ -86,8 +89,12 @@ interface UnifiedNavItem {
   icon: typeof LayoutDashboard;
   permission: string | string[];
   platformOnly?: boolean;
+  tenantOnly?: boolean;
   end?: boolean;
 }
+
+/** Portfolio pages that show no single business: picking one there opens it. */
+const PORTFOLIO_ROUTES = new Set(['/dashboard', '/businesses']);
 
 const workspaceNav: UnifiedNavItem[] = [
   {
@@ -208,6 +215,13 @@ const insightsNav: UnifiedNavItem[] = [
     permission: PERMISSION_KEYS.SEARCH_CONSOLE_VIEW,
   },
   {
+    to: '/instagram',
+    label: 'Instagram',
+    section: 'Insights',
+    icon: Camera,
+    permission: PERMISSION_KEYS.INSTAGRAM_VIEW,
+  },
+  {
     to: '/reports',
     label: 'Reports',
     section: 'Insights',
@@ -239,6 +253,30 @@ const managementNav: UnifiedNavItem[] = [
     icon: Activity,
     permission: PERMISSION_KEYS.DASHBOARD_VIEW,
     platformOnly: true,
+  },
+  {
+    to: '/plans',
+    label: 'Plans & Pricing',
+    section: 'Management',
+    icon: Layers,
+    permission: PERMISSION_KEYS.BILLING_VIEW_SUBSCRIPTION,
+    platformOnly: true,
+  },
+  {
+    to: '/subscriptions',
+    label: 'Billing & Subs',
+    section: 'Management',
+    icon: CreditCard,
+    permission: PERMISSION_KEYS.BILLING_VIEW_SUBSCRIPTION,
+    platformOnly: true,
+  },
+  {
+    to: '/subscription',
+    label: 'Subscription',
+    section: 'Management',
+    icon: CreditCard,
+    permission: PERMISSION_KEYS.BILLING_VIEW_SUBSCRIPTION,
+    tenantOnly: true,
   },
   {
     to: '/settings',
@@ -340,8 +378,11 @@ export function UnifiedShell() {
   }, []);
 
   const canAccessNavItem = useCallback(
-    (item: Pick<UnifiedNavItem, 'permission' | 'platformOnly'>): boolean => {
+    (
+      item: Pick<UnifiedNavItem, 'permission' | 'platformOnly' | 'tenantOnly'>,
+    ): boolean => {
       if (isPlatformMode) {
+        if (item.tenantOnly) return false;
         return hasPlatformPermission(platformAuth.admin, item.permission);
       }
       if (item.platformOnly) return false;
@@ -462,19 +503,6 @@ export function UnifiedShell() {
     }
   }, [location.pathname, currentTab, outletScopeKey]);
 
-  const stayOnCurrentModuleOnSwitch =
-    location.pathname === '/analytics' ||
-    location.pathname === '/reviews' ||
-    location.pathname === '/posts' ||
-    location.pathname === '/media' ||
-    location.pathname === '/locations' ||
-    location.pathname === '/settings' ||
-    location.pathname === '/ai-assistant' ||
-    location.pathname === '/approval-queue' ||
-    location.pathname === '/publishing-history' ||
-    location.pathname === '/automation' ||
-    location.pathname === '/automation-overview';
-
   const handleSelectBusiness = useCallback(
     (businessId: string | null, locationId?: string | null) => {
       platformAuth.selectBusiness(businessId, locationId);
@@ -489,14 +517,18 @@ export function UnifiedShell() {
         setSearchParams(next, { replace: true });
         return;
       }
-      if (stayOnCurrentModuleOnSwitch) {
+      // Switching business is a context change: modules read the active business
+      // from context, so the user stays on the module they are using. The
+      // business-detail page is addressed by id, so it follows the selection
+      // (same tab) or returns to the dashboard when it is cleared. The portfolio
+      // pages show no single business, so choosing one there opens it.
+      if (onBusinessDetailRoute) {
+        if (businessId) navigate(`/businesses/${businessId}?tab=${currentTab}`);
+        else navigate('/dashboard');
         return;
       }
-      if (businessId) {
-        const targetTab = onBusinessDetailRoute ? currentTab : 'overview';
-        navigate(`/businesses/${businessId}?tab=${targetTab}`);
-      } else if (onBusinessDetailRoute) {
-        navigate('/dashboard');
+      if (businessId && PORTFOLIO_ROUTES.has(location.pathname)) {
+        navigate(`/businesses/${businessId}?tab=overview`);
       }
     },
     [
@@ -504,7 +536,6 @@ export function UnifiedShell() {
       location.pathname,
       searchParams,
       setSearchParams,
-      stayOnCurrentModuleOnSwitch,
       onBusinessDetailRoute,
       currentTab,
       navigate,
@@ -522,24 +553,13 @@ export function UnifiedShell() {
         setSearchParams(next, { replace: true });
         return;
       }
-      if (stayOnCurrentModuleOnSwitch) {
-        return;
-      }
-      if (platformAuth.activeBusinessId && !onBusinessDetailRoute) {
-        navigate(
-          `/businesses/${platformAuth.activeBusinessId}?tab=overview`,
-        );
+      // Location changes keep the current module; from a portfolio page they
+      // open the selected business, as choosing a business does.
+      if (platformAuth.activeBusinessId && PORTFOLIO_ROUTES.has(location.pathname)) {
+        navigate(`/businesses/${platformAuth.activeBusinessId}?tab=overview`);
       }
     },
-    [
-      platformAuth,
-      location.pathname,
-      searchParams,
-      setSearchParams,
-      stayOnCurrentModuleOnSwitch,
-      onBusinessDetailRoute,
-      navigate,
-    ],
+    [platformAuth, location.pathname, searchParams, setSearchParams, navigate],
   );
 
   const breadcrumb = useMemo(() => {

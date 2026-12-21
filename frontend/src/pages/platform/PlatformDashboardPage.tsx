@@ -22,10 +22,11 @@ import {
   Star,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { GuardedLink } from '../../components/ui/GuardedLink';
 import { platformApiService } from '../../api/platform.api';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
+import { Button, ButtonLink } from '../../components/ui/Button';
 import {
   Card,
   CardContent,
@@ -189,6 +190,10 @@ export function PlatformDashboardPage() {
   const canManageGoogle = hasPlatformPermission(
     admin,
     PERMISSION_KEYS.LOCATIONS_MANAGE_CONNECTIONS,
+  );
+  const canViewReviews = hasPlatformPermission(
+    admin,
+    PERMISSION_KEYS.REVIEWS_VIEW,
   );
   const canManageUsers = hasPlatformPermission(
     admin,
@@ -677,19 +682,15 @@ export function PlatformDashboardPage() {
             </Button>
           )}
           {canManageUsers && (
-            <Link to="/users">
-              <Button variant="secondary" size="sm">
+            <ButtonLink to="/users" variant="secondary" size="sm">
                 Create User
-              </Button>
-            </Link>
+              </ButtonLink>
           )}
           {canViewBusinesses && (
-            <Link to="/businesses">
-              <Button variant="primary" size="sm">
+            <ButtonLink to="/businesses" variant="primary" size="sm">
                 <Building2 className="h-3.5 w-3.5" />
                 Manage Businesses
-              </Button>
-            </Link>
+              </ButtonLink>
           )}
         </div>
       </div>
@@ -706,12 +707,14 @@ export function PlatformDashboardPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>{gbpAuthNotice.message}</span>
             <div className="flex items-center gap-3">
-              <Link
-                to="/google-accounts"
-                className="font-semibold underline underline-offset-2"
-              >
-                View Google Accounts
-              </Link>
+              {canManageGoogle && (
+                <Link
+                  to="/google-accounts"
+                  className="font-semibold underline underline-offset-2"
+                >
+                  View Google Accounts
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={clearGbpAuthNotice}
@@ -949,7 +952,7 @@ export function PlatformDashboardPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Link to="/businesses" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+              <GuardedLink to="/businesses" allowed={canViewBusinesses} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5" staticClassName="block">
                 <Card className="h-full hover:border-primary/50">
                   <CardContent className="pt-5">
                     <div className="flex items-center justify-between">
@@ -967,9 +970,9 @@ export function PlatformDashboardPage() {
                     </p>
                   </CardContent>
                 </Card>
-              </Link>
+              </GuardedLink>
 
-              <Link to="/locations" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+              <GuardedLink to="/locations" allowed={canViewLocations} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5" staticClassName="block">
                 <Card className="h-full hover:border-primary/50">
                   <CardContent className="pt-5">
                     <div className="flex items-center justify-between">
@@ -990,9 +993,9 @@ export function PlatformDashboardPage() {
                     </p>
                   </CardContent>
                 </Card>
-              </Link>
+              </GuardedLink>
 
-              <Link to="/google-accounts" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+              <GuardedLink to="/google-accounts" allowed={canManageGoogle} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5" staticClassName="block">
                 <Card className="h-full hover:border-primary/50">
                   <CardContent className="pt-5">
                     <div className="flex items-center justify-between">
@@ -1021,9 +1024,9 @@ export function PlatformDashboardPage() {
                     </p>
                   </CardContent>
                 </Card>
-              </Link>
+              </GuardedLink>
 
-              <Link to="/reviews" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+              <GuardedLink to="/reviews" allowed={canViewReviews} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5" staticClassName="block">
                 <Card className="h-full hover:border-primary/50">
                   <CardContent className="pt-5">
                     <div className="flex items-center justify-between">
@@ -1048,7 +1051,7 @@ export function PlatformDashboardPage() {
                     </p>
                   </CardContent>
                 </Card>
-              </Link>
+              </GuardedLink>
             </div>
           </div>
 
@@ -1073,7 +1076,7 @@ export function PlatformDashboardPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              <Link to="/reviews" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+              <GuardedLink to="/reviews" allowed={canViewReviews} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5" staticClassName="block">
                 <Card className="h-full hover:border-primary/50">
                   <CardContent className="pt-5">
                     <div className="flex items-center justify-between">
@@ -1096,7 +1099,7 @@ export function PlatformDashboardPage() {
                     </p>
                   </CardContent>
                 </Card>
-              </Link>
+              </GuardedLink>
 
               <Link to={analyticsLinkTo} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
                 <Card className="h-full hover:border-primary/50">

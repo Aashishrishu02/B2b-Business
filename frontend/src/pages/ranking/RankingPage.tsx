@@ -20,6 +20,7 @@ import {
   Target,
   Trash2,
   TrendingUp,
+  MapPinned,
 } from 'lucide-react';
 import {
   CartesianGrid,
@@ -53,6 +54,7 @@ import { Modal } from '../../components/ui/Modal';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Pagination } from '../../components/ui/Pagination';
 import { useToast } from '../../components/ui/toast-context';
+import { StatCard, StatGrid } from '../../components/ui/StatCard';
 import {
   hasPlatformPermission,
   hasTenantPermission,
@@ -608,6 +610,8 @@ export function RankingPage() {
       <div className="space-y-6">
         <PageHeader
           title="Local Search Ranking"
+        icon={MapPinned}
+        eyebrow="Visibility"
           description="Select a business workspace to track Google Search & local keyword positions."
         />
         <Alert tone="info" title="No business selected">
@@ -622,6 +626,8 @@ export function RankingPage() {
       <div className="space-y-6">
         <PageHeader
           title="Local Search Ranking"
+        icon={MapPinned}
+        eyebrow="Visibility"
           description="Monitor organic Google SERP and local pack keyword positions across locations."
         />
         <Alert tone="error" title="Permission required">
@@ -641,6 +647,8 @@ export function RankingPage() {
     <div className="space-y-6">
       <PageHeader
         title="Local Search Ranking"
+        icon={MapPinned}
+        eyebrow="Visibility"
         description={
           mode === 'platform' && activeBusiness
             ? `Keyword ranking projects for ${activeBusiness.name}`
@@ -703,68 +711,33 @@ export function RankingPage() {
       ) : null}
 
       {/* Summary KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent className="flex items-center justify-between pt-5">
-            <div>
-              <p className="text-xs font-medium text-muted">Ranking Projects</p>
-              <p className="mt-1 text-2xl font-semibold text-ink tabular-nums">
-                {summaryStats.totalProjects}
-                <span className="ml-1 text-xs font-normal text-muted">
-                  / {maxProjects}
-                </span>
-              </p>
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-primary/10 text-primary-ink">
-              <Target className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="flex items-center justify-between pt-5">
-            <div>
-              <p className="text-xs font-medium text-muted">Tracked Keywords</p>
-              <p className="mt-1 text-2xl font-semibold text-ink tabular-nums">
-                {summaryStats.totalKeywords}
-              </p>
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-success/10 text-success-ink">
-              <Search className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="flex items-center justify-between pt-5">
-            <div>
-              <p className="text-xs font-medium text-muted">Average Position</p>
-              <p className="mt-1 text-2xl font-semibold text-ink tabular-nums">
-                {summaryStats.overallAvg !== null
-                  ? `#${summaryStats.overallAvg}`
-                  : '—'}
-              </p>
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-warning/10 text-warning-ink">
-              <TrendingUp className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="flex items-center justify-between pt-5">
-            <div>
-              <p className="text-xs font-medium text-muted">Top 10 Keywords</p>
-              <p className="mt-1 text-2xl font-semibold text-ink tabular-nums">
-                {summaryStats.totalTop10}
-              </p>
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-primary/10 text-primary-ink">
-              <CheckCircle2 className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <StatGrid>
+        <StatCard
+          label="Ranking Projects"
+          value={summaryStats.totalProjects}
+          suffix={`/ ${maxProjects}`}
+          icon={Target}
+        />
+        <StatCard
+          label="Tracked Keywords"
+          value={summaryStats.totalKeywords}
+          icon={Search}
+          tone="success"
+        />
+        <StatCard
+          label="Average Position"
+          value={summaryStats.overallAvg !== null ? `#${summaryStats.overallAvg}` : '—'}
+          hint={summaryStats.overallAvg === null ? 'No completed checks yet' : undefined}
+          icon={TrendingUp}
+          tone="warning"
+        />
+        <StatCard
+          label="Top 10 Keywords"
+          value={summaryStats.totalTop10}
+          icon={CheckCircle2}
+          tone="info"
+        />
+      </StatGrid>
 
       {/* Filters Bar */}
       <Card>

@@ -1078,7 +1078,20 @@ export function LocationsPage() {
                             {loc.googleLocationId}
                           </p>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {loc.verificationStatus && (
+                            <Badge
+                              tone={
+                                loc.verificationStatus === 'VERIFIED'
+                                  ? 'success'
+                                  : loc.verificationStatus === 'UNVERIFIED'
+                                    ? 'warning'
+                                    : 'neutral'
+                              }
+                            >
+                              {loc.verificationStatus}
+                            </Badge>
+                          )}
                           {loc.averageRating !== null && (
                             <Badge tone="info">
                               {loc.averageRating.toFixed(1)}★ (
@@ -1111,6 +1124,40 @@ export function LocationsPage() {
                           </span>
                         )}
                       </div>
+                      {loc.profileStrength && (
+                        <div className="mt-2.5 space-y-1">
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="font-medium text-ink-secondary">
+                              Profile Strength: {loc.profileStrength.label}
+                            </span>
+                            <span className="font-semibold tabular-nums text-ink">
+                              {loc.profileStrength.score}%
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+                            <div
+                              className={`h-full rounded-full ${
+                                loc.profileStrength.score >= 85
+                                  ? 'bg-success'
+                                  : loc.profileStrength.score >= 65
+                                    ? 'bg-primary'
+                                    : loc.profileStrength.score >= 40
+                                      ? 'bg-warning'
+                                      : 'bg-danger'
+                              }`}
+                              style={{ width: `${Math.min(100, Math.max(0, loc.profileStrength.score))}%` }}
+                            />
+                          </div>
+                          {loc.profileStrength.missingItems.length > 0 && (
+                            <p className="text-[11px] text-muted">
+                              Missing: {loc.profileStrength.missingItems.slice(0, 3).join(', ')}
+                              {loc.profileStrength.missingItems.length > 3
+                                ? ` +${loc.profileStrength.missingItems.length - 3} more`
+                                : ''}
+                            </p>
+                          )}
+                        </div>
+                      )}
                     </div>
                   );
                 })}

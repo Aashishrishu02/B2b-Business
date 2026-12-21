@@ -19,6 +19,7 @@ import {
   ShieldAlert,
   Sparkles,
   Trash2,
+  SearchCheck,
 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -752,6 +753,8 @@ export function SearchConsolePage() {
       <div className="space-y-6">
         <PageHeader
           title="Search Console"
+        icon={SearchCheck}
+        eyebrow="Analytics · Search"
           description="Google Search Console clicks, impressions, CTR, rankings, and organic performance."
         />
         <EmptyState
@@ -768,6 +771,8 @@ export function SearchConsolePage() {
       <div className="space-y-6">
         <PageHeader
           title="Search Console"
+        icon={SearchCheck}
+        eyebrow="Analytics · Search"
           description="Google Search Console clicks, impressions, CTR, and rankings."
         />
         <EmptyState
@@ -832,6 +837,8 @@ export function SearchConsolePage() {
     <div className="space-y-6">
       <PageHeader
         title="Search Console"
+        icon={SearchCheck}
+        eyebrow="Analytics · Search"
         description={
           mode === 'platform' && activeBusiness
             ? `Google Search Console organic search performance for ${activeBusiness.name}`

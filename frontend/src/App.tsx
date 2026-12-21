@@ -7,8 +7,7 @@ import {
   RequirePlatformPermission,
   RequireUnifiedPermission,
 } from './components/auth/RouteGuards';
-import { UnifiedShell } from './components/layout/UnifiedShell';
-import { Button } from './components/ui/Button';
+import { ButtonLink } from './components/ui/Button';
 import { LoadingState } from './components/ui/LoadingState';
 import { ToastProvider } from './components/ui/Toast';
 import { ThemeProvider } from './contexts/ThemeProvider';
@@ -17,6 +16,8 @@ import { useTenantSession } from './contexts/auth-context';
 import { AuthProvider } from './contexts/AuthProvider';
 import { PlatformAuthProvider } from './contexts/PlatformAuthProvider';
 import { usePlatformSession } from './contexts/platform-auth-context';
+import { platformTokenStorage, tenantTokenStorage } from './api/client';
+import { loadable } from './lib/loadable';
 
 import {
   GoogleAccountsPage,
@@ -41,11 +42,31 @@ import {
   AdvancedAnalyticsPage,
   WebsiteAnalyticsPage,
   SearchConsolePage,
+  InstagramIntegrationsPage,
   ReportsPage,
   RankingPage,
+  SubscriptionPage,
+  PlatformPlansPage,
+  PlatformSubscriptionsPage,
   MediaStudio,
   PostsStudio,
 } from './workspace-routes';
+
+// The authenticated shell (navigation, notifications, command palette wiring) is only
+// needed behind login, so keep it out of the public home/login entry bundle.
+const UnifiedShell = loadable(() =>
+  import('./components/layout/UnifiedShell').then((m) => ({
+    default: m.UnifiedShell,
+  })),
+);
+// Returning signed-in users fetch the shell in parallel with session verification;
+// once loaded it renders synchronously (no extra Suspense reveal delay).
+if (
+  typeof window !== 'undefined' &&
+  (tenantTokenStorage.getAccessToken() || platformTokenStorage.getAccessToken())
+) {
+  void UnifiedShell.preload();
+}
 
 const GoogleAuthCallbackPage = lazy(() =>
   import('./pages/auth/GoogleAuthCallbackPage').then((m) => ({
@@ -96,6 +117,11 @@ function UnifiedReviewsSwitch() {
   return admin ? <PlatformBusinessTabPage tab="reviews" /> : <ReviewsPage />;
 }
 
+function UnifiedSubscriptionSwitch() {
+  const { admin } = usePlatformSession();
+  return admin ? <Navigate to="/subscriptions" replace /> : <SubscriptionPage />;
+}
+
 function UnifiedAiAssistantSwitch() {
   const { admin } = usePlatformSession();
   return admin ? <PlatformAiAssistantPage /> : <AiAssistantPage />;
@@ -120,9 +146,7 @@ function NotFoundPage() {
       <p className="mt-1 text-sm text-muted">
         The route you requested does not exist.
       </p>
-      <Link to="/" className="mt-5">
-        <Button>Return Home</Button>
-      </Link>
+      <ButtonLink to="/" className="mt-5">Return Home</ButtonLink>
     </div>
   );
 }
@@ -330,6 +354,19 @@ export function App() {
                     <Route
                       element={
                         <RequireUnifiedPermission
+                          permission={PERMISSION_KEYS.INSTAGRAM_VIEW}
+                        />
+                      }
+                    >
+                      <Route
+                        path="/instagram"
+                        element={<InstagramIntegrationsPage />}
+                      />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequireUnifiedPermission
                           permission={PERMISSION_KEYS.REPORTS_VIEW}
                         />
                       }
@@ -373,6 +410,27 @@ export function App() {
 
                     <Route
                       element={
+                        <RequirePlatformPermission
+                          permission={PERMISSION_KEYS.BILLING_VIEW_SUBSCRIPTION}
+                        />
+                      }
+                    >
+                      <Route path="/plans" element={<PlatformPlansPage />} />
+                      <Route path="/subscriptions" element={<PlatformSubscriptionsPage />} />
+                    </Route>
+
+                    <Route
+                      element={
+                        <RequireUnifiedPermission
+                          permission={PERMISSION_KEYS.BILLING_VIEW_SUBSCRIPTION}
+                        />
+                      }
+                    >
+                      <Route path="/subscription" element={<UnifiedSubscriptionSwitch />} />
+                    </Route>
+
+                    <Route
+                      element={
                         <RequireUnifiedPermission
                           permission={PERMISSION_KEYS.SETTINGS_VIEW}
                         />
@@ -404,7 +462,14 @@ export function App() {
                   path="/platform-admin/activity"
                   element={<Navigate to="/activity" replace />}
                 />
-                <Route path="/subscription" element={<Navigate to="/dashboard" replace />} />
+                <Route
+                  path="/platform-admin/plans"
+                  element={<Navigate to="/plans" replace />}
+                />
+                <Route
+                  path="/platform-admin/subscriptions"
+                  element={<Navigate to="/subscriptions" replace />}
+                />
                 <Route path="/clients" element={<Navigate to="/businesses" replace />} />
                 <Route path="/team" element={<Navigate to="/users" replace />} />
 

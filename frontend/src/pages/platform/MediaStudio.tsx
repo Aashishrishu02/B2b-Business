@@ -10,7 +10,7 @@ import {replyPublishingApi} from '../../api/reply-publishing.api';
 import {PlatformAuthContext} from '../../contexts/platform-auth-context';
 import {useToast} from '../../components/ui/toast-context';
 import {uploadStudioMedia} from '../../api/media.api';
-import {compressImageToLimit,inspectImageFile,type SupportedImageMime} from '../../lib/image-upload';
+import {compressImageToLimit,inspectMediaFile,type SupportedImageMime} from '../../lib/image-upload';
 import {optimizeImageUrl} from '../../lib/image-url';
 import {buildSwrKey,getCachedImageUrl,invalidateSwrPrefix,readSwrCache,setCachedImageUrl,subscribeSwrInvalidation,writeSwrCache} from '../../lib/query-cache';
 import './posts-studio.css';
@@ -19,12 +19,15 @@ import './media-studio.css';
 interface MediaAssetItem {
   id: string;
   filename: string;
+  mimeType?: string;
   source?: string;
   remote?: boolean;
   attachedToPost?: boolean;
   studioStatus?: string;
   approvalStatus?: string;
   publishStatus?: string;
+  lastPublishError?: string | null;
+  lastErrorCategory?: string | null;
   storageProvider?: string;
   publicUrl?: string | null;
   googleUrl?: string | null;
@@ -41,6 +44,9 @@ interface MediaAssetItem {
     googleCategory?: string;
     approvalStatus?: string;
     publishStatus?: string;
+    lastPublishError?: string | null;
+    lastErrorCategory?: string | null;
+    mediaFormat?: string;
     googleMediaName?: string | null;
     googleUrl?: string | null;
     remoteVerifiedAt?: string | null;
@@ -51,16 +57,28 @@ interface MediaAssetItem {
 
 interface MediaStats {
   total?: number;
+  photos?: number;
+  videos?: number;
   uploaded?: number;
   ai?: number;
   google?: number;
   bytes?: number;
+  categoryCounts?: Record<string, number>;
+}
+
+interface MediaPagination {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
 }
 
 interface MediaLibraryPayload {
   items: MediaAssetItem[];
   stats: MediaStats;
   categories: string[];
+  primaryCategories?: string[];
+  pagination?: MediaPagination;
   storage?: { provider?: string; persistent?: boolean; ephemeralWarning?: string | null };
   publishingGate?: { effectiveEnabled?: boolean; envEnabled?: boolean; configEnabled?: boolean; reason?: string | null };
   emergencyStop?: { active?: boolean; reason?: string | null };
@@ -82,6 +100,7 @@ interface UploadQueueItem {
   file: File;
   name: string;
   sizeBytes: number;
+  mediaFormat?: 'PHOTO' | 'VIDEO';
   category: string;
   progress: number;
   state: UploadQueueState;
@@ -90,6 +109,14 @@ interface UploadQueueItem {
   oversized?: boolean;
   normalizedMime?: SupportedImageMime;
   savedAssetId?: string;
+}
+
+const PRIMARY_MEDIA_CATEGORIES = ['Work', 'Exterior', 'Interior', 'Team', 'Additional', 'Cover', 'Profile', 'Logo'];
+const GBP_PHOTO_ONLY_CATEGORIES = new Set(['COVER', 'PROFILE', 'LOGO']);
+const GBP_CATEGORY_OPTIONS = ['AT_WORK', 'EXTERIOR', 'INTERIOR', 'TEAMS', 'ADDITIONAL', 'COVER', 'PROFILE', 'LOGO', 'PRODUCT', 'FOOD_AND_DRINK'];
+
+function isVideoAsset(a: { mediaFormat?: string | null; mimeType?: string | null; metadata?: { mediaFormat?: string } }): boolean {
+  return String(a.mediaFormat || a.metadata?.mediaFormat || '').toUpperCase() === 'VIDEO' || Boolean(a.mimeType?.startsWith('video/'));
 }
 
 const MAX_CONCURRENT_UPLOADS = 2;
@@ -140,7 +167,7 @@ function MediaWorkspace({
  const platformAdmin=useContext(PlatformAuthContext)?.admin;
  const isSuperAdmin=!tenant&&platformAdmin?.role==='SUPER_ADMIN';
  const [initialLibrary] = useState(() => readSwrCache<{data: MediaLibraryPayload}>(
-   buildSwrKey('media-library', [businessId, loc, '', '', '', 'date', tenant]),
+   buildSwrKey('media-library', [businessId, loc, '', '', '', '', 'date', 1, 24, tenant]),
  )?.data.data);
  const [data,setData]=useState<MediaLibraryPayload>(() => initialLibrary
    ? { ...initialLibrary, publishingGate: undefined }
@@ -152,11 +179,22 @@ function MediaWorkspace({
  const search=useDebouncedSearch(searchInput);
  const [source,setSource]=useState('');
  const [category,setCategory]=useState('');
- const [uploadCategory,setUploadCategory]=useState('Other');
+ const [mediaType,setMediaType]=useState('');
+ const [page,setPage]=useState(1);
+ const [pageSize,setPageSize]=useState(24);
+ const [uploadCategory,setUploadCategory]=useState('Additional');
  const [autoOptimize,setAutoOptimize]=useState(true);
  const [sort,setSort]=useState('date');
  const [selected,setSelected]=useState<string[]>([]);
  const [preview,setPreview]=useState<MediaAssetItem|null>(null);
+ const [cameraOpen,setCameraOpen]=useState(false);
+ const [cameraError,setCameraError]=useState('');
+ const [cameraFacing,setCameraFacing]=useState<'environment'|'user'>('environment');
+ const cameraVideoRef=useRef<HTMLVideoElement>(null);
+ const cameraStreamRef=useRef<MediaStream|null>(null);
+ const previewModalRef=useRef<HTMLDivElement>(null);
+ const lastFocusedRef=useRef<HTMLElement|null>(null);
+ const cameraInputRef=useRef<HTMLInputElement>(null);
  const [urls,setUrls]=useState<Record<string,string>>({});
  const [uploads,setUploads]=useState<UploadQueueItem[]>([]);
  const [savingEdit,setSavingEdit]=useState(false);
@@ -206,7 +244,7 @@ function MediaWorkspace({
  );
  const brand: BrandAssetsConfig = brandDraft ?? details.data?.brand ?? {};
  const provider = details.data?.provider ?? { configured: false };
- const libKey = buildSwrKey('media-library', [businessId, loc, search, source, category, sort, tenant]);
+ const libKey = buildSwrKey('media-library', [businessId, loc, search, source, category, mediaType, sort, page, pageSize, tenant]);
  const activeKey = useRef(libKey);
  const readVersion = useRef<symbol | null>(null);
  useLayoutEffect(() => {
@@ -264,7 +302,17 @@ function MediaWorkspace({
    readVersion.current = version;
    setData(prev => prev.publishingGate ? { ...prev, publishingGate: undefined } : prev);
    try {
-     const res = await api.get(base, { params: { search, source, category, sort } });
+     const res = await api.get(base, {
+       params: {
+         search,
+         source,
+         category,
+         ...(mediaType ? { mediaType } : {}),
+         sort,
+         page,
+         pageSize,
+       },
+     });
      if (version !== readVersion.current) return;
      const next = unwrapData<MediaLibraryPayload>(res);
      writeSwrCache(libKey, { data: { ...next, publishingGate: undefined } });
@@ -276,7 +324,7 @@ function MediaWorkspace({
    } finally {
      if (version === readVersion.current) setLibraryLoading(false);
    }
- }, [api, base, loc, libKey, search, source, category, sort]);
+ }, [api, base, loc, libKey, search, source, category, mediaType, sort, page, pageSize]);
 
  useEffect(() => {
    if (!loc || !libKey) return;
@@ -452,12 +500,16 @@ function MediaWorkspace({
   controllers.current[u.id]=abort;
   patchUpload(u.id,{state:'Validating',progress:5,error:undefined});
   try{
-   const check=await inspectImageFile(u.file);
+   const check=await inspectMediaFile(u.file);
    if(abort.signal.aborted)throw new DOMException('Aborted','AbortError');
    let uploadFile=u.file;
    let sizeBytes=check.sizeBytes;
+   const isVideo=check.mediaFormat==='VIDEO';
+   if(isVideo){
+    patchUpload(u.id,{mediaFormat:'VIDEO'});
+   }
    if(!check.ok){
-    if(check.oversized&&check.normalizedMime&&(forceOptimize??autoOptimize)){
+    if(!isVideo&&check.oversized&&check.normalizedMime&&(forceOptimize??autoOptimize)){
      patchUpload(u.id,{state:'Validating',progress:12,normalizedMime:check.normalizedMime});
      uploadFile=await compressImageToLimit(u.file,check.normalizedMime);
      sizeBytes=uploadFile.size;
@@ -466,9 +518,10 @@ function MediaWorkspace({
      patchUpload(u.id,{
       state:'Failed',
       progress:0,
+      mediaFormat:check.mediaFormat,
       oversized:Boolean(check.oversized),
       normalizedMime:check.normalizedMime,
-      error:check.error||'Unsupported image file. PNG, JPEG or WebP up to 5 MB required.',
+      error:check.error||'Unsupported media file. Images (JPG, PNG, WebP ≤ 5 MB) or videos (MP4, MOV, WebM ≤ 75 MB) required.',
      });
      return;
     }
@@ -541,14 +594,15 @@ function MediaWorkspace({
   }
  }
 
- function addFiles(files:FileList|null){
+ function addFiles(files:FileList|File[]|null){
   if(!files||!files.length||!can('media.upload'))return;
-  const targetCategory=uploadCategory||'Other';
+  const targetCategory=uploadCategory||'Additional';
   const list:UploadQueueItem[]=Array.from(files).map(file=>({
    id:crypto.randomUUID(),
    file,
    name:file.name,
    sizeBytes:file.size,
+   mediaFormat:file.type.startsWith('video/')?'VIDEO':'PHOTO',
    category:targetCategory,
    progress:0,
    state:'Queued',
@@ -567,6 +621,82 @@ function MediaWorkspace({
    void runWorker();
   }
  }
+
+ const stopCamera=useCallback(()=>{
+  if(cameraStreamRef.current){
+   cameraStreamRef.current.getTracks().forEach(t=>t.stop());
+   cameraStreamRef.current=null;
+  }
+  if(cameraVideoRef.current){
+   cameraVideoRef.current.srcObject=null;
+  }
+ },[]);
+
+ useEffect(()=>{
+  if(!cameraOpen){
+   stopCamera();
+   return;
+  }
+  if(typeof navigator.mediaDevices?.getUserMedia!=='function'){
+   queueMicrotask(()=>{
+    setCameraError('Live camera preview is not supported in this browser. Use the device camera picker below.');
+   });
+   return;
+  }
+  let cancelled=false;
+  queueMicrotask(()=>{
+   if(!cancelled)setCameraError('');
+  });
+  navigator.mediaDevices.getUserMedia({video:{facingMode:cameraFacing},audio:false})
+   .then(stream=>{
+    if(cancelled){stream.getTracks().forEach(t=>t.stop());return;}
+    cameraStreamRef.current=stream;
+    if(cameraVideoRef.current)cameraVideoRef.current.srcObject=stream;
+   })
+   .catch((err:unknown)=>{
+    if(cancelled)return;
+    const msg=err instanceof Error?err.message:'Camera permission denied or unavailable.';
+    setCameraError(`Unable to access camera: ${msg}`);
+   });
+  return()=>{
+   cancelled=true;
+   stopCamera();
+  };
+ },[cameraOpen,cameraFacing,stopCamera]);
+
+ function captureFromCamera(){
+  const video=cameraVideoRef.current;
+  if(!video||!video.videoWidth||!video.videoHeight)return;
+  const snap=document.createElement('canvas');
+  snap.width=video.videoWidth;
+  snap.height=video.videoHeight;
+  const ctx=snap.getContext('2d');
+  if(!ctx)return;
+  ctx.drawImage(video,0,0,snap.width,snap.height);
+  snap.toBlob(blob=>{
+   if(!blob)return;
+   const file=new File([blob],`camera-capture-${Date.now()}.jpg`,{type:'image/jpeg'});
+   addFiles([file]);
+   setCameraOpen(false);
+   toast.success('Photo captured and queued for upload');
+  },'image/jpeg',0.9);
+ }
+
+ const openPreview=useCallback((a:MediaAssetItem)=>{
+  lastFocusedRef.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
+  setPreview(a);
+  setConfirmGoogleDelete(false);
+  setConfirmPublishId(null);
+  setConfirmDeleteId(null);
+ },[]);
+
+ const closePreview=useCallback(()=>{
+  setPreview(null);
+  const el=lastFocusedRef.current;
+  if(el&&typeof el.focus==='function'){
+   setTimeout(()=>el.focus(),0);
+  }
+ },[]);
 
  async function download(a:MediaAssetItem){
   const r=await api.get(base+'/'+a.id+'/file',{params:{download:'true'},responseType:'blob'});
@@ -588,7 +718,7 @@ function MediaWorkspace({
   const onKeyDown=(e:KeyboardEvent)=>{
    if(e.key==='Escape'){
     if(edit)setEdit(null);
-    else if(preview)setPreview(null);
+    else if(preview)closePreview();
     return;
    }
    if(preview&&!edit&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
@@ -606,7 +736,7 @@ function MediaWorkspace({
   };
   window.addEventListener('keydown',onKeyDown);
   return()=>window.removeEventListener('keydown',onKeyDown);
- },[preview,edit,data.items,tab]);
+ },[preview,edit,data.items,tab,closePreview]);
 
  useEffect(()=>{
   if(!edit||!urls[edit.id])return;
@@ -635,10 +765,16 @@ function MediaWorkspace({
  const previewApproval = String(preview?.approvalStatus || preview?.metadata?.approvalStatus || 'DRAFT');
  const previewApprovalBlocked = !isSuperAdmin && previewApproval !== 'APPROVED';
  const selectedAssets=(data.items||[]).filter(a=>selected.includes(a.id)&&!a.remote);
- return <section className="studio media-studio"><header><div><small>MEDIA & PHOTOS STUDIO</small><h2>Your visual library</h2><p>Original photos, brand assets and promotional creatives with persistent storage.</p></div><label className="media-upload">＋ Upload photos<input type="file" multiple accept="image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp" disabled={!can('media.upload')} onChange={e=>{addFiles(e.target.files);e.currentTarget.value='';}}/></label></header><div className="studio-stats">{[['Total media',data.stats.total],['Uploaded photos',data.stats.uploaded],['AI generated',data.stats.ai],['Google photos',data.stats.google],['Storage',((data.stats.bytes||0)/1048576).toFixed(2)+' MB']].map(([l,v])=><div key={String(l)}><span>{l}</span><strong>{v||0}</strong></div>)}</div><div className="studio-toolbar"><select aria-label="Location" value={loc} onChange={e=>setLoc(e.target.value)}>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select>{['Library','AI Image Studio','Brand Assets','Google Photos'].map(t=><button key={t} className={tab===t?'selected':''} onClick={()=>setTab(t)}>{t}</button>)}</div>{data.emergencyStop?.active&&<div role="alert" className="studio-error"><strong>Global Emergency Stop active:</strong> {data.emergencyStop.reason||'Live Google media publishing is paused.'}</div>}{!data.emergencyStop?.active&&data.publishingGate&&!data.publishingGate.effectiveEnabled&&<div role="status" className="studio-banner is-warn"><span><strong>Live Google photo publishing is paused</strong>{data.publishingGate.envEnabled===false?' — set LIVE_GBP_PUBLISH_ENABLED=true on the backend server and restart to allow photo publishing.':' — enable manual photo publishing to push assets directly to Google Business Profile.'}</span>{isSuperAdmin&&data.publishingGate.envEnabled!==false&&<button type="button" className="primary" disabled={gateUpdating} onClick={()=>void enableMediaPublishingGate()}>{gateUpdating?'Enabling…':'Enable Live Photo Publishing'}</button>}</div>}{(error||details.error)&&<div role="alert" className="studio-error">{error||details.error}</div>}{notice&&<div className="studio-banner">{notice}</div>}
+ return <section className="studio media-studio"><header><div><small>MEDIA & PHOTOS STUDIO</small><h2>Your visual library</h2><p>Photos (JPG, PNG, WebP ≤ 5 MB), videos (MP4, MOV, WebM ≤ 75 MB, 30s max), brand assets and Google gallery publishing.</p></div><div className="studio-actions" style={{margin:0}}><button type="button" disabled={!can('media.upload')} onClick={()=>{if(typeof navigator.mediaDevices?.getUserMedia==='function'){setCameraOpen(true);}else{cameraInputRef.current?.click();}}}>Camera Capture</button><input ref={cameraInputRef} type="file" hidden accept="image/*" capture="environment" disabled={!can('media.upload')} onChange={e=>{addFiles(e.target.files);e.currentTarget.value='';}}/><label className="media-upload">＋ Upload media<input type="file" multiple accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime,video/webm,.jpg,.jpeg,.png,.webp,.mp4,.mov,.webm" disabled={!can('media.upload')} onChange={e=>{addFiles(e.target.files);e.currentTarget.value='';}}/></label></div></header><div className="studio-stats">{[['Total media',data.stats.total],['Photos',data.stats.photos??data.stats.uploaded],['Videos',data.stats.videos??0],['AI generated',data.stats.ai],['Google media',data.stats.google],['Storage',((data.stats.bytes||0)/1048576).toFixed(2)+' MB']].map(([l,v])=><div key={String(l)}><span>{l}</span><strong>{v||0}</strong></div>)}</div><div className="studio-toolbar"><select aria-label="Location" value={loc} onChange={e=>{setLoc(e.target.value);setPage(1);}}>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select>{['Library','AI Image Studio','Brand Assets','Google Photos'].map(t=><button key={t} className={tab===t?'selected':''} onClick={()=>setTab(t)}>{t}</button>)}</div>{data.emergencyStop?.active&&<div role="alert" className="studio-error"><strong>Global Emergency Stop active:</strong> {data.emergencyStop.reason||'Live Google media publishing is paused.'}</div>}{!data.emergencyStop?.active&&data.publishingGate&&!data.publishingGate.effectiveEnabled&&<div role="status" className="studio-banner is-warn"><span><strong>Live Google photo publishing is paused</strong>{data.publishingGate.envEnabled===false?' — set LIVE_GBP_PUBLISH_ENABLED=true on the backend server and restart to allow photo publishing.':' — enable manual photo publishing to push assets directly to Google Business Profile.'}</span>{isSuperAdmin&&data.publishingGate.envEnabled!==false&&<button type="button" className="primary" disabled={gateUpdating} onClick={()=>void enableMediaPublishingGate()}>{gateUpdating?'Enabling…':'Enable Live Photo Publishing'}</button>}</div>}{(error||details.error)&&<div role="alert" className="studio-error">{error||details.error}</div>}{notice&&<div className="studio-banner">{notice}</div>}
  {tab==='AI Image Studio'?<div className="studio-editor"><div className="studio-panel"><h3>AI Image Studio</h3><p>{provider.message||'Image provider is not configured.'}</p><label>Creative preset<select value={preset} onChange={e=>setPreset(e.target.value)}>{presets.map(v=><option key={v}>{v}</option>)}</select></label><label>Custom prompt<textarea value={prompt} onChange={e=>setPrompt(e.target.value)}/></label><label>Style<input value={style} onChange={e=>setStyle(e.target.value)}/></label><label>Aspect ratio<select value={ratio} onChange={e=>setRatio(e.target.value)}><option>Square</option><option>Landscape</option></select></label><p>Brand colors: {brand.primaryColor||'Default purple'} / {brand.secondaryColor||'White'} · Logo integration requires provider support.</p><div className="studio-actions"><button disabled={!can('media.generate_ai')||!provider.configured} title={!provider.configured?'Image generation provider is not configured':undefined} onClick={()=>run(async()=>{const r=unwrapData<{generated?:boolean;message?:string;mimeType?:string;base64?:string;configured?:boolean}>(await api.post(base+'/ai/generate',{prompt,preset,style,ratio,brand}));setNotice(r.generated?'AI creative generated and saved to library':(r.message||''));if(r.generated){setGenerated('data:'+r.mimeType+';base64,'+r.base64);await load();invalidateSwrPrefix('studio-data');invalidateSwrPrefix('analytics');toast.success('AI creative saved to library');}setGenHistory(h=>[{at:new Date().toISOString(),status:r.configured?'Provider response':'Unavailable',prompt},...h]);})}>Generate / Regenerate</button></div>{genHistory.map((h,i)=><p key={i}>{h.at} · {h.status} · {h.prompt}</p>)}</div><div className="studio-panel">{generated?<><img alt="Generated creative" className="studio-image" src={generated}/>{can('media.download')&&<a download={'ai-creative.png'} href={generated}>Download creative</a>}</>:<p>Your creative preview appears here.</p>}</div></div>:
- tab==='Brand Assets'?<div className="studio-panel"><h3>Shared business brand</h3><div className="studio-fields">{([['primaryColor','Primary color'],['secondaryColor','Secondary color']] as const).map(([k,label])=><label key={k}>{label}<input value={brand[k]||''} onChange={e=>setBrand({...brand,[k]:e.target.value})}/></label>)}{([['logoAssetId','Logo asset'],['coverAssetId','Cover asset']] as const).map(([k,label])=><label key={k}>{label}<select value={brand[k]||''} onChange={e=>setBrand({...brand,[k]:e.target.value})}><option value="">None</option>{data.items.filter(a=>!a.remote).map(a=><option key={a.id} value={a.id}>{a.filename}</option>)}</select></label>)}</div><h3>Reusable promotional templates</h3>{data.items.filter(a=>!a.remote).length===0?<p>Upload images to the library to mark them as reusable promotional templates.</p>:data.items.filter(a=>!a.remote).map(a=><label key={a.id}><input type="checkbox" checked={(brand.templateAssetIds||[]).includes(a.id)} onChange={e=>setBrand({...brand,templateAssetIds:e.target.checked?[...(brand.templateAssetIds||[]),a.id]:(brand.templateAssetIds||[]).filter(id=>id!==a.id)})}/>{a.filename}</label>)}<button disabled={!can('media.manage_brand')} onClick={()=>run(async()=>{await api.post(base+'/brand/profile',brand);setNotice('Shared brand assets saved');})}>Save brand assets</button></div>:
- <><div className="studio-toolbar media-filter-toolbar"><input placeholder="Search media" value={searchInput} onChange={e=>setSearch(e.target.value)}/><select aria-label="Filter library category" value={category} onChange={e=>setCategory(e.target.value)}><option value="">All categories</option>{data.categories.map(v=><option key={v}>{v}</option>)}</select><select aria-label="Filter media source" value={source} onChange={e=>setSource(e.target.value)}><option value="">All sources</option>{['UPLOAD','AI','DEMO','GOOGLE'].map(v=><option key={v}>{v}</option>)}</select><select aria-label="Sort media" value={sort} onChange={e=>setSort(e.target.value)}><option value="date">Newest first</option><option value="name">Name A–Z</option></select><button onClick={()=>setView(view==='grid'?'list':'grid')}>{view==='grid'?'List view':'Grid view'}</button><button onClick={()=>setSelected(data.items.filter(a=>!a.remote).map(a=>a.id))}>Select all</button><button onClick={()=>setSelected([])}>Clear</button><button disabled={!can('media.download')||!selected.length} onClick={()=>run(async()=>{for(const a of selectedAssets)await download(a);})}>Download selected</button>{confirmBatchDelete?(
+ tab==='Brand Assets'?<div className="studio-panel"><h3>Shared business brand</h3><div className="studio-fields">{([['primaryColor','Primary color'],['secondaryColor','Secondary color']] as const).map(([k,label])=><label key={k}>{label}<input value={brand[k]||''} onChange={e=>setBrand({...brand,[k]:e.target.value})}/></label>)}{([['logoAssetId','Logo asset'],['coverAssetId','Cover asset']] as const).map(([k,label])=><label key={k}>{label}<select value={brand[k]||''} onChange={e=>setBrand({...brand,[k]:e.target.value})}><option value="">None</option>{data.items.filter(a=>!a.remote&&!isVideoAsset(a)).map(a=><option key={a.id} value={a.id}>{a.filename}</option>)}</select></label>)}</div><h3>Reusable promotional templates</h3>{data.items.filter(a=>!a.remote&&!isVideoAsset(a)).length===0?<p>Upload images to the library to mark them as reusable promotional templates.</p>:data.items.filter(a=>!a.remote&&!isVideoAsset(a)).map(a=><label key={a.id}><input type="checkbox" checked={(brand.templateAssetIds||[]).includes(a.id)} onChange={e=>setBrand({...brand,templateAssetIds:e.target.checked?[...(brand.templateAssetIds||[]),a.id]:(brand.templateAssetIds||[]).filter(id=>id!==a.id)})}/>{a.filename}</label>)}<button disabled={!can('media.manage_brand')} onClick={()=>run(async()=>{await api.post(base+'/brand/profile',brand);setNotice('Shared brand assets saved');})}>Save brand assets</button></div>:
+ <><div className="media-category-pills" role="group" aria-label="Category counts">
+  <button type="button" className={category===''?'selected':''} onClick={()=>{setCategory('');setPage(1);}}>All <span className="media-category-count">{data.stats.total||0}</span></button>
+  {PRIMARY_MEDIA_CATEGORIES.map(cat=>(
+   <button key={cat} type="button" className={category===cat?'selected':''} onClick={()=>{setCategory(cat);setPage(1);}}>{cat} <span className="media-category-count">{data.stats.categoryCounts?.[cat]||0}</span></button>
+  ))}
+ </div>
+ <div className="studio-toolbar media-filter-toolbar"><input placeholder="Search media" value={searchInput} onChange={e=>{setSearch(e.target.value);setPage(1);}}/><select aria-label="Filter media type" value={mediaType} onChange={e=>{setMediaType(e.target.value);setPage(1);}}><option value="">All types</option><option value="PHOTO">Photos</option><option value="VIDEO">Videos</option></select><select aria-label="Filter library category" value={category} onChange={e=>{setCategory(e.target.value);setPage(1);}}><option value="">All categories</option>{(data.categories.length?data.categories:PRIMARY_MEDIA_CATEGORIES).map(v=><option key={v}>{v}</option>)}</select><select aria-label="Filter media source" value={source} onChange={e=>{setSource(e.target.value);setPage(1);}}><option value="">All sources</option>{['UPLOAD','AI','DEMO','GOOGLE'].map(v=><option key={v}>{v}</option>)}</select><select aria-label="Sort media" value={sort} onChange={e=>{setSort(e.target.value);setPage(1);}}><option value="date">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A–Z</option><option value="size">Largest first</option></select><button onClick={()=>setView(view==='grid'?'list':'grid')}>{view==='grid'?'List view':'Grid view'}</button><button onClick={()=>setSelected(data.items.filter(a=>!a.remote).map(a=>a.id))}>Select all</button><button onClick={()=>setSelected([])}>Clear</button><button disabled={!can('media.download')||!selected.length} onClick={()=>run(async()=>{for(const a of selectedAssets)await download(a);})}>Download selected</button>{confirmBatchDelete?(
   <>
    <button className="danger" onClick={()=>{
     const eligible=selectedAssets.filter(a=>!a.remote&&!a.attachedToPost&&a.publishStatus!=='PUBLISHED'&&a.metadata?.publishStatus!=='PUBLISHED'&&!a.googleMediaName&&!a.metadata?.googleMediaName);
@@ -672,22 +808,22 @@ function MediaWorkspace({
  {data.storage&&!data.storage.persistent&&data.storage.ephemeralWarning&&<div className="studio-banner is-warn">{data.storage.ephemeralWarning}</div>}
  <div className={`studio-drop media-dropzone ${dragOver?'is-drag':''}`} onDragOver={e=>{e.preventDefault();if(!dragOver)setDragOver(true);}} onDragLeave={()=>setDragOver(false)} onDrop={e=>{e.preventDefault();setDragOver(false);addFiles(e.dataTransfer.files);}}>
   <div className="media-dropzone-copy">
-   <strong>Drag &amp; drop photos here</strong>
-   <span>PNG, JPEG or WebP · max 5 MB per image</span>
+   <strong>Drag &amp; drop photos or videos here</strong>
+   <span>Photos: JPG, PNG, WebP (≤ 5 MB) · Videos: MP4, MOV, WebM (≤ 75 MB, 30s max)</span>
   </div>
   <div className="media-dropzone-controls">
    <label className="media-upload-cat">
     <span>Upload category</span>
     <select aria-label="Upload category" value={uploadCategory} onChange={e=>setUploadCategory(e.target.value)}>
-     {(data.categories.length?data.categories:['Logo','Cover','Posts','Offers','Events','Team','Interior','Product','Other']).map(v=><option key={v} value={v}>{v}</option>)}
+     {PRIMARY_MEDIA_CATEGORIES.map(v=><option key={v} value={v}>{v}</option>)}
     </select>
    </label>
    <label className="media-optimize-toggle">
     <input type="checkbox" checked={autoOptimize} onChange={e=>setAutoOptimize(e.target.checked)}/>
-    <span>Auto-optimize &gt; 5 MB</span>
+    <span>Auto-optimize images &gt; 5 MB</span>
    </label>
    <button type="button" className="primary media-browse-btn" disabled={!can('media.upload')} onClick={()=>fileInputRef.current?.click()}>Browse Files</button>
-   <input ref={fileInputRef} type="file" hidden multiple accept="image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp" disabled={!can('media.upload')} onChange={e=>{addFiles(e.target.files);e.currentTarget.value='';}}/>
+   <input ref={fileInputRef} type="file" hidden multiple accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime,video/webm,.jpg,.jpeg,.png,.webp,.mp4,.mov,.webm" disabled={!can('media.upload')} onChange={e=>{addFiles(e.target.files);e.currentTarget.value='';}}/>
   </div>
  </div>
  {uploads.length>0&&(
@@ -707,7 +843,7 @@ function MediaWorkspace({
      const stateClass=isDone?'is-complete':isFailed?'is-failed':isCancelled?'is-cancelled':u.state==='Processing'?'is-processing':'is-uploading';
      return (
       <div className={`media-upload-item ${stateClass}`} key={u.id}>
-       <img className="media-upload-thumb" alt={u.name} src={u.preview}/>
+       {u.mediaFormat==='VIDEO'?<video className="media-upload-thumb" muted preload="metadata" src={u.preview}/>:<img className="media-upload-thumb" alt={u.name} src={u.preview}/>}
        <div className="media-upload-body">
         <div className="media-upload-top">
          <span className="media-upload-name" title={u.name}>{u.name}</span>
@@ -732,15 +868,17 @@ function MediaWorkspace({
   </div>
  )}
  <div className={view==='grid'?'media-grid':'media-list'}>{data.items.filter(a=>tab!=='Google Photos'||a.remote).map(a=>{
+  const isVideo=isVideoAsset(a);
   const isPublished=a.publishStatus==='PUBLISHED'||a.metadata?.publishStatus==='PUBLISHED';
   const approvalStatus=String(a.approvalStatus||a.metadata?.approvalStatus||'DRAFT');
   const isProtected=Boolean(a.attachedToPost||isPublished||a.googleMediaName||a.metadata?.googleMediaName);
   const cardPublishing=publishingId===a.id;
   const cardBusy=cardPublishing||busyAssetId===a.id;
   const selectedCategory=cardGoogleCategories[a.id]||a.metadata?.googleCategory||'ADDITIONAL';
+  const videoCategoryBlocked=isVideo&&GBP_PHOTO_ONLY_CATEGORIES.has(selectedCategory);
   const approvalBlocked=!isSuperAdmin&&approvalStatus!=='APPROVED';
-  const publishDisabled=!can('media.publish')||approvalBlocked||!data.publishingGate?.effectiveEnabled||Boolean(data.emergencyStop?.active)||cardBusy;
-  const publishTitle=!can('media.publish')?'Missing permission to publish media':approvalBlocked?'Approval required before non-SUPER_ADMIN users can publish to Google':data.emergencyStop?.active?'Emergency Stop active':!data.publishingGate?.effectiveEnabled?(data.publishingGate?.envEnabled===false?'LIVE_GBP_PUBLISH_ENABLED is false in backend environment':'Enable Live Photo Publishing above to publish to Google'):'Publish this photo to Google Business Profile';
+  const publishDisabled=!can('media.publish')||approvalBlocked||videoCategoryBlocked||!data.publishingGate?.effectiveEnabled||Boolean(data.emergencyStop?.active)||cardBusy;
+  const publishTitle=videoCategoryBlocked?'Google Business Profile only accepts photos for Cover, Profile, and Logo categories. Choose Work, Exterior, Interior, Team, or Additional.':!can('media.publish')?'Missing permission to publish media':approvalBlocked?'Approval required before non-SUPER_ADMIN users can publish to Google':data.emergencyStop?.active?'Emergency Stop active':!data.publishingGate?.effectiveEnabled?(data.publishingGate?.envEnabled===false?'LIVE_GBP_PUBLISH_ENABLED is false in backend environment':'Enable Live Photo Publishing above to publish to Google'):'Publish this asset to Google Business Profile';
   return (
    <article className="studio-panel media-card" key={a.id}>
     <div className="media-card-head">
@@ -748,14 +886,15 @@ function MediaWorkspace({
      <div className="studio-actions" style={{margin:0}}>
       {a.attachedToPost&&<span className="studio-pill">Attached to Post</span>}
       {!isSuperAdmin&&!a.remote&&!isPublished&&approvalStatus!=='DRAFT'&&<span className={approvalStatus==='APPROVED'?'studio-pill studio-pill-live':'studio-pill'}>{approvalStatus.replaceAll('_',' ')}</span>}
-      <span className={isPublished?'studio-pill studio-pill-live':'studio-pill'}>{a.remote?'Google Photo':isPublished?'Published on Google':'In Studio'}</span>
+      <span className={isPublished?'studio-pill studio-pill-live':a.publishStatus==='FAILED'?'studio-pill studio-pill-warn':'studio-pill'}>{a.remote?'Google Media':isPublished?'Published on Google':a.publishStatus==='FAILED'?'Publish Failed':'In Studio'}</span>
      </div>
     </div>
-    <button type="button" className="media-thumb" onClick={()=>{setPreview(a);setConfirmGoogleDelete(false);setConfirmPublishId(null);setConfirmDeleteId(null);}}>
-     {urls[a.id]?<img loading="lazy" decoding="async" alt={a.filename} src={optimizeImageUrl(urls[a.id],480)}/>:<span>Loading preview…</span>}
+    <button type="button" className="media-thumb" onClick={()=>openPreview(a)}>
+     {urls[a.id]?(isVideo?<><video muted preload="metadata" src={urls[a.id]}/><span className="media-video-badge">VIDEO</span></>:<img loading="lazy" decoding="async" alt={a.filename} src={optimizeImageUrl(urls[a.id],480)}/>):<span>{isVideo?'Video preview':'Loading preview…'}</span>}
     </button>
     <strong>{a.filename}</strong>
-    <small>{a.source||'UPLOAD'} · {a.metadata?.category||'Other'} · {(a.size/1024).toFixed(1)} KB · {new Date(a.createdAt).toLocaleDateString()}</small>
+    <small>{isVideo?'VIDEO':'PHOTO'} · {a.source||'UPLOAD'} · {a.metadata?.category||'Additional'} · {formatBytes(a.size)} · {new Date(a.createdAt).toLocaleDateString()}</small>
+    {(a.lastPublishError||a.metadata?.lastPublishError)&&<small style={{color:'var(--color-danger-ink)'}}>{a.lastErrorCategory||a.metadata?.lastErrorCategory?`[${a.lastErrorCategory||a.metadata?.lastErrorCategory}] `:''}{a.lastPublishError||a.metadata?.lastPublishError}</small>}
     {!a.remote&&!isPublished&&(
      <div className="studio-actions" style={{margin:'4px 0 0'}}>
       <select
@@ -763,7 +902,7 @@ function MediaWorkspace({
        value={selectedCategory}
        onChange={e=>setCardGoogleCategories(v=>({...v,[a.id]:e.target.value}))}
       >
-       {['COVER','PROFILE','EXTERIOR','INTERIOR','PRODUCT','AT_WORK','FOOD_AND_DRINK','TEAMS','ADDITIONAL'].map(c=><option key={c}>{c}</option>)}
+       {GBP_CATEGORY_OPTIONS.map(c=><option key={c} value={c} disabled={isVideo&&GBP_PHOTO_ONLY_CATEGORIES.has(c)}>{c}{isVideo&&GBP_PHOTO_ONLY_CATEGORIES.has(c)?' (photos only)':''}</option>)}
       </select>
       {!isSuperAdmin&&(approvalStatus==='DRAFT'||approvalStatus==='REJECTED')&&(
        <button disabled={!can('media.upload')||cardBusy} onClick={()=>void run(()=>mediaApprovalAction(a,'submit'),a.id)}>
@@ -796,14 +935,14 @@ function MediaWorkspace({
      </div>
     )}
     <div className="studio-actions" style={{margin:'2px 0 0'}}>
-     <button type="button" onClick={()=>{setMoreMenuId(null);setPreview(a);setConfirmGoogleDelete(false);}}>Preview</button>
-     {!a.remote&&<button type="button" disabled={!can('posts.create')||cardBusy} onClick={()=>void openMediaInPost(a)}>Use in Post</button>}
+     <button type="button" onClick={()=>{setMoreMenuId(null);openPreview(a);}}>Preview</button>
+     {!a.remote&&<button type="button" disabled={!can('posts.create')||isVideo||cardBusy} title={isVideo?'Google Business Profile Local Posts API does not support video attachments':undefined} onClick={()=>void openMediaInPost(a)}>Use in Post</button>}
      {!a.remote&&(
       <div className="studio-menu-wrap">
        <button type="button" disabled={cardBusy} onClick={()=>setMoreMenuId(cur=>cur===a.id?null:a.id)}>More ▾</button>
        {moreMenuId===a.id&&(
         <div className="studio-menu" role="menu">
-         <button role="menuitem" disabled={!can('media.edit')||cardBusy} onClick={()=>{setMoreMenuId(null);setEdit(a);setSettings({rotate:0,flipX:false,flipY:false,width:1080,height:1080,brightness:100,contrast:100,crop:100});}}>Edit image</button>
+         <button role="menuitem" disabled={!can('media.edit')||isVideo||cardBusy} title={isVideo?'Image editor applies to photos only':undefined} onClick={()=>{setMoreMenuId(null);setEdit(a);setSettings({rotate:0,flipX:false,flipY:false,width:1080,height:1080,brightness:100,contrast:100,crop:100});}}>Edit image</button>
          <button role="menuitem" disabled={!can('media.download')||cardBusy} onClick={()=>{setMoreMenuId(null);void run(()=>download(a),a.id);}}>Download</button>
          <button
           role="menuitem"
@@ -832,18 +971,19 @@ function MediaWorkspace({
     )}
    </article>
   );
- })}</div>{libraryLoading?<LoadingState label="Loading media…" />:!data.items.length&&<div className="studio-panel"><h3>A home for every visual</h3><p>Upload photos from your device to build your business media library.</p></div>}</>}
- {preview&&<div className="media-modal" role="dialog" aria-modal="true" aria-label="Media preview" onClick={()=>setPreview(null)}><div className="studio-panel" onClick={e=>e.stopPropagation()}><div className="studio-actions" style={{justifyContent:'space-between',margin:'0 0 10px'}}><button type="button" onClick={()=>setPreview(null)}>Close preview</button><div className="studio-actions" style={{margin:0}}><button type="button" onClick={()=>{const visible=(data.items||[]).filter(a=>tab!=='Google Photos'||a.remote);const idx=visible.findIndex(a=>a.id===preview.id);if(idx!==-1&&visible.length>1){setPreview(visible[(idx-1+visible.length)%visible.length]);}}}>← Prev</button><button type="button" onClick={()=>{const visible=(data.items||[]).filter(a=>tab!=='Google Photos'||a.remote);const idx=visible.findIndex(a=>a.id===preview.id);if(idx!==-1&&visible.length>1){setPreview(visible[(idx+1)%visible.length]);}}}>Next →</button></div></div><img decoding="async" className="studio-image" alt={preview.filename} src={optimizeImageUrl(urls[preview.id],1080)}/><h3>{preview.filename}</h3><p>Studio: {preview.remote?'Google Imported':'Uploaded'} · Post Attachment: {preview.attachedToPost?'Attached to Post':'Not Attached'} · Google Status: {preview.metadata?.publishStatus||'NOT_PUBLISHED'}</p>{(preview.googleMediaName||preview.metadata?.googleMediaName)&&<p>Google Resource: {preview.googleMediaName||preview.metadata?.googleMediaName}</p>}{(preview.googleUrl||preview.metadata?.googleUrl)&&<p><a href={String(preview.googleUrl||preview.metadata?.googleUrl)} target="_blank" rel="noreferrer" style={{color:'var(--color-primary)'}}>View Google Image ↗</a></p>}{preview.remote?<p>Stored Google photo · {preview.mediaFormat} · {preview.category} · Cached {preview.contentCachedAt||'Unknown'}</p>:<><label>Name<input value={preview.filename} onChange={e=>setPreview({...preview,filename:e.target.value})}/></label><label>Internal category<select value={preview.metadata?.category||'Other'} onChange={e=>setPreview({...preview,metadata:{...preview.metadata,category:e.target.value}})}>{data.categories.map(c=><option key={c}>{c}</option>)}</select></label><div className="studio-actions"><button disabled={!can('media.edit')} onClick={()=>run(async()=>{await api.patch(base+'/'+preview.id,{filename:preview.filename,category:preview.metadata?.category});patchMediaItems(items=>items.map(it=>it.id===preview.id?{...it,filename:preview.filename,metadata:{...it.metadata,category:preview.metadata?.category}}:it));invalidateSwrPrefix('studio-data');toast.success('Asset updated');setNotice('Asset updated');})}>Save metadata</button><button disabled={!can('media.download')} onClick={()=>run(()=>download(preview))}>Download</button>{confirmDeleteId===preview.id?(<>
- <button className="danger" onClick={()=>void run(()=>deleteSingleAsset(preview),preview.id)}>Confirm Delete</button>
- <button onClick={()=>setConfirmDeleteId(null)}>Cancel</button>
+ })}</div>{libraryLoading?<LoadingState label="Loading media…" />:!data.items.length&&<div className="studio-panel"><h3>A home for every visual</h3><p>Upload photos or videos from your device to build your business media library.</p></div>}{data.pagination&&data.pagination.total>0&&<div className="media-pagination"><span>Showing {(data.pagination.page-1)*data.pagination.pageSize+1}–{Math.min(data.pagination.page*data.pagination.pageSize,data.pagination.total)} of {data.pagination.total}</span><div className="studio-actions" style={{margin:0}}><select aria-label="Items per page" value={pageSize} onChange={e=>{setPageSize(Number(e.target.value));setPage(1);}}>{[12,24,48].map(n=><option key={n} value={n}>{n} / page</option>)}</select><button type="button" disabled={page<=1} onClick={()=>setPage(p=>Math.max(1,p-1))}>← Prev</button><span>Page {data.pagination.page} / {data.pagination.totalPages}</span><button type="button" disabled={page>=data.pagination.totalPages} onClick={()=>setPage(p=>Math.min(data.pagination!.totalPages,p+1))}>Next →</button></div></div>}</>}
+ {cameraOpen&&<div className="media-modal" role="dialog" aria-modal="true" aria-label="Camera capture" onClick={()=>setCameraOpen(false)}><div className="studio-panel" onClick={e=>e.stopPropagation()}><div className="studio-actions" style={{justifyContent:'space-between',margin:'0 0 10px'}}><h3 style={{margin:0}}>Capture photo from camera</h3><button type="button" onClick={()=>setCameraOpen(false)}>Close</button></div>{cameraError?<div role="alert" className="studio-error">{cameraError}</div>:<video ref={cameraVideoRef} className="media-camera-preview" autoPlay playsInline muted/>}<div className="studio-actions"><button type="button" className="primary" disabled={Boolean(cameraError)} onClick={captureFromCamera}>Capture Photo</button><button type="button" onClick={()=>setCameraFacing(f=>f==='environment'?'user':'environment')}>Switch Camera</button><button type="button" onClick={()=>cameraInputRef.current?.click()}>Use Device Picker</button></div></div></div>}
+ {preview&&<div ref={previewModalRef} className="media-modal" role="dialog" aria-modal="true" aria-label="Media preview" onClick={closePreview}><div className="studio-panel" onClick={e=>e.stopPropagation()}><div className="studio-actions" style={{justifyContent:'space-between',margin:'0 0 10px'}}><button type="button" onClick={closePreview}>Close preview</button><div className="studio-actions" style={{margin:0}}><button type="button" onClick={()=>{const el=previewModalRef.current;if(el?.requestFullscreen){if(document.fullscreenElement)void document.exitFullscreen().catch(()=>undefined);else void el.requestFullscreen().catch(()=>undefined);}}}>Fullscreen</button><button type="button" onClick={()=>{const visible=(data.items||[]).filter(a=>tab!=='Google Photos'||a.remote);const idx=visible.findIndex(a=>a.id===preview.id);if(idx!==-1&&visible.length>1){setPreview(visible[(idx-1+visible.length)%visible.length]);}}}>← Prev</button><button type="button" onClick={()=>{const visible=(data.items||[]).filter(a=>tab!=='Google Photos'||a.remote);const idx=visible.findIndex(a=>a.id===preview.id);if(idx!==-1&&visible.length>1){setPreview(visible[(idx+1)%visible.length]);}}}>Next →</button></div></div>{isVideoAsset(preview)?<video className="media-preview-video" controls playsInline src={urls[preview.id]}/>:<img decoding="async" className="studio-image" alt={preview.filename} src={optimizeImageUrl(urls[preview.id],1080)}/>}<h3>{preview.filename}</h3><p>Type: {isVideoAsset(preview)?'VIDEO':'PHOTO'} · Studio: {preview.remote?'Google Imported':'Uploaded'} · Post Attachment: {preview.attachedToPost?'Attached to Post':'Not Attached'} · Google Status: {preview.metadata?.publishStatus||'NOT_PUBLISHED'}</p>{(preview.googleMediaName||preview.metadata?.googleMediaName)&&<p>Google Resource: {preview.googleMediaName||preview.metadata?.googleMediaName}</p>}{(preview.googleUrl||preview.metadata?.googleUrl)&&<p><a href={String(preview.googleUrl||preview.metadata?.googleUrl)} target="_blank" rel="noreferrer" style={{color:'var(--color-primary)'}}>View Google Media ↗</a></p>}{preview.remote?<p>Stored Google media · {preview.mediaFormat} · {preview.category} · Cached {preview.contentCachedAt||'Unknown'}</p>:<><label>Name<input value={preview.filename} onChange={e=>setPreview({...preview,filename:e.target.value})}/></label><label>Internal category<select value={preview.metadata?.category||'Additional'} onChange={e=>setPreview({...preview,metadata:{...preview.metadata,category:e.target.value}})}>{(data.categories.length?data.categories:PRIMARY_MEDIA_CATEGORIES).map(c=><option key={c}>{c}</option>)}</select></label><div className="studio-actions"><button disabled={!can('media.edit')||busyAssetId===preview.id} onClick={()=>run(async()=>{await api.patch(base+'/'+preview.id,{filename:preview.filename,category:preview.metadata?.category});patchMediaItems(items=>items.map(it=>it.id===preview.id?{...it,filename:preview.filename,metadata:{...it.metadata,category:preview.metadata?.category}}:it));invalidateSwrPrefix('studio-data');toast.success('Asset updated');setNotice('Asset updated');},preview.id)}>Save metadata</button><button disabled={!can('media.download')} onClick={()=>run(()=>download(preview))}>Download</button>{confirmDeleteId===preview.id?(<>
+ <button className="danger" disabled={busyAssetId===preview.id} aria-busy={busyAssetId===preview.id||undefined} onClick={()=>void run(()=>deleteSingleAsset(preview),preview.id)}>{busyAssetId===preview.id?'Deleting…':'Confirm Delete'}</button>
+ <button disabled={busyAssetId===preview.id} onClick={()=>setConfirmDeleteId(null)}>Cancel</button>
 </>):(
  <button
   className="danger"
   disabled={!can('media.delete')||preview.attachedToPost||preview.publishStatus==='PUBLISHED'||preview.metadata?.publishStatus==='PUBLISHED'||Boolean(preview.googleMediaName||preview.metadata?.googleMediaName)}
   title={preview.attachedToPost||preview.publishStatus==='PUBLISHED'||preview.metadata?.publishStatus==='PUBLISHED'||Boolean(preview.googleMediaName||preview.metadata?.googleMediaName)?'Protected asset':'Delete permanently'}
   onClick={()=>setConfirmDeleteId(preview.id)}
- >Delete Image</button>
-)}<button disabled={!can('posts.create')} onClick={()=>void openMediaInPost(preview)}>Create Post</button></div><label>Google publishing category<select value={googleCategory} onChange={e=>setGoogleCategory(e.target.value)}>{['COVER','PROFILE','EXTERIOR','INTERIOR','PRODUCT','AT_WORK','FOOD_AND_DRINK','TEAMS','ADDITIONAL'].map(c=><option key={c}>{c}</option>)}</select></label>{preview.metadata?.publishStatus==='PUBLISHED'?(<div className="studio-actions"><label className="studio-check"><input type="checkbox" checked={confirmGoogleDelete} onChange={e=>setConfirmGoogleDelete(e.target.checked)}/>Confirm deleting this photo from Google Business Profile</label><button className="danger" disabled={!can('media.delete')||!confirmGoogleDelete||!data.publishingGate?.effectiveEnabled||publishingId===preview.id} onClick={()=>run(async()=>{setPublishingId(preview.id);try{await api.post(base+'/'+preview.id+'/delete-google',{confirmed:true});await load();invalidateSwrPrefix('studio-data');invalidateSwrPrefix('analytics');setPreview(null);toast.success('Deleted photo from Google Business Profile');setNotice('Deleted photo from Google Business Profile');}finally{setPublishingId(null);}})}>Delete from Google</button></div>):confirmPublishId===preview.id?(<div className="studio-actions"><button className="primary" disabled={!can('media.publish')||previewApprovalBlocked||!data.publishingGate?.effectiveEnabled||Boolean(data.emergencyStop?.active)||publishingId===preview.id} onClick={()=>void run(()=>publishMedia(preview,googleCategory),preview.id)}>{publishingId===preview.id?'Publishing to Google…':'Confirm Publish to Google'}</button><button onClick={()=>setConfirmPublishId(null)}>Cancel</button></div>):(<div className="studio-actions" style={{flexDirection:'column',alignItems:'flex-start'}}><div className="studio-actions" style={{margin:0}}>{!isSuperAdmin&&(previewApproval==='DRAFT'||previewApproval==='REJECTED')&&<button disabled={!can('media.upload')||busyAssetId===preview.id} onClick={()=>void run(()=>mediaApprovalAction(preview,'submit'),preview.id)}>Submit for Approval</button>}{!isSuperAdmin&&previewApproval==='PENDING_APPROVAL'&&can('posts.approve')&&<><button disabled={busyAssetId===preview.id} onClick={()=>void run(()=>mediaApprovalAction(preview,'approve'),preview.id)}>Approve</button><button disabled={busyAssetId===preview.id} onClick={()=>void run(()=>mediaApprovalAction(preview,'reject'),preview.id)}>Reject</button></>}<button className="primary" disabled={!can('media.publish')||previewApprovalBlocked||!data.publishingGate?.effectiveEnabled||Boolean(data.emergencyStop?.active)||publishingId===preview.id} title={previewApprovalBlocked?'Approval required before non-SUPER_ADMIN users can publish to Google':data.emergencyStop?.active?'Emergency Stop active':!data.publishingGate?.effectiveEnabled?'Live Google media publishing gate is paused':'Publish this photo to Google Business Profile'} onClick={()=>setConfirmPublishId(preview.id)}>{publishingId===preview.id?'Publishing to Google…':previewApprovalBlocked?'Approval Required':'Publish Photo to Google'}</button></div><p>{previewApprovalBlocked?'Non-SUPER_ADMIN users must submit and approve images before publishing to Google.':data.publishingGate?.effectiveEnabled&&!data.emergencyStop?.active?'Live Google photo publishing is enabled. Uploads transfer directly to Google and verify via remote listing.':'Live Google photo publishing is paused by the gate or Emergency Stop.'}</p></div>)}{(preview.metadata?.history||[]).map((h,i)=><p key={i}>{h.at} · {h.action}</p>)}</>}</div></div>}
+ >Delete Media</button>
+)}<button disabled={!can('posts.create')||isVideoAsset(preview)} title={isVideoAsset(preview)?'Google Local Posts API does not support video attachments':undefined} onClick={()=>void openMediaInPost(preview)}>Create Post</button></div><label>Google publishing category<select value={googleCategory} onChange={e=>setGoogleCategory(e.target.value)}>{GBP_CATEGORY_OPTIONS.map(c=><option key={c} value={c} disabled={isVideoAsset(preview)&&GBP_PHOTO_ONLY_CATEGORIES.has(c)}>{c}{isVideoAsset(preview)&&GBP_PHOTO_ONLY_CATEGORIES.has(c)?' (photos only)':''}</option>)}</select></label>{preview.metadata?.publishStatus==='PUBLISHED'?(<div className="studio-actions"><label className="studio-check"><input type="checkbox" checked={confirmGoogleDelete} onChange={e=>setConfirmGoogleDelete(e.target.checked)}/>Confirm deleting this media from Google Business Profile</label><button className="danger" disabled={!can('media.delete')||!confirmGoogleDelete||!data.publishingGate?.effectiveEnabled||publishingId===preview.id} onClick={()=>run(async()=>{setPublishingId(preview.id);try{await api.post(base+'/'+preview.id+'/delete-google',{confirmed:true});await load();invalidateSwrPrefix('studio-data');invalidateSwrPrefix('analytics');closePreview();toast.success('Deleted media from Google Business Profile');setNotice('Deleted media from Google Business Profile');}finally{setPublishingId(null);}})}>Delete from Google</button></div>):confirmPublishId===preview.id?(<div className="studio-actions"><button className="primary" disabled={!can('media.publish')||previewApprovalBlocked||(isVideoAsset(preview)&&GBP_PHOTO_ONLY_CATEGORIES.has(googleCategory))||!data.publishingGate?.effectiveEnabled||Boolean(data.emergencyStop?.active)||publishingId===preview.id} onClick={()=>void run(()=>publishMedia(preview,googleCategory),preview.id)}>{publishingId===preview.id?'Publishing to Google…':'Confirm Publish to Google'}</button><button onClick={()=>setConfirmPublishId(null)}>Cancel</button></div>):(<div className="studio-actions" style={{flexDirection:'column',alignItems:'flex-start'}}><div className="studio-actions" style={{margin:0}}>{!isSuperAdmin&&(previewApproval==='DRAFT'||previewApproval==='REJECTED')&&<button disabled={!can('media.upload')||busyAssetId===preview.id} onClick={()=>void run(()=>mediaApprovalAction(preview,'submit'),preview.id)}>Submit for Approval</button>}{!isSuperAdmin&&previewApproval==='PENDING_APPROVAL'&&can('posts.approve')&&<><button disabled={busyAssetId===preview.id} onClick={()=>void run(()=>mediaApprovalAction(preview,'approve'),preview.id)}>Approve</button><button disabled={busyAssetId===preview.id} onClick={()=>void run(()=>mediaApprovalAction(preview,'reject'),preview.id)}>Reject</button></>}<button className="primary" disabled={!can('media.publish')||previewApprovalBlocked||(isVideoAsset(preview)&&GBP_PHOTO_ONLY_CATEGORIES.has(googleCategory))||!data.publishingGate?.effectiveEnabled||Boolean(data.emergencyStop?.active)||publishingId===preview.id} title={isVideoAsset(preview)&&GBP_PHOTO_ONLY_CATEGORIES.has(googleCategory)?'Choose Work, Exterior, Interior, Team, or Additional for videos':previewApprovalBlocked?'Approval required before non-SUPER_ADMIN users can publish to Google':data.emergencyStop?.active?'Emergency Stop active':!data.publishingGate?.effectiveEnabled?'Live Google media publishing gate is paused':'Publish this asset to Google Business Profile'} onClick={()=>setConfirmPublishId(preview.id)}>{publishingId===preview.id?'Publishing to Google…':previewApprovalBlocked?'Approval Required':'Publish to Google'}</button></div><p>{previewApprovalBlocked?'Non-SUPER_ADMIN users must submit and approve media before publishing to Google.':data.publishingGate?.effectiveEnabled&&!data.emergencyStop?.active?'Live Google media publishing is enabled. Uploads transfer directly to Google and verify via remote listing.':'Live Google media publishing is paused by the gate or Emergency Stop.'}</p></div>)}{(preview.metadata?.history||[]).map((h,i)=><p key={i}>{h.at} · {h.action}</p>)}</>}</div></div>}
  {edit&&<div className="media-modal" role="dialog" aria-modal="true" aria-label="Image editor" onClick={()=>setEdit(null)}><div className="studio-panel" onClick={e=>e.stopPropagation()}><button onClick={()=>setEdit(null)}>Close editor</button><h3>Edit a copy · original preserved</h3><canvas ref={canvas} className="studio-image"/><div className="studio-fields">{(['width','height','crop','brightness','contrast'] as const).map(k=><label key={k}>{k}<input type={['width','height'].includes(k)?'number':'range'} min={k==='crop'?10:k==='width'||k==='height'?64:0} max={k==='crop'?100:k==='width'||k==='height'?4096:200} value={settings[k]} onChange={e=>setSettings({...settings,[k]:Number(e.target.value)})}/></label>)}</div><div className="studio-actions"><button onClick={()=>setSettings({...settings,rotate:(settings.rotate+90)%360})}>Rotate 90°</button><button onClick={()=>setSettings({...settings,flipX:!settings.flipX})}>Flip horizontal</button><button onClick={()=>setSettings({...settings,flipY:!settings.flipY})}>Flip vertical</button><button onClick={()=>setSettings({...settings,width:1080,height:1080})}>Square</button><button onClick={()=>setSettings({...settings,width:1200,height:675})}>Landscape</button><button onClick={()=>setSettings({rotate:0,flipX:false,flipY:false,width:1080,height:1080,brightness:100,contrast:100,crop:100})}>Reset</button><button disabled={!can('media.edit')||!can('media.upload')||savingEdit} onClick={()=>run(async()=>{if(!canvas.current)return;setSavingEdit(true);try{const dataUrl=canvas.current.toDataURL('image/png');const a=await uploadStudioMedia<MediaAssetItem>(api,base+'/upload',{filename:'Edited '+edit.filename.replace(/\.[^.]+$/,'')+'.png',base64:dataUrl.split(',')[1],category:edit.metadata?.category,parentId:edit.id});const url=a.publicUrl||a.metadata?.publicUrl||dataUrl;setCachedImageUrl(imageScope, a.id,url);setUrls(prev=>({...prev,[a.id]:url}));patchMediaItems(items=>[a,...items.filter(x=>x.id!==a.id)]);invalidateSwrPrefix('studio-data');invalidateSwrPrefix('analytics');void load().catch(()=>undefined);setEdit(null);toast.success('Edited image saved as a new asset');setNotice('Edited image saved as a new asset');}finally{setSavingEdit(false);}})}>{savingEdit?'Saving…':'Save as new image'}</button></div></div></div>}
  </section>;
 }

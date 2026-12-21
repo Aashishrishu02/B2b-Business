@@ -13,7 +13,7 @@ import { platformApiService } from '../../api/platform.api';
 import { ContinueWithGoogleButton } from '../../components/google/ContinueWithGoogleButton';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
+import { Button, ButtonLink } from '../../components/ui/Button';
 import {
   Card,
   CardContent,
@@ -482,6 +482,23 @@ export function GoogleAccountsPage() {
           </CardContent>
         </Card>
       )}
+
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <CardTitle>Instagram Professional Accounts</CardTitle>
+              <CardDescription>
+                Connect Meta Instagram Business or Creator accounts linked to a Facebook Page for read-only profile and media insights.
+              </CardDescription>
+            </div>
+            <ButtonLink to="/instagram" size="sm" variant="secondary">
+                <Link2 className="h-4 w-4" />
+                Manage Instagram
+              </ButtonLink>
+          </div>
+        </CardHeader>
+      </Card>
     </div>
   );
 }

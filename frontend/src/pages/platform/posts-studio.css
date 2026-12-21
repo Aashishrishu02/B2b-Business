@@ -187,7 +187,7 @@
 
 .studio-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px;
   margin: 16px 0;
 }
@@ -477,10 +477,166 @@
   background: var(--color-primary-tint);
   color: var(--color-primary-ink);
   border-radius: 4px;
-  padding: 2px 4px;
+  padding: 2px 5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.studio-cal-chip.is-live {
+  background: var(--color-success-bg);
+  color: var(--color-success-ink);
+}
+
+.studio-cal-chip.is-draft {
+  background: var(--color-surface-muted);
+  color: var(--color-ink-secondary);
+}
+
+.studio-cal-chip.is-failed {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-ink);
+}
+
+.studio-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+.studio-cal-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.studio-cal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+  background: var(--color-primary);
+}
+
+.studio-cal-dot.is-live {
+  background: var(--color-success);
+}
+
+.studio-cal-dot.is-draft {
+  background: var(--color-muted);
+}
+
+.studio-cal-dot.is-failed {
+  background: var(--color-danger);
+}
+
+.studio-preview-toggle {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 2px;
+  background: var(--color-surface);
+  gap: 2px;
+}
+
+.studio-preview-toggle button {
+  border: 0;
+  padding: 4px 9px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+
+.studio-preview-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: var(--shadow-xs);
+  transition: max-width 180ms ease;
+  margin: 0 auto;
+}
+
+.studio-preview-card.is-mobile {
+  max-width: 320px;
+  border-radius: 20px;
+  border-width: 2px;
+  border-color: var(--color-border-input);
+  padding: 12px;
+}
+
+.studio-preview-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.studio-preview-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--color-primary-tint);
+  color: var(--color-primary-ink);
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.studio-field-error {
+  color: var(--color-danger-ink);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.studio-char-counter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+.studio-char-counter.is-warn {
+  color: var(--color-warning-ink);
+}
+
+.studio-char-counter.is-limit {
+  color: var(--color-danger-ink);
+  font-weight: 600;
+}
+
+.studio-thumb-btn.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.studio-video-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  width: 100%;
+  border-radius: 5px;
+  background: var(--color-surface-muted);
+  color: var(--color-ink-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.studio-note {
+  font-size: 12px;
+  color: var(--color-muted);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 8px 0;
 }
 
 @media (max-width: 900px) {
@@ -528,5 +684,93 @@
   .studio-cal-cell {
     min-height: 48px;
     padding: 4px;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Premium polish (shared by Posts Studio and Media Studio).
+   Aligns studio surfaces with the app design system (PageHeader,
+   StatCard, FilterBar) without changing markup or behaviour.
+   --------------------------------------------------------------- */
+
+/* Keyboard focus was previously invisible on studio controls. */
+.studio button:focus-visible,
+.studio a:focus-visible,
+.studio label.media-upload:focus-within {
+  outline: 2px solid var(--color-primary-ink);
+  outline-offset: 1px;
+}
+
+/* Header eyebrow (e.g. "CONTENT STUDIO") matches PageHeader. */
+.studio > header small {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary-ink);
+}
+
+.studio > header h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Stat tiles share StatCard proportions. */
+.studio-stats {
+  gap: 12px;
+}
+.studio-stats > div {
+  border-radius: 10px;
+  padding: 14px 16px;
+  transition: border-color 150ms;
+}
+.studio-stats span {
+  font-size: 11px;
+  font-weight: 500;
+}
+.studio-stats strong {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  margin-top: 6px;
+}
+
+.studio-panel {
+  border-radius: 10px;
+}
+
+/* Toolbar tabs behave like a segmented control. */
+.studio-toolbar > button.selected {
+  box-shadow: inset 0 0 0 1px var(--color-primary-tint-border);
+}
+
+@media (max-width: 900px) {
+  /* Last tile spans the row instead of leaving an orphan in the 2-column grid. */
+  .studio-stats > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Location select/search take a full row; tab buttons fill the remaining rows
+     evenly instead of leaving ragged gaps. */
+  .studio-toolbar > button {
+    flex: 1 1 auto;
+  }
+  .studio-toolbar > select,
+  .studio-toolbar > input {
+    flex: 1 1 100%;
+  }
+  .studio > header .studio-actions > button,
+  .studio > header .studio-actions > label {
+    flex: 1 1 auto;
+  }
+}
+
+@media (pointer: coarse) {
+  .studio button {
+    min-height: 36px;
   }
 }

@@ -4,13 +4,13 @@ import { platformApi, tenantApi } from '../../api/client';
 import { extractApiError } from '../../api/errors';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
 import { useStudioLocation, type StudioProps } from '../../hooks/useBusinessLocations';
-import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
+import { useUnsavedChanges, confirmDiscardChanges } from '../../hooks/useUnsavedChanges';
 import { LoadingState } from '../../components/ui/LoadingState';
 import { replyPublishingApi } from '../../api/reply-publishing.api';
 import { PlatformAuthContext } from '../../contexts/platform-auth-context';
 import { useToast } from '../../components/ui/toast-context';
 import { uploadStudioMedia } from '../../api/media.api';
-import { compressImageToLimit, inspectImageFile } from '../../lib/image-upload';
+import { compressImageToLimit, inspectImageFile, inspectMediaFile } from '../../lib/image-upload';
 import { optimizeImageUrl } from '../../lib/image-url';
 import {
   buildSwrKey,
@@ -70,7 +70,9 @@ interface StudioPost {
     assetId?: string | null;
     publishStatus?: string;
     lastPublishError?: string | null;
+    lastErrorCategory?: string | null;
     remoteVerifiedAt?: string | null;
+    publishedAt?: string | null;
     history?: StudioHistoryEntry[];
     [key: string]: unknown;
   };
@@ -129,6 +131,85 @@ function extractErrMsg(err: unknown): string {
 
 function unwrapRes<T>(r: { data: { data: T } }): T {
   return r.data.data;
+}
+
+const TIMEZONES = [
+  'Asia/Kolkata',
+  'UTC',
+  'America/New_York',
+  'America/Chicago',
+  'America/Denver',
+  'America/Los_Angeles',
+  'Europe/London',
+  'Europe/Paris',
+  'Europe/Berlin',
+  'Asia/Dubai',
+  'Asia/Singapore',
+  'Asia/Tokyo',
+  'Australia/Sydney',
+];
+
+function validateDraftClient(d: StudioDraft): Record<string, string> {
+  const errs: Record<string, string> = {};
+  const caption = (d.caption || '').trim();
+  if (!caption) errs.caption = 'Post description is required.';
+  else if ((d.caption || '').length > 1500) errs.caption = 'Post description cannot exceed 1,500 characters.';
+
+  if (d.cta && !['NONE', 'CALL'].includes(d.cta)) {
+    const raw = (d.ctaUrl || '').trim();
+    if (!raw) {
+      errs.ctaUrl = `A valid http(s) URL is required for ${d.cta.replaceAll('_', ' ')}.`;
+    } else {
+      try {
+        const parsed = new URL(raw);
+        if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('protocol');
+      } catch {
+        errs.ctaUrl = 'Enter a valid URL starting with http:// or https://.';
+      }
+    }
+  }
+
+  if (d.type !== 'UPDATE') {
+    if (!(d.title || '').trim()) errs.title = `${d.type === 'OFFER' ? 'Offer' : 'Event'} title is required.`;
+    if (!d.startsAt) errs.startsAt = 'Start date and time is required.';
+    if (!d.endsAt) errs.endsAt = 'End date and time is required.';
+    if (d.startsAt && d.endsAt && Date.parse(d.endsAt) <= Date.parse(d.startsAt)) {
+      errs.endsAt = 'End date and time must be after the start date and time.';
+    }
+  }
+
+  if (d.type === 'OFFER' && (d.redemptionUrl || '').trim()) {
+    try {
+      const parsed = new URL((d.redemptionUrl || '').trim());
+      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('protocol');
+    } catch {
+      errs.redemptionUrl = 'Enter a valid redemption URL starting with http:// or https://.';
+    }
+  }
+
+  return errs;
+}
+
+function serializeDraftFingerprint(d: StudioDraft): string {
+  return JSON.stringify({
+    type: d.type,
+    caption: d.caption,
+    language: d.language,
+    tone: d.tone,
+    objective: d.objective,
+    cta: d.cta,
+    ctaUrl: d.ctaUrl,
+    title: d.title,
+    startsAt: d.startsAt,
+    endsAt: d.endsAt,
+    coupon: d.coupon,
+    terms: d.terms,
+    redemptionUrl: d.redemptionUrl,
+    instructions: d.instructions,
+    assetId: d.assetId,
+    scheduledAt: d.scheduledAt || '',
+    timezone: d.timezone || '',
+  });
 }
 
 const objectives = [
@@ -331,20 +412,13 @@ function PostsWorkspace({
   const pendingPostIdsRef = useRef(new Set<string>());
   const pendingGlobalRef = useRef(false);
   const [draftBaseline, setDraftBaseline] = useState<string>('');
+  const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [scheduleTimezone, setScheduleTimezone] = useState<string>('Asia/Kolkata');
   const draftDirty = Boolean(
     editor &&
       draftBaseline &&
-      JSON.stringify({
-        type: draft.type,
-        caption: draft.caption,
-        cta: draft.cta,
-        ctaUrl: draft.ctaUrl,
-        title: draft.title,
-        startsAt: draft.startsAt,
-        endsAt: draft.endsAt,
-        coupon: draft.coupon,
-        assetId: draft.assetId,
-      }) !== draftBaseline,
+      serializeDraftFingerprint(draft) !== draftBaseline,
   );
   useUnsavedChanges(
     draftDirty,
@@ -381,21 +455,8 @@ function PostsWorkspace({
   const [prevEditorOpen, setPrevEditorOpen] = useState(editor);
   if (editor !== prevEditorOpen) {
     setPrevEditorOpen(editor);
-    setDraftBaseline(
-      editor
-        ? JSON.stringify({
-            type: draft.type,
-            caption: draft.caption,
-            cta: draft.cta,
-            ctaUrl: draft.ctaUrl,
-            title: draft.title,
-            startsAt: draft.startsAt,
-            endsAt: draft.endsAt,
-            coupon: draft.coupon,
-            assetId: draft.assetId,
-          })
-        : '',
-    );
+    setDraftBaseline(editor ? serializeDraftFingerprint(draft) : '');
+    setFieldErrors({});
   }
   const editorOpen = useRef(editor);
   useEffect(() => {
@@ -701,8 +762,14 @@ function PostsWorkspace({
   const update = (k: string, v: string | null | undefined) => setDraft((d) => ({ ...d, [k]: v }));
 
   async function save() {
+    const errs = validateDraftClient(draft);
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      throw new Error(Object.values(errs)[0]);
+    }
     const cleanDraft = {
       ...draft,
+      timezone: draft.timezone || auto.timezone || brand.timezone || scheduleTimezone || 'Asia/Kolkata',
       ...(draft.scheduledAt ? { scheduledAt: draft.scheduledAt } : {}),
     };
     const payload = editingLive ? { ...cleanDraft, confirmed: confirmLiveEdit } : cleanDraft;
@@ -711,19 +778,7 @@ function PostsWorkspace({
       : await api.post(base, cleanDraft);
     const saved = unwrapRes<StudioPost>(r);
     setEditing(saved.id);
-    setDraftBaseline(
-      JSON.stringify({
-        type: draft.type,
-        caption: draft.caption,
-        cta: draft.cta,
-        ctaUrl: draft.ctaUrl,
-        title: draft.title,
-        startsAt: draft.startsAt,
-        endsAt: draft.endsAt,
-        coupon: draft.coupon,
-        assetId: draft.assetId,
-      }),
-    );
+    setDraftBaseline(serializeDraftFingerprint(draft));
     const msg = editingLive ? 'Live Google post updated & verified' : 'Draft saved';
     setNotice(msg);
     toast.success(msg);
@@ -738,10 +793,11 @@ function PostsWorkspace({
   }
 
   async function action(id: string, a: string, scheduledOverride?: string, extra?: Record<string, unknown>) {
+    const tz = (extra?.timezone as string | undefined) || draft.timezone || scheduleTimezone || auto.timezone || brand.timezone || 'Asia/Kolkata';
     const res = await api.post(`${base}/${id}/action`, {
       action: a,
       scheduledAt: scheduledOverride || scheduleInputs[id] || draft.scheduledAt,
-      timezone: auto.timezone || brand.timezone || 'Asia/Kolkata',
+      timezone: tz,
       ...(extra || {}),
     });
     const updatedPost = unwrapRes<StudioPost | null>(res);
@@ -810,7 +866,11 @@ function PostsWorkspace({
     try {
       const payload = overrideDraft || draft;
       const r = unwrapRes<{ caption?: string; ctaSuggestions?: string[]; alternatives?: string[] }>(
-        await api.post(`${base}/ai/text`, { ...payload, action: actionName }),
+        await api.post(`${base}/ai/text`, {
+          ...payload,
+          action: actionName,
+          idempotencyKey: crypto.randomUUID(),
+        }),
       );
       const suggestedCta = r.ctaSuggestions?.find((c: string) =>
         ['BOOK', 'ORDER', 'SHOP', 'LEARN_MORE', 'SIGN_UP', 'CALL'].includes(c),
@@ -840,6 +900,14 @@ function PostsWorkspace({
     setProgress(5);
     setError('');
     try {
+      const mediaCheck = await inspectMediaFile(file);
+      if (mediaCheck.mediaFormat === 'VIDEO') {
+        const msg =
+          'Google Business Profile Local Posts API only supports a single PHOTO attachment (not video). Upload videos in Media Studio to publish them to your location gallery.';
+        setError(msg);
+        toast.warning(msg);
+        return;
+      }
       const check = await inspectImageFile(file);
       let uploadFile = file;
       if (!check.ok) {
@@ -901,6 +969,7 @@ function PostsWorkspace({
       PENDING_APPROVAL: 0,
       SCHEDULED: 0,
       PUBLISHED: 0,
+      FAILED: 0,
     };
     for (const p of posts) {
       if (p.demoPublished) continue;
@@ -908,6 +977,7 @@ function PostsWorkspace({
       else if (p.state === 'PENDING_APPROVAL') counts.PENDING_APPROVAL += 1;
       else if (p.state === 'SCHEDULED') counts.SCHEDULED += 1;
       else if (p.state === 'PUBLISHED' || p.state === 'LIVE') counts.PUBLISHED += 1;
+      else if (p.state === 'FAILED' || p.state === 'RECONCILIATION_REQUIRED') counts.FAILED += 1;
     }
     return counts;
   }, [posts]);
@@ -959,11 +1029,18 @@ function PostsWorkspace({
     return cells;
   }, [calMonth]);
 
-  const scheduledByDay = useMemo(() => {
+  const calendarPostsByDay = useMemo(() => {
     const map: Record<string, StudioPost[]> = {};
     for (const p of posts) {
-      if (p.state !== 'SCHEDULED' || !p.scheduledAt) continue;
-      const key = toLocalDateKey(p.scheduledAt);
+      if (p.state === 'REMOTE_DELETED') continue;
+      const dateSource =
+        p.state === 'SCHEDULED'
+          ? p.scheduledAt
+          : p.state === 'LIVE' || p.state === 'PUBLISHED'
+            ? p.googleCreatedAt || p.studioData?.publishedAt || p.createdAt
+            : p.createdAt;
+      if (!dateSource) continue;
+      const key = toLocalDateKey(dateSource);
       if (!key) continue;
       map[key] = map[key] || [];
       map[key].push(p);
@@ -971,7 +1048,7 @@ function PostsWorkspace({
     return map;
   }, [posts]);
 
-  const selectedDayPosts = scheduledByDay[selectedDate] || [];
+  const selectedDayPosts = calendarPostsByDay[selectedDate] || [];
 
   const renderPostCard = (p: StudioPost) => {
     const imported = isImportedGooglePost(p);
@@ -1048,6 +1125,7 @@ function PostsWorkspace({
         )}
         {p.studioData?.lastPublishError && (
           <small style={{ display: 'block', color: 'var(--color-danger-ink)' }}>
+            {p.studioData.lastErrorCategory ? `[${p.studioData.lastErrorCategory}] ` : ''}
             {p.studioData.lastPublishError}
           </small>
         )}
@@ -1092,7 +1170,7 @@ function PostsWorkspace({
                   setConfirmPublishId(p.id);
                 }}
               >
-                {cardBusy ? 'Publishing…' : 'Publish Now'}
+                {cardBusy ? 'Publishing…' : p.state === 'FAILED' ? 'Retry Publish' : 'Publish Now'}
               </button>
             )
           )}
@@ -1303,11 +1381,20 @@ function PostsWorkspace({
                 setScheduleInputs((prev) => ({ ...prev, [p.id]: e.target.value }))
               }
             />
+            <select
+              aria-label="Schedule timezone"
+              value={scheduleTimezone}
+              onChange={(e) => setScheduleTimezone(e.target.value)}
+            >
+              {TIMEZONES.map((tz) => (
+                <option key={tz} value={tz}>{tz}</option>
+              ))}
+            </select>
             <button
               className="primary"
               disabled={!can('posts.schedule') || !scheduleInputs[p.id] || cardBusy}
               onClick={() =>
-                run('Scheduling', () => action(p.id, 'schedule', scheduleInputs[p.id]), p.id)
+                run('Scheduling', () => action(p.id, 'schedule', scheduleInputs[p.id], { timezone: scheduleTimezone }), p.id)
               }
             >
               {cardBusy ? 'Saving…' : 'Confirm Schedule'}
@@ -1382,6 +1469,10 @@ function PostsWorkspace({
           <span>PUBLISHED / LIVE</span>
           <strong>{stats.PUBLISHED}</strong>
         </div>
+        <div>
+          <span>FAILED</span>
+          <strong>{stats.FAILED}</strong>
+        </div>
       </div>
 
       <div className="studio-toolbar">
@@ -1389,6 +1480,7 @@ function PostsWorkspace({
           aria-label="Location"
           value={loc}
           onChange={(e) => {
+            if (!confirmDiscardChanges(draftDirty, 'You have unsaved post changes. Switch location and discard them?')) return;
             setLoc(e.target.value);
             setEditor(false);
           }}
@@ -1735,6 +1827,13 @@ function PostsWorkspace({
                     </div>
                   </div>
 
+                  <div className="studio-cal-legend" aria-label="Calendar status legend">
+                    <span className="studio-cal-legend-item"><span className="studio-cal-dot" /> Scheduled</span>
+                    <span className="studio-cal-legend-item"><span className="studio-cal-dot is-live" /> Published</span>
+                    <span className="studio-cal-legend-item"><span className="studio-cal-dot is-draft" /> Draft / Review</span>
+                    <span className="studio-cal-legend-item"><span className="studio-cal-dot is-failed" /> Failed</span>
+                  </div>
+
                   <div className="studio-cal-grid">
                     {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
                       <div key={d} className="studio-cal-dow">
@@ -1742,7 +1841,7 @@ function PostsWorkspace({
                       </div>
                     ))}
                     {calendarDays.map((cell) => {
-                      const dayPosts = scheduledByDay[cell.key] || [];
+                      const dayPosts = calendarPostsByDay[cell.key] || [];
                       return (
                         <button
                           type="button"
@@ -1755,11 +1854,25 @@ function PostsWorkspace({
                           <span className="studio-cal-day">
                             {cell.date.getDate()}
                           </span>
-                          {dayPosts.slice(0, 2).map((p) => (
-                            <span key={p.id} className="studio-cal-chip">
-                              {p.summary || p.topicType}
-                            </span>
-                          ))}
+                          {dayPosts.slice(0, 2).map((p) => {
+                            const chipState =
+                              p.state === 'LIVE' || p.state === 'PUBLISHED'
+                                ? 'is-live'
+                                : p.state === 'FAILED' || p.state === 'RECONCILIATION_REQUIRED'
+                                  ? 'is-failed'
+                                  : p.state === 'SCHEDULED'
+                                    ? ''
+                                    : 'is-draft';
+                            return (
+                              <span
+                                key={p.id}
+                                className={`studio-cal-chip ${chipState}`.trim()}
+                                title={`${p.state}: ${p.summary || p.topicType || 'Post'}`}
+                              >
+                                {p.summary || p.topicType}
+                              </span>
+                            );
+                          })}
                           {dayPosts.length > 2 && (
                             <small>+{dayPosts.length - 2} more</small>
                           )}
@@ -1770,7 +1883,7 @@ function PostsWorkspace({
 
                   <div style={{ marginTop: 16 }}>
                     <h3>
-                      Scheduled on {selectedDate} ({selectedDayPosts.length})
+                      Posts on {selectedDate} ({selectedDayPosts.length})
                     </h3>
                     {selectedDayPosts.length > 0 ? (
                       <div className="studio-grid">
@@ -1778,8 +1891,7 @@ function PostsWorkspace({
                       </div>
                     ) : (
                       <p>
-                        No posts scheduled for {selectedDate}. Total scheduled posts:{' '}
-                        {stats.SCHEDULED}.
+                        No posts on {selectedDate}. Total scheduled: {stats.SCHEDULED} · Published: {stats.PUBLISHED} · Drafts: {stats.DRAFT} · Failed: {stats.FAILED}.
                       </p>
                     )}
                   </div>
@@ -1864,6 +1976,7 @@ function PostsWorkspace({
                   <button
                     disabled={!!busy}
                     onClick={() => {
+                      if (!confirmDiscardChanges(draftDirty, 'You have unsaved post changes in the studio editor. Discard and leave?')) return;
                       setEditor(false);
                       setConfirmEditorPublish(false);
                     }}
@@ -1933,9 +2046,15 @@ function PostsWorkspace({
                     rows={7}
                     maxLength={1500}
                     value={draft.caption}
-                    onChange={(e) => update('caption', e.target.value)}
+                    onChange={(e) => {
+                      update('caption', e.target.value);
+                      if (fieldErrors.caption) setFieldErrors((p) => ({ ...p, caption: '' }));
+                    }}
                   />
-                  <small>{(draft.caption || '').length}/1500</small>
+                  <div className={`studio-char-counter${(draft.caption || '').length >= 1500 ? ' is-limit' : (draft.caption || '').length >= 1350 ? ' is-warn' : ''}`}>
+                    <span>{fieldErrors.caption ? <span className="studio-field-error">{fieldErrors.caption}</span> : '1–1,500 chars supported by Google Business Profile'}</span>
+                    <span>{(draft.caption || '').length}/1500</span>
+                  </div>
                 </label>
                 {alternatives.map((a, i) => (
                   <button key={i} onClick={() => update('caption', a)}>
@@ -1944,14 +2063,26 @@ function PostsWorkspace({
                 ))}
                 {draft.type !== 'UPDATE' && (
                   <div className="studio-fields">
-                    {field('Title', 'title')}
-                    {field('Starts', 'startsAt', 'datetime-local')}
-                    {field('Ends', 'endsAt', 'datetime-local')}
+                    <div>
+                      {field('Title', 'title')}
+                      {fieldErrors.title && <span className="studio-field-error">{fieldErrors.title}</span>}
+                    </div>
+                    <div>
+                      {field('Starts', 'startsAt', 'datetime-local')}
+                      {fieldErrors.startsAt && <span className="studio-field-error">{fieldErrors.startsAt}</span>}
+                    </div>
+                    <div>
+                      {field('Ends', 'endsAt', 'datetime-local')}
+                      {fieldErrors.endsAt && <span className="studio-field-error">{fieldErrors.endsAt}</span>}
+                    </div>
                     {draft.type === 'OFFER' && (
                       <>
                         {field('Coupon code (optional)', 'coupon')}
                         {field('Offer terms', 'terms')}
-                        {field('Redemption URL', 'redemptionUrl')}
+                        <div>
+                          {field('Redemption URL', 'redemptionUrl')}
+                          {fieldErrors.redemptionUrl && <span className="studio-field-error">{fieldErrors.redemptionUrl}</span>}
+                        </div>
                       </>
                     )}
                   </div>
@@ -1961,7 +2092,10 @@ function PostsWorkspace({
                     Call to action
                     <select
                       value={draft.cta}
-                      onChange={(e) => update('cta', e.target.value)}
+                      onChange={(e) => {
+                        update('cta', e.target.value);
+                        if (fieldErrors.ctaUrl) setFieldErrors((p) => ({ ...p, ctaUrl: '' }));
+                      }}
                     >
                       {[
                         'NONE',
@@ -1976,12 +2110,15 @@ function PostsWorkspace({
                       ))}
                     </select>
                   </label>
-                  {field('CTA URL', 'ctaUrl')}
+                  <div>
+                    {field('CTA URL', 'ctaUrl')}
+                    {fieldErrors.ctaUrl && <span className="studio-field-error">{fieldErrors.ctaUrl}</span>}
+                  </div>
                 </div>
-                <h3>Post image</h3>
-                <p>
-                  Drag and drop an image, upload from device, or select from the location library.
-                </p>
+                <h3>Post media</h3>
+                <div className="studio-note">
+                  Google Business Profile Local Posts API (v4) supports <strong>1 photo</strong> per post (JPEG, PNG, or WebP up to 5 MB). Video attachments are <strong>not supported</strong> in localPosts API — upload videos in Media Studio to publish them to your location gallery.
+                </div>
                 <div
                   className={`studio-drop ${dragOver ? 'is-drag' : ''}`}
                   onDragOver={(e) => {
@@ -2022,15 +2159,21 @@ function PostsWorkspace({
                       const thumbSrc =
                         a.metadata?.publicUrl || a.metadata?.googleUrl || assetThumbUrls[a.id];
                       const selected = draft.assetId === a.id;
+                      const isVideo = Boolean(a.mimeType?.startsWith('video/'));
                       return (
                         <button
                           type="button"
                           key={a.id}
-                          className={`studio-thumb-btn ${selected ? 'is-selected' : ''}`}
-                          onClick={() => void selectAsset(a)}
-                          title={a.filename}
+                          disabled={isVideo}
+                          className={`studio-thumb-btn ${selected ? 'is-selected' : ''} ${isVideo ? 'is-disabled' : ''}`}
+                          onClick={() => {
+                            if (!isVideo) void selectAsset(a);
+                          }}
+                          title={isVideo ? 'Video assets cannot be attached to Google Local Posts via API' : a.filename}
                         >
-                          {thumbSrc ? (
+                          {isVideo ? (
+                            <span className="studio-video-chip">VIDEO · N/A</span>
+                          ) : thumbSrc ? (
                             <img loading="lazy" decoding="async" src={optimizeImageUrl(thumbSrc, 240)} alt={a.filename} />
                           ) : (
                             <span>Asset</span>
@@ -2203,6 +2346,21 @@ function PostsWorkspace({
                           onChange={(e) => update('scheduledAt', e.target.value)}
                         />
                       </label>
+                      <label>
+                        Timezone
+                        <select
+                          aria-label="Timezone"
+                          value={draft.timezone || scheduleTimezone}
+                          onChange={(e) => {
+                            update('timezone', e.target.value);
+                            setScheduleTimezone(e.target.value);
+                          }}
+                        >
+                          {TIMEZONES.map((tz) => (
+                            <option key={tz} value={tz}>{tz}</option>
+                          ))}
+                        </select>
+                      </label>
                       <button
                         type="button"
                         disabled={
@@ -2244,31 +2402,62 @@ function PostsWorkspace({
                 </div>
               </div>
               <aside className="studio-panel studio-preview">
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
                   <small>LIVE GBP PREVIEW</small>
-                  <span className="studio-pill">{draft.type}</span>
+                  <div className="studio-preview-toggle" role="group" aria-label="Preview viewport">
+                    <button
+                      type="button"
+                      className={previewDevice === 'desktop' ? 'selected' : ''}
+                      onClick={() => setPreviewDevice('desktop')}
+                    >
+                      Desktop
+                    </button>
+                    <button
+                      type="button"
+                      className={previewDevice === 'mobile' ? 'selected' : ''}
+                      onClick={() => setPreviewDevice('mobile')}
+                    >
+                      Mobile
+                    </button>
+                  </div>
                 </div>
-                <h3>
-                  {locations.find((l) => l.id === loc)?.name || 'Your business'}
-                </h3>
-                {draft.image && (
-                  <img className="studio-image" decoding="async" alt="Post preview" src={optimizeImageUrl(draft.image, 720)} />
-                )}
-                {draft.title && <h4>{draft.title}</h4>}
-                <p className="studio-copy">
-                  {draft.caption || 'Your post preview appears here.'}
-                </p>
-                {draft.startsAt && (
-                  <p>
-                    {draft.startsAt} – {draft.endsAt}
+                <div className={`studio-preview-card${previewDevice === 'mobile' ? ' is-mobile' : ''}`}>
+                  <div className="studio-preview-header">
+                    <span className="studio-preview-avatar" aria-hidden="true">
+                      {(locations.find((l) => l.id === loc)?.name || 'B').slice(0, 1).toUpperCase()}
+                    </span>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <h3 style={{ margin: 0, fontSize: 13 }}>
+                        {locations.find((l) => l.id === loc)?.name || 'Your business'}
+                      </h3>
+                      <small>
+                        {draft.type} · {draft.scheduledAt ? `Scheduled (${draft.timezone || scheduleTimezone})` : 'Google Business Profile'}
+                      </small>
+                    </div>
+                  </div>
+                  {draft.image && (
+                    <img className="studio-image" decoding="async" alt="Post preview" src={optimizeImageUrl(draft.image, 720)} />
+                  )}
+                  {draft.title && <h4>{draft.title}</h4>}
+                  <p className="studio-copy">
+                    {draft.caption
+                      ? draft.caption.length > 300
+                        ? `${draft.caption.slice(0, 300)}…`
+                        : draft.caption
+                      : 'Your post preview appears here.'}
                   </p>
-                )}
-                {draft.coupon && <p>Code: <strong>{draft.coupon}</strong></p>}
-                {draft.cta !== 'NONE' && (
-                  <button type="button" className="primary" style={{ marginTop: 8 }}>
-                    {draft.cta.replaceAll('_', ' ')}
-                  </button>
-                )}
+                  {draft.startsAt && (
+                    <p>
+                      <small>{draft.startsAt} – {draft.endsAt || 'TBD'}</small>
+                    </p>
+                  )}
+                  {draft.coupon && <p>Code: <strong>{draft.coupon}</strong></p>}
+                  {draft.cta !== 'NONE' && (
+                    <button type="button" className="primary" style={{ marginTop: 8, width: previewDevice === 'mobile' ? '100%' : undefined }}>
+                      {draft.cta.replaceAll('_', ' ')}
+                    </button>
+                  )}
+                </div>
               </aside>
             </div>
           )}

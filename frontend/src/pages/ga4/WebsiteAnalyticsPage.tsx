@@ -460,6 +460,8 @@ export function WebsiteAnalyticsPage() {
       return;
     }
     const timer = window.setInterval(() => {
+      // Skip background tabs: realtime data is refreshed when the tab is visible again.
+      if (document.hidden) return;
       void loadRealtime(false);
     }, 20_000);
     return () => window.clearInterval(timer);
@@ -662,6 +664,8 @@ export function WebsiteAnalyticsPage() {
       <div className="space-y-6">
         <PageHeader
           title="Website Analytics"
+        icon={Globe}
+        eyebrow="Analytics · GA4"
           description="Google Analytics 4 traffic, acquisition, demographics, revenue, and realtime activity."
         />
         <EmptyState
@@ -679,6 +683,8 @@ export function WebsiteAnalyticsPage() {
       <div className="space-y-6">
         <PageHeader
           title="Website Analytics"
+        icon={Globe}
+        eyebrow="Analytics · GA4"
           description="Google Analytics 4 traffic and conversion intelligence."
         />
         <EmptyState
@@ -742,6 +748,8 @@ export function WebsiteAnalyticsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Website Analytics"
+        icon={Globe}
+        eyebrow="Analytics · GA4"
         description={
           mode === 'platform' && activeBusiness
             ? `GA4 Website Analytics for ${activeBusiness.name}`

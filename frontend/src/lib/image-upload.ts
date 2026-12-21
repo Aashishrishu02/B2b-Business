@@ -1,14 +1,99 @@
 export const MAX_STUDIO_IMAGE_BYTES = 5 * 1024 * 1024;
+export const MAX_STUDIO_VIDEO_BYTES = 75 * 1024 * 1024;
 
 export type SupportedImageMime = 'image/jpeg' | 'image/png' | 'image/webp';
+export type SupportedVideoMime = 'video/mp4' | 'video/quicktime' | 'video/webm';
+export type SupportedMediaMime = SupportedImageMime | SupportedVideoMime;
 
 export interface ImageInspectionResult {
   ok: boolean;
   sizeBytes: number;
+  mediaFormat?: 'PHOTO' | 'VIDEO';
   normalizedMime?: SupportedImageMime;
+  videoMime?: SupportedVideoMime;
   oversized?: boolean;
   detectedOther?: string;
   error?: string;
+}
+
+export async function inspectMediaFile(file: File): Promise<ImageInspectionResult> {
+  if (!file || file.size === 0) {
+    return {
+      ok: false,
+      sizeBytes: 0,
+      error: 'Selected file is empty. Choose a valid image (JPG, PNG, WebP up to 5 MB) or video (MP4, MOV, WebM up to 75 MB).',
+    };
+  }
+
+  const headerBuf = await file.slice(0, 64).arrayBuffer();
+  const b = new Uint8Array(headerBuf);
+  const ascii = Array.from(b, (c) => (c >= 32 && c <= 126 ? String.fromCharCode(c) : ' ')).join('');
+
+  let videoMime: SupportedVideoMime | undefined;
+  if (b.length >= 12 && ascii.slice(4, 8) === 'ftyp') {
+    const brand = ascii.slice(8, 12).toLowerCase();
+    const isStillBrand =
+      brand.includes('avif') ||
+      brand.includes('avis') ||
+      brand.includes('heic') ||
+      brand.includes('heix') ||
+      brand.includes('heif') ||
+      brand.includes('mif1') ||
+      brand.includes('msf1');
+    if (!isStillBrand) {
+      if (brand.startsWith('qt')) {
+        videoMime = 'video/quicktime';
+      } else if (
+        brand.includes('isom') ||
+        brand.includes('iso2') ||
+        brand.includes('mp41') ||
+        brand.includes('mp42') ||
+        brand.includes('mp4v') ||
+        brand.includes('avc1') ||
+        brand.includes('m4v') ||
+        brand.includes('dash') ||
+        brand.includes('3gp') ||
+        brand.includes('3g2')
+      ) {
+        videoMime = 'video/mp4';
+      }
+    }
+  } else if (
+    b.length >= 4 &&
+    b[0] === 0x1a &&
+    b[1] === 0x45 &&
+    b[2] === 0xdf &&
+    b[3] === 0xa3 &&
+    ascii.toLowerCase().includes('webm')
+  ) {
+    videoMime = 'video/webm';
+  }
+
+  if (videoMime) {
+    if (file.size > MAX_STUDIO_VIDEO_BYTES) {
+      const mb = (file.size / (1024 * 1024)).toFixed(2);
+      return {
+        ok: false,
+        sizeBytes: file.size,
+        mediaFormat: 'VIDEO',
+        videoMime,
+        oversized: true,
+        error: `Video is ${mb} MB. Google Business Profile limits videos to 75 MB (max 30s, 720p+).`,
+      };
+    }
+    return {
+      ok: true,
+      sizeBytes: file.size,
+      mediaFormat: 'VIDEO',
+      videoMime,
+    };
+  }
+
+  const imageCheck = await inspectImageFile(file);
+  return {
+    ...imageCheck,
+    mediaFormat: imageCheck.ok || imageCheck.normalizedMime ? 'PHOTO' : undefined,
+  };
 }
 
 export async function inspectImageFile(file: File): Promise<ImageInspectionResult> {

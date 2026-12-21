@@ -22,7 +22,8 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { GuardedLink } from '../../components/ui/GuardedLink';
 import { useGoogleWorkspace } from '../../hooks/useGoogleWorkspace';
 import { tenantApi } from '../../api/client';
 import { extractApiError } from '../../api/errors';
@@ -30,7 +31,7 @@ import { googleApi } from '../../api/google.api';
 import { ContinueWithGoogleButton } from '../../components/google/ContinueWithGoogleButton';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
+import { Button, ButtonLink } from '../../components/ui/Button';
 import {
   Card,
   CardContent,
@@ -193,6 +194,14 @@ function getSyncStatusTone(
   }
 }
 
+const DASHBOARD_ROUTE_PERMISSIONS: Record<string, string> = {
+  '/locations': PERMISSION_KEYS.LOCATIONS_VIEW,
+  '/reviews': PERMISSION_KEYS.REVIEWS_VIEW,
+  '/analytics': PERMISSION_KEYS.ANALYTICS_VIEW,
+  '/settings': PERMISSION_KEYS.SETTINGS_VIEW,
+  '/ai-assistant': PERMISSION_KEYS.AI_VIEW,
+};
+
 export function DashboardPage() {
   const { user, activeOrg, canManageOrg } = useAuth();
   const orgId = activeOrg?.organization.id ?? null;
@@ -200,6 +209,12 @@ export function DashboardPage() {
   const canViewLocations = hasTenantPermission(permissions, PERMISSION_KEYS.LOCATIONS_VIEW);
   const canViewBusinesses = hasTenantPermission(permissions, PERMISSION_KEYS.BUSINESSES_VIEW);
   const canViewAnalytics = hasTenantPermission(permissions, PERMISSION_KEYS.ANALYTICS_VIEW);
+  // Mirrors RequireUnifiedPermission: drill-down links render only when the
+  // destination route would admit this member, never into an access-denied page.
+  const canVisit = (to: string) => {
+    const required = DASHBOARD_ROUTE_PERMISSIONS[to.split('?')[0]];
+    return !required || !permissions || hasTenantPermission(permissions, required);
+  };
   const isAgency = activeOrg?.organization.type === OrganizationType.AGENCY;
   const [searchParams] = useSearchParams();
   const googleConnectedFlag = searchParams.get('google_connected');
@@ -543,12 +558,12 @@ export function DashboardPage() {
               onClick={() => void handleContinueWithGoogle()}
             />
           )}
-          <Link to="/locations">
-            <Button size="sm" variant="secondary">
+          {canVisit('/locations') && (
+            <ButtonLink to="/locations" size="sm" variant="secondary">
               <Link2 className="h-3.5 w-3.5" />
               Locations &amp; Sync
-            </Button>
-          </Link>
+            </ButtonLink>
+          )}
         </div>
       </div>
 
@@ -618,12 +633,13 @@ export function DashboardPage() {
         <Alert tone={postConnectBanner.tone} title={postConnectBanner.title}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>{postConnectBanner.message}</span>
-            <Link
+            <GuardedLink
               to="/locations"
+              allowed={canVisit("/locations")}
               className="font-semibold underline underline-offset-2"
             >
               Manage connections
-            </Link>
+            </GuardedLink>
           </div>
         </Alert>
       )}
@@ -636,12 +652,13 @@ export function DashboardPage() {
           <Alert tone="warning" title="Google Business Profile sync blocked">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span>{recentJobs[0].errorMessage}</span>
-              <Link
-                to="/locations"
-                className="font-semibold underline underline-offset-2"
-              >
+              <GuardedLink
+              to="/locations"
+              allowed={canVisit("/locations")}
+              className="font-semibold underline underline-offset-2"
+            >
                 Review connection &amp; sync status
-              </Link>
+              </GuardedLink>
             </div>
           </Alert>
         )}
@@ -720,10 +737,12 @@ export function DashboardPage() {
           </div>
           <CardContent className="grid gap-3 pt-4 sm:grid-cols-2 lg:grid-cols-4">
             {setupSteps.map((step, index) => (
-              <Link
+              <GuardedLink
                 key={step.label}
                 to={step.to}
+                allowed={canVisit(step.to)}
                 className="group flex items-start justify-between gap-2 rounded-xl border border-border bg-surface-subtle p-3 transition-colors hover:border-primary/40 hover:bg-surface"
+                staticClassName="flex items-start justify-between gap-2 rounded-xl border border-border bg-surface-subtle p-3"
               >
                 <div className="flex items-start gap-2.5">
                   {step.done ? (
@@ -747,7 +766,7 @@ export function DashboardPage() {
                 {!step.done && (
                   <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-primary-ink transition-transform group-hover:translate-x-0.5" />
                 )}
-              </Link>
+              </GuardedLink>
             ))}
           </CardContent>
         </Card>
@@ -755,7 +774,7 @@ export function DashboardPage() {
 
       {/* KPI Overview Strip (Interactive drill-downs + real previous-period deltas) */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <Link to="/locations" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+        <GuardedLink to="/locations" allowed={canVisit("/locations")} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5" staticClassName="block">
           <Card className="h-full hover:border-primary/50">
             <CardContent className="pt-5">
               <div className="flex items-center justify-between">
@@ -774,9 +793,9 @@ export function DashboardPage() {
               </p>
             </CardContent>
           </Card>
-        </Link>
+        </GuardedLink>
 
-        <Link to="/locations" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+        <GuardedLink to="/locations" allowed={canVisit("/locations")} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5" staticClassName="block">
           <Card className="h-full hover:border-primary/50">
             <CardContent className="pt-5">
               <div className="flex items-center justify-between">
@@ -795,9 +814,9 @@ export function DashboardPage() {
               </p>
             </CardContent>
           </Card>
-        </Link>
+        </GuardedLink>
 
-        <Link to="/reviews" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+        <GuardedLink to="/reviews" allowed={canVisit("/reviews")} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5" staticClassName="block">
           <Card className="h-full hover:border-primary/50">
             <CardContent className="pt-5">
               <div className="flex items-center justify-between">
@@ -821,9 +840,9 @@ export function DashboardPage() {
               </p>
             </CardContent>
           </Card>
-        </Link>
+        </GuardedLink>
 
-        <Link to={`/analytics?${analyticsDaysParam}&tab=Reviews`} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+        <GuardedLink to={`/analytics?${analyticsDaysParam}&tab=Reviews`} allowed={canVisit(`/analytics?${analyticsDaysParam}&tab=Reviews`)} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5" staticClassName="block">
           <Card className="h-full hover:border-primary/50">
             <CardContent className="pt-5">
               <div className="flex items-center justify-between">
@@ -847,9 +866,9 @@ export function DashboardPage() {
               </p>
             </CardContent>
           </Card>
-        </Link>
+        </GuardedLink>
 
-        <Link to="/reviews?unansweredOnly=true" className="ui-press block transition-transform duration-150 hover:-translate-y-0.5">
+        <GuardedLink to="/reviews?unansweredOnly=true" allowed={canVisit("/reviews?unansweredOnly=true")} className="ui-press block transition-transform duration-150 hover:-translate-y-0.5" staticClassName="block">
           <Card className={`h-full hover:border-primary/50 ${unansweredReviews > 0 ? 'border-warning-border' : ''}`}>
             <CardContent className="pt-5">
               <div className="flex items-center justify-between">
@@ -875,7 +894,7 @@ export function DashboardPage() {
               </span>
             </CardContent>
           </Card>
-        </Link>
+        </GuardedLink>
       </div>
 
       {/* Primary Row: Rating Distribution & Plan Quotas */}
@@ -893,12 +912,13 @@ export function DashboardPage() {
               {responseRate !== null && (
                 <Badge tone="success">{responseRate}% Response Rate</Badge>
               )}
-              <Link
-                to={`/analytics?${analyticsDaysParam}`}
-                className="text-xs font-medium text-primary-ink hover:underline"
-              >
+              <GuardedLink
+              to={`/analytics?${analyticsDaysParam}`}
+              allowed={canVisit(`/analytics?${analyticsDaysParam}`)}
+              className="text-xs font-medium text-primary-ink hover:underline"
+            >
                 Full analytics
-              </Link>
+              </GuardedLink>
             </div>
           </CardHeader>
           <CardContent>
@@ -914,11 +934,11 @@ export function DashboardPage() {
                 title="No review ratings synced yet"
                 description="Connect a Google Business Profile account and sync your locations and reviews to view real rating analytics."
                 action={
-                  <Link to="/locations">
-                    <Button size="sm" variant="secondary">
+                  canVisit('/locations') && (
+                    <ButtonLink to="/locations" size="sm" variant="secondary">
                       Go to Locations
-                    </Button>
-                  </Link>
+                    </ButtonLink>
+                  )
                 }
               />
             )}
@@ -936,12 +956,13 @@ export function DashboardPage() {
                   : 'Current billing period usage'}
               </CardDescription>
             </div>
-            <Link
+            <GuardedLink
               to="/settings"
+              allowed={canVisit("/settings")}
               className="text-xs font-medium text-primary-ink hover:underline"
             >
               Manage
-            </Link>
+            </GuardedLink>
           </CardHeader>
           <CardContent className="space-y-4">
             {usage && usage.metrics.length > 0 ? (
@@ -999,12 +1020,14 @@ export function DashboardPage() {
 
             <div className="flex items-center justify-between border-t border-border-subtle pt-3 text-xs">
               <span className="text-muted">Team members</span>
-              <Link
+              <GuardedLink
                 to="/settings"
+                allowed={canVisit('/settings')}
                 className="font-semibold text-ink hover:text-primary-ink"
+                staticClassName="font-semibold text-ink"
               >
                 {details?._count.memberships ?? 1} active
-              </Link>
+              </GuardedLink>
             </div>
           </CardContent>
         </Card>
@@ -1112,22 +1135,25 @@ export function DashboardPage() {
                 Aggregated customer interactions stored in PostgreSQL.
               </CardDescription>
             </div>
-            <Link
+            <GuardedLink
               to={`/analytics?${analyticsDaysParam}`}
+              allowed={canVisit(`/analytics?${analyticsDaysParam}`)}
               className="text-xs font-medium text-primary-ink hover:underline"
             >
               View breakdown
-            </Link>
+            </GuardedLink>
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {performanceTotals.slice(0, 4).map((metric) => {
               const meta = performanceLabels[metric.metricType];
               const Icon = meta?.icon ?? TrendingUp;
               return (
-                <Link
+                <GuardedLink
                   key={metric.metricType}
                   to={`/analytics?${analyticsDaysParam}&tab=Google%20Performance`}
+                  allowed={canViewAnalytics}
                   className="ui-press flex items-center justify-between rounded-xl border border-border bg-surface-subtle px-4 py-3 transition-colors hover:border-primary/40 hover:bg-surface"
+                  staticClassName="flex items-center justify-between rounded-xl border border-border bg-surface-subtle px-4 py-3"
                 >
                   <div>
                     <p className="text-[11px] font-medium text-muted">
@@ -1138,7 +1164,7 @@ export function DashboardPage() {
                     </p>
                   </div>
                   <Icon className="h-4 w-4 text-primary-ink" />
-                </Link>
+                </GuardedLink>
               );
             })}
           </CardContent>
@@ -1181,12 +1207,13 @@ export function DashboardPage() {
                   onClick={() => void handleContinueWithGoogle()}
                 />
               )}
-              <Link
-                to="/locations"
-                className="text-xs font-medium text-primary-ink hover:underline"
-              >
+              <GuardedLink
+              to="/locations"
+              allowed={canVisit("/locations")}
+              className="text-xs font-medium text-primary-ink hover:underline"
+            >
                 Manage accounts
-              </Link>
+              </GuardedLink>
             </div>
           </CardHeader>
           <CardContent>
@@ -1232,13 +1259,13 @@ export function DashboardPage() {
                           </p>
                         )}
                       </div>
-                      <Link to="/locations">
-                        <Button size="sm" variant="secondary">
+                      {canVisit('/locations') && (
+                        <ButtonLink to="/locations" size="sm" variant="secondary">
                           {conn.status === GoogleConnectionStatus.ACTIVE
                             ? 'Inspect / Sync'
                             : 'Reconnect'}
-                        </Button>
-                      </Link>
+                        </ButtonLink>
+                      )}
                     </div>
                   </div>
                 );
@@ -1259,12 +1286,13 @@ export function DashboardPage() {
                 Latest synced customer feedback.
               </CardDescription>
             </div>
-            <Link
+            <GuardedLink
               to="/reviews"
+              allowed={canVisit("/reviews")}
               className="text-xs font-medium text-primary-ink hover:underline"
             >
               View all
-            </Link>
+            </GuardedLink>
           </CardHeader>
           <CardContent>
             {recentReviews.length === 0 ? (
@@ -1273,11 +1301,11 @@ export function DashboardPage() {
                 title="No synced reviews"
                 description="Connect a Google account and sync reviews to manage replies from your workspace."
                 action={
-                  <Link to="/locations">
-                    <Button variant="secondary" size="sm">
+                  canVisit('/locations') && (
+                    <ButtonLink to="/locations" variant="secondary" size="sm">
                       Go to Locations
-                    </Button>
-                  </Link>
+                    </ButtonLink>
+                  )
                 }
               />
             ) : (
@@ -1326,12 +1354,13 @@ export function DashboardPage() {
                 Ratings and review counts per storefront.
               </CardDescription>
             </div>
-            <Link
+            <GuardedLink
               to="/locations"
+              allowed={canVisit("/locations")}
               className="text-xs font-medium text-primary-ink hover:underline"
             >
               Manage
-            </Link>
+            </GuardedLink>
           </CardHeader>
           <CardContent>
             {locations.length === 0 ? (
@@ -1349,11 +1378,11 @@ export function DashboardPage() {
                       onClick={() => void handleContinueWithGoogle()}
                     />
                   ) : (
-                    <Link to="/locations">
-                      <Button variant="secondary" size="sm">
+                    canVisit('/locations') && (
+                      <ButtonLink to="/locations" variant="secondary" size="sm">
                         View Locations &amp; Sync
-                      </Button>
-                    </Link>
+                      </ButtonLink>
+                    )
                   )
                 }
               />
@@ -1448,9 +1477,11 @@ export function DashboardPage() {
 
       {/* Quick Operations Bar */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Link
+        <GuardedLink
           to="/locations"
+          allowed={canVisit("/locations")}
           className="ui-press group flex items-center justify-between rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-xs)] transition-colors hover:border-primary/40"
+          staticClassName="flex items-center justify-between rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-xs)]"
         >
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-tint text-primary-ink">
@@ -1466,11 +1497,13 @@ export function DashboardPage() {
             </div>
           </div>
           <ArrowRight className="h-4 w-4 text-muted-light transition-transform group-hover:translate-x-0.5 group-hover:text-primary-ink" />
-        </Link>
+        </GuardedLink>
 
-        <Link
+        <GuardedLink
           to="/reviews"
+          allowed={canVisit("/reviews")}
           className="ui-press group flex items-center justify-between rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-xs)] transition-colors hover:border-primary/40"
+          staticClassName="flex items-center justify-between rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-xs)]"
         >
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-success-bg text-success-ink">
@@ -1486,11 +1519,13 @@ export function DashboardPage() {
             </div>
           </div>
           <ArrowRight className="h-4 w-4 text-muted-light transition-transform group-hover:translate-x-0.5 group-hover:text-primary-ink" />
-        </Link>
+        </GuardedLink>
 
-        <Link
+        <GuardedLink
           to="/settings"
+          allowed={canVisit("/settings")}
           className="ui-press group flex items-center justify-between rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-xs)] transition-colors hover:border-primary/40"
+          staticClassName="flex items-center justify-between rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-xs)]"
         >
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-muted text-ink-secondary">
@@ -1506,11 +1541,13 @@ export function DashboardPage() {
             </div>
           </div>
           <ArrowRight className="h-4 w-4 text-muted-light transition-transform group-hover:translate-x-0.5 group-hover:text-primary-ink" />
-        </Link>
+        </GuardedLink>
 
-        <Link
-          to={isAgency ? '/clients' : '/ai-assistant'}
+        <GuardedLink
+          to={isAgency ? '/locations' : '/ai-assistant'}
+          allowed={canVisit(isAgency ? '/locations' : '/ai-assistant')}
           className="ui-press group flex items-center justify-between rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-xs)] transition-colors hover:border-primary/40"
+          staticClassName="flex items-center justify-between rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-xs)]"
         >
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-tint text-primary-ink">
@@ -1522,17 +1559,17 @@ export function DashboardPage() {
             </span>
             <div>
               <p className="text-xs font-semibold text-ink">
-                {isAgency ? 'Clients & Access' : 'AI Assistant'}
+                {isAgency ? 'Client Locations' : 'AI Assistant'}
               </p>
               <p className="text-[11px] text-muted">
                 {isAgency
-                  ? 'Client portals & scoping'
+                  ? 'Client mapping & GBP sync'
                   : 'Reply workflow status'}
               </p>
             </div>
           </div>
           <ArrowRight className="h-4 w-4 text-muted-light transition-transform group-hover:translate-x-0.5 group-hover:text-primary-ink" />
-        </Link>
+        </GuardedLink>
       </div>
     </div>
   );

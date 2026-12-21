@@ -26,6 +26,7 @@ import { Drawer } from '../../components/ui/Drawer';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Textarea } from '../../components/ui/Input';
 import { LoadingState } from '../../components/ui/LoadingState';
+import { PageHeader } from '../../components/ui/PageHeader';
 import {
   PERMISSION_KEYS,
   hasTenantPermission,
@@ -483,6 +484,8 @@ export function AiAssistantPage() {
       ) {
         return;
       }
+      // Leave shortcuts such as Cmd/Ctrl+K (command palette) alone.
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (visibleReviews.length === 0) return;
       if (e.key === 'ArrowDown' || e.key === 'j') {
         e.preventDefault();
@@ -763,18 +766,13 @@ export function AiAssistantPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-ink">
-            AI Reply Assistant
-          </h1>
-          <p className="mt-0.5 text-xs text-muted">
-            Gemini review sentiment, risk &amp; topic analysis, contextual
-            language-matched draft generation, and editable preview.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        icon={BotMessageSquare}
+        eyebrow="Reputation · AI"
+        title="AI Reply Assistant"
+        description="Gemini review sentiment, risk & topic analysis, contextual language-matched draft generation, and editable preview."
+        actions={
+          <>
           <Badge tone={aiStatus?.configured ? 'success' : 'warning'}>
             {aiStatus?.configured
               ? `Gemini ready · ${aiStatus.model}`
@@ -790,8 +788,9 @@ export function AiAssistantPage() {
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
           </Button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {aiStatus && !aiStatus.configured && (
         <Alert tone="warning" title="Gemini AI configuration required">
@@ -808,7 +807,7 @@ export function AiAssistantPage() {
       {/* Controls Bar with Smooth Tone Pills */}
       <Card>
         <CardContent className="space-y-3 pt-4">
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
             <select
               aria-label="Filter AI assistant by location"
               value={locationId}

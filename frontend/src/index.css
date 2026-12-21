@@ -362,6 +362,25 @@
     color: var(--color-muted);
     background-color: var(--color-surface-muted);
   }
+
+  /* Responsive guards. Native selects size to their longest option (e.g. long
+     location names), and grid items default to min-width: auto, so a single long
+     value could push filter rows and cards past the viewport on phones. Explicit
+     min-w-* utilities still take precedence (utilities layer). */
+  select {
+    max-width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+
+  .grid > * {
+    min-width: 0;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+  }
 }
 
 :root[data-theme="dark"] :is(button, input, select, textarea):disabled {
@@ -385,4 +404,62 @@
 
 .recharts-cartesian-axis-tick-value, .recharts-label {
   fill: var(--chart-tick);
+}
+
+/* ------------------------------------------------------------------
+   Native control polish (unlayered so it applies on every page, including
+   raw <select> elements styled with ad-hoc utility classes).
+   ------------------------------------------------------------------ */
+:root {
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23596170' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] {
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23aeb6c8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
+
+select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 14px 14px;
+  padding-right: 2rem;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+select:disabled {
+  cursor: not-allowed;
+}
+
+:is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea):hover:not(:disabled):not(:focus) {
+  border-color: var(--color-ink-secondary);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
+
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled {
+  cursor: not-allowed;
+}
+
+/* Comfortable touch targets for shared buttons on touch devices only;
+   desktop density is unchanged. */
+@media (pointer: coarse) {
+  .ui-press {
+    min-height: 2.25rem;
+  }
+}
+
+/* Horizontal scroll strips (tabs, chip rows) keep scrolling but without a heavy bar. */
+.overflow-x-auto {
+  scrollbar-width: thin;
 }

@@ -1,12 +1,14 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { History, MailCheck, ShieldAlert } from 'lucide-react';
+import { History, Link2, MailCheck, ShieldAlert,
+  Settings2,
+} from 'lucide-react';
 import { authApi } from '../../api/auth.api';
 import { extractApiError } from '../../api/errors';
 import { organizationsApi } from '../../api/organizations.api';
 import { usersApi } from '../../api/users.api';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
+import { Button, ButtonLink } from '../../components/ui/Button';
 import {
   Card,
   CardContent,
@@ -16,6 +18,7 @@ import {
 } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Input } from '../../components/ui/Input';
+import { PageHeader } from '../../components/ui/PageHeader';
 import { useAuth } from '../../contexts/auth-context';
 import { useAsyncQuery } from '../../hooks/useAsyncQuery';
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
@@ -204,15 +207,12 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-ink">
-          Account &amp; Workspace Settings
-        </h1>
-        <p className="mt-0.5 text-xs text-muted">
-          Manage your user profile, password, organization identity, and audit
-          trail.
-        </p>
-      </div>
+      <PageHeader
+        icon={Settings2}
+        eyebrow="Workspace"
+        title="Account & Workspace Settings"
+        description="Manage your user profile, password, organization identity, and audit trail."
+      />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -504,6 +504,23 @@ export function SettingsPage() {
           </CardContent>
         </Card>
       )}
+
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <CardTitle>Business Integrations</CardTitle>
+              <CardDescription>
+                Manage connected social and analytics integrations for this business workspace.
+              </CardDescription>
+            </div>
+            <ButtonLink to="/instagram" size="sm" variant="secondary">
+                <Link2 className="h-4 w-4" />
+                Instagram Integrations
+              </ButtonLink>
+          </div>
+        </CardHeader>
+      </Card>
     </div>
   );
 }

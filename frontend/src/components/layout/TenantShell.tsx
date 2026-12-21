@@ -34,7 +34,7 @@ import { useAuth } from '../../contexts/auth-context';
 import { cn } from '../../lib/cn';
 import { Alert } from '../ui/Alert';
 import { Badge } from '../ui/Badge';
-import { Button } from '../ui/Button';
+import { Button, ButtonLink } from '../ui/Button';
 import {
   Card,
   CardContent,
@@ -763,9 +763,7 @@ export function TenantShell() {
                     <Plus className="h-4 w-4" />
                     Create organization
                   </Button>
-                  <Link to="/settings">
-                    <Button variant="secondary">Manage user profile</Button>
-                  </Link>
+                  <ButtonLink to="/settings" variant="secondary">Manage user profile</ButtonLink>
                 </div>
               </CardContent>
             </Card>

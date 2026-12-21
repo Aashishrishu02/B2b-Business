@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { Building2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { Button } from '../../components/ui/Button';
+import { ButtonLink } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { usePlatformAuth } from '../../contexts/platform-auth-context';
 import { PlatformBusinessDetailPage } from './PlatformBusinessDetailPage';
@@ -34,9 +33,7 @@ export function PlatformBusinessTabPage({
         title="No businesses discovered yet"
         description="Connect a Google account or add a business to manage locations, reviews, posts, media, and analytics."
         action={
-          <Link to="/google-accounts">
-            <Button size="sm">Manage Google Accounts</Button>
-          </Link>
+          <ButtonLink to="/google-accounts" size="sm">Manage Google Accounts</ButtonLink>
         }
       />
     );

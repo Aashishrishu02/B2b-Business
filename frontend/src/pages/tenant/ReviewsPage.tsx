@@ -12,6 +12,7 @@ import {
   Send,
   Sparkles,
   Star,
+  Inbox,
 } from 'lucide-react';
 import { billingApi } from '../../api/billing.api';
 import { extractApiError } from '../../api/errors';
@@ -32,6 +33,8 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Textarea } from '../../components/ui/Input';
 import { LoadingState } from '../../components/ui/LoadingState';
 import { useToast } from '../../components/ui/toast-context';
+import { FilterBar, FilterChip } from '../../components/ui/FilterBar';
+import { PageHeader } from '../../components/ui/PageHeader';
 import {
   PERMISSION_KEYS,
   hasTenantPermission,
@@ -381,6 +384,8 @@ export function ReviewsPage() {
       ) {
         return;
       }
+      // Leave shortcuts such as Cmd/Ctrl+K (command palette) alone.
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (reviews.length === 0) return;
       if (e.key === 'ArrowDown' || e.key === 'j') {
         e.preventDefault();
@@ -802,18 +807,13 @@ export function ReviewsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-ink">
-            Reviews Inbox
-          </h1>
-          <p className="mt-0.5 text-xs text-muted">
-            Synced customer reviews, Gemini AI sentiment analysis &amp; reply
-            drafts, and authorized owner responses.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        icon={Inbox}
+        eyebrow="Reputation"
+        title="Reviews Inbox"
+        description="Synced customer reviews, Gemini AI sentiment analysis & reply drafts, and authorized owner responses."
+        actions={
+          <>
           <Badge tone={aiStatus?.configured ? 'success' : 'warning'}>
             <BotMessageSquare className="mr-1 h-3 w-3" />
             AI drafts: {aiMetric?.quantity ?? 0}
@@ -837,8 +837,9 @@ export function ReviewsPage() {
               Sync Selected Location
             </Button>
           )}
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {aiStatus && !aiStatus.configured && (
         <Alert tone="warning" title="Gemini AI not configured">
@@ -853,9 +854,7 @@ export function ReviewsPage() {
       {actionSuccess && <Alert tone="success">{actionSuccess}</Alert>}
 
       {/* Filters & Quick Filter Chips */}
-      <Card>
-        <CardContent className="space-y-3 pt-4">
-          <div className="flex flex-wrap items-center gap-1.5">
+      <FilterBar label="Review filters" chips={<>
             {(
               [
                 {
@@ -909,23 +908,11 @@ export function ReviewsPage() {
                 },
               ] as const
             ).map((chip) => (
-              <button
-                key={chip.id}
-                type="button"
-                onClick={chip.onClick}
-                className={cn(
-                  'ui-press rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer',
-                  chip.active
-                    ? 'border-primary-tint-border bg-primary-tint text-primary-ink'
-                    : 'border-border bg-surface-subtle text-ink-secondary hover:bg-surface-muted hover:text-ink',
-                )}
-              >
+              <FilterChip key={chip.id} active={chip.active} onClick={chip.onClick}>
                 {chip.label}
-              </button>
+              </FilterChip>
             ))}
-          </div>
-
-          <div className="grid gap-3 md:grid-cols-4">
+        </>}>
             <div className="relative">
               <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-muted-light" />
               <input
@@ -985,9 +972,7 @@ export function ReviewsPage() {
               />
               Unanswered reviews only
             </label>
-          </div>
-        </CardContent>
-      </Card>
+      </FilterBar>
 
       {/* Inbox Split Pane (Desktop) + Slide-over Drawer (Mobile/Tablet) */}
       <div className="grid gap-6 lg:grid-cols-3">

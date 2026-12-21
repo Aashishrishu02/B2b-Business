@@ -169,6 +169,8 @@ export function PlatformAiAssistantPage() {
       ) {
         return;
       }
+      // Leave shortcuts such as Cmd/Ctrl+K (command palette) alone.
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (reviews.length === 0) return;
       if (e.key === 'ArrowDown' || e.key === 'j') {
         e.preventDefault();

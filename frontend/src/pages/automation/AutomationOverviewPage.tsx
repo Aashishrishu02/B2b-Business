@@ -12,7 +12,6 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import {
   replyPublishingApi,
   type PublishingControlFeature,
@@ -27,7 +26,7 @@ import { useBusinessLocations } from '../../hooks/useBusinessLocations';
 import { extractApiError } from '../../api/errors';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
+import { Button, ButtonLink } from '../../components/ui/Button';
 import {
   Card,
   CardContent,
@@ -172,12 +171,10 @@ export function AutomationOverviewPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link to="/automation">
-            <Button variant="secondary" size="sm">
+          <ButtonLink to="/automation" variant="secondary" size="sm">
               <SlidersHorizontal className="h-3.5 w-3.5" />
               Automation Settings
-            </Button>
-          </Link>
+            </ButtonLink>
           <Button
             variant="secondary"
             size="sm"
