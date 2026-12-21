@@ -345,6 +345,7 @@ export type PaymentTransactionWhereInput = {
   plan?: Prisma.XOR<Prisma.PlanScalarRelationFilter, Prisma.PlanWhereInput>
   initiatedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   attempts?: Prisma.PaymentAttemptListRelationFilter
+  invoice?: Prisma.XOR<Prisma.InvoiceNullableScalarRelationFilter, Prisma.InvoiceWhereInput> | null
 }
 
 export type PaymentTransactionOrderByWithRelationInput = {
@@ -373,6 +374,7 @@ export type PaymentTransactionOrderByWithRelationInput = {
   plan?: Prisma.PlanOrderByWithRelationInput
   initiatedByUser?: Prisma.UserOrderByWithRelationInput
   attempts?: Prisma.PaymentAttemptOrderByRelationAggregateInput
+  invoice?: Prisma.InvoiceOrderByWithRelationInput
 }
 
 export type PaymentTransactionWhereUniqueInput = Prisma.AtLeast<{
@@ -404,6 +406,7 @@ export type PaymentTransactionWhereUniqueInput = Prisma.AtLeast<{
   plan?: Prisma.XOR<Prisma.PlanScalarRelationFilter, Prisma.PlanWhereInput>
   initiatedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   attempts?: Prisma.PaymentAttemptListRelationFilter
+  invoice?: Prisma.XOR<Prisma.InvoiceNullableScalarRelationFilter, Prisma.InvoiceWhereInput> | null
 }, "id" | "receipt" | "razorpayOrderId" | "razorpayPaymentId">
 
 export type PaymentTransactionOrderByWithAggregationInput = {
@@ -482,6 +485,7 @@ export type PaymentTransactionCreateInput = {
   plan: Prisma.PlanCreateNestedOneWithoutPaymentTransactionsInput
   initiatedByUser?: Prisma.UserCreateNestedOneWithoutInitiatedPaymentsInput
   attempts?: Prisma.PaymentAttemptCreateNestedManyWithoutPaymentTransactionInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionUncheckedCreateInput = {
@@ -506,6 +510,7 @@ export type PaymentTransactionUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   attempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutPaymentTransactionInput
+  invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionUpdateInput = {
@@ -530,6 +535,7 @@ export type PaymentTransactionUpdateInput = {
   plan?: Prisma.PlanUpdateOneRequiredWithoutPaymentTransactionsNestedInput
   initiatedByUser?: Prisma.UserUpdateOneWithoutInitiatedPaymentsNestedInput
   attempts?: Prisma.PaymentAttemptUpdateManyWithoutPaymentTransactionNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateInput = {
@@ -554,6 +560,7 @@ export type PaymentTransactionUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutPaymentTransactionNestedInput
+  invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionCreateManyInput = {
@@ -909,6 +916,20 @@ export type PaymentTransactionUpdateOneRequiredWithoutAttemptsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PaymentTransactionUpdateToOneWithWhereWithoutAttemptsInput, Prisma.PaymentTransactionUpdateWithoutAttemptsInput>, Prisma.PaymentTransactionUncheckedUpdateWithoutAttemptsInput>
 }
 
+export type PaymentTransactionCreateNestedOneWithoutInvoiceInput = {
+  create?: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutInvoiceInput, Prisma.PaymentTransactionUncheckedCreateWithoutInvoiceInput>
+  connectOrCreate?: Prisma.PaymentTransactionCreateOrConnectWithoutInvoiceInput
+  connect?: Prisma.PaymentTransactionWhereUniqueInput
+}
+
+export type PaymentTransactionUpdateOneRequiredWithoutInvoiceNestedInput = {
+  create?: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutInvoiceInput, Prisma.PaymentTransactionUncheckedCreateWithoutInvoiceInput>
+  connectOrCreate?: Prisma.PaymentTransactionCreateOrConnectWithoutInvoiceInput
+  upsert?: Prisma.PaymentTransactionUpsertWithoutInvoiceInput
+  connect?: Prisma.PaymentTransactionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PaymentTransactionUpdateToOneWithWhereWithoutInvoiceInput, Prisma.PaymentTransactionUpdateWithoutInvoiceInput>, Prisma.PaymentTransactionUncheckedUpdateWithoutInvoiceInput>
+}
+
 export type PaymentTransactionCreateWithoutInitiatedByUserInput = {
   id?: string
   provider?: $Enums.PaymentProvider
@@ -930,6 +951,7 @@ export type PaymentTransactionCreateWithoutInitiatedByUserInput = {
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutPaymentTransactionsInput
   plan: Prisma.PlanCreateNestedOneWithoutPaymentTransactionsInput
   attempts?: Prisma.PaymentAttemptCreateNestedManyWithoutPaymentTransactionInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionUncheckedCreateWithoutInitiatedByUserInput = {
@@ -953,6 +975,7 @@ export type PaymentTransactionUncheckedCreateWithoutInitiatedByUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   attempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutPaymentTransactionInput
+  invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionCreateOrConnectWithoutInitiatedByUserInput = {
@@ -1028,6 +1051,7 @@ export type PaymentTransactionCreateWithoutOrganizationInput = {
   plan: Prisma.PlanCreateNestedOneWithoutPaymentTransactionsInput
   initiatedByUser?: Prisma.UserCreateNestedOneWithoutInitiatedPaymentsInput
   attempts?: Prisma.PaymentAttemptCreateNestedManyWithoutPaymentTransactionInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionUncheckedCreateWithoutOrganizationInput = {
@@ -1051,6 +1075,7 @@ export type PaymentTransactionUncheckedCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   attempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutPaymentTransactionInput
+  invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionCreateOrConnectWithoutOrganizationInput = {
@@ -1100,6 +1125,7 @@ export type PaymentTransactionCreateWithoutPlanInput = {
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutPaymentTransactionsInput
   initiatedByUser?: Prisma.UserCreateNestedOneWithoutInitiatedPaymentsInput
   attempts?: Prisma.PaymentAttemptCreateNestedManyWithoutPaymentTransactionInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionUncheckedCreateWithoutPlanInput = {
@@ -1123,6 +1149,7 @@ export type PaymentTransactionUncheckedCreateWithoutPlanInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   attempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutPaymentTransactionInput
+  invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionCreateOrConnectWithoutPlanInput = {
@@ -1172,6 +1199,7 @@ export type PaymentTransactionCreateWithoutSubscriptionInput = {
   plan: Prisma.PlanCreateNestedOneWithoutPaymentTransactionsInput
   initiatedByUser?: Prisma.UserCreateNestedOneWithoutInitiatedPaymentsInput
   attempts?: Prisma.PaymentAttemptCreateNestedManyWithoutPaymentTransactionInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionUncheckedCreateWithoutSubscriptionInput = {
@@ -1195,6 +1223,7 @@ export type PaymentTransactionUncheckedCreateWithoutSubscriptionInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   attempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutPaymentTransactionInput
+  invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionCreateOrConnectWithoutSubscriptionInput = {
@@ -1244,6 +1273,7 @@ export type PaymentTransactionCreateWithoutAttemptsInput = {
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutPaymentTransactionsInput
   plan: Prisma.PlanCreateNestedOneWithoutPaymentTransactionsInput
   initiatedByUser?: Prisma.UserCreateNestedOneWithoutInitiatedPaymentsInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionUncheckedCreateWithoutAttemptsInput = {
@@ -1267,6 +1297,7 @@ export type PaymentTransactionUncheckedCreateWithoutAttemptsInput = {
   expiresAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionCreateOrConnectWithoutAttemptsInput = {
@@ -1306,6 +1337,7 @@ export type PaymentTransactionUpdateWithoutAttemptsInput = {
   subscription?: Prisma.SubscriptionUpdateOneWithoutPaymentTransactionsNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutPaymentTransactionsNestedInput
   initiatedByUser?: Prisma.UserUpdateOneWithoutInitiatedPaymentsNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateWithoutAttemptsInput = {
@@ -1329,6 +1361,119 @@ export type PaymentTransactionUncheckedUpdateWithoutAttemptsInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutPaymentTransactionNestedInput
+}
+
+export type PaymentTransactionCreateWithoutInvoiceInput = {
+  id?: string
+  provider?: $Enums.PaymentProvider
+  purpose: $Enums.PaymentPurpose
+  status?: $Enums.PaymentTransactionStatus
+  receipt: string
+  razorpayOrderId: string
+  razorpayPaymentId?: string | null
+  amountPaise: number
+  currency?: string
+  periodDays?: number
+  failureCode?: string | null
+  failureReason?: string | null
+  capturedAt?: Date | string | null
+  expiresAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutPaymentTransactionsInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutPaymentTransactionsInput
+  plan: Prisma.PlanCreateNestedOneWithoutPaymentTransactionsInput
+  initiatedByUser?: Prisma.UserCreateNestedOneWithoutInitiatedPaymentsInput
+  attempts?: Prisma.PaymentAttemptCreateNestedManyWithoutPaymentTransactionInput
+}
+
+export type PaymentTransactionUncheckedCreateWithoutInvoiceInput = {
+  id?: string
+  organizationId: string
+  subscriptionId?: string | null
+  planId: string
+  initiatedByUserId?: string | null
+  provider?: $Enums.PaymentProvider
+  purpose: $Enums.PaymentPurpose
+  status?: $Enums.PaymentTransactionStatus
+  receipt: string
+  razorpayOrderId: string
+  razorpayPaymentId?: string | null
+  amountPaise: number
+  currency?: string
+  periodDays?: number
+  failureCode?: string | null
+  failureReason?: string | null
+  capturedAt?: Date | string | null
+  expiresAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  attempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutPaymentTransactionInput
+}
+
+export type PaymentTransactionCreateOrConnectWithoutInvoiceInput = {
+  where: Prisma.PaymentTransactionWhereUniqueInput
+  create: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutInvoiceInput, Prisma.PaymentTransactionUncheckedCreateWithoutInvoiceInput>
+}
+
+export type PaymentTransactionUpsertWithoutInvoiceInput = {
+  update: Prisma.XOR<Prisma.PaymentTransactionUpdateWithoutInvoiceInput, Prisma.PaymentTransactionUncheckedUpdateWithoutInvoiceInput>
+  create: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutInvoiceInput, Prisma.PaymentTransactionUncheckedCreateWithoutInvoiceInput>
+  where?: Prisma.PaymentTransactionWhereInput
+}
+
+export type PaymentTransactionUpdateToOneWithWhereWithoutInvoiceInput = {
+  where?: Prisma.PaymentTransactionWhereInput
+  data: Prisma.XOR<Prisma.PaymentTransactionUpdateWithoutInvoiceInput, Prisma.PaymentTransactionUncheckedUpdateWithoutInvoiceInput>
+}
+
+export type PaymentTransactionUpdateWithoutInvoiceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumPaymentProviderFieldUpdateOperationsInput | $Enums.PaymentProvider
+  purpose?: Prisma.EnumPaymentPurposeFieldUpdateOperationsInput | $Enums.PaymentPurpose
+  status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
+  receipt?: Prisma.StringFieldUpdateOperationsInput | string
+  razorpayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
+  razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  periodDays?: Prisma.IntFieldUpdateOperationsInput | number
+  failureCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  capturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPaymentTransactionsNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutPaymentTransactionsNestedInput
+  plan?: Prisma.PlanUpdateOneRequiredWithoutPaymentTransactionsNestedInput
+  initiatedByUser?: Prisma.UserUpdateOneWithoutInitiatedPaymentsNestedInput
+  attempts?: Prisma.PaymentAttemptUpdateManyWithoutPaymentTransactionNestedInput
+}
+
+export type PaymentTransactionUncheckedUpdateWithoutInvoiceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  initiatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.EnumPaymentProviderFieldUpdateOperationsInput | $Enums.PaymentProvider
+  purpose?: Prisma.EnumPaymentPurposeFieldUpdateOperationsInput | $Enums.PaymentPurpose
+  status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
+  receipt?: Prisma.StringFieldUpdateOperationsInput | string
+  razorpayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
+  razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amountPaise?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  periodDays?: Prisma.IntFieldUpdateOperationsInput | number
+  failureCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  capturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionCreateManyInitiatedByUserInput = {
@@ -1374,6 +1519,7 @@ export type PaymentTransactionUpdateWithoutInitiatedByUserInput = {
   subscription?: Prisma.SubscriptionUpdateOneWithoutPaymentTransactionsNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutPaymentTransactionsNestedInput
   attempts?: Prisma.PaymentAttemptUpdateManyWithoutPaymentTransactionNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateWithoutInitiatedByUserInput = {
@@ -1397,6 +1543,7 @@ export type PaymentTransactionUncheckedUpdateWithoutInitiatedByUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutPaymentTransactionNestedInput
+  invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateManyWithoutInitiatedByUserInput = {
@@ -1464,6 +1611,7 @@ export type PaymentTransactionUpdateWithoutOrganizationInput = {
   plan?: Prisma.PlanUpdateOneRequiredWithoutPaymentTransactionsNestedInput
   initiatedByUser?: Prisma.UserUpdateOneWithoutInitiatedPaymentsNestedInput
   attempts?: Prisma.PaymentAttemptUpdateManyWithoutPaymentTransactionNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateWithoutOrganizationInput = {
@@ -1487,6 +1635,7 @@ export type PaymentTransactionUncheckedUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutPaymentTransactionNestedInput
+  invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1554,6 +1703,7 @@ export type PaymentTransactionUpdateWithoutPlanInput = {
   subscription?: Prisma.SubscriptionUpdateOneWithoutPaymentTransactionsNestedInput
   initiatedByUser?: Prisma.UserUpdateOneWithoutInitiatedPaymentsNestedInput
   attempts?: Prisma.PaymentAttemptUpdateManyWithoutPaymentTransactionNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateWithoutPlanInput = {
@@ -1577,6 +1727,7 @@ export type PaymentTransactionUncheckedUpdateWithoutPlanInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutPaymentTransactionNestedInput
+  invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateManyWithoutPlanInput = {
@@ -1644,6 +1795,7 @@ export type PaymentTransactionUpdateWithoutSubscriptionInput = {
   plan?: Prisma.PlanUpdateOneRequiredWithoutPaymentTransactionsNestedInput
   initiatedByUser?: Prisma.UserUpdateOneWithoutInitiatedPaymentsNestedInput
   attempts?: Prisma.PaymentAttemptUpdateManyWithoutPaymentTransactionNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateWithoutSubscriptionInput = {
@@ -1667,6 +1819,7 @@ export type PaymentTransactionUncheckedUpdateWithoutSubscriptionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutPaymentTransactionNestedInput
+  invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateManyWithoutSubscriptionInput = {
@@ -1748,6 +1901,7 @@ export type PaymentTransactionSelect<ExtArgs extends runtime.Types.Extensions.In
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
   initiatedByUser?: boolean | Prisma.PaymentTransaction$initiatedByUserArgs<ExtArgs>
   attempts?: boolean | Prisma.PaymentTransaction$attemptsArgs<ExtArgs>
+  invoice?: boolean | Prisma.PaymentTransaction$invoiceArgs<ExtArgs>
   _count?: boolean | Prisma.PaymentTransactionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["paymentTransaction"]>
 
@@ -1835,6 +1989,7 @@ export type PaymentTransactionInclude<ExtArgs extends runtime.Types.Extensions.I
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
   initiatedByUser?: boolean | Prisma.PaymentTransaction$initiatedByUserArgs<ExtArgs>
   attempts?: boolean | Prisma.PaymentTransaction$attemptsArgs<ExtArgs>
+  invoice?: boolean | Prisma.PaymentTransaction$invoiceArgs<ExtArgs>
   _count?: boolean | Prisma.PaymentTransactionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PaymentTransactionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1858,6 +2013,7 @@ export type $PaymentTransactionPayload<ExtArgs extends runtime.Types.Extensions.
     plan: Prisma.$PlanPayload<ExtArgs>
     initiatedByUser: Prisma.$UserPayload<ExtArgs> | null
     attempts: Prisma.$PaymentAttemptPayload<ExtArgs>[]
+    invoice: Prisma.$InvoicePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2279,6 +2435,7 @@ export interface Prisma__PaymentTransactionClient<T, Null = never, ExtArgs exten
   plan<T extends Prisma.PlanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlanDefaultArgs<ExtArgs>>): Prisma.Prisma__PlanClient<runtime.Types.Result.GetResult<Prisma.$PlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   initiatedByUser<T extends Prisma.PaymentTransaction$initiatedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentTransaction$initiatedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   attempts<T extends Prisma.PaymentTransaction$attemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentTransaction$attemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  invoice<T extends Prisma.PaymentTransaction$invoiceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentTransaction$invoiceArgs<ExtArgs>>): Prisma.Prisma__InvoiceClient<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2788,6 +2945,25 @@ export type PaymentTransaction$attemptsArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.PaymentAttemptScalarFieldEnum | Prisma.PaymentAttemptScalarFieldEnum[]
+}
+
+/**
+ * PaymentTransaction.invoice
+ */
+export type PaymentTransaction$invoiceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Invoice
+   */
+  select?: Prisma.InvoiceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Invoice
+   */
+  omit?: Prisma.InvoiceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvoiceInclude<ExtArgs> | null
+  where?: Prisma.InvoiceWhereInput
 }
 
 /**

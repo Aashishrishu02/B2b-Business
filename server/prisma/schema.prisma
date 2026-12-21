@@ -164,6 +164,12 @@ enum WebhookProcessingStatus {
   FAILED
 }
 
+enum InvoiceStatus {
+  PAID
+  REFUNDED
+  VOID
+}
+
 // ============================================================================
 // Audit & Notification Enums
 // ============================================================================
@@ -580,12 +586,17 @@ model Organization {
   retentionAudits            GoogleRetentionAudit[]
   paymentTransactions        PaymentTransaction[]
   paymentAttempts            PaymentAttempt[]
+  invoices                   Invoice[]
   userPermissionGrants       UserPermissionGrant[]
   platformManagerAssignments PlatformManagerBusinessAssignment[]
   permissionChangeLogs       PermissionChangeLog[]
   publishAttempts            ReplyPublishAttempt[]
   ga4Properties              GoogleAnalyticsProperty[]
   searchConsoleProperties    GoogleSearchConsoleProperty[]
+  instagramConnections       InstagramConnection[]
+  instagramAccounts          InstagramAccount[]
+  instagramInsightSnapshots  InstagramInsightSnapshot[]
+  locationGroups             LocationGroup[]
   reportDefinitions          ReportDefinition[]
   reportRuns                 ReportRun[]
   searchKeywords             LocationSearchKeyword[]
@@ -626,22 +637,26 @@ model OrganizationMembership {
 // ============================================================================
 
 model Plan {
-  id          String       @id @default(uuid()) @db.Uuid
-  code        String       @unique
-  name        String
-  description String?      @db.Text
-  interval    PlanInterval @default(MONTHLY)
-  amountPaise Int          @default(0)
-  currency    String       @default("INR") @db.VarChar(3)
-  trialDays   Int          @default(0)
-  isActive    Boolean      @default(true)
-  isDefault   Boolean      @default(false)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  id             String       @id @default(uuid()) @db.Uuid
+  code           String       @unique
+  name           String
+  description    String?      @db.Text
+  interval       PlanInterval @default(MONTHLY)
+  amountPaise    Int          @default(0)
+  currency       String       @default("INR") @db.VarChar(3)
+  trialDays      Int          @default(0)
+  features       String[]     @default([])
+  allowedModules String[]     @default([])
+  isActive       Boolean      @default(true)
+  isDefault      Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
-  limits              PlanLimit[]
-  subscriptions       Subscription[]
-  paymentTransactions PaymentTransaction[]
+  limits                 PlanLimit[]
+  subscriptions          Subscription[]
+  scheduledSubscriptions Subscription[]       @relation("ScheduledPlan")
+  paymentTransactions    PaymentTransaction[]
+  invoices               Invoice[]
 
   @@index([isActive])
   @@index([isActive, isDefault])
@@ -680,13 +695,16 @@ model Subscription {
   lastRenewedAt      DateTime?
   renewalCount       Int                @default(0)
   expiredAt          DateTime?
+  scheduledPlanId    String?            @db.Uuid
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
 
   organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   plan                Plan                 @relation(fields: [planId], references: [id], onDelete: Restrict)
+  scheduledPlan       Plan?                @relation("ScheduledPlan", fields: [scheduledPlanId], references: [id], onDelete: SetNull)
   usageRecords        UsageRecord[]
   paymentTransactions PaymentTransaction[]
+  invoices            Invoice[]
 
   @@index([organizationId, status])
   @@index([planId])
@@ -721,6 +739,7 @@ model PaymentTransaction {
   plan            Plan             @relation(fields: [planId], references: [id], onDelete: Restrict)
   initiatedByUser User?            @relation("PaymentInitiatedBy", fields: [initiatedByUserId], references: [id], onDelete: SetNull)
   attempts        PaymentAttempt[]
+  invoice         Invoice?
 
   @@index([organizationId, createdAt])
   @@index([organizationId, status, createdAt])
@@ -779,6 +798,40 @@ model PaymentWebhookEvent {
   @@index([eventType, receivedAt])
   @@index([razorpayOrderId])
   @@index([razorpayPaymentId])
+}
+
+model Invoice {
+  id                   String        @id @default(uuid()) @db.Uuid
+  invoiceNumber        String        @unique
+  organizationId       String        @db.Uuid
+  subscriptionId       String?       @db.Uuid
+  paymentTransactionId String        @unique @db.Uuid
+  planId               String        @db.Uuid
+  status               InvoiceStatus @default(PAID)
+  amountPaise          Int
+  subtotalPaise        Int
+  taxPaise             Int           @default(0)
+  currency             String        @default("INR") @db.VarChar(3)
+  description          String        @db.Text
+  billingName          String?
+  billingEmail         String?
+  periodStart          DateTime
+  periodEnd            DateTime
+  razorpayOrderId      String
+  razorpayPaymentId    String?
+  issuedAt             DateTime      @default(now())
+  refundedAt           DateTime?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  organization       Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  subscription       Subscription?      @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  paymentTransaction PaymentTransaction @relation(fields: [paymentTransactionId], references: [id], onDelete: Restrict)
+  plan               Plan               @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, issuedAt])
+  @@index([subscriptionId])
+  @@index([status, issuedAt])
 }
 
 model UsageRecord {
@@ -841,7 +894,7 @@ model Notification {
   organizationId String?             @db.Uuid
   userId         String?             @db.Uuid
   platformAdminId String? @db.Uuid
-  platformAdmin PlatformAdmin? @relation(fields: [platformAdminId], references: [id], onDelete: Cascade)
+  platformAdmin PlatformAdmin? @relation(fields: [platformAdminId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   channel        NotificationChannel @default(IN_APP)
   status         NotificationStatus  @default(PENDING)
   type           String
@@ -1010,6 +1063,8 @@ model Location {
   publishAttempts           ReplyPublishAttempt[]
   ga4Properties             GoogleAnalyticsProperty[]
   searchConsoleProperties   GoogleSearchConsoleProperty[]
+  instagramAccounts         InstagramAccount[]
+  groupAssignments          LocationGroupAssignment[]
   reportDefinitions         ReportDefinition[]
   reportRuns                ReportRun[]
   searchKeywords            LocationSearchKeyword[]
@@ -1152,6 +1207,7 @@ model Review {
   @@index([organizationId, assignedReviewerUserId, status])
   @@index([organizationId, assignedReviewerAdminId, status])
   @@index([organizationId, latestRiskLevel, status])
+  @@index([organizationId, autoPublishEligible, status])
   @@index([status, createdAt])
   @@index([retentionExpiresAt])
 }
@@ -1852,4 +1908,112 @@ model RankingCheckResult {
  @@index([projectId, checkedDate])
  @@index([keywordId, checkedAt(sort: Desc)])
  @@index([organizationId, projectId])
+}
+
+model InstagramConnection {
+ id                   String    @id @default(uuid()) @db.Uuid
+ organizationId       String    @db.Uuid
+ metaUserId           String
+ metaUserName         String?
+ metaUserEmail        String?
+ accessTokenEncrypted String    @db.Text
+ tokenExpiresAt       DateTime?
+ grantedScopes        String[]
+ status               String    @default("ACTIVE")
+ connectedAt          DateTime  @default(now())
+ lastRefreshedAt      DateTime?
+ lastSyncedAt         DateTime?
+ lastError            String?   @db.Text
+ createdAt            DateTime  @default(now())
+ updatedAt            DateTime  @updatedAt
+
+ organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+ accounts     InstagramAccount[]
+
+ @@unique([organizationId, metaUserId])
+ @@index([organizationId, status])
+}
+
+model InstagramAccount {
+ id                       String    @id @default(uuid()) @db.Uuid
+ organizationId           String    @db.Uuid
+ locationId               String?   @db.Uuid
+ connectionId             String    @db.Uuid
+ igUserId                 String
+ facebookPageId           String
+ facebookPageName         String
+ pageAccessTokenEncrypted String?   @db.Text
+ username                 String
+ name                     String?
+ accountType              String    @default("BUSINESS")
+ profilePictureUrl        String?   @db.Text
+ biography                String?   @db.Text
+ website                  String?   @db.Text
+ followersCount           Int?
+ followsCount             Int?
+ mediaCount               Int?
+ isDefault                Boolean   @default(false)
+ isActive                 Boolean   @default(true)
+ lastSyncedAt             DateTime?
+ lastError                String?   @db.Text
+ createdAt                DateTime  @default(now())
+ updatedAt                DateTime  @updatedAt
+
+ organization Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+ location     Location?                  @relation(fields: [locationId], references: [id], onDelete: SetNull)
+ connection   InstagramConnection        @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+ snapshots    InstagramInsightSnapshot[]
+
+ @@unique([organizationId, igUserId])
+ @@index([organizationId, isActive])
+ @@index([organizationId, locationId])
+ @@index([connectionId])
+}
+
+model InstagramInsightSnapshot {
+ id                 String   @id @default(uuid()) @db.Uuid
+ organizationId     String   @db.Uuid
+ instagramAccountId String   @db.Uuid
+ metricDate         String
+ reach              Int?
+ views              Int?
+ accountsEngaged    Int?
+ totalInteractions  Int?
+ followerCountDelta Int?
+ syncedAt           DateTime @default(now())
+
+ organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+ instagramAccount InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
+
+ @@unique([instagramAccountId, metricDate])
+ @@index([organizationId, instagramAccountId, metricDate], map: "InstagramInsightSnapshot_organizationId_instagramAccountId_metr")
+}
+
+model LocationGroup {
+ id             String   @id @default(uuid()) @db.Uuid
+ organizationId String   @db.Uuid
+ name           String
+ description    String?  @db.Text
+ color          String?
+ createdAt      DateTime @default(now())
+ updatedAt      DateTime @updatedAt
+
+ organization Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+ members      LocationGroupAssignment[]
+
+ @@unique([organizationId, name])
+ @@index([organizationId])
+}
+
+model LocationGroupAssignment {
+ id         String   @id @default(uuid()) @db.Uuid
+ groupId    String   @db.Uuid
+ locationId String   @db.Uuid
+ createdAt  DateTime @default(now())
+
+ group    LocationGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+ location Location      @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+ @@unique([groupId, locationId])
+ @@index([locationId])
 }

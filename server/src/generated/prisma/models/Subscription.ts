@@ -53,6 +53,7 @@ export type SubscriptionMinAggregateOutputType = {
   lastRenewedAt: Date | null
   renewalCount: number | null
   expiredAt: Date | null
+  scheduledPlanId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -76,6 +77,7 @@ export type SubscriptionMaxAggregateOutputType = {
   lastRenewedAt: Date | null
   renewalCount: number | null
   expiredAt: Date | null
+  scheduledPlanId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -99,6 +101,7 @@ export type SubscriptionCountAggregateOutputType = {
   lastRenewedAt: number
   renewalCount: number
   expiredAt: number
+  scheduledPlanId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -132,6 +135,7 @@ export type SubscriptionMinAggregateInputType = {
   lastRenewedAt?: true
   renewalCount?: true
   expiredAt?: true
+  scheduledPlanId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -155,6 +159,7 @@ export type SubscriptionMaxAggregateInputType = {
   lastRenewedAt?: true
   renewalCount?: true
   expiredAt?: true
+  scheduledPlanId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -178,6 +183,7 @@ export type SubscriptionCountAggregateInputType = {
   lastRenewedAt?: true
   renewalCount?: true
   expiredAt?: true
+  scheduledPlanId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -288,6 +294,7 @@ export type SubscriptionGroupByOutputType = {
   lastRenewedAt: Date | null
   renewalCount: number
   expiredAt: Date | null
+  scheduledPlanId: string | null
   createdAt: Date
   updatedAt: Date
   _count: SubscriptionCountAggregateOutputType | null
@@ -334,12 +341,15 @@ export type SubscriptionWhereInput = {
   lastRenewedAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   renewalCount?: Prisma.IntFilter<"Subscription"> | number
   expiredAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
+  scheduledPlanId?: Prisma.UuidNullableFilter<"Subscription"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   plan?: Prisma.XOR<Prisma.PlanScalarRelationFilter, Prisma.PlanWhereInput>
+  scheduledPlan?: Prisma.XOR<Prisma.PlanNullableScalarRelationFilter, Prisma.PlanWhereInput> | null
   usageRecords?: Prisma.UsageRecordListRelationFilter
   paymentTransactions?: Prisma.PaymentTransactionListRelationFilter
+  invoices?: Prisma.InvoiceListRelationFilter
 }
 
 export type SubscriptionOrderByWithRelationInput = {
@@ -361,12 +371,15 @@ export type SubscriptionOrderByWithRelationInput = {
   lastRenewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   renewalCount?: Prisma.SortOrder
   expiredAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  scheduledPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   plan?: Prisma.PlanOrderByWithRelationInput
+  scheduledPlan?: Prisma.PlanOrderByWithRelationInput
   usageRecords?: Prisma.UsageRecordOrderByRelationAggregateInput
   paymentTransactions?: Prisma.PaymentTransactionOrderByRelationAggregateInput
+  invoices?: Prisma.InvoiceOrderByRelationAggregateInput
 }
 
 export type SubscriptionWhereUniqueInput = Prisma.AtLeast<{
@@ -391,12 +404,15 @@ export type SubscriptionWhereUniqueInput = Prisma.AtLeast<{
   lastRenewedAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   renewalCount?: Prisma.IntFilter<"Subscription"> | number
   expiredAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
+  scheduledPlanId?: Prisma.UuidNullableFilter<"Subscription"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   plan?: Prisma.XOR<Prisma.PlanScalarRelationFilter, Prisma.PlanWhereInput>
+  scheduledPlan?: Prisma.XOR<Prisma.PlanNullableScalarRelationFilter, Prisma.PlanWhereInput> | null
   usageRecords?: Prisma.UsageRecordListRelationFilter
   paymentTransactions?: Prisma.PaymentTransactionListRelationFilter
+  invoices?: Prisma.InvoiceListRelationFilter
 }, "id">
 
 export type SubscriptionOrderByWithAggregationInput = {
@@ -418,6 +434,7 @@ export type SubscriptionOrderByWithAggregationInput = {
   lastRenewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   renewalCount?: Prisma.SortOrder
   expiredAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  scheduledPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.SubscriptionCountOrderByAggregateInput
@@ -449,6 +466,7 @@ export type SubscriptionScalarWhereWithAggregatesInput = {
   lastRenewedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Subscription"> | Date | string | null
   renewalCount?: Prisma.IntWithAggregatesFilter<"Subscription"> | number
   expiredAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Subscription"> | Date | string | null
+  scheduledPlanId?: Prisma.UuidNullableWithAggregatesFilter<"Subscription"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Subscription"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Subscription"> | Date | string
 }
@@ -474,8 +492,10 @@ export type SubscriptionCreateInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSubscriptionsInput
   plan: Prisma.PlanCreateNestedOneWithoutSubscriptionsInput
+  scheduledPlan?: Prisma.PlanCreateNestedOneWithoutScheduledSubscriptionsInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutSubscriptionInput
   paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutSubscriptionInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutSubscriptionInput
 }
 
 export type SubscriptionUncheckedCreateInput = {
@@ -497,10 +517,12 @@ export type SubscriptionUncheckedCreateInput = {
   lastRenewedAt?: Date | string | null
   renewalCount?: number
   expiredAt?: Date | string | null
+  scheduledPlanId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutSubscriptionInput
   paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubscriptionInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
 export type SubscriptionUpdateInput = {
@@ -524,8 +546,10 @@ export type SubscriptionUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSubscriptionsNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutSubscriptionsNestedInput
+  scheduledPlan?: Prisma.PlanUpdateOneWithoutScheduledSubscriptionsNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutSubscriptionNestedInput
   paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutSubscriptionNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type SubscriptionUncheckedUpdateInput = {
@@ -547,10 +571,12 @@ export type SubscriptionUncheckedUpdateInput = {
   lastRenewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   renewalCount?: Prisma.IntFieldUpdateOperationsInput | number
   expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutSubscriptionNestedInput
   paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubscriptionNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type SubscriptionCreateManyInput = {
@@ -572,6 +598,7 @@ export type SubscriptionCreateManyInput = {
   lastRenewedAt?: Date | string | null
   renewalCount?: number
   expiredAt?: Date | string | null
+  scheduledPlanId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -616,6 +643,7 @@ export type SubscriptionUncheckedUpdateManyInput = {
   lastRenewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   renewalCount?: Prisma.IntFieldUpdateOperationsInput | number
   expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -649,6 +677,7 @@ export type SubscriptionCountOrderByAggregateInput = {
   lastRenewedAt?: Prisma.SortOrder
   renewalCount?: Prisma.SortOrder
   expiredAt?: Prisma.SortOrder
+  scheduledPlanId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -676,6 +705,7 @@ export type SubscriptionMaxOrderByAggregateInput = {
   lastRenewedAt?: Prisma.SortOrder
   renewalCount?: Prisma.SortOrder
   expiredAt?: Prisma.SortOrder
+  scheduledPlanId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -699,6 +729,7 @@ export type SubscriptionMinOrderByAggregateInput = {
   lastRenewedAt?: Prisma.SortOrder
   renewalCount?: Prisma.SortOrder
   expiredAt?: Prisma.SortOrder
+  scheduledPlanId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -761,10 +792,24 @@ export type SubscriptionCreateNestedManyWithoutPlanInput = {
   connect?: Prisma.SubscriptionWhereUniqueInput | Prisma.SubscriptionWhereUniqueInput[]
 }
 
+export type SubscriptionCreateNestedManyWithoutScheduledPlanInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionCreateWithoutScheduledPlanInput, Prisma.SubscriptionUncheckedCreateWithoutScheduledPlanInput> | Prisma.SubscriptionCreateWithoutScheduledPlanInput[] | Prisma.SubscriptionUncheckedCreateWithoutScheduledPlanInput[]
+  connectOrCreate?: Prisma.SubscriptionCreateOrConnectWithoutScheduledPlanInput | Prisma.SubscriptionCreateOrConnectWithoutScheduledPlanInput[]
+  createMany?: Prisma.SubscriptionCreateManyScheduledPlanInputEnvelope
+  connect?: Prisma.SubscriptionWhereUniqueInput | Prisma.SubscriptionWhereUniqueInput[]
+}
+
 export type SubscriptionUncheckedCreateNestedManyWithoutPlanInput = {
   create?: Prisma.XOR<Prisma.SubscriptionCreateWithoutPlanInput, Prisma.SubscriptionUncheckedCreateWithoutPlanInput> | Prisma.SubscriptionCreateWithoutPlanInput[] | Prisma.SubscriptionUncheckedCreateWithoutPlanInput[]
   connectOrCreate?: Prisma.SubscriptionCreateOrConnectWithoutPlanInput | Prisma.SubscriptionCreateOrConnectWithoutPlanInput[]
   createMany?: Prisma.SubscriptionCreateManyPlanInputEnvelope
+  connect?: Prisma.SubscriptionWhereUniqueInput | Prisma.SubscriptionWhereUniqueInput[]
+}
+
+export type SubscriptionUncheckedCreateNestedManyWithoutScheduledPlanInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionCreateWithoutScheduledPlanInput, Prisma.SubscriptionUncheckedCreateWithoutScheduledPlanInput> | Prisma.SubscriptionCreateWithoutScheduledPlanInput[] | Prisma.SubscriptionUncheckedCreateWithoutScheduledPlanInput[]
+  connectOrCreate?: Prisma.SubscriptionCreateOrConnectWithoutScheduledPlanInput | Prisma.SubscriptionCreateOrConnectWithoutScheduledPlanInput[]
+  createMany?: Prisma.SubscriptionCreateManyScheduledPlanInputEnvelope
   connect?: Prisma.SubscriptionWhereUniqueInput | Prisma.SubscriptionWhereUniqueInput[]
 }
 
@@ -782,6 +827,20 @@ export type SubscriptionUpdateManyWithoutPlanNestedInput = {
   deleteMany?: Prisma.SubscriptionScalarWhereInput | Prisma.SubscriptionScalarWhereInput[]
 }
 
+export type SubscriptionUpdateManyWithoutScheduledPlanNestedInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionCreateWithoutScheduledPlanInput, Prisma.SubscriptionUncheckedCreateWithoutScheduledPlanInput> | Prisma.SubscriptionCreateWithoutScheduledPlanInput[] | Prisma.SubscriptionUncheckedCreateWithoutScheduledPlanInput[]
+  connectOrCreate?: Prisma.SubscriptionCreateOrConnectWithoutScheduledPlanInput | Prisma.SubscriptionCreateOrConnectWithoutScheduledPlanInput[]
+  upsert?: Prisma.SubscriptionUpsertWithWhereUniqueWithoutScheduledPlanInput | Prisma.SubscriptionUpsertWithWhereUniqueWithoutScheduledPlanInput[]
+  createMany?: Prisma.SubscriptionCreateManyScheduledPlanInputEnvelope
+  set?: Prisma.SubscriptionWhereUniqueInput | Prisma.SubscriptionWhereUniqueInput[]
+  disconnect?: Prisma.SubscriptionWhereUniqueInput | Prisma.SubscriptionWhereUniqueInput[]
+  delete?: Prisma.SubscriptionWhereUniqueInput | Prisma.SubscriptionWhereUniqueInput[]
+  connect?: Prisma.SubscriptionWhereUniqueInput | Prisma.SubscriptionWhereUniqueInput[]
+  update?: Prisma.SubscriptionUpdateWithWhereUniqueWithoutScheduledPlanInput | Prisma.SubscriptionUpdateWithWhereUniqueWithoutScheduledPlanInput[]
+  updateMany?: Prisma.SubscriptionUpdateManyWithWhereWithoutScheduledPlanInput | Prisma.SubscriptionUpdateManyWithWhereWithoutScheduledPlanInput[]
+  deleteMany?: Prisma.SubscriptionScalarWhereInput | Prisma.SubscriptionScalarWhereInput[]
+}
+
 export type SubscriptionUncheckedUpdateManyWithoutPlanNestedInput = {
   create?: Prisma.XOR<Prisma.SubscriptionCreateWithoutPlanInput, Prisma.SubscriptionUncheckedCreateWithoutPlanInput> | Prisma.SubscriptionCreateWithoutPlanInput[] | Prisma.SubscriptionUncheckedCreateWithoutPlanInput[]
   connectOrCreate?: Prisma.SubscriptionCreateOrConnectWithoutPlanInput | Prisma.SubscriptionCreateOrConnectWithoutPlanInput[]
@@ -793,6 +852,20 @@ export type SubscriptionUncheckedUpdateManyWithoutPlanNestedInput = {
   connect?: Prisma.SubscriptionWhereUniqueInput | Prisma.SubscriptionWhereUniqueInput[]
   update?: Prisma.SubscriptionUpdateWithWhereUniqueWithoutPlanInput | Prisma.SubscriptionUpdateWithWhereUniqueWithoutPlanInput[]
   updateMany?: Prisma.SubscriptionUpdateManyWithWhereWithoutPlanInput | Prisma.SubscriptionUpdateManyWithWhereWithoutPlanInput[]
+  deleteMany?: Prisma.SubscriptionScalarWhereInput | Prisma.SubscriptionScalarWhereInput[]
+}
+
+export type SubscriptionUncheckedUpdateManyWithoutScheduledPlanNestedInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionCreateWithoutScheduledPlanInput, Prisma.SubscriptionUncheckedCreateWithoutScheduledPlanInput> | Prisma.SubscriptionCreateWithoutScheduledPlanInput[] | Prisma.SubscriptionUncheckedCreateWithoutScheduledPlanInput[]
+  connectOrCreate?: Prisma.SubscriptionCreateOrConnectWithoutScheduledPlanInput | Prisma.SubscriptionCreateOrConnectWithoutScheduledPlanInput[]
+  upsert?: Prisma.SubscriptionUpsertWithWhereUniqueWithoutScheduledPlanInput | Prisma.SubscriptionUpsertWithWhereUniqueWithoutScheduledPlanInput[]
+  createMany?: Prisma.SubscriptionCreateManyScheduledPlanInputEnvelope
+  set?: Prisma.SubscriptionWhereUniqueInput | Prisma.SubscriptionWhereUniqueInput[]
+  disconnect?: Prisma.SubscriptionWhereUniqueInput | Prisma.SubscriptionWhereUniqueInput[]
+  delete?: Prisma.SubscriptionWhereUniqueInput | Prisma.SubscriptionWhereUniqueInput[]
+  connect?: Prisma.SubscriptionWhereUniqueInput | Prisma.SubscriptionWhereUniqueInput[]
+  update?: Prisma.SubscriptionUpdateWithWhereUniqueWithoutScheduledPlanInput | Prisma.SubscriptionUpdateWithWhereUniqueWithoutScheduledPlanInput[]
+  updateMany?: Prisma.SubscriptionUpdateManyWithWhereWithoutScheduledPlanInput | Prisma.SubscriptionUpdateManyWithWhereWithoutScheduledPlanInput[]
   deleteMany?: Prisma.SubscriptionScalarWhereInput | Prisma.SubscriptionScalarWhereInput[]
 }
 
@@ -814,6 +887,22 @@ export type SubscriptionUpdateOneWithoutPaymentTransactionsNestedInput = {
   delete?: Prisma.SubscriptionWhereInput | boolean
   connect?: Prisma.SubscriptionWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.SubscriptionUpdateToOneWithWhereWithoutPaymentTransactionsInput, Prisma.SubscriptionUpdateWithoutPaymentTransactionsInput>, Prisma.SubscriptionUncheckedUpdateWithoutPaymentTransactionsInput>
+}
+
+export type SubscriptionCreateNestedOneWithoutInvoicesInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionCreateWithoutInvoicesInput, Prisma.SubscriptionUncheckedCreateWithoutInvoicesInput>
+  connectOrCreate?: Prisma.SubscriptionCreateOrConnectWithoutInvoicesInput
+  connect?: Prisma.SubscriptionWhereUniqueInput
+}
+
+export type SubscriptionUpdateOneWithoutInvoicesNestedInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionCreateWithoutInvoicesInput, Prisma.SubscriptionUncheckedCreateWithoutInvoicesInput>
+  connectOrCreate?: Prisma.SubscriptionCreateOrConnectWithoutInvoicesInput
+  upsert?: Prisma.SubscriptionUpsertWithoutInvoicesInput
+  disconnect?: Prisma.SubscriptionWhereInput | boolean
+  delete?: Prisma.SubscriptionWhereInput | boolean
+  connect?: Prisma.SubscriptionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SubscriptionUpdateToOneWithWhereWithoutInvoicesInput, Prisma.SubscriptionUpdateWithoutInvoicesInput>, Prisma.SubscriptionUncheckedUpdateWithoutInvoicesInput>
 }
 
 export type SubscriptionCreateNestedOneWithoutUsageRecordsInput = {
@@ -852,8 +941,10 @@ export type SubscriptionCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   plan: Prisma.PlanCreateNestedOneWithoutSubscriptionsInput
+  scheduledPlan?: Prisma.PlanCreateNestedOneWithoutScheduledSubscriptionsInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutSubscriptionInput
   paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutSubscriptionInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutSubscriptionInput
 }
 
 export type SubscriptionUncheckedCreateWithoutOrganizationInput = {
@@ -874,10 +965,12 @@ export type SubscriptionUncheckedCreateWithoutOrganizationInput = {
   lastRenewedAt?: Date | string | null
   renewalCount?: number
   expiredAt?: Date | string | null
+  scheduledPlanId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutSubscriptionInput
   paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubscriptionInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
 export type SubscriptionCreateOrConnectWithoutOrganizationInput = {
@@ -928,6 +1021,7 @@ export type SubscriptionScalarWhereInput = {
   lastRenewedAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   renewalCount?: Prisma.IntFilter<"Subscription"> | number
   expiredAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
+  scheduledPlanId?: Prisma.UuidNullableFilter<"Subscription"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
 }
@@ -952,8 +1046,10 @@ export type SubscriptionCreateWithoutPlanInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSubscriptionsInput
+  scheduledPlan?: Prisma.PlanCreateNestedOneWithoutScheduledSubscriptionsInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutSubscriptionInput
   paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutSubscriptionInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutSubscriptionInput
 }
 
 export type SubscriptionUncheckedCreateWithoutPlanInput = {
@@ -974,10 +1070,12 @@ export type SubscriptionUncheckedCreateWithoutPlanInput = {
   lastRenewedAt?: Date | string | null
   renewalCount?: number
   expiredAt?: Date | string | null
+  scheduledPlanId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutSubscriptionInput
   paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubscriptionInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
 export type SubscriptionCreateOrConnectWithoutPlanInput = {
@@ -987,6 +1085,68 @@ export type SubscriptionCreateOrConnectWithoutPlanInput = {
 
 export type SubscriptionCreateManyPlanInputEnvelope = {
   data: Prisma.SubscriptionCreateManyPlanInput | Prisma.SubscriptionCreateManyPlanInput[]
+  skipDuplicates?: boolean
+}
+
+export type SubscriptionCreateWithoutScheduledPlanInput = {
+  id?: string
+  status?: $Enums.SubscriptionStatus
+  startDate: Date | string
+  endDate?: Date | string | null
+  trialStartDate?: Date | string | null
+  trialEndDate?: Date | string | null
+  currentPeriodStart: Date | string
+  currentPeriodEnd: Date | string
+  canceledAt?: Date | string | null
+  cancelAtPeriodEnd?: boolean
+  cancellationReason?: string | null
+  pastDueAt?: Date | string | null
+  gracePeriodEndsAt?: Date | string | null
+  lastRenewedAt?: Date | string | null
+  renewalCount?: number
+  expiredAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutSubscriptionsInput
+  plan: Prisma.PlanCreateNestedOneWithoutSubscriptionsInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutSubscriptionInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutSubscriptionInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutSubscriptionInput
+}
+
+export type SubscriptionUncheckedCreateWithoutScheduledPlanInput = {
+  id?: string
+  organizationId: string
+  planId: string
+  status?: $Enums.SubscriptionStatus
+  startDate: Date | string
+  endDate?: Date | string | null
+  trialStartDate?: Date | string | null
+  trialEndDate?: Date | string | null
+  currentPeriodStart: Date | string
+  currentPeriodEnd: Date | string
+  canceledAt?: Date | string | null
+  cancelAtPeriodEnd?: boolean
+  cancellationReason?: string | null
+  pastDueAt?: Date | string | null
+  gracePeriodEndsAt?: Date | string | null
+  lastRenewedAt?: Date | string | null
+  renewalCount?: number
+  expiredAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutSubscriptionInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubscriptionInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutSubscriptionInput
+}
+
+export type SubscriptionCreateOrConnectWithoutScheduledPlanInput = {
+  where: Prisma.SubscriptionWhereUniqueInput
+  create: Prisma.XOR<Prisma.SubscriptionCreateWithoutScheduledPlanInput, Prisma.SubscriptionUncheckedCreateWithoutScheduledPlanInput>
+}
+
+export type SubscriptionCreateManyScheduledPlanInputEnvelope = {
+  data: Prisma.SubscriptionCreateManyScheduledPlanInput | Prisma.SubscriptionCreateManyScheduledPlanInput[]
   skipDuplicates?: boolean
 }
 
@@ -1004,6 +1164,22 @@ export type SubscriptionUpdateWithWhereUniqueWithoutPlanInput = {
 export type SubscriptionUpdateManyWithWhereWithoutPlanInput = {
   where: Prisma.SubscriptionScalarWhereInput
   data: Prisma.XOR<Prisma.SubscriptionUpdateManyMutationInput, Prisma.SubscriptionUncheckedUpdateManyWithoutPlanInput>
+}
+
+export type SubscriptionUpsertWithWhereUniqueWithoutScheduledPlanInput = {
+  where: Prisma.SubscriptionWhereUniqueInput
+  update: Prisma.XOR<Prisma.SubscriptionUpdateWithoutScheduledPlanInput, Prisma.SubscriptionUncheckedUpdateWithoutScheduledPlanInput>
+  create: Prisma.XOR<Prisma.SubscriptionCreateWithoutScheduledPlanInput, Prisma.SubscriptionUncheckedCreateWithoutScheduledPlanInput>
+}
+
+export type SubscriptionUpdateWithWhereUniqueWithoutScheduledPlanInput = {
+  where: Prisma.SubscriptionWhereUniqueInput
+  data: Prisma.XOR<Prisma.SubscriptionUpdateWithoutScheduledPlanInput, Prisma.SubscriptionUncheckedUpdateWithoutScheduledPlanInput>
+}
+
+export type SubscriptionUpdateManyWithWhereWithoutScheduledPlanInput = {
+  where: Prisma.SubscriptionScalarWhereInput
+  data: Prisma.XOR<Prisma.SubscriptionUpdateManyMutationInput, Prisma.SubscriptionUncheckedUpdateManyWithoutScheduledPlanInput>
 }
 
 export type SubscriptionCreateWithoutPaymentTransactionsInput = {
@@ -1027,7 +1203,9 @@ export type SubscriptionCreateWithoutPaymentTransactionsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSubscriptionsInput
   plan: Prisma.PlanCreateNestedOneWithoutSubscriptionsInput
+  scheduledPlan?: Prisma.PlanCreateNestedOneWithoutScheduledSubscriptionsInput
   usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutSubscriptionInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutSubscriptionInput
 }
 
 export type SubscriptionUncheckedCreateWithoutPaymentTransactionsInput = {
@@ -1049,9 +1227,11 @@ export type SubscriptionUncheckedCreateWithoutPaymentTransactionsInput = {
   lastRenewedAt?: Date | string | null
   renewalCount?: number
   expiredAt?: Date | string | null
+  scheduledPlanId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutSubscriptionInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
 export type SubscriptionCreateOrConnectWithoutPaymentTransactionsInput = {
@@ -1091,7 +1271,9 @@ export type SubscriptionUpdateWithoutPaymentTransactionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSubscriptionsNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutSubscriptionsNestedInput
+  scheduledPlan?: Prisma.PlanUpdateOneWithoutScheduledSubscriptionsNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutSubscriptionNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type SubscriptionUncheckedUpdateWithoutPaymentTransactionsInput = {
@@ -1113,9 +1295,131 @@ export type SubscriptionUncheckedUpdateWithoutPaymentTransactionsInput = {
   lastRenewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   renewalCount?: Prisma.IntFieldUpdateOperationsInput | number
   expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutSubscriptionNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutSubscriptionNestedInput
+}
+
+export type SubscriptionCreateWithoutInvoicesInput = {
+  id?: string
+  status?: $Enums.SubscriptionStatus
+  startDate: Date | string
+  endDate?: Date | string | null
+  trialStartDate?: Date | string | null
+  trialEndDate?: Date | string | null
+  currentPeriodStart: Date | string
+  currentPeriodEnd: Date | string
+  canceledAt?: Date | string | null
+  cancelAtPeriodEnd?: boolean
+  cancellationReason?: string | null
+  pastDueAt?: Date | string | null
+  gracePeriodEndsAt?: Date | string | null
+  lastRenewedAt?: Date | string | null
+  renewalCount?: number
+  expiredAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutSubscriptionsInput
+  plan: Prisma.PlanCreateNestedOneWithoutSubscriptionsInput
+  scheduledPlan?: Prisma.PlanCreateNestedOneWithoutScheduledSubscriptionsInput
+  usageRecords?: Prisma.UsageRecordCreateNestedManyWithoutSubscriptionInput
+  paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutSubscriptionInput
+}
+
+export type SubscriptionUncheckedCreateWithoutInvoicesInput = {
+  id?: string
+  organizationId: string
+  planId: string
+  status?: $Enums.SubscriptionStatus
+  startDate: Date | string
+  endDate?: Date | string | null
+  trialStartDate?: Date | string | null
+  trialEndDate?: Date | string | null
+  currentPeriodStart: Date | string
+  currentPeriodEnd: Date | string
+  canceledAt?: Date | string | null
+  cancelAtPeriodEnd?: boolean
+  cancellationReason?: string | null
+  pastDueAt?: Date | string | null
+  gracePeriodEndsAt?: Date | string | null
+  lastRenewedAt?: Date | string | null
+  renewalCount?: number
+  expiredAt?: Date | string | null
+  scheduledPlanId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  usageRecords?: Prisma.UsageRecordUncheckedCreateNestedManyWithoutSubscriptionInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubscriptionInput
+}
+
+export type SubscriptionCreateOrConnectWithoutInvoicesInput = {
+  where: Prisma.SubscriptionWhereUniqueInput
+  create: Prisma.XOR<Prisma.SubscriptionCreateWithoutInvoicesInput, Prisma.SubscriptionUncheckedCreateWithoutInvoicesInput>
+}
+
+export type SubscriptionUpsertWithoutInvoicesInput = {
+  update: Prisma.XOR<Prisma.SubscriptionUpdateWithoutInvoicesInput, Prisma.SubscriptionUncheckedUpdateWithoutInvoicesInput>
+  create: Prisma.XOR<Prisma.SubscriptionCreateWithoutInvoicesInput, Prisma.SubscriptionUncheckedCreateWithoutInvoicesInput>
+  where?: Prisma.SubscriptionWhereInput
+}
+
+export type SubscriptionUpdateToOneWithWhereWithoutInvoicesInput = {
+  where?: Prisma.SubscriptionWhereInput
+  data: Prisma.XOR<Prisma.SubscriptionUpdateWithoutInvoicesInput, Prisma.SubscriptionUncheckedUpdateWithoutInvoicesInput>
+}
+
+export type SubscriptionUpdateWithoutInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  currentPeriodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pastDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gracePeriodEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastRenewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  renewalCount?: Prisma.IntFieldUpdateOperationsInput | number
+  expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutSubscriptionsNestedInput
+  plan?: Prisma.PlanUpdateOneRequiredWithoutSubscriptionsNestedInput
+  scheduledPlan?: Prisma.PlanUpdateOneWithoutScheduledSubscriptionsNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutSubscriptionNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutSubscriptionNestedInput
+}
+
+export type SubscriptionUncheckedUpdateWithoutInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  currentPeriodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pastDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gracePeriodEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastRenewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  renewalCount?: Prisma.IntFieldUpdateOperationsInput | number
+  expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutSubscriptionNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type SubscriptionCreateWithoutUsageRecordsInput = {
@@ -1139,7 +1443,9 @@ export type SubscriptionCreateWithoutUsageRecordsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSubscriptionsInput
   plan: Prisma.PlanCreateNestedOneWithoutSubscriptionsInput
+  scheduledPlan?: Prisma.PlanCreateNestedOneWithoutScheduledSubscriptionsInput
   paymentTransactions?: Prisma.PaymentTransactionCreateNestedManyWithoutSubscriptionInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutSubscriptionInput
 }
 
 export type SubscriptionUncheckedCreateWithoutUsageRecordsInput = {
@@ -1161,9 +1467,11 @@ export type SubscriptionUncheckedCreateWithoutUsageRecordsInput = {
   lastRenewedAt?: Date | string | null
   renewalCount?: number
   expiredAt?: Date | string | null
+  scheduledPlanId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   paymentTransactions?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubscriptionInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
 export type SubscriptionCreateOrConnectWithoutUsageRecordsInput = {
@@ -1203,7 +1511,9 @@ export type SubscriptionUpdateWithoutUsageRecordsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSubscriptionsNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutSubscriptionsNestedInput
+  scheduledPlan?: Prisma.PlanUpdateOneWithoutScheduledSubscriptionsNestedInput
   paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutSubscriptionNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type SubscriptionUncheckedUpdateWithoutUsageRecordsInput = {
@@ -1225,9 +1535,11 @@ export type SubscriptionUncheckedUpdateWithoutUsageRecordsInput = {
   lastRenewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   renewalCount?: Prisma.IntFieldUpdateOperationsInput | number
   expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubscriptionNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type SubscriptionCreateManyOrganizationInput = {
@@ -1248,6 +1560,7 @@ export type SubscriptionCreateManyOrganizationInput = {
   lastRenewedAt?: Date | string | null
   renewalCount?: number
   expiredAt?: Date | string | null
+  scheduledPlanId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1272,8 +1585,10 @@ export type SubscriptionUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   plan?: Prisma.PlanUpdateOneRequiredWithoutSubscriptionsNestedInput
+  scheduledPlan?: Prisma.PlanUpdateOneWithoutScheduledSubscriptionsNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutSubscriptionNestedInput
   paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutSubscriptionNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type SubscriptionUncheckedUpdateWithoutOrganizationInput = {
@@ -1294,10 +1609,12 @@ export type SubscriptionUncheckedUpdateWithoutOrganizationInput = {
   lastRenewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   renewalCount?: Prisma.IntFieldUpdateOperationsInput | number
   expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutSubscriptionNestedInput
   paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubscriptionNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type SubscriptionUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1318,6 +1635,7 @@ export type SubscriptionUncheckedUpdateManyWithoutOrganizationInput = {
   lastRenewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   renewalCount?: Prisma.IntFieldUpdateOperationsInput | number
   expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1325,6 +1643,30 @@ export type SubscriptionUncheckedUpdateManyWithoutOrganizationInput = {
 export type SubscriptionCreateManyPlanInput = {
   id?: string
   organizationId: string
+  status?: $Enums.SubscriptionStatus
+  startDate: Date | string
+  endDate?: Date | string | null
+  trialStartDate?: Date | string | null
+  trialEndDate?: Date | string | null
+  currentPeriodStart: Date | string
+  currentPeriodEnd: Date | string
+  canceledAt?: Date | string | null
+  cancelAtPeriodEnd?: boolean
+  cancellationReason?: string | null
+  pastDueAt?: Date | string | null
+  gracePeriodEndsAt?: Date | string | null
+  lastRenewedAt?: Date | string | null
+  renewalCount?: number
+  expiredAt?: Date | string | null
+  scheduledPlanId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SubscriptionCreateManyScheduledPlanInput = {
+  id?: string
+  organizationId: string
+  planId: string
   status?: $Enums.SubscriptionStatus
   startDate: Date | string
   endDate?: Date | string | null
@@ -1364,8 +1706,10 @@ export type SubscriptionUpdateWithoutPlanInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSubscriptionsNestedInput
+  scheduledPlan?: Prisma.PlanUpdateOneWithoutScheduledSubscriptionsNestedInput
   usageRecords?: Prisma.UsageRecordUpdateManyWithoutSubscriptionNestedInput
   paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutSubscriptionNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type SubscriptionUncheckedUpdateWithoutPlanInput = {
@@ -1386,15 +1730,93 @@ export type SubscriptionUncheckedUpdateWithoutPlanInput = {
   lastRenewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   renewalCount?: Prisma.IntFieldUpdateOperationsInput | number
   expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutSubscriptionNestedInput
   paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubscriptionNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type SubscriptionUncheckedUpdateManyWithoutPlanInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  currentPeriodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pastDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gracePeriodEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastRenewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  renewalCount?: Prisma.IntFieldUpdateOperationsInput | number
+  expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SubscriptionUpdateWithoutScheduledPlanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  currentPeriodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pastDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gracePeriodEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastRenewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  renewalCount?: Prisma.IntFieldUpdateOperationsInput | number
+  expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutSubscriptionsNestedInput
+  plan?: Prisma.PlanUpdateOneRequiredWithoutSubscriptionsNestedInput
+  usageRecords?: Prisma.UsageRecordUpdateManyWithoutSubscriptionNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUpdateManyWithoutSubscriptionNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutSubscriptionNestedInput
+}
+
+export type SubscriptionUncheckedUpdateWithoutScheduledPlanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  currentPeriodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  canceledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelAtPeriodEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pastDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gracePeriodEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastRenewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  renewalCount?: Prisma.IntFieldUpdateOperationsInput | number
+  expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usageRecords?: Prisma.UsageRecordUncheckedUpdateManyWithoutSubscriptionNestedInput
+  paymentTransactions?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubscriptionNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutSubscriptionNestedInput
+}
+
+export type SubscriptionUncheckedUpdateManyWithoutScheduledPlanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1422,11 +1844,13 @@ export type SubscriptionUncheckedUpdateManyWithoutPlanInput = {
 export type SubscriptionCountOutputType = {
   usageRecords: number
   paymentTransactions: number
+  invoices: number
 }
 
 export type SubscriptionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   usageRecords?: boolean | SubscriptionCountOutputTypeCountUsageRecordsArgs
   paymentTransactions?: boolean | SubscriptionCountOutputTypeCountPaymentTransactionsArgs
+  invoices?: boolean | SubscriptionCountOutputTypeCountInvoicesArgs
 }
 
 /**
@@ -1453,6 +1877,13 @@ export type SubscriptionCountOutputTypeCountPaymentTransactionsArgs<ExtArgs exte
   where?: Prisma.PaymentTransactionWhereInput
 }
 
+/**
+ * SubscriptionCountOutputType without action
+ */
+export type SubscriptionCountOutputTypeCountInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvoiceWhereInput
+}
+
 
 export type SubscriptionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1473,12 +1904,15 @@ export type SubscriptionSelect<ExtArgs extends runtime.Types.Extensions.Internal
   lastRenewedAt?: boolean
   renewalCount?: boolean
   expiredAt?: boolean
+  scheduledPlanId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  scheduledPlan?: boolean | Prisma.Subscription$scheduledPlanArgs<ExtArgs>
   usageRecords?: boolean | Prisma.Subscription$usageRecordsArgs<ExtArgs>
   paymentTransactions?: boolean | Prisma.Subscription$paymentTransactionsArgs<ExtArgs>
+  invoices?: boolean | Prisma.Subscription$invoicesArgs<ExtArgs>
   _count?: boolean | Prisma.SubscriptionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["subscription"]>
 
@@ -1501,10 +1935,12 @@ export type SubscriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   lastRenewedAt?: boolean
   renewalCount?: boolean
   expiredAt?: boolean
+  scheduledPlanId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  scheduledPlan?: boolean | Prisma.Subscription$scheduledPlanArgs<ExtArgs>
 }, ExtArgs["result"]["subscription"]>
 
 export type SubscriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1526,10 +1962,12 @@ export type SubscriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   lastRenewedAt?: boolean
   renewalCount?: boolean
   expiredAt?: boolean
+  scheduledPlanId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  scheduledPlan?: boolean | Prisma.Subscription$scheduledPlanArgs<ExtArgs>
 }, ExtArgs["result"]["subscription"]>
 
 export type SubscriptionSelectScalar = {
@@ -1551,25 +1989,30 @@ export type SubscriptionSelectScalar = {
   lastRenewedAt?: boolean
   renewalCount?: boolean
   expiredAt?: boolean
+  scheduledPlanId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "planId" | "status" | "startDate" | "endDate" | "trialStartDate" | "trialEndDate" | "currentPeriodStart" | "currentPeriodEnd" | "canceledAt" | "cancelAtPeriodEnd" | "cancellationReason" | "pastDueAt" | "gracePeriodEndsAt" | "lastRenewedAt" | "renewalCount" | "expiredAt" | "createdAt" | "updatedAt", ExtArgs["result"]["subscription"]>
+export type SubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "planId" | "status" | "startDate" | "endDate" | "trialStartDate" | "trialEndDate" | "currentPeriodStart" | "currentPeriodEnd" | "canceledAt" | "cancelAtPeriodEnd" | "cancellationReason" | "pastDueAt" | "gracePeriodEndsAt" | "lastRenewedAt" | "renewalCount" | "expiredAt" | "scheduledPlanId" | "createdAt" | "updatedAt", ExtArgs["result"]["subscription"]>
 export type SubscriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  scheduledPlan?: boolean | Prisma.Subscription$scheduledPlanArgs<ExtArgs>
   usageRecords?: boolean | Prisma.Subscription$usageRecordsArgs<ExtArgs>
   paymentTransactions?: boolean | Prisma.Subscription$paymentTransactionsArgs<ExtArgs>
+  invoices?: boolean | Prisma.Subscription$invoicesArgs<ExtArgs>
   _count?: boolean | Prisma.SubscriptionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SubscriptionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  scheduledPlan?: boolean | Prisma.Subscription$scheduledPlanArgs<ExtArgs>
 }
 export type SubscriptionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  scheduledPlan?: boolean | Prisma.Subscription$scheduledPlanArgs<ExtArgs>
 }
 
 export type $SubscriptionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1577,8 +2020,10 @@ export type $SubscriptionPayload<ExtArgs extends runtime.Types.Extensions.Intern
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     plan: Prisma.$PlanPayload<ExtArgs>
+    scheduledPlan: Prisma.$PlanPayload<ExtArgs> | null
     usageRecords: Prisma.$UsageRecordPayload<ExtArgs>[]
     paymentTransactions: Prisma.$PaymentTransactionPayload<ExtArgs>[]
+    invoices: Prisma.$InvoicePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1599,6 +2044,7 @@ export type $SubscriptionPayload<ExtArgs extends runtime.Types.Extensions.Intern
     lastRenewedAt: Date | null
     renewalCount: number
     expiredAt: Date | null
+    scheduledPlanId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["subscription"]>
@@ -1997,8 +2443,10 @@ export interface Prisma__SubscriptionClient<T, Null = never, ExtArgs extends run
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   plan<T extends Prisma.PlanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlanDefaultArgs<ExtArgs>>): Prisma.Prisma__PlanClient<runtime.Types.Result.GetResult<Prisma.$PlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  scheduledPlan<T extends Prisma.Subscription$scheduledPlanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subscription$scheduledPlanArgs<ExtArgs>>): Prisma.Prisma__PlanClient<runtime.Types.Result.GetResult<Prisma.$PlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   usageRecords<T extends Prisma.Subscription$usageRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subscription$usageRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UsageRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   paymentTransactions<T extends Prisma.Subscription$paymentTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subscription$paymentTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  invoices<T extends Prisma.Subscription$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subscription$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2046,6 +2494,7 @@ export interface SubscriptionFieldRefs {
   readonly lastRenewedAt: Prisma.FieldRef<"Subscription", 'DateTime'>
   readonly renewalCount: Prisma.FieldRef<"Subscription", 'Int'>
   readonly expiredAt: Prisma.FieldRef<"Subscription", 'DateTime'>
+  readonly scheduledPlanId: Prisma.FieldRef<"Subscription", 'String'>
   readonly createdAt: Prisma.FieldRef<"Subscription", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Subscription", 'DateTime'>
 }
@@ -2449,6 +2898,25 @@ export type SubscriptionDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * Subscription.scheduledPlan
+ */
+export type Subscription$scheduledPlanArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Plan
+   */
+  select?: Prisma.PlanSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Plan
+   */
+  omit?: Prisma.PlanOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlanInclude<ExtArgs> | null
+  where?: Prisma.PlanWhereInput
+}
+
+/**
  * Subscription.usageRecords
  */
 export type Subscription$usageRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2494,6 +2962,30 @@ export type Subscription$paymentTransactionsArgs<ExtArgs extends runtime.Types.E
   take?: number
   skip?: number
   distinct?: Prisma.PaymentTransactionScalarFieldEnum | Prisma.PaymentTransactionScalarFieldEnum[]
+}
+
+/**
+ * Subscription.invoices
+ */
+export type Subscription$invoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Invoice
+   */
+  select?: Prisma.InvoiceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Invoice
+   */
+  omit?: Prisma.InvoiceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvoiceInclude<ExtArgs> | null
+  where?: Prisma.InvoiceWhereInput
+  orderBy?: Prisma.InvoiceOrderByWithRelationInput | Prisma.InvoiceOrderByWithRelationInput[]
+  cursor?: Prisma.InvoiceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InvoiceScalarFieldEnum | Prisma.InvoiceScalarFieldEnum[]
 }
 
 /**
